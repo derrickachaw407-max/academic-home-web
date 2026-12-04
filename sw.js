@@ -13,11 +13,11 @@
    - Off switch: publishing a sw.js whose KILL is true removes the saved copies and unregisters itself on
      every phone at its next update.
    SHELL, FILES and VERSION are written by the build (patches/split311.py). */
-const VERSION = 'ah-shell-7.3-cb47484641';
+const VERSION = 'ah-shell-7.6-f42d9f76cd';
 const KILL = false;
 const NET_TIMEOUT_MS = 4000;
-const SHELL = ["/", "/manifest.webmanifest", "/app-7.3.d6232193b8.js", "/app-7.3.90904b455e.css", "/fonts/manrope-latin.b42951014c.woff2"];
-const FILES = ["/app-7.3.90904b455e.css", "/app-7.3.d6232193b8.js", "/fonts/caslon-OFL.txt", "/fonts/caslon-latin-400.ce4653dcbd.woff2", "/fonts/caslon-latin-400i.f9fcb1b0fc.woff2", "/fonts/caslon-latin-700.3ddbe22355.woff2", "/fonts/caslon-latin-ext-400.5fcdbec1db.woff2", "/fonts/caslon-latin-ext-400i.5c60312117.woff2", "/fonts/caslon-latin-ext-700.1ab04b3e09.woff2", "/fonts/manrope-cyrillic-ext.5d8e0798a8.woff2", "/fonts/manrope-cyrillic.d8fc94bf7a.woff2", "/fonts/manrope-greek.1cb6f3caae.woff2", "/fonts/manrope-latin-ext.1f62546fa0.woff2", "/fonts/manrope-latin.b42951014c.woff2", "/fonts/manrope-vietnamese.89cd8db6d2.woff2", "/fonts/sig-caveat.95b77c08e6.woff2", "/fonts/sig-dancing-script.b3c76332c9.woff2", "/fonts/sig-great-vibes.710b16b18f.woff2", "/fonts/signature-fonts-OFL.txt", "/img/favicon.3ea1fad4be.png", "/img/favicon.69f77abd72.svg", "/img/feather.6fd7e606dc.png", "/img/tpl-academic.a4bfd916d5.webp", "/img/tpl-bold.1b4aee708e.webp", "/img/tpl-classic.63046e4253.webp", "/img/tpl-minimal.8226d449a5.webp", "/img/tpl-plain.6b155fee85.webp", "/img/word-academic.7f84efba71.webp", "/img/word-clean.0cbf340044.webp", "/img/word-compact.10c67b82fa.webp", "/img/word-report.4709cdf611.webp", "/img/word-same.171b8a4e50.webp", "/lk-2.22.4.js", "/lk-e2ee-2.22.4.js", "/p-legal.37e833582d.js", "/p-legal.8da565d483.css", "/p-listen.abe29a16b4.js", "/p-listen.b16509a95b.css", "/p-meet.1e6d633d31.css", "/p-meet.ce4bc2e5c5.js", "/p-pdf.08405c3e5e.js", "/p-pdf.cb74e27f71.css", "/p-proof.0c84f13352.js", "/p-proof.bb411cb91d.css", "/p-scan.18b3e77d04.css", "/p-scan.3b24ebdf47.js", "/p-slides.7aa0831d30.css", "/p-slides.f8347c3715.js", "/p-studio.1ae289bf59.js", "/p-studio.6d04dbadd4.css", "/p-study.0adde2ecdd.css", "/p-study.77926083e3.js", "/p-word.9ed2131aac.css", "/p-word.9f6d1882aa.js", "/pdfjs/pdf.min.a4641a2626.js", "/pdfjs/pdf.worker.min.49162d546a.js", "/pl-1.17.1.js"];
+const SHELL = ["/", "/manifest.webmanifest", "/app-7.6.0efa5cd236.js", "/app-7.6.f3d0856850.css", "/fonts/manrope-latin.b42951014c.woff2", "/survey.html"];
+const FILES = ["/app-7.6.0efa5cd236.js", "/app-7.6.f3d0856850.css", "/fonts/caslon-OFL.txt", "/fonts/caslon-latin-400.ce4653dcbd.woff2", "/fonts/caslon-latin-400i.f9fcb1b0fc.woff2", "/fonts/caslon-latin-700.3ddbe22355.woff2", "/fonts/caslon-latin-ext-400.5fcdbec1db.woff2", "/fonts/caslon-latin-ext-400i.5c60312117.woff2", "/fonts/caslon-latin-ext-700.1ab04b3e09.woff2", "/fonts/manrope-cyrillic-ext.5d8e0798a8.woff2", "/fonts/manrope-cyrillic.d8fc94bf7a.woff2", "/fonts/manrope-greek.1cb6f3caae.woff2", "/fonts/manrope-latin-ext.1f62546fa0.woff2", "/fonts/manrope-latin.b42951014c.woff2", "/fonts/manrope-vietnamese.89cd8db6d2.woff2", "/fonts/sig-caveat.95b77c08e6.woff2", "/fonts/sig-dancing-script.b3c76332c9.woff2", "/fonts/sig-great-vibes.710b16b18f.woff2", "/fonts/signature-fonts-OFL.txt", "/img/favicon.3ea1fad4be.png", "/img/favicon.69f77abd72.svg", "/img/feather.6fd7e606dc.png", "/img/tpl-academic.a4bfd916d5.webp", "/img/tpl-bold.1b4aee708e.webp", "/img/tpl-classic.63046e4253.webp", "/img/tpl-minimal.8226d449a5.webp", "/img/tpl-plain.6b155fee85.webp", "/img/word-academic.7f84efba71.webp", "/img/word-clean.0cbf340044.webp", "/img/word-compact.10c67b82fa.webp", "/img/word-report.4709cdf611.webp", "/img/word-same.171b8a4e50.webp", "/lk-2.22.4.js", "/lk-e2ee-2.22.4.js", "/p-legal.7d1b536254.js", "/p-legal.8da565d483.css", "/p-listen.abe29a16b4.js", "/p-listen.b16509a95b.css", "/p-meet.1e6d633d31.css", "/p-meet.ce4bc2e5c5.js", "/p-pdf.08405c3e5e.js", "/p-pdf.cb74e27f71.css", "/p-proof.0c84f13352.js", "/p-proof.bb411cb91d.css", "/p-scan.18b3e77d04.css", "/p-scan.4e353ded3d.js", "/p-slides.7aa0831d30.css", "/p-slides.f8347c3715.js", "/p-studio.1ae289bf59.js", "/p-studio.6d04dbadd4.css", "/p-study.3d8843b688.js", "/p-study.98a0be6863.css", "/p-word.9ed2131aac.css", "/p-word.9f6d1882aa.js", "/pdfjs/pdf.min.a4641a2626.js", "/pdfjs/pdf.worker.min.49162d546a.js", "/pl-1.17.1.js", "/vendor/qrcode.4c79be1679.js"];
 const KEPT = 'ah-files';
 const NAMED = /(\.[0-9a-f]{10}\.(js|css|woff2|webp|png|jpg|svg)|\/(lk|pl)-[a-z0-9.-]+\.js)$/;
 
@@ -65,8 +65,31 @@ function saveCopy(cacheName, key, response) {
   return response;
 }
 
+// 7.4: a file shared to the installed app from another app (Android's Share). The share comes here as a form; its files
+// are kept a moment in their own store (only on this phone), and the app opens with ?go=share74 and offers what can be
+// done with them (src/app-74.js 2). Words shared without a file go to Proofread, as before 7.4 (?go=proof&text=…).
+const SHARE74 = 'ah-share74';
+async function share74(req) {
+  let form = null;
+  try { form = await req.formData(); } catch (e) { return Response.redirect('/', 303); }
+  const files = form.getAll('files').filter((f) => f && typeof f === 'object' && f.size > 0).slice(0, 20);
+  if (files.length) {
+    const c = await caches.open(SHARE74);
+    for (const k of await c.keys()) await c.delete(k);
+    let i = 0;
+    for (const f of files) {
+      await c.put('/share74/' + (i++), new Response(f, { headers: { 'Content-Type': f.type || 'application/octet-stream', 'X-Name': encodeURIComponent(f.name || 'Shared file') } }));
+    }
+    return Response.redirect('/?go=share74', 303);
+  }
+  const q = new URLSearchParams({ go: 'proof' });
+  ['title', 'text', 'url'].forEach((k) => { const v = form.get(k); if (typeof v === 'string' && v) q.set(k, v.slice(0, 6000)); });
+  return Response.redirect('/?' + q.toString(), 303);
+}
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
+  if (!KILL && req.method === 'POST' && new URL(req.url).pathname === '/share74') { event.respondWith(share74(req)); return; }
   if (KILL || req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;     // the Academic-Home server and other sites: untouched
@@ -78,6 +101,22 @@ self.addEventListener('fetch', (event) => {
     event.respondWith((async () => {
       const saved = await (await caches.open(VERSION)).match('/');
       return saved || fetch(req).then((res) => saveCopy(VERSION, '/', res));
+    })());
+    return;
+  }
+  // 7.5: a survey's page (/s/<id>): from the network; with no connection (or a very slow one), the page saved with this
+  // version, so a phone collecting answers in the field keeps working with no internet (src/survey.html keeps the form
+  // and the answers on the phone until they can be sent).
+  if (req.mode === 'navigate' && /^\/s\/[0-9a-f]{32}\/?$/.test(url.pathname)) {
+    event.respondWith((async () => {
+      const saved = async () => (await caches.open(VERSION)).match('/survey.html');
+      try {
+        const res = await Promise.race([fetch(req), new Promise((resolve) => setTimeout(() => resolve(null), NET_TIMEOUT_MS * 2))]);
+        if (res && res.ok) return res;
+        return (await saved()) || res || Response.error();
+      } catch (e) {
+        return (await saved()) || Response.error();
+      }
     })());
     return;
   }

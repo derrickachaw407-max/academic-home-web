@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F1F2F6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131A29" media="(prefers-color-scheme: dark)">
+<title>Survey · Academic-Home</title>
+<link rel="icon" href="/img/favicon.69f77abd72.svg" type="image/svg+xml">
+<!-- Academic-Home 7.5: a survey's page (the owner, 3 Dec 2026 01:17, 01:21, 01:29). Participants answer here with no
+     account, on their own phones (a phone may send the form again and again: the next person gets a clean form), or one
+     after another on one phone collecting with the survey's key (put on the phone by the app's "Collect on this phone"),
+     which keeps working with no internet: the form and the answers wait on the phone and go when the internet is back. Every word of
+     the form is put on the page as text, never as markup. Nothing here talks to anything but the Academic-Home server. -->
+<style>
+@font-face { font-family: "Manrope"; font-style: normal; font-weight: 200 800; font-display: swap; src: url(/fonts/manrope-latin.b42951014c.woff2) format("woff2"); }
+@font-face { font-family: "AH Caslon"; font-style: normal; font-weight: 700; font-display: swap; src: url(/fonts/caslon-latin-700.3ddbe22355.woff2) format("woff2"); }
+:root {
+  --page: #F1F2F6; --card: #FFFFFF; --wash: #EEF0F5; --wash-hi: #E3E6EE; --ink: #0E1424; --soft: #3B4459;
+  --btn: #1F2C47; --btn-on: #FFFFFF; --lagoon: #0B5258; --lagoon-bright: #16857E; --lagoon-tint: #E4F1F0;
+  --gold: #E3B24F; --gold-line: #B07F1E; --err: #8E1B12; --err-tint: #FBEDEB; --focus: #1F2C47;
+  --e-rgb: 31, 44, 71; --e1: 0 1px 1px rgba(var(--e-rgb), .04), 0 8px 22px -10px rgba(var(--e-rgb), .16);
+  --serif: "AH Caslon", Georgia, "Times New Roman", serif; --sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #131A29; --card: #1D263A; --wash: #263048; --wash-hi: #2F3A55; --ink: #F3F5F9; --soft: #C3CBDA;
+    --btn: #E8ECF2; --btn-on: #131A29; --lagoon: #6FD3C8; --lagoon-bright: #4FB8AE; --lagoon-tint: #1F323E;
+    --gold: #E3B24F; --gold-line: #E3B24F; --err: #FFB4A8; --err-tint: #3A2326; --focus: #E8ECF2;
+    --e1: 0 1px 1px rgba(0, 0, 0, .22), 0 10px 26px -12px rgba(0, 0, 0, .55);
+  }
+}
+* { box-sizing: border-box; }
+html { background: var(--page); color: var(--ink); -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100vh; min-height: 100svh; font: 500 16px/1.5 var(--sans); display: flex; flex-direction: column;
+  padding: 0 max(16px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+[hidden] { display: none !important; }
+button, input, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+.top { width: 100%; max-width: 680px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; min-height: 56px;
+  padding-top: max(10px, env(safe-area-inset-top)); }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; letter-spacing: -.005em; color: var(--ink); min-width: 0; white-space: nowrap; }
+.brand img { width: 26px; height: 26px; flex: none; }
+.top .gap { flex: 1; }
+/* the collecting line has a row of its own under the name, so its words are always whole */
+.collect { order: 3; flex: 1 1 100%; display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; color: var(--lagoon);
+  background: var(--lagoon-tint); border-radius: 14px; padding: 7px 12px 7px 10px; min-width: 0; }
+.collect .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--lagoon-bright); flex: none; }
+.collect span:last-child { overflow-wrap: anywhere; }
+.leave { position: relative; overflow: hidden; border: 0; border-radius: 999px; min-height: 40px; padding: 8px 14px;
+  background: var(--wash); color: var(--ink); font-weight: 700; font-size: 13.5px; cursor: pointer; flex: none; touch-action: none;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.leave i { position: absolute; inset: 0; background: var(--wash-hi); transform-origin: left; transform: scaleX(0); }
+.leave.holding i { transform: scaleX(1); transition: transform 1.5s linear; }
+.leave b { position: relative; font-weight: 700; }
+
+main { width: 100%; max-width: 680px; margin: 8px auto 0; flex: 1; outline: none; }
+.card { background: var(--card); border-radius: 22px; box-shadow: var(--e1); padding: 24px 20px; }
+.card + .card { margin-top: 12px; }
+.pill { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; letter-spacing: .01em; color: var(--lagoon);
+  background: var(--lagoon-tint); border-radius: 999px; padding: 4px 11px; }
+.pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+[tabindex="-1"]:focus, [tabindex="-1"]:focus-visible { outline: none; }   /* a heading is focused for screen readers, not to be pressed */
+h1 { font: 700 30px/1.15 var(--serif); letter-spacing: -.01em; margin: 14px 0 8px; text-wrap: balance; overflow-wrap: anywhere; outline: none; }
+h2 { font: 700 22px/1.2 var(--serif); letter-spacing: -.005em; margin: 0 0 6px; text-wrap: balance; overflow-wrap: anywhere; outline: none; }
+.lead { margin: 0 0 6px; color: var(--soft); overflow-wrap: anywhere; white-space: pre-line; }
+.meta { margin: 10px 0 0; font-size: 14.5px; font-weight: 700; color: var(--soft); }
+.rule { height: 2px; width: 44px; background: var(--gold); border-radius: 2px; margin: 20px 0 18px; }
+.consent { margin: 0 0 10px; white-space: pre-line; overflow-wrap: anywhere; }
+.small { font-size: 14.5px; color: var(--soft); margin: 0; }
+.acts { display: grid; gap: 10px; margin-top: 20px; }
+.btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 54px; padding: 14px 18px; border: 0;
+  border-radius: 16px; font-weight: 800; font-size: 16.5px; cursor: pointer; text-align: center; text-decoration: none; }
+.btn-1 { background: var(--btn); color: var(--btn-on); }
+.btn-2 { background: var(--wash); color: var(--ink); }
+.btn:active { transform: scale(.985); }
+.btn[disabled] { opacity: .55; cursor: default; }
+
+.progress { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 2; background: var(--page); padding: 10px 0 12px; margin-bottom: 2px; }
+/* on a phone that shows the page under its clock (the app opened from the Home Screen), the band under the clock stays the
+   page's colour: what scrolls never shows behind the clock, and the progress stops just under it */
+body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); background: var(--page); z-index: 3; pointer-events: none; }
+.progress p { margin: 0 0 8px; font-size: 14px; font-weight: 700; color: var(--soft); display: flex; justify-content: space-between; gap: 12px; }
+.bar { height: 6px; border-radius: 999px; background: var(--wash-hi); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--lagoon-bright); transition: width .32s cubic-bezier(.22, .9, .3, 1); }
+.part-head { padding: 4px 4px 12px; }
+.part-head .small { margin-top: 2px; }
+fieldset.q, div.q { margin: 0; border: 0; min-width: 0; background: var(--card); border-radius: 22px; box-shadow: var(--e1); padding: 18px 16px 16px; }
+.q + .q { margin-top: 12px; }
+.q legend, .q .q-t { display: flex; gap: 10px; padding: 0; font-weight: 700; font-size: 17px; line-height: 1.4; width: 100%; overflow-wrap: anywhere; }
+.q legend { float: left; margin: 0; }          /* a legend sits inside its card (by default it straddles the card's top edge) */
+.q legend + * { clear: both; }
+.q-n { flex: none; min-width: 26px; height: 26px; border-radius: 9px; background: var(--wash); color: var(--soft); font-size: 13.5px;
+  font-weight: 800; display: inline-flex; align-items: center; justify-content: center; margin-top: 1px; }
+.q-h { margin: 6px 0 12px 36px; font-size: 14px; color: var(--soft); }
+.opts { display: grid; gap: 8px; }
+legend + .opts { padding-top: 14px; }
+.opt { position: relative; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 12px 14px; border-radius: 14px;
+  background: var(--wash); cursor: pointer; overflow-wrap: anywhere; }
+.opt input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.opt .mk { flex: none; width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--soft); display: grid; place-items: center; }
+.opt.box .mk { border-radius: 7px; }
+.opt .mk::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--lagoon-on, #FFFFFF); transform: scale(0); }
+.opt.box .mk::after { width: 11px; height: 6px; border-radius: 0; background: none; border-left: 2.5px solid #FFFFFF; border-bottom: 2.5px solid #FFFFFF; transform: translateY(-1px) rotate(-45deg) scale(0); }
+.opt:has(input:checked) { background: var(--lagoon-tint); }
+.opt:has(input:checked) .mk { box-shadow: none; background: var(--lagoon); }
+.opt:has(input:checked) .mk::after { transform: scale(1); }
+.opt.box:has(input:checked) .mk::after { transform: translateY(-1px) rotate(-45deg) scale(1); }
+@media (prefers-color-scheme: dark) { .opt .mk::after { background: #0E1A22; } .opt.box .mk::after { background: none; border-color: #0E1A22; } }
+.opt:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.opt .ot { flex: 1; }
+.clear { margin: 10px 0 0 auto; display: block; border: 0; background: none; color: var(--soft); font-weight: 700; font-size: 14px;
+  text-decoration: underline; text-underline-offset: 3px; min-height: 40px; padding: 8px 6px; cursor: pointer; }
+.field { width: 100%; border: 0; border-radius: 14px; background: var(--wash); padding: 14px 16px; font-size: 17px; min-height: 52px; }
+textarea.field { min-height: 120px; resize: vertical; line-height: 1.5; }
+.field:focus { outline: 3px solid var(--focus); outline-offset: 2px; }
+.count { margin: 6px 2px 0; font-size: 13.5px; color: var(--soft); text-align: right; }
+.err { margin: 8px 2px 0; font-size: 14.5px; font-weight: 700; color: var(--err); }
+.q.bad { box-shadow: var(--e1), inset 0 0 0 2px var(--err); }
+.nav { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; margin: 18px 0 4px; }
+.nav.one { grid-template-columns: 1fr; }
+.say { margin: 12px 4px 0; font-weight: 700; color: var(--err); min-height: 0; }
+.say:empty { display: none; }
+
+.done { text-align: center; padding: 34px 22px 26px; }
+.tick { width: 68px; height: 68px; margin: 0 auto 12px; display: block; color: var(--lagoon); }
+.tick circle { fill: var(--lagoon-tint); }
+.tick path { fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 30; stroke-dashoffset: 30; animation: draw .45s .1s cubic-bezier(.22, .9, .3, 1) forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.wait { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 14.5px; font-weight: 700; color: var(--soft); }
+.wait i { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); animation: beat 1.4s ease-in-out infinite; }
+@keyframes beat { 50% { opacity: .35; } }
+.loading { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 60px 0; color: var(--soft); font-weight: 700; }
+.spin { width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 3px var(--wash-hi); border-top: 3px solid var(--lagoon-bright); animation: turn .9s linear infinite; }
+@keyframes turn { to { transform: rotate(360deg); } }
+.toast { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); max-width: min(92vw, 460px);
+  background: var(--btn); color: var(--btn-on); padding: 12px 16px; border-radius: 14px; font-weight: 700; font-size: 14.5px; box-shadow: var(--e1); z-index: 9; }
+
+.foot { width: 100%; max-width: 680px; margin: 22px auto 0; font-size: 13.5px; line-height: 1.55; color: var(--soft); padding: 0 4px; }
+.foot p { margin: 0 0 6px; }
+.foot a { color: var(--ink); font-weight: 700; text-underline-offset: 3px; }
+@media (min-width: 560px) { .card { padding: 30px 30px; } fieldset.q, div.q { padding: 22px 22px 20px; } h1 { font-size: 34px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .tick path { stroke-dashoffset: 0; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <span class="brand"><img src="/img/favicon.69f77abd72.svg" alt="" width="26" height="26">Academic-Home</span>
+  <span class="gap"></span>
+  <span class="collect" id="collectBar" hidden><span class="dot"></span><span id="collectText">Collecting on this phone</span></span>
+  <button type="button" class="leave" id="leave" hidden><i></i><b>Hold to leave</b></button>
+</header>
+<main id="main" tabindex="-1">
+  <section id="vLoad" class="loading" aria-live="polite"><span class="spin" aria-hidden="true"></span><span>Opening the survey…</span></section>
+
+  <section id="vStart" hidden>
+    <div class="card">
+      <span class="pill">Survey</span>
+      <h1 id="sTitle" tabindex="-1"></h1>
+      <p class="lead" id="sIntro"></p>
+      <p class="meta" id="sMeta"></p>
+      <div class="rule" aria-hidden="true"></div>
+      <h2>Before you start</h2>
+      <p class="consent" id="sConsent"></p>
+      <p class="small" id="sRights">You may skip any question or stop at any time. No name, phone number or e-mail address is asked.</p>
+      <div class="acts">
+        <button type="button" class="btn btn-1" id="agree">I agree, start</button>
+        <button type="button" class="btn btn-2" id="decline">No, thank you</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="vForm" hidden>
+    <div class="progress"><p><span id="pWhere"></span><span id="pCount"></span></p><div class="bar" role="progressbar" aria-label="Your progress" aria-valuemin="0" aria-valuemax="100" id="pBar"><i></i></div></div>
+    <div class="part-head"><h2 id="partTitle" tabindex="-1"></h2><p class="small" id="partHint"></p></div>
+    <div id="qs"></div>
+    <p class="say" id="say" role="alert"></p>
+    <div class="nav"><button type="button" class="btn btn-2" id="back">Back</button><button type="button" class="btn btn-1" id="next">Next</button></div>
+  </section>
+
+  <section id="vDone" hidden>
+    <div class="card done">
+      <svg class="tick" viewBox="0 0 68 68" aria-hidden="true"><circle cx="34" cy="34" r="34"/><path d="M22 35.5l8 8 16-17"/></svg>
+      <h2 id="dTitle" tabindex="-1">Thank you</h2>
+      <p class="lead" id="dText"></p>
+      <span class="wait" id="dWait" hidden><i></i><span>Waiting for the internet</span></span>
+      <div class="acts"><button type="button" class="btn btn-1" id="again">Fill it again</button></div>
+      <p class="small" id="dAgain" style="margin-top:10px">For the next person: a clean form, with nothing of these answers in it.</p>
+    </div>
+  </section>
+
+  <section id="vMsg" hidden>
+    <div class="card">
+      <span class="pill">Survey</span>
+      <h1 id="mTitle" tabindex="-1"></h1>
+      <p class="lead" id="mText"></p>
+      <div class="acts" id="mActs"></div>
+    </div>
+  </section>
+</main>
+<footer class="foot">
+  <p id="fWho">Your answers go only to the person who made this survey, for their study. No name, phone number or e-mail address is asked. Academic-Home keeps the answers for them until they delete the survey.</p>
+  <p id="fPhone" hidden>Answers taken on this phone wait on it until they are sent, and are then removed from it.</p>
+  <p><a href="/privacy" id="fPrivacy">Privacy notice</a></p>
+</footer>
+<script>
+(function () {
+  "use strict";
+  var API = "https://masterconvertbackend.onrender.com";
+  var SID_RX = /^[0-9a-f]{32}$/, BATCH = 25;
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; }
+  function get(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
+  function put(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  function rid() {
+    var a = new Uint8Array(12);
+    try { crypto.getRandomValues(a); } catch (e) { for (var i = 0; i < 12; i++) a[i] = Math.floor(Math.random() * 256); }
+    return Array.prototype.map.call(a, function (b) { return ("0" + b.toString(16)).slice(-2); }).join("") + "-" + Date.now().toString(36);
+  }
+
+  // ---------------------------------------------------------------- which survey, and how it is answered here
+  var m = location.pathname.match(/^\/s\/([0-9a-f]{32})\/?$/), sid = m ? m[1] : "";
+  if (!sid) { try { var q = new URLSearchParams(location.search).get("s") || ""; if (SID_RX.test(q)) sid = q; } catch (e) {} }
+  var K = { form: "sv75f:" + sid, key: "sv75k:" + sid, queue: "sv75q:" + sid, draft: "sv75d:" + sid, taken: "sv75n:" + sid };
+  // a phone collecting for its survey: the app put the survey's key on this phone ("Collect on this phone", src/app-75v.js);
+  // the key is never in the address, so it can't be passed on with the link
+  var key = sid ? (get(K.key) || "") : "";
+  if (!SID_RX.test(key)) key = "";
+  var collecting = !!key;
+  var S = { form: null, part: 0, answers: {}, sending: false, retry: 0, timer: 0 };
+
+  function show(id) {
+    ["vLoad", "vStart", "vForm", "vDone", "vMsg"].forEach(function (v) { $(v).hidden = v !== id; });
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+  function focusOn(id) { var e = $(id); if (e) { try { e.focus({ preventScroll: true }); } catch (x) { e.focus(); } } }
+  function toast(t) {
+    var old = document.querySelector(".toast"); if (old) old.remove();
+    var b = el("div", "toast", t); b.setAttribute("role", "status"); document.body.appendChild(b);
+    setTimeout(function () { b.remove(); }, 4200);
+  }
+  function message(title, text, acts) {
+    $("mTitle").textContent = title; $("mText").textContent = text || "";
+    var box = $("mActs"); box.textContent = "";
+    (acts || []).forEach(function (a) { var b = el("button", "btn " + (a.main ? "btn-1" : "btn-2"), a.label); b.type = "button"; b.addEventListener("click", a.go); box.appendChild(b); });
+    show("vMsg"); focusOn("mTitle");
+  }
+  function questions(form) { var out = []; (form.sections || []).forEach(function (s) { (s.questions || []).forEach(function (q) { out.push(q); }); }); return out; }
+
+  // ---------------------------------------------------------------- the phone collecting: its bar, leaving it
+  function counts() {
+    var n = (get(K.queue) || []).length, taken = get(K.taken) || 0;
+    if (!collecting) return;
+    $("collectText").textContent = n ? (n === 1 ? "1 answer waiting to be sent" : n + " answers waiting to be sent") :
+      (taken ? "Collecting · all " + taken + " sent" : "Collecting on this phone");
+  }
+  if (collecting) {
+    $("collectBar").hidden = false; $("leave").hidden = false; $("fPhone").hidden = false;
+    document.title = "Collecting · Academic-Home";
+    var lv = $("leave"), lt = 0;
+    var start = function (ev) { if (ev) ev.preventDefault(); if (lt) return; lv.classList.add("holding"); lt = setTimeout(function () { location.href = "/?go=surveys"; }, 1500); };
+    var stop = function () { clearTimeout(lt); lt = 0; lv.classList.remove("holding"); };
+    lv.addEventListener("pointerdown", start); lv.addEventListener("pointerup", stop); lv.addEventListener("pointerleave", stop); lv.addEventListener("pointercancel", stop);
+    lv.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") start(ev); });
+    lv.addEventListener("keyup", stop);
+    lv.addEventListener("click", function (ev) { ev.preventDefault(); if (!lt) toast("Hold the button for two seconds to leave."); });
+    lv.addEventListener("contextmenu", function (ev) { ev.preventDefault(); });
+    // the phone's Back button doesn't take a participant out of the survey (into the researcher's app)
+    try { history.pushState({ sv75: 1 }, ""); } catch (e) {}
+    window.addEventListener("popstate", function () { try { history.pushState({ sv75: 1 }, ""); } catch (e) {} toast("To leave, hold the button at the top for two seconds."); });
+    counts();
+  }
+
+  // ---------------------------------------------------------------- the form
+  function load() {
+    if (!sid) { message("This survey link isn’t right", "Check the link you were sent, or ask the person who sent it for a new one."); return; }
+    var saved = get(K.form);
+    var done = false;
+    var ctl = typeof AbortController === "function" ? new AbortController() : null;
+    var tm = setTimeout(function () { if (ctl) ctl.abort(); }, 15000);
+    fetch(API + "/api/s/" + sid, { cache: "no-store", credentials: "omit", signal: ctl ? ctl.signal : undefined }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { return { r: r, j: j }; });
+    }).then(function (x) {
+      clearTimeout(tm); done = true;
+      if (x.r.status === 404) { put(K.form, null); message("This survey link isn’t right", "The survey may have been deleted. Ask the person who sent it."); return; }
+      if (!x.r.ok || !x.j || !Array.isArray(x.j.sections)) throw new Error("bad");
+      put(K.form, x.j);
+      begin(x.j);
+    }).catch(function () {
+      clearTimeout(tm);
+      if (done) return;
+      if (saved && Array.isArray(saved.sections)) { begin(saved, true); return; }
+      message("No internet connection", collecting ? "Open this survey once with the internet on, from Academic-Home, before collecting without it." :
+        "Connect to the internet, then open the link again.", [{ label: "Try again", main: true, go: function () { show("vLoad"); load(); } }]);
+    });
+    flush();
+  }
+
+  function begin(form, offline) {
+    S.form = form;
+    if (form.open === false) { message("This survey is closed", "Thank you for your time. It no longer takes answers."); return; }
+    if (form.full) { message("This survey is full", "It has all the answers it can take. Thank you for your time."); return; }
+    document.title = (collecting ? "Collecting · " : "") + form.title + " · Academic-Home";
+    $("sTitle").textContent = form.title;
+    $("sIntro").textContent = form.intro || ""; $("sIntro").hidden = !form.intro;
+    var n = questions(form).length, mins = Math.max(1, Math.round(n * 12 / 60));
+    $("sMeta").textContent = (n === 1 ? "1 question" : n + " questions") + " · about " + mins + (mins === 1 ? " minute" : " minutes");
+    $("sConsent").textContent = form.consent || "Taking part is your choice. Your answers are used only for this study.";
+    // the app's own promise, unless the words above already say it
+    $("sRights").hidden = /skip/i.test(form.consent || "") && /\bname\b/i.test(form.consent || "");
+    if (offline) toast(collecting ? "No internet: answers are kept on this phone and sent when it’s back." : "You’re offline. Your answers will be kept on this phone and sent when the internet is back.");
+    var d = get(K.draft);
+    if (d && d.v && typeof d.v === "object" && d.agreed) { S.answers = d.v; S.part = Math.min(d.part || 0, (form.sections || []).length - 1); renderPart(); return; }
+    S.answers = {}; S.part = 0;
+    show("vStart"); focusOn("sTitle");
+  }
+
+  function saveDraft() { put(K.draft, { v: S.answers, part: S.part, agreed: true, t: Date.now() }); }
+
+  function scaleOf(q) { return ((S.form.scales || {})[q.scale]) || []; }
+
+  function choiceRow(q, k, text, multi) {
+    var lab = el("label", "opt" + (multi ? " box" : "")), inp = el("input");
+    inp.type = multi ? "checkbox" : "radio"; inp.name = q.id; inp.value = String(k);
+    var cur = S.answers[q.id];
+    inp.checked = multi ? Array.isArray(cur) && cur.indexOf(k) >= 0 : cur === k;
+    inp.addEventListener("change", function () {
+      if (multi) {
+        var all = Array.prototype.slice.call(document.querySelectorAll('input[name="' + q.id + '"]')).filter(function (i) { return i.checked; }).map(function (i) { return +i.value; });
+        if (all.length) S.answers[q.id] = all; else delete S.answers[q.id];
+      } else { S.answers[q.id] = k; }
+      var c = $("clr-" + q.id); if (c) c.hidden = S.answers[q.id] == null;
+      saveDraft();
+    });
+    lab.appendChild(inp); lab.appendChild(el("span", "mk")).setAttribute("aria-hidden", "true"); lab.appendChild(el("span", "ot", text));
+    return lab;
+  }
+
+  function renderQuestion(q, num) {
+    var box, title;
+    if (q.type === "one" || q.type === "many" || q.type === "scale") {
+      box = el("fieldset", "q"); title = el("legend");
+    } else { box = el("div", "q"); title = el("label", "q-t"); title.htmlFor = "in-" + q.id; }
+    box.id = "q-" + q.id;
+    var n = el("span", "q-n", num); n.setAttribute("aria-hidden", "true");
+    title.appendChild(n); title.appendChild(el("span", "", q.text));
+    box.appendChild(title);
+    if (q.type === "one" || q.type === "scale") {
+      var opts = q.type === "one" ? q.options : scaleOf(q);
+      if (q.type === "one") box.appendChild(el("p", "q-h", "Choose one"));
+      var list = el("div", "opts");
+      opts.forEach(function (o, k) { list.appendChild(choiceRow(q, k, o, false)); });
+      box.appendChild(list);
+      var clr = el("button", "clear", "Clear my answer"); clr.type = "button"; clr.id = "clr-" + q.id; clr.hidden = S.answers[q.id] == null;
+      clr.addEventListener("click", function () { delete S.answers[q.id]; Array.prototype.forEach.call(document.querySelectorAll('input[name="' + q.id + '"]'), function (i) { i.checked = false; }); clr.hidden = true; saveDraft(); });
+      box.appendChild(clr);
+    } else if (q.type === "many") {
+      box.appendChild(el("p", "q-h", "Choose all that apply"));
+      var l2 = el("div", "opts");
+      q.options.forEach(function (o, k) { l2.appendChild(choiceRow(q, k, o, true)); });
+      box.appendChild(l2);
+    } else if (q.type === "number") {
+      var hint = el("p", "q-h", "A number from " + q.min + " to " + q.max);
+      var f = el("input", "field"); f.id = "in-" + q.id; f.inputMode = "decimal"; f.autocomplete = "off"; f.setAttribute("aria-describedby", "h-" + q.id);
+      hint.id = "h-" + q.id;
+      if (S.answers[q.id] != null) f.value = String(S.answers[q.id]);
+      var e1 = el("p", "err"); e1.id = "e-" + q.id; e1.hidden = true; e1.setAttribute("aria-live", "polite");
+      f.addEventListener("input", function () {
+        var t = f.value.trim().replace(",", ".");
+        if (!t) { delete S.answers[q.id]; e1.hidden = true; box.classList.remove("bad"); saveDraft(); return; }
+        var v = Number(t);
+        if (!/^-?\d+(\.\d+)?$/.test(t) || !(v >= q.min && v <= q.max)) { e1.textContent = "Write a number from " + q.min + " to " + q.max + "."; e1.hidden = false; box.classList.add("bad"); delete S.answers[q.id]; }
+        else { S.answers[q.id] = v; e1.hidden = true; box.classList.remove("bad"); }
+        saveDraft();
+      });
+      box.appendChild(hint); box.appendChild(f); box.appendChild(e1);
+    } else {
+      var hint2 = el("p", "q-h", "In your own words"); hint2.id = "h-" + q.id;
+      var t2 = el("textarea", "field"); t2.id = "in-" + q.id; t2.maxLength = 600; t2.rows = 4; t2.setAttribute("aria-describedby", "h-" + q.id);
+      t2.value = typeof S.answers[q.id] === "string" ? S.answers[q.id] : "";
+      var c2 = el("p", "count", (600 - t2.value.length) + " characters left");
+      t2.addEventListener("input", function () {
+        var v = t2.value; if (v.trim()) S.answers[q.id] = v; else delete S.answers[q.id];
+        c2.textContent = (600 - v.length) + " characters left"; saveDraft();
+      });
+      box.appendChild(hint2); box.appendChild(t2); box.appendChild(c2);
+    }
+    return box;
+  }
+
+  function renderPart() {
+    var secs = S.form.sections || [], sec = secs[S.part];
+    var before = 0; for (var i = 0; i < S.part; i++) before += (secs[i].questions || []).length;
+    var total = questions(S.form).length;
+    $("pWhere").textContent = secs.length > 1 ? "Part " + (S.part + 1) + " of " + secs.length : "Your answers";
+    $("pCount").textContent = "Questions " + (before + 1) + "–" + (before + sec.questions.length) + " of " + total;
+    var pct = Math.round((S.part / secs.length) * 100);
+    $("pBar").firstChild.style.width = Math.max(4, pct) + "%"; $("pBar").setAttribute("aria-valuenow", String(pct));
+    $("partTitle").textContent = sec.title || ("Part " + (S.part + 1));
+    var scs = {}; sec.questions.forEach(function (q) { scs[q.type === "scale" ? q.scale : "-"] = 1; });
+    var sc = Object.keys(scs).length === 1 && !scs["-"] ? Object.keys(scs)[0] : "";
+    $("partHint").textContent = sc === "frequency" ? "For each statement, choose how often it is true for you." :
+      (sc ? "For each statement, choose how much you agree." : "");
+    $("partHint").hidden = !sc;
+    var box = $("qs"); box.textContent = "";
+    sec.questions.forEach(function (q, k) { box.appendChild(renderQuestion(q, before + k + 1)); });
+    $("say").textContent = "";
+    var last = S.part === secs.length - 1;
+    $("next").textContent = last ? "Send my answers" : "Next";
+    $("back").textContent = "Back";
+    show("vForm"); focusOn("partTitle");
+  }
+
+  function partOk() {
+    var bad = document.querySelectorAll("#qs .q.bad");
+    if (bad.length) { $("say").textContent = "One answer needs a look before you go on."; var f = bad[0].querySelector("input,textarea"); if (f) f.focus(); return false; }
+    return true;
+  }
+
+  $("agree").addEventListener("click", function () { S.part = 0; saveDraft(); renderPart(); });
+  $("decline").addEventListener("click", function () {
+    put(K.draft, null);
+    message("Thank you for your time", "Nothing was sent.", collecting ? [{ label: "Next person", main: true, go: fresh }] :
+      [{ label: "Change my mind", main: false, go: fresh }]);
+  });
+  $("back").addEventListener("click", function () {
+    if (S.part === 0) { show("vStart"); focusOn("sTitle"); return; }
+    S.part--; saveDraft(); renderPart();
+  });
+  $("next").addEventListener("click", function () {
+    if (!partOk()) return;
+    var secs = S.form.sections || [];
+    if (S.part < secs.length - 1) { S.part++; saveDraft(); renderPart(); return; }
+    var answers = {}; Object.keys(S.answers).forEach(function (k) { var v = S.answers[k]; if (v !== "" && v != null && !(Array.isArray(v) && !v.length)) answers[k] = typeof v === "string" ? v.trim() : v; });
+    if (!Object.keys(answers).length) { $("say").textContent = "Answer at least one question first, or press Back to the start and choose No, thank you."; return; }
+    var queue = get(K.queue) || [];
+    queue.push({ client_id: rid(), answers: answers, t: Date.now() });
+    if (!put(K.queue, queue)) S.memory = (S.memory || []).concat(queue.slice(-1));
+    put(K.taken, (get(K.taken) || 0) + 1);
+    put(K.draft, null);
+    S.answers = {};
+    done();
+    flush();
+  });
+
+  function done() {
+    var waiting = (get(K.queue) || []).length + (S.memory || []).length;
+    $("dTitle").textContent = "Thank you";
+    if (collecting) {
+      $("dText").textContent = "These answers are saved on this phone" + (waiting ? " and will be sent when the internet allows." : " and were sent.");
+      $("again").textContent = "Next person";
+    } else {
+      $("dText").textContent = waiting ? "Your answers are saved on this phone. They will be sent as soon as the internet allows: keep this page open." : "Your answers were sent.";
+      $("again").textContent = "Fill it again";
+    }
+    $("dWait").hidden = !waiting || collecting;
+    show("vDone"); focusOn("dTitle"); counts();
+  }
+  function fresh() { S.answers = {}; S.part = 0; put(K.draft, null); show("vStart"); focusOn("sTitle"); }
+  $("again").addEventListener("click", fresh);
+
+  // ---------------------------------------------------------------- sending: each answer once, whatever the connection does
+  function later(ms) { clearTimeout(S.timer); S.timer = setTimeout(flush, ms); }
+  function flush() {
+    if (!sid || S.sending) return;
+    var queue = get(K.queue) || [];
+    if (S.memory && S.memory.length) queue = queue.concat(S.memory);
+    if (!queue.length) { counts(); return; }
+    if (navigator.onLine === false) { counts(); later(20000); return; }
+    S.sending = true;
+    var items = collecting ? queue.slice(0, BATCH) : queue.slice(0, 1);
+    var headers = { "Content-Type": "application/json" };
+    if (collecting) headers["X-Collect-Key"] = key;
+    var body = collecting ? { items: items.map(function (x) { return { client_id: x.client_id, answers: x.answers }; }) } :
+      { client_id: items[0].client_id, answers: items[0].answers };
+    fetch(API + "/api/s/" + sid + "/answer", { method: "POST", headers: headers, body: JSON.stringify(body), credentials: "omit", cache: "no-store" }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { return { r: r, j: j }; });
+    }).then(function (x) {
+      S.sending = false;
+      var gone = [], why = "";
+      if (collecting && x.r.ok) {
+        gone = (x.j.saved || []).slice();
+        (x.j.refused || []).forEach(function (f) { gone.push(f.client_id); why = why || f.why; });
+      } else if (x.r.ok) { gone = [items[0].client_id]; }
+      else if (x.r.status === 410 || x.r.status === 409 || x.r.status === 422 || x.r.status === 400) { gone = items.map(function (i) { return i.client_id; }); why = x.r.status === 410 ? "closed" : x.r.status === 409 ? "full" : "answer"; }
+      else if (x.r.status === 403 && collecting) {
+        put(K.key, null);
+        message("This phone can’t collect for this survey any more", "Open the survey again in Academic-Home to go on collecting. The answers already taken stay on this phone.");
+        return;
+      } else { S.retry = Math.min(S.retry + 1, 6); later(x.r.status === 429 ? 60000 : 4000 * Math.pow(2, S.retry)); counts(); return; }
+      S.retry = 0;
+      var keep = (get(K.queue) || []).filter(function (i) { return gone.indexOf(i.client_id) < 0; });
+      put(K.queue, keep);
+      if (S.memory) S.memory = S.memory.filter(function (i) { return gone.indexOf(i.client_id) < 0; });
+      counts();
+      if (why === "closed") { message("This survey is closed", collecting ? "It stopped taking answers. Answers taken after it closed couldn’t be added." : "It stopped taking answers before yours arrived. Thank you for your time."); return; }
+      if (why === "full") { message("This survey is full", "It has all the answers it can take. Thank you for your time."); return; }
+      if (why === "answer") toast("One answer couldn’t be added: the survey was changed. Thank you for your time.");
+      if (!$("vDone").hidden && !collecting && !keep.length) { $("dText").textContent = "Your answers were sent."; $("dWait").hidden = true; }
+      if (keep.length || (S.memory && S.memory.length)) later(300);
+    }).catch(function () {
+      S.sending = false; S.retry = Math.min(S.retry + 1, 6); later(4000 * Math.pow(2, S.retry)); counts();
+    });
+  }
+  window.addEventListener("online", function () { S.retry = 0; flush(); });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) flush(); });
+
+  load();
+})();
+</script>
+</body>
+</html>

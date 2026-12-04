@@ -142,12 +142,48 @@
   }
  ],
  "share_target": {
-  "action": "/?go=proof",
-  "method": "GET",
+  "action": "/share74",
+  "method": "POST",
+  "enctype": "multipart/form-data",
   "params": {
    "title": "title",
    "text": "text",
-   "url": "url"
+   "url": "url",
+   "files": [
+    {
+     "name": "files",
+     "accept": [
+      "application/pdf",
+      ".pdf",
+      "image/*",
+      "audio/*",
+      "video/*",
+      "text/plain",
+      ".txt",
+      ".md",
+      ".doc",
+      ".docx",
+      ".odt",
+      ".rtf",
+      ".ppt",
+      ".pptx",
+      ".odp",
+      ".xls",
+      ".xlsx",
+      ".ods",
+      ".csv",
+      ".epub",
+      "application/msword",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "application/vnd.ms-powerpoint",
+      "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      "application/vnd.ms-excel",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "text/csv",
+      "application/epub+zip"
+     ]
+    }
+   ]
   }
  }
 }
