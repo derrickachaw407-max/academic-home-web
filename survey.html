@@ -322,6 +322,13 @@ textarea.field { min-height: 120px; resize: vertical; line-height: 1.5; }
   function saveDraft() { put(K.draft, { v: S.answers, part: S.part, agreed: true, t: Date.now() }); }
 
   function scaleOf(q) { return ((S.form.scales || {})[q.scale]) || []; }
+  // 7.8: a survey can be changed after it is online; each choice keeps its place for good (an answer is its place), and the
+  // form says which are shown and in what order ("show"): a choice taken out is no longer offered, a moved one stands where
+  // it was put. A form from before 7.8 has no "show": every choice, in its order.
+  function shownOf(q, opts) {
+    if (q.type !== "scale" && Array.isArray(q.show)) return q.show.filter(function (k) { return typeof k === "number" && k >= 0 && k < opts.length; });
+    return opts.map(function (o, k) { return k; });
+  }
 
   function choiceRow(q, k, text, multi) {
     var lab = el("label", "opt" + (multi ? " box" : "")), inp = el("input");
@@ -353,7 +360,7 @@ textarea.field { min-height: 120px; resize: vertical; line-height: 1.5; }
       var opts = q.type === "one" ? q.options : scaleOf(q);
       if (q.type === "one") box.appendChild(el("p", "q-h", "Choose one"));
       var list = el("div", "opts");
-      opts.forEach(function (o, k) { list.appendChild(choiceRow(q, k, o, false)); });
+      shownOf(q, opts).forEach(function (k) { list.appendChild(choiceRow(q, k, opts[k], false)); });
       box.appendChild(list);
       var clr = el("button", "clear", "Clear my answer"); clr.type = "button"; clr.id = "clr-" + q.id; clr.hidden = S.answers[q.id] == null;
       clr.addEventListener("click", function () { delete S.answers[q.id]; Array.prototype.forEach.call(document.querySelectorAll('input[name="' + q.id + '"]'), function (i) { i.checked = false; }); clr.hidden = true; saveDraft(); });
@@ -361,7 +368,7 @@ textarea.field { min-height: 120px; resize: vertical; line-height: 1.5; }
     } else if (q.type === "many") {
       box.appendChild(el("p", "q-h", "Choose all that apply"));
       var l2 = el("div", "opts");
-      q.options.forEach(function (o, k) { l2.appendChild(choiceRow(q, k, o, true)); });
+      shownOf(q, q.options).forEach(function (k) { l2.appendChild(choiceRow(q, k, q.options[k], true)); });
       box.appendChild(l2);
     } else if (q.type === "number") {
       var hint = el("p", "q-h", "A number from " + q.min + " to " + q.max);
@@ -438,7 +445,7 @@ textarea.field { min-height: 120px; resize: vertical; line-height: 1.5; }
     var answers = {}; Object.keys(S.answers).forEach(function (k) { var v = S.answers[k]; if (v !== "" && v != null && !(Array.isArray(v) && !v.length)) answers[k] = typeof v === "string" ? v.trim() : v; });
     if (!Object.keys(answers).length) { $("say").textContent = "Answer at least one question first, or press Back to the start and choose No, thank you."; return; }
     var queue = get(K.queue) || [];
-    queue.push({ client_id: rid(), answers: answers, t: Date.now() });
+    queue.push({ client_id: rid(), answers: answers, t: Date.now(), v: S.form.v || 1 });
     if (!put(K.queue, queue)) S.memory = (S.memory || []).concat(queue.slice(-1));
     put(K.taken, (get(K.taken) || 0) + 1);
     put(K.draft, null);
@@ -475,8 +482,8 @@ textarea.field { min-height: 120px; resize: vertical; line-height: 1.5; }
     var items = collecting ? queue.slice(0, BATCH) : queue.slice(0, 1);
     var headers = { "Content-Type": "application/json" };
     if (collecting) headers["X-Collect-Key"] = key;
-    var body = collecting ? { items: items.map(function (x) { return { client_id: x.client_id, answers: x.answers }; }) } :
-      { client_id: items[0].client_id, answers: items[0].answers };
+    var body = collecting ? { items: items.map(function (x) { return { client_id: x.client_id, answers: x.answers, v: x.v || 1 }; }) } :
+      { client_id: items[0].client_id, answers: items[0].answers, v: items[0].v || 1 };
     fetch(API + "/api/s/" + sid + "/answer", { method: "POST", headers: headers, body: JSON.stringify(body), credentials: "omit", cache: "no-store" }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) { return { r: r, j: j }; });
     }).then(function (x) {
