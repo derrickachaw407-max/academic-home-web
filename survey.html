@@ -387,7 +387,7 @@ textarea.field { min-height: 120px; resize: vertical; line-height: 1.5; }
       box.appendChild(hint); box.appendChild(f); box.appendChild(e1);
     } else {
       var hint2 = el("p", "q-h", "In your own words"); hint2.id = "h-" + q.id;
-      var t2 = el("textarea", "field"); t2.id = "in-" + q.id; t2.maxLength = 600; t2.rows = 4; t2.setAttribute("aria-describedby", "h-" + q.id);
+      var t2 = el("textarea", "field"); t2.id = "in-" + q.id; t2.maxLength = 5000; t2.rows = 6; t2.setAttribute("aria-describedby", "h-" + q.id);
       t2.value = typeof S.answers[q.id] === "string" ? S.answers[q.id] : "";
       var c2 = el("p", "count", (600 - t2.value.length) + " characters left");
       t2.addEventListener("input", function () {
