@@ -8,12 +8,14 @@
   (function(){ var h = location.hostname, d = document.documentElement;
     if (/^#move=/.test(location.hash)) d.className += ' ah-arrive';
     if (!/\.vercel\.app$/.test(h) || h === 'acadhome.vercel.app') return;
+    if (/-git-[a-z0-9-]+-master-mind-ideas\.vercel\.app$/.test(h)) return;   // 8.8: a branch's preview stays on its own address
     if (/^(getdocente|docently|docently-1|docente-1-dusky|masterconvert-tau)\.vercel\.app$/.test(h)) { d.className += ' ah-old'; window.__ahOld = h; return; }
     location.replace('https://acadhome.vercel.app' + location.pathname + location.search + location.hash); })();
 </script>
 <link rel="canonical" href="https://acadhome.vercel.app/">
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<script>/* 8.8: Look and feel, set before the page shows */try{var L=JSON.parse(localStorage.getItem("ah88_look")||"{}"),D=document.documentElement,V={accent:"gold",font:"modern",density:"standard",corners:"round",motion:"on"};for(var k in V)if(typeof L[k]==="string"&&/^[a-z]{2,10}$/.test(L[k])&&L[k]!==V[k])D.setAttribute("data-"+k,L[k]);}catch(e){}</script>
 <script>try { var ts = "standard", d = document.documentElement;   /* 7.8: the app at its own size, larger and sharper (the owner, 4 Dec 2026) */
   var z = { smaller: 0.92, large: 1.12, larger: 1.25, largest: 1.38 }[ts];
   if (z) {
@@ -137,6 +139,7 @@
 <link rel="preload" href="app-8.7.fe8946c06a.js" as="script">
 <link rel="preload" href="app-8.7.d51c7f0ebf.css" as="style">
 <link rel="stylesheet" href="app-8.7.d51c7f0ebf.css" media="print" onload="this.media='all';document.documentElement.classList.add('css-on')" onerror="(function(){var o=document.getElementById('bootOffline'),s=document.getElementById('bootSpinner'),t=document.getElementById('bootOfflineSub');if(s)s.style.display='none';if(t)t.textContent='Academic-Home couldn\u2019t finish loading. Connect to the internet, then try again.';if(o){o.style.display='block';var b=o.querySelector('button');if(b)b.onclick=function(){location.reload();};}})()">
+<link rel="stylesheet" href="p-x88.5d3eb02e0f.css">
 
 
 
@@ -2736,5 +2739,6 @@
      needed: PDF.js on first preview (_loadPdfJs), Google Sign-In only
      once a real GOOGLE_CLIENT_ID is configured (_loadGoogleSignIn). -->
 <script src="app-8.7.fe8946c06a.js" onerror="(function(){var o=document.getElementById('bootOffline'),s=document.getElementById('bootSpinner'),t=document.getElementById('bootOfflineSub');if(s)s.style.display='none';if(t)t.textContent='Academic-Home couldn\u2019t finish loading. Connect to the internet, then try again.';if(o){o.style.display='block';var b=o.querySelector('button');if(b)b.onclick=function(){location.reload();};}})()"></script>
+<script src="p-x88.6eac3f6d9a.js"></script>
 </body>
 </html>
