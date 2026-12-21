@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" data-glass="solid">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8.8 preview check</title>
+<script>try{var L=JSON.parse(localStorage.getItem("ah88_look")||"{}"),D=document.documentElement,V={accent:"gold",font:"modern",density:"standard",corners:"round",motion:"on"};for(var k in V)if(typeof L[k]==="string"&&L[k]!==V[k])D.setAttribute("data-"+k,L[k]);}catch(e){}</script>
+<link rel="stylesheet" href="app-8.7.d51c7f0ebf.css"><link rel="stylesheet" href="p-x88.5d3eb02e0f.css">
+<style>.screen{display:none}.screen.active{display:block}body{padding:12px}#demoBar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}#demoBar button{min-height:40px}</style>
+</head><body>
+<div id="demoBar"><button onclick="switchTab('tools')">Tools</button><button onclick="switchTab('research')">Research</button><button onclick="switchTab('you')">Profile</button><button onclick="toggleTheme()">Light/dark</button></div>
+<p id="toastBox" role="status" style="min-height:20px;font-weight:700"></p>
+<section class="screen active" id="screen-tools"><div class="home-list">
+<button type="button" class="home-row tool-slidesapp"><span class="hr-txt"><strong>Slides</strong><small>Existing row</small></span></button>
+<button type="button" class="home-row tool-sample"><span class="hr-txt"><strong>Sample size</strong><small>Existing row</small></span></button>
+</div></section>
+<section class="screen mini" id="screen-proof"></section>
+<section class="screen" id="screen-research"><div class="mini-list rs-page"><form class="rs-ask" id="rsAsk" onsubmit="event.preventDefault()">
+<label class="rs-label" for="rsQ">What do you want to find out?</label><textarea id="rsQ" class="rs-q" rows="3"></textarea>
+<button type="button" class="btn btn-primary btn-block" onclick="_rsRender()">Show a sample report</button></form>
+<div class="rs-panel" id="rsReport"></div></div></section>
+<section class="screen" id="screen-you"><div class="profile-menu"><button class="profile-menu-item" onclick="openMemory()">Ramz's memory</button></div></section>
+<script>
+var currentTab="tools",MINI={},BAR_OF={},authToken="demo",_stack=[];
+function switchTab(t){if(MINI[t])_stack.push(currentTab);currentTab=t;document.querySelectorAll(".screen").forEach(function(s){s.classList.toggle("active",s.id==="screen-"+t)});}
+function miniClose(){switchTab(_stack.pop()||"tools")}
+function showToast(m){document.getElementById("toastBox").textContent=m}
+function closeProfile(){} function openMemory(){}
+function toggleTheme(){var d=document.documentElement;d.getAttribute("data-theme")==="light"?d.removeAttribute("data-theme"):d.setAttribute("data-theme","light")}
+function setThemePick(t){t==="light"?document.documentElement.setAttribute("data-theme","light"):document.documentElement.removeAttribute("data-theme")}
+function rsQChanged(){}
+function authFetch(u,o){var b=JSON.parse(o.body);return Promise.resolve({ok:true,json:function(){return Promise.resolve({text:"[Preview check: Ramz isn't called here] "+NW88.fixSimple(b.text).text})}})}
+var RS={cur:{question:"Does peer tutoring improve reading?",stats:{checked:9,removed:2},limits:"6 papers.",sections:[{h:"Short answer",s:[{t:"Peer tutoring was linked to better reading in a randomised controlled trial and a systematic review, with a moderate effect size."}]}],
+papers:[{n:1,cited:true,design:"Systematic review and meta-analysis",year:2022,read:"paper",answer:"yes",people:"38 studies, 4,210 pupils"},{n:2,cited:true,design:"Randomised controlled trial",year:2023,read:"paper",answer:"yes",people:"312 pupils"},{n:3,cited:true,design:"Cross-sectional survey",year:2019,read:"abstract",answer:"partly",people:"150 teachers"},{n:4,cited:true,design:"Qualitative interview study",year:2021,read:"paper",answer:"yes",people:"24 pupils"},{n:5,cited:true,design:"Randomised controlled trial",year:2020,read:"abstract",answer:"no",people:"96 pupils"},{n:6,cited:true,design:"Cohort study",year:2024,read:"part",answer:"yes",people:"1,020 pupils"}]}};
+function _rsRender(){document.getElementById("rsReport").innerHTML='<h3 class="rs-h">Short answer</h3><p class="rs-p">'+RS.cur.sections[0].s[0].t+"</p>";}
+</script>
+<script src="p-x88.6eac3f6d9a.js"></script>
+</body></html>
