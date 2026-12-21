@@ -74,3 +74,4 @@ html.x89-focusing body{overflow:hidden}
 html[data-theme=light] .x89-tile{color:#fff}
 @media (min-width:720px){.x89-tiles{grid-template-columns:repeat(4,1fr)}}
 @media (prefers-reduced-motion:reduce){.x89-tile,.x89-bar i,.x89-pathbar i{transition:none}}
+#x89QuickNew{display:grid;gap:8px;margin-top:16px}

@@ -264,16 +264,16 @@
     d.querySelector(".x88-sheet-body").onclick = function (e) {
       if (e.target.closest("[data-go]")) { d.close(); try { openResearch(); } catch (er) { switchTab("research"); } return; }
       var b = e.target.closest("[data-r]"); if (!b) return;
-      p.research.push(snapshot(past[+b.dataset.r])); d.close(); save(p, true); toast("Added to " + p.name);
+      var pick = past[+b.dataset.r]; d.close(); if (p.research.some(function (r) { return r.question === pick.question && r.at === pick.at; })) return toast("It’s already in this project"); p.research.push(snapshot(pick)); save(p, true); toast("Added to " + p.name);
     };
   }
   function addCurrentResearch() {
     var res = (typeof RS !== "undefined" && RS) ? RS.cur : null; if (!res) return;
     allProjects().then(function (list) {
       var d = sheet("x89Pick", "Keep in a project", (list.length ? '<div class="home-list">' + list.map(function (p) { return '<button type="button" class="home-row" data-p="' + esc(p.id) + '"><span class="hr-txt"><strong>' + esc(p.name) + "</strong><small>" + esc(dueWords(p) || "Project") + "</small></span>" + GO + "</button>"; }).join("") + "</div>" : "") +
-        '<form id="x89QuickNew"><label class="rs-label" for="x89QN">' + (list.length ? "Or start a new project" : "Start a project for it") + '</label><input class="x88-input" id="x89QN" maxlength="120" placeholder="Project name"><button type="submit" class="btn btn-primary btn-block">Start and add</button></form>');
+        '<form id="x89QuickNew" class="x89-new"><label class="rs-label" for="x89QN">' + (list.length ? "Or start a new project" : "Start a project for it") + '</label><input class="x88-input" id="x89QN" maxlength="120" placeholder="Project name"><button type="submit" class="btn btn-primary btn-block">Start and add</button></form>');
       var body = d.querySelector(".x88-sheet-body");
-      body.onclick = function (e) { var b = e.target.closest("[data-p]"); if (!b) return; getProject(b.dataset.p).then(function (p) { p.research = p.research || []; p.research.push(snapshot(res)); return putProject(p).then(function () { d.close(); toast("Kept in " + p.name); }); }); };
+      body.onclick = function (e) { var b = e.target.closest("[data-p]"); if (!b) return; getProject(b.dataset.p).then(function (p) { p.research = p.research || []; if (p.research.some(function (r) { return r.question === res.question && r.at === res.at; })) { d.close(); return toast("It’s already in " + p.name); } p.research.push(snapshot(res)); return putProject(p).then(function () { d.close(); toast("Kept in " + p.name); }); }); };
       body.querySelector("#x89QuickNew").onsubmit = function (e) { e.preventDefault(); var n = body.querySelector("#x89QN").value.trim(); if (!n) return; var p = { id: uid(), name: n, course: "", due: "", goal: 0, draft: "", notes: "", todos: [], research: [snapshot(res)], files: [], created: Date.now() }; putProject(p).then(function () { d.close(); toast("Kept in " + p.name); }); };
     });
   }
