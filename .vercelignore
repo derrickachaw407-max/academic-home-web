@@ -1,2 +1,5 @@
 README.md
 .vercelignore
+tests/
+AGENTS.md
+CLAUDE.md

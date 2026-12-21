@@ -1,0 +1,228 @@
+// Screen checks (9.2). See README.md. Prints PASS/FAIL lines and ALL PASS.
+// Never weaken a check to make it pass: fix the app (AGENTS.md).
+const path = require('path');
+const fs = require('fs');
+const { open } = require('./harness');
+const SHOTS = path.join(__dirname, 'shots');
+fs.mkdirSync(SHOTS, { recursive: true });
+let fails = 0;
+const ok = (cond, msg) => { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!cond) fails++; };
+const quiet = (errors) => errors.filter((e) => !/Failed to load resource|google|gvt1|favicon/i.test(e));
+
+const PROJECT = (days) => new Promise((res) => {
+  const r = indexedDB.open('academic-home-projects', 1);
+  r.onupgradeneeded = () => { r.result.createObjectStore('projects', { keyPath: 'id' }); r.result.createObjectStore('files', { keyPath: 'id' }); };
+  r.onsuccess = () => {
+    const due = new Date(Date.now() + days * 864e5).toISOString().slice(0, 10);
+    const t = r.result.transaction('projects', 'readwrite');
+    t.objectStore('projects').put({ id: 'p1', name: 'Final-year project', course: 'EDU 400', due, goal: 8000, draft: '', notes: '', todos: [], files: [], created: Date.now(),
+      research: [{ at: Date.now(), question: 'Peer tutoring', refs: [
+        { title: 'Peer tutoring and reading', authors: 'Mensah, K., & Owusu, A.', year: '2021', cite: '(Mensah & Owusu, 2021)', ref: 'Mensah, K., & Owusu, A. (2021). Peer tutoring and reading. Journal of Reading, 12(2), 1-10.' },
+        { title: 'Reading in primary schools', authors: 'Boateng, E., Asare, Y., & Lamptey, F.', year: '2019', ref: 'Boateng, E., Asare, Y., & Lamptey, F. (2019). Reading in primary schools. Education Review, 4, 20-31.' }] }] });
+    t.oncomplete = () => { r.result.close(); res(); };
+  };
+});
+const START = () => { try { tour47End(); } catch (e) {} };
+const VISIBLE_TEXT = () => {
+  const out = [];
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let n; while ((n = w.nextNode())) { const el = n.parentElement; if (!el || !n.nodeValue.trim()) continue; const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); if (r.width && r.height && cs.visibility !== 'hidden' && cs.display !== 'none' && el.closest('[hidden]') === null) out.push(n.nodeValue.trim()); }
+  return out.join(' \n ');
+};
+
+(async () => {
+  // 1. No "AI" on any screen; titles without side comments by default; Beginner brings the explanations back
+  {
+    const { browser, page, errors } = await open({ ls: { mc_theme: 'dark' } });
+    await page.evaluate(START);
+    const where = [];
+    for (const step of ["switchTab('home')", "switchTab('tools')", "switchTab('ramzai')", "switchTab('pricing')", "toggleNewPop()", 'openLookAndFeel()']) {
+      await page.evaluate((s) => { try { (0, eval)(s); } catch (e) {} }, step);
+      await page.waitForTimeout(700);
+      const t = await page.evaluate(VISIBLE_TEXT);
+      if (/\bA\.?I\b/.test(t)) where.push(step + ': ' + (t.match(/.{0,40}\bA\.?I\b.{0,40}/) || [''])[0]);
+      await page.screenshot({ path: path.join(SHOTS, 'screen-' + step.replace(/\W+/g, '') + '.png') });
+      await page.keyboard.press('Escape');
+    }
+    ok(where.length === 0, 'no screen shows the word AI' + (where.length ? ': ' + where.join(' | ') : ''));
+    await page.evaluate(() => switchTab('home')); await page.waitForTimeout(400);
+    const subs = await page.evaluate(() => [...document.querySelectorAll('.x89-tile small')].filter((s) => s.offsetParent).length);
+    ok(subs === 0, 'Home tiles show titles only, with no side comments (' + subs + ' shown)');
+    ok(await page.evaluate(() => getComputedStyle(document.querySelector('.tab-btn.tab-search .tab-label')).display !== 'none'), 'the Search tab has its word, like the other tabs');
+    ok(quiet(errors).length === 0, 'no errors on the main screens ' + quiet(errors).join(' | '));
+    await browser.close();
+  }
+  {
+    const { browser, page } = await open({ ls: { mc_theme: 'dark', ah92_guide: 'new' } });
+    await page.evaluate(START);
+    const subs = await page.evaluate(() => [...document.querySelectorAll('.x89-tile small')].filter((s) => s.offsetParent).length);
+    ok(subs === 4, 'Beginner shows the explaining line under each Home tile (' + subs + ')');
+    await browser.close();
+  }
+
+  // 2. Looks: a ready-made look, and light or dark following the phone
+  {
+    const { browser, page, ctx } = await open({ ls: { mc_theme: 'dark' } });
+    await page.evaluate(START);
+    await page.evaluate(() => openLookAndFeel()); await page.waitForTimeout(500);
+    await page.click('[data-x92-preset="midnight"]'); await page.waitForTimeout(300);
+    // the page colour is the --obsidian setting (the body itself is see-through over the photo layer, which Midnight turns off)
+    const mid = await page.evaluate(() => { const cs = getComputedStyle(document.documentElement); return { p: document.documentElement.getAttribute('data-preset'), bg: cs.getPropertyValue('--obsidian').trim(), photo: cs.getPropertyValue('--w-photo').trim(), on: document.querySelector('[data-x92-preset="midnight"]').getAttribute('aria-checked') }; });
+    ok(mid.p === 'midnight' && /^#0{3}(0{3})?$/.test(mid.bg) && mid.photo === 'none' && mid.on === 'true', 'Midnight turns the page black and shows as chosen ' + JSON.stringify(mid));
+    await page.click('[data-x92-preset="paper"]'); await page.waitForTimeout(300);
+    const pap = await page.evaluate(() => ({ t: document.documentElement.getAttribute('data-theme'), p: document.documentElement.getAttribute('data-preset'), a: document.documentElement.getAttribute('data-accent') }));
+    ok(pap.t === 'light' && pap.p === 'paper' && pap.a === 'clay', 'Paper is light, warm and clay coloured ' + JSON.stringify(pap));
+    await page.click('[data-x92-theme="auto"]'); await page.waitForTimeout(300);
+    await page.emulateMedia({ colorScheme: 'dark' }); await page.waitForTimeout(300);
+    const d1 = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
+    await page.emulateMedia({ colorScheme: 'light' }); await page.waitForTimeout(300);
+    const d2 = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
+    ok(d1 !== 'light' && d2 === 'light', 'Same as phone follows the phone from dark (' + d1 + ') to light (' + d2 + ')');
+    await page.click('[data-x92-guide="sure"]'); await page.waitForTimeout(200);
+    ok(await page.evaluate(() => document.documentElement.getAttribute('data-guide') === 'sure' && localStorage.getItem('ah92_guide') === 'sure'), 'Help on screens: Confident is kept');
+    await page.screenshot({ path: path.join(SHOTS, 'look.png') });
+    await browser.close();
+  }
+
+  // 3. This week: a project due in 2 days shows on Home and opens that project
+  {
+    const { browser, page } = await open({ ls: { mc_theme: 'dark' } });
+    await page.evaluate(PROJECT, 2);
+    await page.evaluate(START); await page.evaluate(() => switchTab('home')); await page.waitForTimeout(1200);
+    const row = await page.evaluate(() => { const r = document.querySelector('#x92Week .x92-due'); return r && r.offsetParent ? r.innerText.replace(/\s+/g, ' ') : null; });
+    ok(row && /Final-year project/.test(row) && /Due/.test(row), 'This week lists the project due in 2 days: ' + row);
+    await page.screenshot({ path: path.join(SHOTS, 'home-week.png'), fullPage: true });
+    await page.click('#x92Week .x92-due'); await page.waitForTimeout(900);
+    const title = await page.evaluate(() => (document.querySelector('.screen.active .mini-title') || {}).textContent);
+    ok(title === 'Final-year project', 'tapping it opens the project (' + title + ')');
+    await browser.close();
+  }
+
+  // 4. Ramz's answers: citations open source cards; Keep in a project; Helpful or not reaches the server
+  {
+    const { browser, page, errors } = await open({ ls: { mc_theme: 'dark' } });
+    await page.evaluate(PROJECT, 30);
+    await page.evaluate(START); await page.evaluate(() => switchTab('ramzai')); await page.waitForTimeout(600);
+    await page.fill('#remyInput', 'Does spaced practice help?'); await page.keyboard.press('Enter');
+    await page.waitForSelector('.chat-bubble-assistant .x92-up', { timeout: 20000 });
+    const cites = await page.evaluate(() => [...document.querySelectorAll('.chat-bubble-assistant .x92-cite')].map((b) => b.textContent));
+    ok(cites.join('|') === 'Cepeda et al., 2006|Dunlosky et al., 2013', 'both citations in the answer are tappable: ' + cites.join(', '));
+    await page.click('.x92-cite'); await page.waitForTimeout(500);
+    const card = await page.evaluate(() => ({ t: (document.querySelector('#x92Src1 .x92-src-title') || {}).textContent, href: (document.querySelector('#x92Src1 a') || {}).href }));
+    ok(card.t === 'Distributed practice in verbal recall tasks' && card.href === 'https://doi.org/10.1037/0033-2909.132.3.354', 'the source card shows the paper and opens its DOI ' + JSON.stringify(card));
+    await page.click('#x92SrcKeep'); await page.waitForTimeout(500);
+    await page.click('[data-x92-p="p1"]'); await page.waitForTimeout(800);
+    const kept = await page.evaluate(() => new Promise((res) => { const r = indexedDB.open('academic-home-projects', 1); r.onsuccess = () => { const g = r.result.transaction('projects').objectStore('projects').get('p1'); g.onsuccess = () => { const p = g.result; r.result.close(); res(p.research.map((x) => x.refs.map((y) => y.title).join(';')).join('|')); }; }; }));
+    ok(/Distributed practice in verbal recall tasks/.test(kept), 'Keep in a project adds the paper to the project: ' + kept);
+    await page.click('.chat-bubble-assistant .x92-down'); await page.waitForTimeout(300);
+    await page.click('.x92-why [data-why="missed"]'); await page.waitForTimeout(800);
+    const pressed = await page.evaluate(() => document.querySelector('.chat-bubble-assistant .x92-down').getAttribute('aria-pressed'));
+    ok(pressed === 'true', 'Not helpful shows as chosen');
+    ok(quiet(errors).length === 0, 'no errors on Ramz’s screen ' + quiet(errors).join(' | '));
+    await page.screenshot({ path: path.join(SHOTS, 'ramz.png') });
+    await browser.close();
+    const { browser: b2, page: p2 } = await open({ email: 'owner.test@example.com', ls: { mc_theme: 'dark' } });
+    await p2.evaluate(START);
+    ok(await p2.evaluate(() => !!document.getElementById('x92RatingsItem')), 'the owner has Answer ratings in the menu');
+    await p2.evaluate(() => document.getElementById('x92RatingsItem').click()); await p2.waitForTimeout(1200);
+    const txt = await p2.evaluate(() => document.querySelector('#x92Ratings').innerText);
+    ok(/Not helpful/.test(txt) && /Missed the question/.test(txt) && /Spaced practice/.test(txt), 'the owner reads the rating, its reason and the answer');
+    await p2.screenshot({ path: path.join(SHOTS, 'ratings.png') });
+    await b2.close();
+    const { browser: b3, page: p3 } = await open({ ls: { mc_theme: 'dark' } });
+    await p3.evaluate(START);
+    ok(await p3.evaluate(() => !document.getElementById('x92RatingsItem')), 'a person who isn’t the owner has no Answer ratings');
+    await b3.close();
+  }
+
+  // 5. Sources beside the draft, on a wide screen and on a phone
+  for (const vp of [{ width: 1280, height: 800, n: 'wide' }, { width: 390, height: 844, n: 'phone' }]) {
+    const { browser, page, errors } = await open({ ls: { mc_theme: 'dark' }, viewport: vp });
+    await page.evaluate(PROJECT, 30);
+    await page.evaluate(START); await page.evaluate(() => openWrite()); await page.waitForTimeout(900);
+    await page.getByText('Blank', { exact: true }).first().click(); await page.waitForTimeout(1800);
+    await (await page.$('#wordEd [contenteditable="true"]')).click();
+    await page.keyboard.type('Peer tutoring helps reading.');
+    await page.click(vp.n === 'wide' ? '#x92SrcBtn' : '#x92SrcWp'); await page.waitForTimeout(700);
+    const pane = await page.evaluate(() => { const r = document.getElementById('x92SrcPane').getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) }; });
+    ok(vp.n === 'wide' ? pane.x >= 900 && pane.h >= 700 : pane.x === 0 && pane.y > 200, vp.n + ': sources sit ' + (vp.n === 'wide' ? 'beside the page' : 'in a sheet from the bottom') + ' ' + JSON.stringify(pane));
+    await page.click('[data-cite="0"]'); await page.click('[data-ref="0"]'); await page.click('[data-ref="1"]'); await page.click('[data-ref="1"]'); await page.waitForTimeout(300);
+    const doc = await page.evaluate(() => document.querySelector('#wordEd [contenteditable="true"]').innerText.replace(/\n+/g, '\n').trim());
+    ok(doc === 'Peer tutoring helps reading. (Mensah & Owusu, 2021)\nReferences\nBoateng, E., Asare, Y., & Lamptey, F. (2019). Reading in primary schools. Education Review, 4, 20-31.\nMensah, K., & Owusu, A. (2021). Peer tutoring and reading. Journal of Reading, 12(2), 1-10.',
+      vp.n + ': the citation goes in the text, and references are added once, in A to Z order');
+    ok(quiet(errors).length === 0, vp.n + ': no errors in Write ' + quiet(errors).join(' | '));
+    await page.screenshot({ path: path.join(SHOTS, 'write-' + vp.n + '.png') });
+    await browser.close();
+  }
+
+  // 6. Prices: Year is GH₵450 with 146 points
+  {
+    const { browser, page } = await open({ ls: { mc_theme: 'dark' } });
+    await page.evaluate(START); await page.evaluate(() => switchTab('pricing')); await page.waitForTimeout(800);
+    await page.getByText('Year', { exact: true }).first().click(); await page.waitForTimeout(500);
+    const t = await page.evaluate(() => document.getElementById('screen-pricing').innerText);
+    ok(/GH₵450\b/.test(t) && /\b146\b/.test(t) && !/GH₵567/.test(t), 'the Year tab shows GH₵450 and 146 points');
+    await page.screenshot({ path: path.join(SHOTS, 'pricing-year.png') });
+    await browser.close();
+  }
+
+  // 7. Steps show the percentage; fields carry format hints; buttons name what they do
+  {
+    const { browser, page } = await open({ ls: { mc_theme: 'dark' } });
+    await page.evaluate(START); await page.evaluate(() => openManualResearch()); await page.waitForTimeout(900);
+    const c = await page.evaluate(() => (document.querySelector('.b75-count') || {}).textContent);
+    ok(/^Step 1 of \d+ · 0% done$/.test(c || ''), 'research steps show how far along you are: ' + c);
+    const ph = await page.evaluate(() => ['verifyCode', 'ecCode', 'settingEmailInput'].map((id) => (document.getElementById(id) || {}).placeholder));
+    ok(ph.every((p) => p && !/^[·•.]+$/.test(p)), 'code and email fields show an example: ' + ph.join(' / '));
+    const names = await page.evaluate(() => [...document.querySelectorAll('[onclick="confirmPurchase()"], [onclick="schKeyClose()"]')].map((b) => b.textContent.trim()));
+    ok(names.length === 2 && names.indexOf('Continue') === -1, 'payment buttons say what they do: ' + names.join(', '));
+    await browser.close();
+  }
+
+  // 8. Every tile and row on Home, Tools and New opens what its words say
+  {
+    const SAME = { // label -> the title it opens, where the words differ but say the same thing (each checked by eye)
+      'Add days or points': 'Scholar', 'Ask your first question': 'Ramz', 'Practice quiz': 'Ramz', 'Make a quiz': 'Ramz', 'Your quizzes': 'Quizzes',
+      'Ask Ramz': 'Ramz', 'Your chats': 'Chats', 'Word document': 'Write', 'Start with a file': 'file chooser',
+    };
+    const stem = (w) => w.toLowerCase().replace(/[^a-z]/g, '').slice(0, 5);
+    const STOP = new Set(['a', 'an', 'the', 'your', 'my', 'of', 'and', 'or', 'to', 'in', 'on', 'for', 'with', 'from', 'add', 'make', 'start', 'open', 'new']);
+    const words = (s) => String(s || '').split(/\s+/).filter((w) => w && !STOP.has(w.toLowerCase())).map(stem).filter(Boolean);
+    const { browser, page } = await open({ ls: { mc_theme: 'dark' } });
+    page.on('filechooser', async (fc) => { await page.evaluate(() => { window.__x92chooser = true; }); });
+    const where = [["home", "#screen-home button.x89-tile, #screen-home .home-row, #screen-home .td-link"], ["tools", "#screen-tools .home-row"], ["new", "#newPop .np-row"]];
+    const results = [];
+    for (const [tab, sel] of where) {
+      await page.reload(); await page.waitForTimeout(2000); await page.evaluate(START);
+      const n = await page.evaluate(([tab, sel]) => { if (tab === 'new') toggleNewPop(); else switchTab(tab); return document.querySelectorAll(sel).length; }, [tab, sel]);
+      for (let i = 0; i < n; i++) {
+        await page.reload(); await page.waitForTimeout(1800); await page.evaluate(START);
+        const label = await page.evaluate(([tab, sel, i]) => { if (tab === 'new') toggleNewPop(); else switchTab(tab); const b = document.querySelectorAll(sel)[i]; if (!b || !b.offsetParent) return null; const t = (b.querySelector('strong, b') || b).textContent.trim().split('\n')[0]; b.click(); return t; }, [tab, sel, i]);
+        if (!label) continue;
+        await page.waitForTimeout(1200);
+        const opened = await page.evaluate(() => {
+          // what the person sees on top now: headings that aren't covered by anything, top first; and where the typing goes
+          const top = [...document.querySelectorAll('h1, h2, [class*="title"]')].filter((e) => {
+            const r = e.getBoundingClientRect(); if (!r.height || r.bottom < 0 || r.top > innerHeight || getComputedStyle(e).visibility === 'hidden') return false;
+            const at = document.elementFromPoint(Math.min(innerWidth - 1, r.left + Math.min(r.width, 40) / 2 + 2), r.top + r.height / 2); return at && (at === e || e.contains(at));
+          }).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top).map((e) => e.textContent.trim().split('\n')[0]).filter(Boolean);
+          const a = document.activeElement, typing = a && /INPUT|TEXTAREA/.test(a.tagName) ? ' || typing in: ' + (a.placeholder || a.getAttribute('aria-label') || '') : '';
+          return [...new Set(top)].slice(0, 4).join(' / ') + typing + ' || ' + (document.querySelector('.screen.active') || {}).id + (window.__x92chooser ? ' || file chooser' : '');
+        });
+        results.push([tab, label, opened]);
+      }
+    }
+    const bad = results.filter(([tab, label, opened]) => {
+      if (SAME[label] && opened.indexOf(SAME[label]) !== -1) return false;
+      const lw = words(label), ow = words(opened);
+      return !lw.some((w) => ow.indexOf(w) !== -1);
+    });
+    results.forEach((r) => console.log('     ' + r[0] + ': ' + r[1] + ' -> ' + r[2].slice(0, 90)));
+    ok(results.length >= 20, 'tried ' + results.length + ' tiles and rows');
+    ok(bad.length === 0, 'each opens what its words say' + (bad.length ? ': ' + bad.map((b) => b[1] + ' -> ' + b[2].slice(0, 60)).join(' | ') : ''));
+    await browser.close();
+  }
+
+  console.log(fails ? fails + ' FAILED' : 'ALL PASS');
+  process.exit(fails ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });
