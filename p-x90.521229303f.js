@@ -115,10 +115,10 @@
       return;
     }
     var p = d.parts[HO.part];
-    $("hoTitle").textContent = p.title.replace(/^Chapter \d+: /, "");
+    $("hoTitle").textContent = p.title.replace(/^(?:Chapter|Part) \d+: /, "");
     page.innerHTML = '<article class="x90-read"><h2>' + esc(p.title) + "</h2>" + md(p.md) + "</article>" +
       '<div class="x90-nav">' + (HO.part > 0 ? '<button type="button" class="btn btn-secondary" data-part="' + (HO.part - 1) + '">Back</button>' : "<span></span>") +
-      (HO.part < d.parts.length - 1 ? '<button type="button" class="btn btn-primary" data-part="' + (HO.part + 1) + '">Next: ' + esc(d.parts[HO.part + 1].title.replace(/^Chapter \d+: /, "")) + "</button>" : "") + "</div>";
+      (HO.part < d.parts.length - 1 ? '<button type="button" class="btn btn-primary" data-part="' + (HO.part + 1) + '">Next: ' + esc(d.parts[HO.part + 1].title.replace(/^(?:Chapter|Part) \d+: /, "")) + "</button>" : "") + "</div>";
     try { window.scrollTo(0, 0); page.scrollTop = 0; } catch (e) {}
   }
   function hoClick(e) {
@@ -146,7 +146,7 @@
     var d = HO.data; if (!d || !d.owned) return;
     var w = window.open("", "_blank");
     if (!w) return toast("Allow pop-ups to print the handout.");
-    w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>' + esc(d.title) + "</title><style>body{font:12pt/1.55 Georgia,serif;margin:2cm;color:#111}h1{font-size:24pt}h2{font-size:17pt;page-break-before:always}h3{font-size:13pt}table{border-collapse:collapse;width:100%;font-size:10pt}td,th{border:1px solid #999;padding:4px 6px;text-align:left}</style></head><body><h1>" +
+    w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>' + esc(d.title) + "</title><style>body{font:12pt/1.6 'Times New Roman',Times,serif;margin:2.54cm;color:#000}h1,h2,h3,h4{font-size:12pt;font-weight:700;color:#000;margin:14pt 0 6pt}h1{text-align:center;margin-top:0}h2{page-break-before:always}table{border-collapse:collapse;width:100%;font-size:12pt}td,th{border:1px solid #000;padding:4px 6px;text-align:left;color:#000}a{color:#000}</style></head><body><h1>" +
       esc(d.title) + "</h1><p>" + esc(d.subtitle) + "</p>" + d.parts.map(function (p) { return "<h2>" + esc(p.title) + "</h2>" + md(p.md); }).join("") + "</body></html>");
     w.document.close();
     setTimeout(function () { try { w.focus(); w.print(); } catch (e) {} }, 400);
@@ -370,7 +370,7 @@
     var home = $("x89Home");
     if (home && !$("x90HoCard")) {
       home.insertAdjacentHTML("afterend", '<button type="button" class="x90-hocard" id="x90HoCard">' + icon("book") +
-        '<span class="hr-txt"><strong>Research handout</strong><small>How to write your research, chapter by chapter</small></span>' + GO + "</button>");
+        '<span class="hr-txt"><strong>Research handout</strong><small>Write your research step by step, in plain words</small></span>' + GO + "</button>");
       $("x90HoCard").addEventListener("click", function () { openHandout(); });
     }
     hoShow();
