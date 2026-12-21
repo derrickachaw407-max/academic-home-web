@@ -528,6 +528,16 @@
     }).catch(function () { body.innerHTML = '<p class="x92-empty">The ratings couldn’t be loaded. Check your connection, then open this again.</p>'; });
   }
 
+  /* The version the app shows is the one that ships (the menu's foot, the side menu, the help email's subject). */
+  var VER = "9.2";
+  function version() {
+    ["d70Foot", "appVersionLabel"].forEach(function (id) { var e = $(id); if (e && /^Academic-Home \d/.test(e.textContent) && e.textContent !== "Academic-Home " + VER) e.textContent = "Academic-Home " + VER; });
+    if (typeof window.contactSupport === "function" && !window.contactSupport.x92) {
+      var w = function () { var to = ""; try { to = SUPPORT_EMAIL; } catch (e) {} if (!to) return; location.href = "mailto:" + to + "?subject=" + encodeURIComponent("Academic-Home " + VER + " — help"); };
+      w.x92 = true; window.contactSupport = w;
+    }
+  }
+
   /* ================================================================ hooks */
   function wrapSwitch() {
     var sw = window.switchTab; if (typeof sw !== "function" || sw.x92) return;
@@ -537,7 +547,7 @@
   var ticks = 0, pend = false;
   function tick() {
     pend = false;
-    wrapTheme(); wrapLook(); wrapSwitch(); ownerItem(); navWords(); hints(); buttonNames(); stepsPct(); skeletons(); answers(); srcButton(); readMore();
+    wrapTheme(); wrapLook(); wrapSwitch(); ownerItem(); version(); navWords(); hints(); buttonNames(); stepsPct(); skeletons(); answers(); srcButton(); readMore();
   }
   function soon() { if (!pend) { pend = true; (window.requestAnimationFrame || setTimeout)(tick, 50); } }
   try { new MutationObserver(soon).observe(D.body, { childList: true, subtree: true }); } catch (e) {}
