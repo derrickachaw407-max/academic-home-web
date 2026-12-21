@@ -1,0 +1,32 @@
+/* Academic-Home 9.0: research handout, sign-in with a code, manual research choices. Additive; the app's own colours. */
+.x90-cover{padding:20px 18px;margin:6px 0 16px;border-radius:var(--r-lg,18px);background:linear-gradient(150deg,rgba(var(--champagne-rgb,212,175,110),.20),rgba(var(--champagne-rgb,212,175,110),.05));border:1px solid rgba(var(--champagne-rgb,212,175,110),.45)}
+.x90-cover h2{font-family:var(--serif);font-weight:500;font-size:1.6rem;line-height:1.15;margin:4px 0 6px;color:var(--bone)}
+.x90-cover p{color:var(--ash);margin:0 0 10px;line-height:1.45}
+.x90-kicker{font-size:.72rem!important;letter-spacing:.1em;text-transform:uppercase;color:var(--champagne-text,var(--champagne))!important;margin:0!important}
+.x90-price{font-family:var(--serif);font-size:1.7rem;color:var(--champagne-text,var(--champagne))!important;margin:12px 0!important}
+.x90-price small{font-family:var(--sans);font-size:.8rem;color:var(--ash)}
+.x90-note{font-size:.78rem!important;margin:10px 0 0!important}
+.x90-owned .btn{margin-top:4px}
+.x90-toc{margin:0 0 20px;padding-left:22px;color:var(--bone);line-height:1.7}
+.x90-read{color:var(--bone);line-height:1.65;font-size:1rem}
+.x90-read h2{font-family:var(--serif);font-weight:500;font-size:1.45rem;margin:6px 0 14px}
+.x90-read h3{font-size:1.08rem;margin:22px 0 8px;color:var(--champagne-text,var(--champagne))}
+.x90-read h4{font-size:1rem;margin:16px 0 6px}
+.x90-read p{margin:0 0 12px}
+.x90-read ul,.x90-read ol{margin:0 0 12px;padding-left:22px}
+.x90-read li{margin:0 0 6px}
+.x90-tw{overflow-x:auto;margin:0 0 14px;-webkit-overflow-scrolling:touch}
+.x90-read table{border-collapse:collapse;min-width:100%;font-size:.86rem}
+.x90-read th,.x90-read td{border:1px solid var(--line,rgba(255,255,255,.15));padding:6px 8px;text-align:left;vertical-align:top}
+.x90-read th{background:rgba(var(--champagne-rgb,212,175,110),.12);font-weight:700}
+.x90-nav{display:flex;justify-content:space-between;gap:10px;margin:18px 0 30px}
+.x90-nav .btn{flex:1 1 auto}
+.x90-hocard{display:flex;align-items:center;gap:12px;width:100%;margin:-6px 0 18px;padding:12px 14px;border-radius:var(--r-lg,18px);border:1px solid rgba(var(--champagne-rgb,212,175,110),.45);background:rgba(var(--champagne-rgb,212,175,110),.10);color:var(--bone);text-align:left;font-family:var(--sans);cursor:pointer}
+.x90-hocard .hr-txt{display:flex;flex-direction:column;flex:1;min-width:0}
+.x90-hocard small{color:var(--ash)}
+.x90-wg{display:grid;gap:6px;margin:10px 0 8px}
+.x90-wg small{font-weight:400;color:var(--ash)}
+.x90-wg select,.x90-wg input{width:100%}
+.x90-code-link{display:block;margin-top:2px}
+@media print{.x90-nav{display:none}}
+.x90-hocard[hidden],#x90HoRow[hidden]{display:none!important}
