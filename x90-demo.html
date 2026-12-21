@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>9.0 check page</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="app-8.7.d51c7f0ebf.css"><link rel="stylesheet" href="p-x88.5d3eb02e0f.css"><link rel="stylesheet" href="p-x89.a192e3d454.css"><link rel="stylesheet" href="p-x90.de38ac385d.css">
+<style>body{padding:12px}.screen{display:none}.screen.active{display:block}#demoNav{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}#demoNav button{padding:6px 10px}#out{white-space:pre-wrap;color:var(--bone);font-size:12px}.v79-sheet{position:fixed;inset:auto 0 0 0;background:var(--charcoal);padding:16px;z-index:50}</style></head><body>
+<body>
+<div id="demoNav"><button onclick="switchTab('home')">Home</button><button onclick="switchTab('tools')">Tools</button><button onclick="switchTab('auth')">Sign in</button><button onclick="switchTab('write')">Write</button><button onclick="DEMO.owned=true;openHandout()">Handout (bought)</button><button onclick="runChecks()">Checks</button></div>
+<section class="screen active" id="screen-home"><div class="hero" aria-label="Start here"><p style="color:var(--ash)">[Ask Ramz box stays here]</p></div></section>
+<section class="screen" id="screen-tools"><div class="home-group"><div class="home-list"><button class="home-row tool-slidesapp"><span class="hr-txt"><strong>Slides</strong></span></button></div></div></section>
+<section class="screen" id="screen-auth"><form class="auth-form" onsubmit="return false"><label class="field-label" for="authEmail">Email</label><input id="authEmail" class="input-field" value="ama@example.com"><p class="field-msg" id="authEmailMsg"></p><input id="authPassword" class="input-field" type="password"><button type="button" class="forgot-password-link" id="forgotPasswordLink">Forgot password?</button></form><p id="authError"></p></section>
+<section class="screen" id="screen-write"><div id="wgStart"><label class="field-label" for="wgTopic">What are you writing about?</label><textarea id="wgTopic" class="we-ai-ask" rows="2">Sleep and grades</textarea></div><button type="button" onclick="document.getElementById('out').textContent=JSON.stringify(_wgAsked({topic:'Sleep and grades',kind:'essay'}))+'\n'+JSON.stringify(_wgAsked({topic:'Sleep',subtopic:'x'}))">Show what the plan asks</button></section>
+<section class="screen mini" id="screen-proof" data-mini="proof"></section>
+<pre id="out"></pre><p id="demoToast" role="status" style="color:var(--champagne)"></p>
+<script>
+var DEMO={owned:false}, SAMPLE={"title": "How to Write Your Research", "subtitle": "A plain guide from topic to defence", "price_ghs": 98.9, "contents": ["How to use this handout", "Chapter 1: Research in plain words", "Chapter 2: Choosing your topic and title", "Chapter 3: Problem, aim, objectives, questions and hypotheses", "Chapter 4: Writing Chapter One (Introduction)", "Chapter 5: The literature review (Chapter Two)", "Chapter 6: Methodology (Chapter Three)", "Chapter 7: Collecting and preparing your data", "Chapter 8: Analysing data and writing the results (Chapter Four)", "Chapter 9: Discussion, conclusion and recommendations (Chapter Five)", "Chapter 10: Citing and referencing", "Chapter 11: Abstract, front pages, formatting and final checks", "Chapter 12: Writing a proposal and defending your work", "Appendix A: Templates", "Appendix B: Plain glossary", "Appendix C: A 12-week plan"], "pay": true, "parts": [{"title": "How to use this handout", "md": "Placeholder text for the check page.\n\n## A heading\n\n- A point\n- Another point\n\n1. A step\n2. Another step\n\n| Column | Column |\n|---|---|\n| **Bold** | *Italic* |"}, {"title": "Chapter 1: Research in plain words", "md": "Placeholder text for the check page. The real chapters are only served to buyers."}]};
+var API_BASE="https://example.invalid", MINI={proof:"Proofread"},BAR_OF={home:"home"},_stack=[];
+function showToast(m){document.getElementById("demoToast").textContent=m}
+function switchTab(n){document.querySelectorAll(".screen").forEach(function(s){s.classList.toggle("active",s.id==="screen-"+n)});if(MINI[n])_stack.push("home")}
+function miniClose(){switchTab(_stack.pop()||"home")}
+function rpOpen(){}function openWrite(){switchTab("write")}function _deviceId(){return "dev1"}
+function _fieldMsg(id,m){document.getElementById(id).textContent=m}function showAuthError(m){document.getElementById("authError").textContent=m}
+function saveToken(t){window.SAVED=t}function syncUserState(u){window.USER=u}function haptic(){}function showApp(){showToast("Signed in with the code: the app opens");switchTab("home")}function showVerifyScreen(){}
+function authFetch(path,opts){var j=function(s,b){return Promise.resolve({ok:s<300,status:s,json:function(){return Promise.resolve(b)}})};
+ if(path==="/api/handout")return DEMO.owned?j(200,Object.assign({owned:true},SAMPLE)):j(402,{owned:false,title:SAMPLE.title,subtitle:SAMPLE.subtitle,price_ghs:98.9,contents:SAMPLE.contents,pay:true});
+ if(path==="/api/paystack/initialize")return j(400,{error:"Check page: Paystack isn't called here. On the real app this opens Paystack for GH₵98.90."});
+ return j(404,{})}
+window.fetch=function(u,o){if(String(u).indexOf("/api/auth/email-code")>0){var b=JSON.parse(o.body);return Promise.resolve({ok:true,json:function(){return Promise.resolve({sent:true,ticket:"T",why:"email",email:"a•••@example.com",retry_after:45})}})}return Promise.reject(new Error("offline"))};
+function _v79Code(e){return new Promise(function(res){var d=document.createElement("div");d.className="v79-sheet";d.id="v79Code";d.innerHTML='<span class="modal-title">Check your email</span><p id="v79CodeLead">Someone typed a wrong password...</p><input id="v79CodeIn" class="input-field ec-code" autocomplete="one-time-code"><button id="v79CodeGo" class="btn btn-primary">Sign in</button>';document.body.appendChild(d);
+ d.querySelector("#v79CodeGo").onclick=function(){var v=d.querySelector("#v79CodeIn").value;document.getElementById("out").textContent="Code sent to the server: "+v;d.remove();res({json:function(){return Promise.resolve({token:"tok",user:{verify_email_required:false}})}})}})}
+var AZ80={aim:null,sel:{},scores:[],labels:{},file:{},survey:null,cols:[1]};
+var AZ80_AIMS=[["compare","Compare groups",""],["describe","Describe my data",""]],AZ80_SLOTS={compare:[],describe:[]};
+function _az80Name(v){return v}function _az80Spec(){return {aim:AZ80.aim,old:true}}function _az80Ready(){return "old"}function _az80Question(){return "old"}
+function _wgAsked(e){return e}
+function _paySheet(){}
+function runChecks(){var o=[];o.push("Aims: "+AZ80_AIMS.map(function(a){return a[0]}).join(", "));
+ AZ80.aim="twoway";AZ80.sel={y:"v1",group:"v2",group2:"v3"};o.push("twoway: "+JSON.stringify(_az80Spec())+" ready="+_az80Ready()+" q="+_az80Question());
+ AZ80.aim="partial";AZ80.sel={x:["v1","v2"],z:["v3"]};o.push("partial: "+JSON.stringify(_az80Spec())+" ready="+_az80Ready());
+ AZ80.aim="mediate";AZ80.sel={x:"v1",m:"v2",y:"v3"};o.push("mediate: "+JSON.stringify(_az80Spec())+" ready="+_az80Ready()+" q="+_az80Question());
+ AZ80.aim="factor";AZ80.sel={items:["a","b"]};o.push("factor with 2 items ready="+_az80Ready());
+ AZ80.aim="compare";o.push("compare still uses 8.0: "+JSON.stringify(_az80Spec()));
+ document.getElementById("out").textContent=o.join("\n")}
+</script>
+<script src="p-x88.dd64d8d0b6.js"></script><script src="p-x89.a0f2d972c3.js"></script><script src="p-x90.bfbf453962.js"></script>
+</body></html>
