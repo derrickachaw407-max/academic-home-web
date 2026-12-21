@@ -143,6 +143,7 @@
 <link rel="stylesheet" href="p-x89.a192e3d454.css">
 <link rel="stylesheet" href="p-x90.5a61128a40.css">
 <link rel="stylesheet" href="p-x91.a3de8dc092.css">
+  <link rel="stylesheet" href="p-x92.ff7d6bbdf1.css">
 
 
 
@@ -574,7 +575,7 @@
           <button type="button" class="home-row" onclick="openSlides()"><span class="hr-ic hi-slides ic59" data-ic="slides" aria-hidden="true"><svg class="ic59-svg" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="#ic59-slides"/></svg></span><span class="hr-txt"><strong>Slides</strong><small>Make, edit and present slides</small></span><svg class="hr-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
           <button type="button" class="home-row" onclick="openScan()"><span class="hr-ic hi-pdf ic59" data-ic="scan" aria-hidden="true"><svg class="ic59-svg" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="#ic59-scan"/></svg></span><span class="hr-txt"><strong>Scan pages</strong><small>Paper into a clean PDF</small></span><svg class="hr-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
           <button type="button" class="home-row meet-entry" onclick="openMeetings()"><span class="hr-ic hi-meet ic59" data-ic="meet" aria-hidden="true"><svg class="ic59-svg" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="#ic59-meet"/></svg></span><span class="hr-txt"><strong>Meetings</strong><small>Meet, present and quiz live</small></span><svg class="hr-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-          <button type="button" class="home-row activity-row" onclick="openActivityPage()"><span class="hr-ic hi-files ic59" data-ic="files" aria-hidden="true"><svg class="ic59-svg" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="#ic59-files"/></svg></span><span class="hr-txt"><strong>Your activity</strong><small id="activityRowSub"></small></span><svg class="hr-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button type="button" class="home-row activity-row" onclick="openActivityPage()"><span class="hr-ic hi-files ic59" data-ic="files" aria-hidden="true"><svg class="ic59-svg" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="#ic59-files"/></svg></span><span class="hr-txt"><strong>Your files</strong><small id="activityRowSub"></small></span><svg class="hr-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
         </div>
       </section>
 
@@ -1002,11 +1003,11 @@
       </div>
     </section>
 
-    <section class="screen" id="screen-activity" aria-label="Your activity">
+    <section class="screen" id="screen-activity" aria-label="Your files">
       <button class="page-back" onclick="switchTab('home')" aria-label="Back to Home">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg> Home
       </button>
-      <h1 class="page-title has-chip" data-short="Activity"><span class="page-chip t-files ic59" data-ic="files" aria-hidden="true"><svg class="ic59-svg" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="#ic59-files"/></svg></span>Your activity</h1>
+      <h1 class="page-title has-chip" data-short="Activity"><span class="page-chip t-files ic59" data-ic="files" aria-hidden="true"><svg class="ic59-svg" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="#ic59-files"/></svg></span>Your files</h1>
       <div class="act-filters chip-row" id="actFilters" role="group" aria-label="Show">
         <button type="button" class="chip selected" data-f="all" onclick="actFilter('all')">All</button>
         <button type="button" class="chip" data-f="research" onclick="actFilter('research')">Research</button>
@@ -1738,7 +1739,7 @@
         </details>
         <details>
           <summary>How much research can I do?</summary>
-          <p>Half year: all 73 of its points can go on research, about 7 parts. Year: one full research work (100 of its 184 points). A full research by itself (GH₵325): 105 research points that never end. Free and Month: a complete Chapter One of a research work once a month, free; the other chapters show blurred until Scholar writes them. Points you don’t use on research work on everything else in Ramz.</p>
+          <p>Half year: all 73 of its points can go on research, about 7 parts. Year: one full research work (100 of its 146 points). A full research by itself (GH₵325): 105 research points that never end. Free and Month: a complete Chapter One of a research work once a month, free; the other chapters show blurred until Scholar writes them. Points you don’t use on research work on everything else in Ramz.</p>
         </details>
         <details>
           <summary>Why not everything free?</summary>
@@ -2171,7 +2172,7 @@
         <div class="wn-item"><span class="wn-icon wn-t t-word ic59" data-ic="points"><svg class="ic59-svg" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="#ic59-points"/></svg></span><div><strong>Points you can see</strong><p>Research shows what each step takes, the points you have, and what is left for today, before anything starts.</p></div></div>
         <div class="wn-item"><span class="wn-icon wn-t t-word ic59" data-ic="account"><svg class="ic59-svg" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="#ic59-account"/></svg></span><div><strong>Start without an email</strong><p>Open Academic-Home at once, with no email. It stays on your phone; add your email any time to keep it safe.</p></div></div>
         <div class="wn-item"><span class="wn-icon wn-t t-word ic59" data-ic="theme"><svg class="ic59-svg" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="#ic59-theme"/></svg></span><div><strong>A new look</strong><p>A soft photo of the app’s own work behind everything, glass panels on top, and a sign-in page that makes creating an account and signing in plain.</p></div></div>
-        <div class="wn-item"><span class="wn-icon wn-t t-word ic59" data-ic="receipt"><svg class="ic59-svg" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="#ic59-receipt"/></svg></span><div><strong>New Scholar prices</strong><p>Month is GH₵75.60, Half year GH₵226.80 and Year GH₵567. Free gives you 2 points every month.</p></div></div>
+        <div class="wn-item"><span class="wn-icon wn-t t-word ic59" data-ic="receipt"><svg class="ic59-svg" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="#ic59-receipt"/></svg></span><div><strong>New Scholar prices</strong><p>Month is GH₵75.60, Half year GH₵226.80 and Year GH₵450. Free gives you 2 points every month.</p></div></div>
         </div>
         <div class="confirm-actions" style="margin-top:16px;">
           <button type="button" class="btn btn-secondary" onclick="closeWhatsNew()">Got it</button>
@@ -2746,5 +2747,6 @@
 <script src="p-x89.a0f2d972c3.js"></script>
 <script src="p-x90.521229303f.js"></script>
 <script src="p-x91.64011b4f52.js"></script>
+  <script src="p-x92.dbc31ef82a.js"></script>
 </body>
 </html>
