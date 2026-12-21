@@ -29,3 +29,4 @@
 .x90-wg select,.x90-wg input{width:100%}
 .x90-code-link{display:block;margin-top:2px}
 @media print{.x90-nav{display:none}}
+.x90-hocard[hidden],#x90HoRow[hidden]{display:none!important}

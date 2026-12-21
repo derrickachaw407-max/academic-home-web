@@ -344,6 +344,18 @@
   }, true);
 
   /* ------------------------------------------------------------------ where people find the handout */
+  // shown only once the server says the handout can be opened and sold (currentUser.handout_ready)
+  function hoShow() {
+    var off = false;
+    try { off = !!(typeof currentUser !== "undefined" && currentUser && currentUser.handout_ready === false); } catch (e) {}
+    ["x90HoRow", "x90HoCard"].forEach(function (id) { var el = $(id); if (el) el.hidden = off; });
+  }
+  (function wrapSync() {
+    if (typeof window.syncUserState !== "function" || window.syncUserState.x90) return;
+    var orig = window.syncUserState;
+    var w = function () { var r = orig.apply(this, arguments); try { hoShow(); } catch (e) {} return r; };
+    w.x90 = true; window.syncUserState = w;
+  })();
   function addRows() {
     var t = document.querySelector("#screen-tools .home-group .home-list");
     if (t && !$("x90HoRow")) {
@@ -357,6 +369,7 @@
         '<span class="hr-txt"><strong>Research handout</strong><small>How to write your research, chapter by chapter</small></span>' + GO + "</button>");
       $("x90HoCard").addEventListener("click", function () { openHandout(); });
     }
+    hoShow();
   }
 
   function start() {
