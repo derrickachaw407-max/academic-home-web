@@ -328,7 +328,11 @@
           if (d.user && d.user.verify_email_required) showVerifyScreen(d.verify || { email: d.user.email }); else showApp();
         });
       })
-      .catch(function (err) { if (err && err.message) { try { showAuthError(err.message); } catch (e) { toast(err.message); } } })
+      .catch(function (err) {
+        // a network failure ("Failed to fetch") gets plain words; the server's own messages are shown as they are
+        var m = err instanceof TypeError ? "That didn’t get through. Check your connection and try again." : (err && err.message);
+        if (m) { try { showAuthError(m); } catch (e) { toast(m); } }
+      })
       .then(function () { CODE_BUSY = false; b.disabled = false; b.textContent = "Email me a sign-in code instead"; });
   }
   // the code screen: a pasted "Your code is 123 456" keeps its digits; six digits sign in by themselves
