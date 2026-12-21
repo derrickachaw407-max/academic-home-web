@@ -187,6 +187,12 @@
   "use strict";
   var G = [
     ["Research question", "The one question your study sets out to answer. A good one says who, where and what you want to find out.", "Does peer tutoring improve reading scores among Primary 4 pupils in Accra?"],
+    ["Setting", "The place and situation where your study happens.", "Two public hospitals in Kumasi."],
+    ["Intervention or exposure", "The thing whose effect you want to know: something done to people (an intervention) or something they meet in life (an exposure).", "A tutoring programme; working night shifts."],
+    ["Comparison", "What the intervention or exposure is compared with, so you can see its effect.", "Pupils who got no tutoring."],
+    ["Outcome", "The result you measure to see whether there was an effect.", "Reading scores at the end of term."],
+    ["Prevalence", "How common something is in a population at a given time, often given as a percentage.", "18% of the students had anaemia."],
+    ["Phenomenon", "The experience or event you want to understand in qualitative research.", "Students' experience of online lectures."],
     ["Hypothesis", "Your expected answer to the research question, stated so that data can support it or not.", "Pupils who get peer tutoring will score higher on reading tests than pupils who don't."],
     ["Null hypothesis", "The opposite starting point: that there is no effect or no difference. Statistics test whether the data give enough reason to reject it.", "Peer tutoring makes no difference to reading scores."],
     ["Variable", "Anything you measure or that can change between people or over time.", "Age, test score, hours of sleep."],
@@ -366,11 +372,11 @@
   /* ------------------------------------------------------------------ Research question builder (on the Research page) */
   var QB = {
     effect: { label: "Does something make a difference?", f: ["who", "where", "what", "cmp", "out"], what: ["What do you want to test?", "intervention or exposure", "peer tutoring"], out: ["What result do you want to measure?", "outcome", "reading scores"],
-      make: function (v) { return "Does " + v.what + " affect " + v.out + " among " + v.who + (v.where ? " in " + v.where : "") + (v.cmp ? ", compared with " + v.cmp : "") + "?"; } },
-    common: { label: "How common is something?", f: ["who", "where", "what"], what: ["What do you want to count?", "condition or behaviour", "anaemia"],
+      make: function (v) { return "What effect does " + v.what + " have on " + v.out + " among " + v.who + (v.where ? " in " + v.where : "") + (v.cmp ? ", compared with " + v.cmp : "") + "?"; } },
+    common: { label: "How common is something?", f: ["who", "where", "what"], what: ["What do you want to count?", "prevalence", "anaemia"],
       make: function (v) { return "How common is " + v.what + " among " + v.who + (v.where ? " in " + v.where : "") + ", and what is it linked to?"; } },
     link: { label: "Are two things linked?", f: ["who", "where", "what", "out"], what: ["The first thing", "independent variable", "hours of sleep"], out: ["The second thing", "dependent variable", "exam results"],
-      make: function (v) { return "Is " + v.what + " linked to " + v.out + " among " + v.who + (v.where ? " in " + v.where : "") + "?"; } },
+      make: function (v) { return "Is there a link between " + v.what + " and " + v.out + " among " + v.who + (v.where ? " in " + v.where : "") + "?"; } },
     feel: { label: "What do people think or feel?", f: ["who", "where", "what"], what: ["About what?", "phenomenon", "online lectures"],
       make: function (v) { return "What are the experiences and views of " + v.who + (v.where ? " in " + v.where : "") + " on " + v.what + "?"; } }
   };
