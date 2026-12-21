@@ -1377,7 +1377,7 @@ document.addEventListener("visibilitychange", function () { if (document.hidden)
     if (!b) return;
     var t = b.querySelector("b"), sm = b.querySelector("small");
     if (t) t.textContent = k ? "Open this phone’s account" : "Continue without an email";
-    if (sm) sm.textContent = k ? "The one you started here without an email." : "Quick start. Less private: it stays on this phone only.";
+    if (sm) sm.textContent = k ? "The one you started here without an email." : "Quick start. Less private: it stays on this device only.";
   }
   window.authView = function (v) {
     var s = document.getElementById("authScreen");
