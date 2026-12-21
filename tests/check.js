@@ -38,6 +38,13 @@ const missing = [...called].filter((f) => !defined.has(f) && !/^(String|Number|J
 ok(called.size > 100, 'found the buttons\' click actions (' + called.size + ')');
 ok(missing.length === 0, 'every click action exists' + (missing.length ? ': missing ' + missing.join(', ') : ''));
 
+// 5. The version the app shows (menu, What's new) is the version that ships (sw.js VERSION).
+const shipped = (ver.match(/^ah-shell-(\d+\.\d+)/) || [])[1] || '';
+const shown = (index.match(/id="appVersionLabel">Academic-Home (\d+\.\d+)/) || [])[1] || '';
+const wn = (index.match(/What’s new in (\d+\.\d+)/) || [])[1] || '';
+ok(shown === shipped, 'the menu shows the version that ships (' + shown + ' vs ' + shipped + ')');
+ok(wn === shipped, 'What’s new is about the version that ships (' + wn + ' vs ' + shipped + ')');
+
 // 4. No test page or plain handout text is shipped.
 ok(!fs.readdirSync(ROOT).some((f) => /-demo\.html$/.test(f)), 'no check page (*-demo.html) left in the site');
 ok(!fs.readdirSync(ROOT).some((f) => /handout.*\.md$/i.test(f)), 'no handout text in the site');

@@ -49,6 +49,8 @@ const VISIBLE_TEXT = () => {
     const subs = await page.evaluate(() => [...document.querySelectorAll('.x89-tile small')].filter((s) => s.offsetParent).length);
     ok(subs === 0, 'Home tiles show titles only, with no side comments (' + subs + ' shown)');
     ok(await page.evaluate(() => getComputedStyle(document.querySelector('.tab-btn.tab-search .tab-label')).display !== 'none'), 'the Search tab has its word, like the other tabs');
+    const vers = await page.evaluate(() => [...document.querySelectorAll('#appVersionLabel, #d70Foot')].map((e) => e.textContent.trim()).filter(Boolean));
+    ok(vers.length && vers.every((v) => v === 'Academic-Home 9.2'), 'the menus show the version that ships: ' + vers.join(', '));
     ok(quiet(errors).length === 0, 'no errors on the main screens ' + quiet(errors).join(' | '));
     await browser.close();
   }
