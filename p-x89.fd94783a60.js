@@ -318,9 +318,10 @@
     }
     allProjects().catch(function () { return []; }).then(function (list) {
       var cur = list[0];
+      var g0 = cur ? prog(cur) : null;
       box.innerHTML = '<h2 class="x89-home-h" id="x89HomeH">What are you working on?</h2><div class="x89-tiles">' + TILES.map(function (t) {
         return '<button type="button" class="x89-tile x89-t-' + t[0] + '" data-tile="' + t[0] + '">' + icon(t[3]) + "<strong>" + t[1] + "</strong><small>" + t[2] + "</small></button>";
-      }).join("") + "</div>" + (cur ? '<button type="button" class="x89-now" data-proj="' + esc(cur.id) + '"><span class="x89-now-k">Carry on</span><strong>' + esc(cur.name) + "</strong>" + (dueWords(cur) ? "<small>" + esc(dueWords(cur)) + "</small>" : "") + bars(prog(cur)) + "</button>" : "");
+      }).join("") + "</div>" + (cur ? '<button type="button" class="x89-now" data-proj="' + esc(cur.id) + '" aria-label="' + esc("Carry on with " + cur.name + ": " + plural(g0.words, "word", "words") + (g0.goal ? " of " + g0.goal : "") + ", " + plural(g0.sources, "source", "sources") + ", " + g0.done + " of " + g0.steps + " steps done") + '"><span class="x89-now-k">Carry on</span><strong>' + esc(cur.name) + "</strong>" + (dueWords(cur) ? "<small>" + esc(dueWords(cur)) + "</small>" : "") + bars(prog(cur)) + "</button>" : "");
     });
   }
 
@@ -371,11 +372,19 @@
       var walk = document.createTreeWalker(p, NodeFilter.SHOW_TEXT, { acceptNode: function (n) { return n.parentNode.closest("button,a,.x88-term") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; } }), nodes = [];
       while (walk.nextNode()) nodes.push(walk.currentNode);
       nodes.forEach(function (n) {
-        var m = rx.exec(n.nodeValue); if (!m) return;
-        var key = m[1].toLowerCase(); if (used[key]) return; used[key] = 1;
-        var after = n.splitText(m.index); after.nodeValue = after.nodeValue.slice(m[1].length);
-        var b = document.createElement("button"); b.type = "button"; b.className = "x88-term"; b.dataset.term = RW.list.filter(function (g) { return g[0].toLowerCase() === key; })[0][0]; b.textContent = m[1];
-        n.parentNode.insertBefore(b, after);
+        var guard = 0, m;
+        while (n && (m = rx.exec(n.nodeValue)) && guard++ < 40) {
+          var key = m[1].toLowerCase(), after = n.splitText(m.index);
+          after.nodeValue = after.nodeValue.slice(m[1].length);
+          var hit = document.createTextNode(m[1]);
+          if (!used[key]) {
+            used[key] = 1;
+            hit = document.createElement("button"); hit.type = "button"; hit.className = "x88-term";
+            hit.dataset.term = RW.list.filter(function (g) { return g[0].toLowerCase() === key; })[0][0]; hit.textContent = m[1];
+          }
+          n.parentNode.insertBefore(hit, after);
+          n = after;
+        }
       });
     });
   }

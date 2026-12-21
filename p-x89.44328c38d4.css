@@ -11,7 +11,7 @@
 .x89-t-research{background:var(--t-study-tile,#4E6699)}
 .x89-t-write{background:var(--t-word-tile,#2B579A)}
 .x89-t-convert{background:var(--t-convert-tile,#0F766E)}
-.x89-t-projects{background:var(--t-files-tile,#9A6B1F)}
+.x89-t-projects{background:var(--t-pro-tile,#B07A1A)}
 .x89-now{display:block;width:100%;margin-top:12px;padding:14px;border:1px solid rgba(var(--champagne-rgb,212,175,110),.45);border-radius:var(--r-lg,18px);background:rgba(var(--champagne-rgb,212,175,110),.08);color:var(--bone);text-align:left;font-family:var(--sans);cursor:pointer}
 .x89-now-k{display:block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--champagne-text,var(--champagne))}
 .x89-now strong{display:block;font-size:1.05rem;margin:2px 0}
