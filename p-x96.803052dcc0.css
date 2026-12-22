@@ -442,3 +442,4 @@ html:not([data-theme=light]) body .td-link { background: var(--d-raised) !import
 html:not([data-theme=light]) body #cvDrop.cv-drop { background: color-mix(in srgb, var(--d-surface) 92%, transparent) !important; }
 html:not([data-theme=light]) body .switch-track::before { background: #f4f1e8 !important; }
 #screen-home .x89-t-write { --tile2: #0e6b53 !important; }
+html:not([lang=en]) .tabbar .tab-label { font-size: 10.5px !important; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: clip; max-width: 100%; }
