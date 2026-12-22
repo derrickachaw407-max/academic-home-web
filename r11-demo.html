@@ -21,7 +21,14 @@
  window.fetch=function(u,o){ var x=String(u&&u.url||u); if(/^(https?:)?\/\//.test(x)?x.indexOf(location.origin)!==0:/^\/api|\/auth\//.test(x)){ return Promise.resolve(new Response(JSON.stringify(ans(x.replace(/^https?:\/\/[^/]+/,''),o||{})),{status:200,headers:{'Content-Type':'application/json'}})); } return real(u,o); };
  var XO=window.XMLHttpRequest; window.XMLHttpRequest=undefined;
  try{ Object.defineProperty(navigator,'serviceWorker',{value:{controller:null,ready:new Promise(function(){}),register:function(){return new Promise(function(){})},addEventListener:function(){},removeEventListener:function(){},getRegistration:function(){return Promise.resolve()},getRegistrations:function(){return Promise.resolve([])}},configurable:true}); }catch(e){}
- window.addEventListener('load',function(){ setTimeout(function(){ try{ go(q.get('s')||'analyse'); }catch(e){ document.title='ERR '+e.message; } },900); });
+ function list(){ var h=document.getElementById('screen-home'); if(!h||document.getElementById('r11list')) return; var L=q.get('l')||'en',t=q.get('t')||'dark', u=function(s,l,x){return '?s='+s+'&l='+(l||L)+'&t='+(x||t)}, a=function(h,x){return '<a href="'+h+'" style="display:block;padding:14px 16px;margin:8px 0;border-radius:14px;background:var(--d-raised);border:1px solid var(--d-line);color:var(--d-text);text-decoration:none;font:600 16px/1.35 var(--sans)">'+x+'</a>'};
+  var x=document.createElement('section'); x.id='r11list'; x.className='notranslate'; x.style.cssText='max-width:760px;margin:24px auto 60px;padding:0 4px;color:var(--d-text)';
+  x.innerHTML='<h1 style="font:700 28px/1.2 var(--t70-serif,serif);margin:0 0 8px">The new research screens</h1><p style="font:400 16px/1.5 var(--sans);margin:0 0 14px">All on made-up answers. The arrow at the top of each screen brings you back here.</p>'
+   +a(u('analyse'),'Check my file, and the 20 kinds of test')+a(u('res-compare'),'Two groups compared, and how sure that is')+a(u('res-equivalent'),'Are two groups the same?')+a(u('res-accuracy'),'How well a test finds who is ill')+a(u('res-survival'),'How long until something happens')+a(u('res-meta'),'Several studies put together')+a(u('report'),'A research report, and how strong its evidence is')+a(u('size-known')+'&out=1','Sample size, and what it can show')+a(u('builder'),'Check my survey questions')+a(u('guide'),'Check my interview questions')
+   +'<h2 style="font:650 18px/1.3 var(--sans);margin:22px 0 4px">In another language or look</h2>'+[['ar','العربية'],['es','Español'],['fr','Français'],['pt','Português'],['zh','中文'],['hi','हिन्दी'],['en','English']].map(function(v){return a(u('res-compare',v[0]),v[1])}).join('')+a(u('res-compare',null,t==='light'?'dark':'light'),t==='light'?'Dark colours':'Light colours');
+  h.insertBefore(x,h.firstChild); }
+ document.addEventListener('DOMContentLoaded',list);
+ window.addEventListener('load',function(){ setTimeout(function(){ try{ if(q.get('s')) go(q.get('s')); }catch(e){ document.title='ERR '+e.message; } },900); });
  function az(aim,sel,res){ azOpen(); AZ80.file=new File(['a'],'answers.csv'); AZ80.name='answers.csv'; _az80Read(); setTimeout(function(){ if(aim){ AZ80.aim=aim; AZ80.sel=sel||{}; } if(res&&F[aim]) AZ80.results=[F[aim]]; _az80Draw(); },500); }
  var S={compare:{y:'v5',group:'v3'},relate:{x:['v5','v7']},raters:{items:['v10','v11','v12']},equivalent:{y:'v9',group:'v3',margin:'5'},ancova:{y:'v9',group:'v3',z:['v8']},accuracy:{x:'v13',y:'v14'},survival:{},meta:{}};
  function go(k){ var m=/^(\w+)-(\w+)$/.exec(k);
@@ -184,7 +191,7 @@
   <link rel="stylesheet" href="p-x94.82409e1472.css">
   <link rel="stylesheet" href="p-x95.9d14223b5c.css">
   <link rel="stylesheet" href="p-x96.10c79eeaca.css">
-  <link rel="stylesheet" href="p-r11.06487cad6a.css">
+  <link rel="stylesheet" href="p-r11.b5773e6627.css">
 
 
 
