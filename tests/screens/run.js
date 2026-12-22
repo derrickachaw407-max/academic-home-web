@@ -68,10 +68,14 @@ const VISIBLE_TEXT = () => {
     const { browser, page, ctx } = await open({ ls: { mc_theme: 'dark' } });
     await page.evaluate(START);
     await page.evaluate(() => openLookAndFeel()); await page.waitForTimeout(500);
-    await page.click('[data-x92-preset="midnight"]'); await page.waitForTimeout(300);
+    await page.click('[data-x92-preset="cover"]'); await page.waitForTimeout(300);
     // the page colour is the --obsidian setting (the body itself is see-through over the photo layer, which Midnight turns off)
-    const mid = await page.evaluate(() => { const cs = getComputedStyle(document.documentElement); return { p: document.documentElement.getAttribute('data-preset'), bg: cs.getPropertyValue('--obsidian').trim(), photo: cs.getPropertyValue('--w-photo').trim(), on: document.querySelector('[data-x92-preset="midnight"]').getAttribute('aria-checked') }; });
-    ok(mid.p === 'midnight' && /^#0{3}(0{3})?$/.test(mid.bg) && mid.photo === 'none' && mid.on === 'true', 'Midnight turns the page black and shows as chosen ' + JSON.stringify(mid));
+    const mid = await page.evaluate(() => { const cs = getComputedStyle(document.documentElement); return { p: document.documentElement.getAttribute('data-preset'), bg: cs.getPropertyValue('--obsidian').trim(), photo: cs.getPropertyValue('--w-photo').trim(), on: document.querySelector('[data-x92-preset="cover"]').getAttribute('aria-checked') }; });
+    ok(mid.p === 'cover' && mid.bg.toLowerCase() === '#1a2440' && mid.on === 'true', '10.0: Handout Navy turns the page a clear navy (no black) and shows as chosen ' + JSON.stringify(mid));
+    await page.click('[data-bg="plain"]'); await page.waitForTimeout(300);
+    const plain = await page.evaluate(() => ({ bg: document.documentElement.getAttribute('data-x94-bg'), on: document.querySelector('[data-bg="plain"]').getAttribute('aria-checked'), img: getComputedStyle(document.body, '::before').backgroundImage }));
+    ok(plain.bg === 'plain' && plain.on === 'true' && !/url\(/.test(plain.img), '9.4: the Plain background takes the photo away ' + JSON.stringify(plain).slice(0, 160));
+    await page.click('[data-bg="photo"]'); await page.waitForTimeout(200);
     await page.click('[data-x92-preset="paper"]'); await page.waitForTimeout(300);
     const pap = await page.evaluate(() => ({ t: document.documentElement.getAttribute('data-theme'), p: document.documentElement.getAttribute('data-preset'), a: document.documentElement.getAttribute('data-accent') }));
     ok(pap.t === 'light' && pap.p === 'paper' && pap.a === 'clay', 'Paper is light, warm and clay coloured ' + JSON.stringify(pap));
@@ -289,7 +293,92 @@ const VISIBLE_TEXT = () => {
     ok(figs.length === 5 && figs.every(Boolean), 'the handout shows 5 pictures of the app, each with its caption');
     const font = await page.evaluate(() => { const p = document.querySelector('#hoPage .x90-read p'), c = getComputedStyle(p); return c.fontFamily.split(',')[0] + ' ' + c.fontSize + ' ' + c.color; });
     ok(font === '"Times New Roman" 16px rgb(0, 0, 0)', 'the handout text is black Times New Roman 12 (' + font + ')');
+    // 9.3.2 (the owner: "remove the short dashes"): no short line above the headings
+    const lines = await page.evaluate(() => [...document.querySelectorAll('#hoPage .x90-read h3')].filter((h) => { const b = getComputedStyle(h, '::before'); return b.content !== 'none' && parseFloat(b.height) > 0; }).length);
+    ok(lines === 0, 'the handout’s headings have no short line above them (' + lines + ' have one)');
     await page.screenshot({ path: path.join(SHOTS, 'handout.png') });
+    await browser.close();
+  }
+
+  // 9.4: the tour, zoom, languages, full-size pages and the tablet side menu
+  {
+    const { browser, page } = await open({ email: 'ama.test@example.com' });
+    await page.waitForTimeout(900);
+    const zoom = await page.evaluate(() => document.querySelector('meta[name="viewport"]').getAttribute('content'));
+    ok(!/user-scalable=no|maximum-scale/.test(zoom), '9.4: people can pinch to zoom (' + zoom + ')');
+    await page.evaluate(() => x94.tourOpen(0)); await page.waitForTimeout(500);
+    let seen = [];
+    for (let i = 0; i < 10; i++) { seen.push(await page.evaluate(() => document.getElementById('x94TourT').textContent)); if (i < 9) { await page.click('#x94Next'); await page.waitForTimeout(450); } }
+    ok(new Set(seen).size === 10 && seen[0] === 'Welcome to Academic-Home', '9.4: the tour has 10 steps, each with its own title');
+    await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+    ok(await page.evaluate(() => document.getElementById('x94Tour').hidden && localStorage.getItem('mc_orient_v2') === '1'), '9.4: Escape closes the tour and it does not come back by itself');
+    const full = await page.evaluate(() => [Math.round(document.getElementById('root').getBoundingClientRect().width), innerWidth, parseFloat(getComputedStyle(document.documentElement).paddingLeft)]);
+    ok(full[0] === full[1] && full[2] === 0, '9.4: pages fill the phone screen (' + full.join(', ') + ')');
+    // 10.0: the six languages are offered in Look and feel; each one works, the choice is remembered, Arabic reads right to left, English comes back
+    await page.evaluate(() => openLookAndFeel()); await page.waitForTimeout(800);
+    const choice = await page.evaluate(() => [...document.querySelectorAll('#x95Lang .x95-lang')].map((b) => b.dataset.x95lang).join(' '));
+    ok(choice === 'en es fr pt ar zh hi', '10.0: Look and feel offers English and the six languages (' + choice + ')');
+    const TAB = { es: /Inicio Herramientas/, fr: /Accueil Outils/, pt: /Início Ferramentas/, ar: /الرئيسية/, zh: /首页/, hi: /होम/ };
+    for (const L of ['es', 'fr', 'pt', 'ar', 'zh', 'hi']) {
+      await page.click('#x95Lang [data-x95lang="' + L + '"]'); await page.waitForTimeout(700);
+      const st = await page.evaluate(() => [document.documentElement.lang, document.documentElement.dir, document.querySelector('.tabbar').innerText.replace(/\s+/g, ' ').trim(), document.querySelector('#x95Lang [aria-checked=true]').dataset.x95lang]);
+      ok(st[0] === L && st[3] === L && st[1] === (L === 'ar' ? 'rtl' : 'ltr') && TAB[L].test(st[2]), '10.0: ' + L + ' works, ' + (L === 'ar' ? 'right to left' : 'left to right') + ' (' + st[2] + ')');
+    }
+    await page.reload(); await page.waitForTimeout(1500);
+    const kept = await page.evaluate(() => [document.documentElement.lang, document.documentElement.dir, localStorage.getItem('ah95_lang')]);
+    ok(kept.join(' ') === 'hi ltr hi', '10.0: the language chosen is remembered after the app opens again (' + kept.join(' ') + ')');
+    await page.evaluate(() => openLookAndFeel()); await page.waitForTimeout(800);
+    await page.click('#x95Lang [data-x95lang="en"]'); await page.waitForTimeout(700);
+    const back = await page.evaluate(() => [document.documentElement.lang, document.documentElement.dir, document.querySelector('.tabbar').innerText.replace(/\s+/g, ' ').trim()]);
+    ok(back[0] === 'en' && back[1] === 'ltr' && /Home Tools Ramz New Search/.test(back[2]), '10.0: choosing English brings every word back (' + back[2] + ')');
+    await browser.close();
+  }
+  // 10.0: a phone set to another language opens the app in it; a phone in English stays in English
+  for (const [loc, L, re] of [['es-ES', 'es', /Inicio Herramientas/], ['ar-EG', 'ar', /الرئيسية/], ['en-GB', 'en', /Home Tools Ramz New Search/]]) {
+    const { browser, page } = await open({ email: 'ama.test@example.com', locale: loc });
+    await page.evaluate(START); await page.waitForTimeout(800);
+    const st = await page.evaluate(() => [document.documentElement.lang, document.documentElement.dir, document.querySelector('.tabbar').innerText.replace(/\s+/g, ' ').trim()]);
+    ok(st[0] === L && st[1] === (L === 'ar' ? 'rtl' : 'ltr') && re.test(st[2]), '10.0: a phone set to ' + loc + ' opens the app in ' + L + ' (' + st[2] + ')');
+    await browser.close();
+  }
+  // 10.0: the whole menu sits on the left on tablets and laptops; the menu button hides or shows it
+  for (const [W, H, S] of [[820, 1180, 'light'], [1366, 860, 'dark']]) {
+    const { browser, page } = await open({ email: 'ama.test@example.com', viewport: { width: W, height: H }, ls: { mc_theme: S } });
+    await page.evaluate(START); await page.waitForTimeout(900);
+    const rail = await page.evaluate(() => { const p = document.querySelector('#drawer70 .d70-panel'), r = p && p.getBoundingClientRect();
+      return { on: document.documentElement.classList.contains('x96-rail'), x: r && Math.round(r.left), w: r && Math.round(r.width), five: [...document.querySelectorAll('#drawer70 .x96-fr')].map((b) => b.textContent.trim()).join(' '), groups: [...document.querySelectorAll('#drawer70 .x96-gh span')].map((g) => g.textContent).join(' '), homes: [...document.querySelectorAll('#drawer70 .d70-row')].filter((b) => b.getClientRects().length && b.textContent.trim() === 'Home').length, role: p && p.getAttribute('role') }; });
+    ok(rail.on && rail.x === 0 && rail.w === 248 && rail.five === 'Home Tools Ramz New Search' && /Start Make Study Plan You/.test(rail.groups) && rail.homes === 1 && rail.role === 'navigation', '10.0 (' + W + '): everything in the menu is listed on the left, Home once ' + JSON.stringify(rail));
+    await page.click('#drawer70 .d70-row[onclick*="library"]'); await page.waitForTimeout(1200);
+    ok(await page.evaluate(() => document.querySelector('.screen.active').id === 'screen-library' && document.querySelector('#drawer70 .d70-row.on').textContent.trim() === 'Your library'), '10.0 (' + W + '): a row in the side list opens its page, and the page is marked');
+    await page.evaluate(() => switchTab('home')); await page.waitForTimeout(600);
+    await page.click('#menuBtn'); await page.waitForTimeout(500);
+    const off = await page.evaluate(() => [document.documentElement.classList.contains('x96-rail'), getComputedStyle(document.querySelector('#drawer70 .d70-panel')).transform]);
+    await page.click('#menuBtn'); await page.waitForTimeout(500);
+    ok(!off[0] && await page.evaluate(() => document.documentElement.classList.contains('x96-rail')), '10.0 (' + W + '): the menu button hides the side list and shows it again');
+    await browser.close();
+  }
+  {
+    // phone: the menu button slides the same list in from the left, full height; no ring around a box while typing; no black surfaces
+    const { browser, page } = await open({ email: 'ama.test@example.com', viewport: { width: 390, height: 844 }, ls: { mc_theme: 'dark' } });
+    await page.evaluate(START); await page.waitForTimeout(900);
+    await page.click('#menuBtn'); await page.waitForTimeout(700);
+    const ph = await page.evaluate(() => { const r = document.querySelector('#drawer70 .d70-panel').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.bottom), innerHeight, [...document.querySelectorAll('#drawer70 .x96-fr')].length]; });
+    ok(ph[0] === 0 && ph[1] === 0 && ph[2] === ph[3] && ph[4] === 5, '10.0 phone: the menu slides in from the left, from top to bottom ' + JSON.stringify(ph));
+    await page.keyboard.press('Escape'); await page.waitForTimeout(500);
+    await page.evaluate(() => switchTab('ramzai')); await page.waitForTimeout(600);
+    await page.click('#remyInput'); await page.keyboard.type('Hello', { delay: 10 });
+    const ring = await page.evaluate(() => { const i = document.getElementById('remyInput'), b = i.closest('.ai-box') || i.parentElement, a = getComputedStyle(i), c = getComputedStyle(b); return [a.outlineStyle, a.boxShadow, c.outlineStyle, c.boxShadow]; });
+    ok(ring[0] === 'none' && ring[1] === 'none' && ring[2] === 'none' && ring[3] === 'none', '10.0: no ring around Ramz\'s box while typing ' + JSON.stringify(ring));
+    const dark = await page.evaluate(() => { const lum = (c) => { const m = c.match(/[\d.]+/g); if (!m || (m[3] !== undefined && +m[3] < .5)) return 1; const [r, g, b] = m.slice(0, 3).map(Number); return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255; };
+      const out = []; ['body', '#screen-ai', '.ai-box', '#drawer70 .d70-panel'].forEach((s) => { const e = document.querySelector(s); if (e) { const bg = getComputedStyle(e).backgroundColor, l = lum(bg); if (l < 0.07) out.push(s + ' ' + bg); } });
+      const cs = getComputedStyle(document.documentElement); return { black: out, base: cs.getPropertyValue('--d-base').trim(), card: cs.getPropertyValue('--charcoal').trim(), plain: cs.getPropertyValue('--obsidian').trim() }; });
+    ok(!dark.black.length && dark.base === '#18233a' && /22304b/i.test(dark.card) && /18233a/i.test(dark.plain), '10.0: pages, cards and the plain background are navy, not black ' + JSON.stringify(dark));
+    await page.evaluate(() => switchTab('home')); await page.waitForTimeout(700);
+    const yt = await page.evaluate(() => ({ pages: document.querySelectorAll('.x96-page').length, rows: [...document.querySelectorAll('.x96-page')][0].querySelectorAll('.x96-trow').length, cut: [...document.querySelectorAll('.x96-tt small')].slice(0, 6).filter((e) => e.scrollHeight > e.clientHeight + 2).length }));
+    ok(yt.pages >= 6 && yt.rows === 3 && yt.cut === 0, '10.0: Your tools on Home shows three tools a page, with no description cut off ' + JSON.stringify(yt));
+    await page.evaluate(() => { let f; D70_GROUPS.forEach((g) => (g[1] || []).forEach((t) => { if (t[0] === 'survey') f = t[2]; })); f(); }); await page.waitForTimeout(1500);
+    ok(await page.evaluate(() => { const n = document.querySelector('.v75-note'); return !!n && n.getClientRects().length > 0 && /kept in your account until you delete them/.test(n.textContent) && !!n.querySelector('.k70-link'); }), '10.0: Survey links still shows where answers are kept, with the Privacy notice link');
+    ok(await page.evaluate(() => !!document.querySelector('.x96-empty .x96-tag')), '10.0: an empty Survey links page shows an example marked Example');
     await browser.close();
   }
 

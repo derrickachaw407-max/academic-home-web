@@ -49,13 +49,14 @@
 
   /* ================================================================ 2. Looks */
   var PRESETS = [
-    ["obsidian", "Obsidian Gold", "dark", { accent: "gold", font: "modern" }, ["#17141f", "#f4b740"]],
+    ["obsidian", "Navy Gold", "dark", { accent: "gold", font: "modern" }, ["#22304b", "#e3b24f"]],
     ["paper", "Paper", "light", { accent: "clay", font: "classic" }, ["#f6efe2", "#b4561e"]],
-    ["midnight", "Midnight", "dark", { accent: "gold", font: "modern" }, ["#000000", "#f4b740"]]
+    ["cover", "Handout Navy", "dark", { accent: "gold", font: "modern" }, ["#243256", "#d4ae5a"]],
+    ["emerald", "Emerald", "dark", { accent: "gold", font: "modern" }, ["#1c4136", "#d9b25c"]]
   ];
   function look() { try { return JSON.parse(ls("ah88_look") || "{}") || {}; } catch (e) { return {}; } }
   function themeNow() { return H.getAttribute("data-theme") === "light" ? "light" : "dark"; }
-  function presetApply() { var p = ls("ah92_preset"); if (p === "paper" || p === "midnight") H.setAttribute("data-preset", p); else H.removeAttribute("data-preset"); }
+  function presetApply() { var p = ls("ah92_preset"); if (p === "midnight") { p = "cover"; ls("ah92_preset", p); } if (p === "paper" || p === "cover" || p === "emerald") H.setAttribute("data-preset", p); else H.removeAttribute("data-preset"); }
   function presetOn(p) {
     var l = look(), ok = themeNow() === p[2];
     Object.keys(p[3]).forEach(function (k) { if ((l[k] || (k === "accent" ? "gold" : "modern")) !== p[3][k]) ok = false; });
@@ -529,7 +530,7 @@
   }
 
   /* The version the app shows is the one that ships (the menu's foot, the side menu, the help email's subject). */
-  var VER = "9.3";
+  var VER = "10.0";
   function version() {
     ["d70Foot", "appVersionLabel"].forEach(function (id) { var e = $(id); if (e && /^Academic-Home \d/.test(e.textContent) && e.textContent !== "Academic-Home " + VER) e.textContent = "Academic-Home " + VER; });
     if (typeof window.contactSupport === "function" && !window.contactSupport.x92) {
