@@ -184,7 +184,10 @@
   function menu() {
     var dr = $("drawer70"), H = D.documentElement;
     if (!dr) { try { _d70Build(); } catch (e) {} dr = $("drawer70"); if (!dr) return; }
-    var wide = innerWidth >= 700;
+    /* signed out, the welcome card stands alone: the side list waits until someone is in */
+    var au = $("authScreen"), signedOut = !!(au && au.style.display !== "none" && au.getClientRects().length);
+    H.classList.toggle("x96-out", signedOut);
+    var wide = innerWidth >= 700 && !signedOut;
     H.classList.toggle("x96-railable", wide); H.classList.toggle("x96-rail", wide && !railOff());
     var panel = dr.querySelector(".d70-panel"), sc = dr.querySelector(".d70-scroll"); if (!panel || !sc) return;
     if (wide) { if (panel.getAttribute("role") !== "navigation") { panel.setAttribute("role", "navigation"); panel.removeAttribute("aria-modal"); } }
@@ -357,13 +360,70 @@
       if (KEEP_RE.test(e.textContent)) e.classList.add("x96-keepnote");
     });
   }
-  function tick() { pend = false; way(); var tw = D.querySelector(".tabbar-wrap"), tr = tw && tw.getBoundingClientRect(); D.documentElement.classList.toggle("x96-notab", !!(tw && (getComputedStyle(tw).visibility === "hidden" || getComputedStyle(tw).display === "none" || tr.top >= innerHeight - 2 || getComputedStyle(tw).opacity === "0"))); var ai = $("screen-ai"); D.documentElement.classList.toggle("x96-ramz", !!(ai && ai.classList.contains("active"))); home(); sheets(); full(); backs(); general(); tools(); charts(); menu(); yourTools(); words(); research(); empties(); keepNotes(); }
+  function tick() { pend = false; way(); var tw = D.querySelector(".tabbar-wrap"), tr = tw && tw.getBoundingClientRect(); D.documentElement.classList.toggle("x96-notab", !!(tw && (getComputedStyle(tw).visibility === "hidden" || getComputedStyle(tw).display === "none" || tr.top >= innerHeight - 2 || getComputedStyle(tw).opacity === "0"))); var ai = $("screen-ai"); D.documentElement.classList.toggle("x96-ramz", !!(ai && ai.classList.contains("active"))); home(); sheets(); full(); backs(); general(); tools(); charts(); menu(); yourTools(); words(); research(); empties(); keepNotes(); a11y(); }
+  // things a screen reader or keyboard needs: no hidden buttons, named file pickers, scrollable text reachable by keyboard
+  function a11y() {
+    D.querySelectorAll('[aria-hidden="true"][role="button"],[aria-hidden="true"][tabindex="0"]').forEach(function (e) { e.removeAttribute("aria-hidden"); });
+    D.querySelectorAll('input[type=file]:not([aria-label])').forEach(function (e) { var a = (e.accept || "").toLowerCase(); e.setAttribute("aria-label", /xls|csv/.test(a) ? "Choose a data file" : /doc|word/.test(a) ? "Choose a Word file" : /pdf/.test(a) ? "Choose a PDF" : /image/.test(a) ? "Choose a picture" : "Choose a file"); });
+    D.querySelectorAll('.modal-body:not([tabindex])').forEach(function (e) { if (e.scrollHeight > e.clientHeight + 4 && !e.querySelector("a,button,input,select,textarea,[tabindex]")) { e.tabIndex = 0; if (!e.getAttribute("role")) { e.setAttribute("role", "region"); e.setAttribute("aria-label", "Details"); } } });
+  }
   function soon() { if (!pend) { pend = true; (window.requestAnimationFrame || setTimeout)(tick, 40); } }
   /* rings only for the keyboard: a tap, click or pen hides them; the Tab key brings them back */
   D.documentElement.classList.add("x96-pointer");
   D.addEventListener("pointerdown", function () { D.documentElement.classList.add("x96-pointer"); }, true);
   D.addEventListener("keydown", function (e) { if (e.key === "Tab" || e.key === "ArrowDown" || e.key === "ArrowUp") D.documentElement.classList.remove("x96-pointer"); }, true);
-  function start() { tick(); D.addEventListener("focusin", soon); D.addEventListener("focusout", function () { setTimeout(soon, 60); }); addEventListener("resize", soon); try { new MutationObserver(soon).observe(D.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["open", "style", "class"] }); } catch (e) {} }
+  /* Search finds every feature: the ones only the Tools page or Look and feel reached are added to the app's own list */
+  function toolRow(name) { return function () { try { switchTab("tools"); } catch (e) {} setTimeout(function () { var r = [].slice.call(D.querySelectorAll("#screen-tools .home-row, #screen-tools .x96-tl")).filter(function (b) { var t = b.querySelector("b, strong, .hr-title"); return (t ? t.textContent : b.textContent).trim() === name; })[0]; if (r) r.click(); }, 120); }; }
+  function findAll() {
+    if (typeof SEARCH_ACTIONS === "undefined" || SEARCH_ACTIONS.x96) return; SEARCH_ACTIONS.x96 = 1;
+    var have = {}; SEARCH_ACTIONS.forEach(function (a) { have[a[0]] = 1; });
+    [["Research handout", "Tools", "handout book how to write research chapters parts guide manual", toolRow("Research handout")],
+     ["Natural writing", "Ramz", "natural writing humanize humanise human sound rewrite ai checker detector", toolRow("Natural writing")],
+     ["Projects", "Study", "projects project folders folder keep work together", toolRow("Projects")],
+     ["Research words", "Tools", "research words glossary terms meanings definitions vocabulary", toolRow("Research words")],
+     ["Look and feel", "Appearance", "look feel theme colours colors background letters text size dark light movement", function () { try { openLookAndFeel(); } catch (e) {} }],
+     ["Language", "Appearance", "language languages translate english spanish espanol french francais portuguese portugues arabic chinese hindi", function () { try { openLookAndFeel(); } catch (e) {} setTimeout(function () { var f = $("x95Lang"); if (f) f.scrollIntoView({ block: "center" }); }, 300); }],
+     ["Your payments", "Account", "payments payment receipts history paid paystack", function () { try { openPayments(); } catch (e) {} }],
+     ["What's new", "Help", "what's new whats new news changes version update", function () { var w = $("whatsNewBackdrop"); if (w) w.style.display = "flex"; }],
+     ["Flashcards", "Study", "flashcards flash cards exam mode review quizzes", function () { try { openQuizzes(); } catch (e) {} }]
+    ].forEach(function (a) { if (!have[a[0]]) SEARCH_ACTIONS.push(a); });
+  }
+  /* the side list holds every page: Natural writing, Projects, Research words and the handout were only on the Tools page */
+  function menuAll() {
+    if (typeof D70_GROUPS === "undefined" || D70_GROUPS.x96) return; D70_GROUPS.x96 = 1;
+    var g = {}; D70_GROUPS.forEach(function (x) { g[x[0]] = x[1]; });
+    function has(list, label) { return list.some(function (r) { return r[1] === label; }); }
+    function after(list, label, row) { if (!list || has(list, row[1])) return; var i = -1; list.forEach(function (r, k) { if (r[1] === label) i = k; }); list.splice(i < 0 ? list.length : i + 1, 0, row); }
+    after(g.Make, "Write", ["clearer", "Natural writing", toolRow("Natural writing"), "natural"]);
+    if (g.Study && !has(g.Study, "Projects")) g.Study.splice(1, 0, ["board", "Projects", toolRow("Projects"), "projects"]);
+    after(g.Study, "Results and discussion", ["book", "Research words", function () { try { openWords(""); } catch (e) {} }, ""]);
+    after(g.Study, "Research words", ["paper", "Research handout", toolRow("Research handout"), "handout"]);
+    after(g.You, "Your account", ["theme", "Look and feel", function () { try { openLookAndFeel(); } catch (e) {} }, ""]);
+    var dr = $("drawer70"); if (dr && !dr.classList.contains("in")) dr.remove();
+  }
+  /* a short guide for every feature, in plain words, each ending with a button to try it */
+  function guidesAll() {
+    if (typeof GUIDES === "undefined" || GUIDES.x96) return; GUIDES.x96 = 1;
+    var have = {}; GUIDES.forEach(function (g) { have[g.id] = g; });
+    var a = have.around; if (a) { a.line = "The side list, the bar and Search"; a.steps = ["On a laptop or tablet, everything in the app is listed down the left side. On a phone, the button at the top left opens the same list.", "Home: what you are working on, and your tools.", "Tools: everything you do yourself, in groups.", "Ramz: your helper for study and research.", "New starts something. Search finds any tool, file or setting."]; }
+    var add = [
+      { id: "look", group: "Start here", icon: "map", tint: "hi-files", title: "Look and feel, and your language", line: "Colours, background, letters and language", steps: ["Open Look and feel from Your account, or search for it.", "Pick a look and a background. Set Movement to Calm if movement bothers you. Text size and Easier reading, in Your account, make the words bigger and easier to read.", "Choose your language: English, Español, Français, Português, العربية, 中文 or हिन्दी. The app changes at once and remembers it."], try: ["Open Look and feel", function () { try { openLookAndFeel(); } catch (e) {} }] },
+      { id: "projects", group: "Plan and focus", icon: "plan", tint: "hi-music", title: "Projects", line: "Keep each piece of work together", steps: ["Start a project and give it a name and a due date.", "Each project keeps its draft, steps, sources and files together.", "Tick the steps as you go: Plan, Sources, Draft, Check, Hand in."], try: ["Open Projects", toolRow("Projects")] },
+      { id: "path", group: "Research, step by step", icon: "research", tint: "hi-cite", title: "Research path", line: "From your topic to your defence, step by step", steps: ["Say what your study will collect: numbers, people’s own words, or both.", "Each step shows what it needs and whether it is done.", "Steps marked Recommended or Optional can wait. Your progress shows at the top, so you can stop and come back."], try: ["Open Research path", function () { try { rpOpen(); } catch (e) {} }] },
+      { id: "sample", group: "Research, step by step", icon: "research", tint: "hi-cite", title: "Sample size", line: "How many people to ask", steps: ["Choose the kind of study you are doing.", "Fill in the figures. Each box says what it means and gives a usual value.", "You get the number to ask, the formula and the steps, ready for chapter three."], try: ["Open Sample size", function () { try { ssOpen(); } catch (e) {} }] },
+      { id: "surveys", group: "Research, step by step", icon: "research", tint: "hi-cite", title: "Survey links", line: "A questionnaire people answer by link", steps: ["Make a survey from your proposal’s questionnaire, or write your own questions.", "Share the link. People answer with no account, even without internet.", "The answers come straight into Results and discussion.", "Surveys and their answers stay in your account until you delete them."], try: ["Open Survey links", function () { try { v75Open(); } catch (e) {} }] },
+      { id: "interviews", group: "Research, step by step", icon: "research", tint: "hi-cite", title: "Interviews", line: "Write each interview down, then find the themes", steps: ["Keep your interview guide: its title and questions, one to a line.", "Write each interview down as it happens, question by question.", "Everything stays on this device until you ask for the themes."], try: ["Open Interviews", function () { try { ivOpen(); } catch (e) {} }] },
+      { id: "analyse", group: "Research, step by step", icon: "research", tint: "hi-cite", title: "Analyse my data", line: "The right test, worked out and written up", steps: ["Choose your spreadsheet: one row for each person, one column for each question.", "Say what you want to find out. The right test is chosen with you.", "You get the result written up in APA style, with charts and the answers left empty counted. It is free."], try: ["Open Analyse my data", function () { try { azOpen(); } catch (e) {} }] },
+      { id: "words", group: "Research, step by step", icon: "library", tint: "hi-files", title: "Research words", line: "What research words mean, with examples", steps: ["Type a word in the box, or scroll the list.", "Each word has a plain meaning and an example."], try: ["Open Research words", toolRow("Research words")] },
+      { id: "handout", group: "Research, step by step", icon: "library", tint: "hi-files", title: "Research handout", line: "A plain book from topic to defence", steps: ["See what is inside: twelve parts, templates, a glossary and a 12-week plan.", "It costs GH₵98.90 once, by card or mobile money, and it is yours to keep."], try: ["Open Research handout", toolRow("Research handout")] },
+      { id: "cites", group: "Write and present", icon: "cite", tint: "hi-cite", title: "Check my citations", line: "Each reference and each cited sentence checked", steps: ["Paste your writing with its reference list.", "Ramz finds each paper, checks its details and checks each cited sentence against it.", "It uses 3 points."], try: ["Open Check my citations", function () { try { ccOpen(); } catch (e) {} }] },
+      { id: "correct", group: "Write and present", icon: "word", tint: "hi-word", title: "Correct my work", line: "Your Word file, corrected and marked", steps: ["Choose your Word file and say what it is.", "Choose how the changes come back: marked for you to accept, or already made.", "Choose what to correct: spelling, grammar, punctuation and more."], try: ["Open Correct my work", function () { var f = (typeof SEARCH_ACTIONS !== "undefined") && SEARCH_ACTIONS.filter(function (x) { return x[0] === "Correct my work"; })[0]; if (f) f[3](); }] },
+      { id: "proof", group: "Write and present", icon: "word", tint: "hi-word", title: "Proofread, rewrite and translate", line: "Quick checks as you type, free", steps: ["Paste your writing.", "Quick checks run on this device as you type, for free.", "Rewrite or Translate it, or ask Ramz to check it deeper for 1 point."], try: ["Open Proofread", function () { try { proofOpen({}); } catch (e) {} }] },
+      { id: "natural", group: "Write and present", icon: "word", tint: "hi-word", title: "Natural writing", line: "Make your writing read naturally", steps: ["Paste your writing and choose Check my writing.", "Ramz keeps your facts, figures, names and citations as they are.", "This is editing help, not a guarantee: no tool can promise what a checker will say, and your school’s rules still apply."], try: ["Open Natural writing", toolRow("Natural writing")] }
+    ];
+    add.forEach(function (g) { if (!have[g.id]) GUIDES.push(g); });
+  }
+  function start() { findAll(); menuAll(); guidesAll(); tick(); D.addEventListener("focusin", soon); D.addEventListener("focusout", function () { setTimeout(soon, 60); }); addEventListener("resize", soon); try { new MutationObserver(soon).observe(D.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["open", "style", "class"] }); } catch (e) {} }
   if (D.body) start(); else D.addEventListener("DOMContentLoaded", start);
   window.x96 = { tick: tick };
 })();

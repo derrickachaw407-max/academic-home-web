@@ -313,7 +313,7 @@
     var t = D.querySelector("#screen-ai .ai-top-title.rz77");
     if (!t || t.dataset.x93) return;
     t.dataset.x93 = "1";
-    t.setAttribute("role", "button"); t.tabIndex = 0; t.setAttribute("aria-haspopup", "menu");
+    t.setAttribute("role", "button"); t.tabIndex = 0; t.setAttribute("aria-haspopup", "menu"); t.removeAttribute("aria-hidden");
     t.setAttribute("aria-label", "Ramz: chats and settings");
     var lock = t.querySelector(".rz77-lock") || t;
     lock.insertAdjacentHTML("beforeend", '<span class="x93-busy" id="x93Busy" hidden>writing…</span>');
