@@ -1658,16 +1658,16 @@
 "level": "low",
 "word": "Not very sure",
 "why": [
-"The real figures could be up to 17 points away from those shown.",
+"The real figures could be up to 20 points away from those shown.",
 "The cut-off was chosen from these same people, so it flatters the test."
 ],
 "why_t": [
 {
 "t": "The real figures could be up to {m} points away from those shown.",
 "v": {
-"m": "17"
+"m": "20"
 },
-"say": "The real figures could be up to 17 points away from those shown."
+"say": "The real figures could be up to 20 points away from those shown."
 },
 {
 "t": "The cut-off was chosen from these same people, so it flatters the test.",
@@ -1835,8 +1835,8 @@
 "aim": "describe",
 "rows_read": 64,
 "sure": {
-"level": "none",
-"word": "Can’t tell yet",
+"level": "low",
+"word": "Not very sure",
 "why": [
 "With 64 people, a share near 50% could be off by about 12 points either way, if they were picked by chance.",
 "Your file has 1 thing to look at first (see “Check my file”)."
