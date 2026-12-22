@@ -20,7 +20,7 @@
  var real=window.fetch.bind(window);
  window.fetch=function(u,o){ var x=String(u&&u.url||u); if(/^(https?:)?\/\//.test(x)?x.indexOf(location.origin)!==0:/^\/api|\/auth\//.test(x)){ return Promise.resolve(new Response(JSON.stringify(ans(x.replace(/^https?:\/\/[^/]+/,''),o||{})),{status:200,headers:{'Content-Type':'application/json'}})); } return real(u,o); };
  var XO=window.XMLHttpRequest; window.XMLHttpRequest=undefined;
- try{ Object.defineProperty(navigator,'serviceWorker',{value:undefined,configurable:true}); }catch(e){}
+ try{ Object.defineProperty(navigator,'serviceWorker',{value:{controller:null,ready:new Promise(function(){}),register:function(){return new Promise(function(){})},addEventListener:function(){},removeEventListener:function(){},getRegistration:function(){return Promise.resolve()},getRegistrations:function(){return Promise.resolve([])}},configurable:true}); }catch(e){}
  window.addEventListener('load',function(){ setTimeout(function(){ try{ go(q.get('s')||'analyse'); }catch(e){ document.title='ERR '+e.message; } },900); });
  function az(aim,sel,res){ azOpen(); AZ80.file=new File(['a'],'answers.csv'); AZ80.name='answers.csv'; _az80Read(); setTimeout(function(){ if(aim){ AZ80.aim=aim; AZ80.sel=sel||{}; } if(res&&F[aim]) AZ80.results=[F[aim]]; _az80Draw(); },500); }
  var S={compare:{y:'v5',group:'v3'},relate:{x:['v5','v7']},raters:{items:['v10','v11','v12']},equivalent:{y:'v9',group:'v3',margin:'5'},ancova:{y:'v9',group:'v3',z:['v8']},accuracy:{x:'v13',y:'v14'},survival:{},meta:{}};
