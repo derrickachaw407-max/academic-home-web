@@ -150,9 +150,12 @@ html:not([data-guide=new]) .v75-note, html:not([data-guide=new]) #sc63L { displa
 .x96-full .x88-sheet-title, .x96-full .modal-title { font: 600 22px/1.2 "AH Caslon", Georgia, serif !important; }
 
 /* ---------------------------------------------------------------- one accent: brass. The old teal and blue go */
-html, html[data-theme=light] { --sage: var(--d-brass) !important; }
-html:not([data-theme=light]) { --champagne-text: #e6c77c !important; }
-html[data-theme=light] { --champagne-text: #8a6417 !important; }
+/* the colour someone picks in Look and feel (Colour) still wins; with Gold, or none picked, everything is brass */
+html:not([data-accent=lagoon]) { --sage: var(--d-brass) !important; --lagoon: var(--d-brass) !important; --lagoon-link: var(--champagne-text) !important;
+  --lagoon-fill: linear-gradient(180deg, color-mix(in srgb, var(--d-brass) 85%, #fff) 0%, var(--d-brass) 100%) !important; --ic59-eb: var(--d-brass) !important; }
+html:is(:not([data-accent]), [data-accent=gold]):not([data-theme=light]) { --champagne-text: #e6c77c !important; }
+html:is(:not([data-accent]), [data-accent=gold])[data-theme=light] { --champagne-text: #8a6417 !important; }
+html[data-accent]:not([data-accent=gold]) { --d-brass: var(--champagne) !important; }
 #screen-home .td-h { color: var(--d-text) !important; font: 600 20px "AH Caslon", Georgia, serif !important; }
 .chip.selected, .chip[aria-checked=true], .seg-btn.active { background: var(--d-brass) !important; color: var(--d-brass-ink) !important; border-color: transparent !important; }
 /* a heading that the app moves the focus to for screen readers needs no box around it */
@@ -216,3 +219,5 @@ html:not([data-theme=light]) .remy-followups .intent-chip { border: 1px solid va
 .x96-chart figcaption span { font-weight: 600; color: var(--d-muted); margin-left: 6px; }
 .x96-chart svg { width: 100%; height: auto; display: block; }
 .az80-test, .az80-copy, .cw78-gh { color: var(--champagne-text) !important; }
+html:not([data-accent=lagoon]) { --sage-dim: color-mix(in srgb, var(--d-brass) 16%, transparent) !important; }
+.progress-fill { background: var(--d-brass) !important; }

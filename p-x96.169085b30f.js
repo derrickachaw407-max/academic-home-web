@@ -70,7 +70,10 @@
     if (innerWidth >= 700) { D.querySelectorAll('.x96-full').forEach(function (sh) { sh.classList.remove('x96-full'); }); return; }
     D.querySelectorAll("dialog.x88-sheet[open], .modal-backdrop .modal-sheet").forEach(function (sh) {
       if (!sh.getClientRects().length || sh.classList.contains("x96-full")) return;
-      if (sh.scrollHeight < innerHeight * 0.45) return; // a short question stays a small card
+      // a short question (Are you sure? Delete?) stays a small card; a panel with its own title is a page
+      var titled = sh.matches("dialog.x88-sheet") || !!sh.querySelector(".modal-head, .x88-sheet-head");
+      if (!titled && sh.scrollHeight < innerHeight * 0.45) return;
+      if (sh.closest("[role=alertdialog]") || /confirm|alert/i.test(sh.className)) return;
       sh.classList.add("x96-full");
       var x = sh.querySelector(".x88-sheet-head button, .modal-head .modal-close, .modal-head button[aria-label=Close]");
       if (x && !x.dataset.x96) { x.dataset.x96 = x.innerHTML; x.innerHTML = BACK; x.setAttribute("aria-label", "Back"); x.classList.add("x96-back"); }
