@@ -430,11 +430,11 @@ const VISIBLE_TEXT = () => {
     const AI = 'Moreover, education plays a crucial role in shaping society, highlighting the importance of collaboration. Furthermore, technology fosters innovation and empowers learners to delve into complex subjects. ';
     const r = await page.evaluate(([h, a]) => {
       const run = (t) => { openAidDetector(t); return document.getElementById('aidVerdict').textContent; };
-      return { short: run(h), human: run(h.repeat(12)), ai: run(a.repeat(12)), marked: document.querySelectorAll('#aidMarks mark').length, limits: document.querySelector('.x97-limits').innerText };
+      return { short: run(h), human: run(h.repeat(12)), ai: run(a.repeat(12)), marked: document.querySelectorAll('#aidMarks mark').length, limits: !!document.querySelector('.x97-limits'), sum: document.getElementById('aidSum').textContent };
     }, [HUMAN, AI]);
     ok(r.short === 'Too short to judge', '11.1: under 250 words the detector gives no overall verdict (' + r.short + ')');
     ok(r.human === 'Reads like a person wrote it' && r.ai === 'Many signs of AI writing' && r.marked > 0, '11.1: the detector tells a plain personal story from stock AI-style text, and marks the lines ' + JSON.stringify([r.human, r.ai, r.marked]));
-    ok(/1\.5%/.test(r.limits) && /never use it alone to accuse/i.test(r.limits) && /second language/.test(r.limits), '11.1: the detector always shows its limits and how often it was wrong in tests');
+    ok(!r.limits && /That is not proof that AI wrote it/.test(r.sum), '11.1: no box of limits and test figures (Achaw asked to take it out); the result keeps one short line that a score is not proof');
     await page.evaluate(() => document.getElementById('aidHum').click()); await page.waitForTimeout(500);
     const hz = await page.evaluate(() => { document.getElementById('nwCheck').click(); document.getElementById('nwFix').click(); const c = document.querySelector('#nwDiff .x88-text').cloneNode(true); c.querySelectorAll('del').forEach((e) => e.remove()); return { title: document.querySelector('#screen-natural .mini-title').textContent, after: c.textContent }; });
     ok(hz.title === 'Humanizer' && !/\b(Moreover|Furthermore|delve|fosters|crucial)\b/.test(hz.after) && /education/i.test(hz.after), '11.1: the Humanizer rewrites stock words in plain ones on the phone and keeps the meaning');

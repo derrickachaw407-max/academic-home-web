@@ -14,9 +14,6 @@
 .x97-text { line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
 .x97-m { background: rgba(224, 164, 58, .26); color: inherit; border-radius: 4px; padding: 1px 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; cursor: pointer; }
 .x97-m:focus-visible { outline: 2px solid var(--champagne, #d8b35a); outline-offset: 2px; }
-.x97-limits { margin-top: 24px; padding: 14px 16px; border-radius: 16px; background: var(--d-card, rgba(128, 128, 128, .1)); border: 1px solid var(--d-line, rgba(128, 128, 128, .2)); }
-.x97-limits .x97-h { margin-top: 0; }
-.x97-limits p { margin: 6px 0; line-height: 1.5; font-size: 14.5px; }
 
 /* ---------------------------------------------------------------- long text in full: the Word preview's Go to bar no longer covers a line */
 html body #docPreviewBody .ap84-bar { position: static !important; box-shadow: none !important; background: transparent !important; }

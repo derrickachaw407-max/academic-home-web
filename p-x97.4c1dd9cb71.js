@@ -180,7 +180,6 @@ window.AID97MODEL={"keys":["sl_mean","sl_cv","sl_short","sl_long","mattr","wlen"
 
   /* ================================================================ 2. the AI detector */
   var ADRAFT = "ah97_aid_draft", MIN = 250;
-  var TESTS = { human: 670, flagged: 10, ai: 1103, caught: 725, missed: 40, toefl: 88 };
   var SIGN = {
     lex: ["Word choice: words that AI writing favours", "Word choice: everyday words people use more than AI does"],
     nw_puffed: ["Puffed-up importance or advert words", ""], nw_tail: ["Vague endings, such as “…, highlighting the importance of…”", ""],
@@ -203,9 +202,9 @@ window.AID97MODEL={"keys":["sl_mean","sl_cv","sl_short","sl_long","mattr","wlen"
     return { p: p, words: NW ? NW.wordCount(text) : f.words, up: up, down: down, aiWords: words };
   }
   function verdict(r) {
-    if (r.words < MIN) return { k: "short", h: "Too short to judge", s: "Paste at least " + MIN + " words for an overall result. Short texts are too easy to get wrong. The lines that show common AI patterns are still marked below." };
+    if (r.words < MIN) return { k: "short", h: "Too short to judge", s: "Paste at least " + MIN + " words for an overall result. The lines that show common AI patterns are still marked below." };
     if (r.p >= 0.85) return { k: "ai", h: "Many signs of AI writing", s: "The style has many of the patterns that AI writing tends to have. That is not proof that AI wrote it." };
-    if (r.p <= 0.35) return { k: "human", h: "Reads like a person wrote it", s: "The style is closer to writing by people than to AI writing. That is not proof either way." };
+    if (r.p <= 0.35) return { k: "human", h: "Reads like a person wrote it", s: "The style is closer to writing by people than to AI writing." };
     return { k: "mixed", h: "Can’t tell", s: "The style has some signs of each. It could be a person’s writing, AI writing, or AI writing that a person changed." };
   }
   function aidScreen() {
@@ -215,7 +214,7 @@ window.AID97MODEL={"keys":["sl_mean","sl_cv","sl_short","sl_long","mattr","wlen"
     s.className = "screen mini"; s.id = "screen-aid"; s.setAttribute("aria-label", "AI detector"); s.dataset.mini = "aid";
     s.innerHTML = '<div class="mini-top"><button type="button" class="ai-round mini-x" aria-label="Close AI detector" id="aidX">' + X + '</button><h1 class="mini-title">AI detector</h1><span class="mini-gap" aria-hidden="true"></span></div>' +
       '<div class="mini-list x88-nw x97-aid" id="aidPage">' +
-      '<p class="x88-lead">Paste a piece of writing. The detector looks at its style for the signs that AI writing tends to show, marks the lines that show them, and says why. It runs on your phone and it is free.</p>' +
+      '<p class="x88-lead">Paste a piece of writing. The detector marks the lines that show signs of AI writing, and says why. It runs on your phone and it is free.</p>' +
       '<label class="rs-label" for="aidIn">The writing to check</label>' +
       '<textarea id="aidIn" class="rs-q x88-nw-in" rows="9" maxlength="30000" placeholder="Paste an essay, a chapter or a report here."></textarea>' +
       '<p class="x88-count" id="aidCount" aria-live="polite"></p>' +
@@ -225,10 +224,6 @@ window.AID97MODEL={"keys":["sl_mean","sl_cv","sl_short","sl_long","mattr","wlen"
       '<div class="x97-why" id="aidWhy"></div>' +
       '<h3 class="x97-h">Your text, marked</h3><p class="x97-sum">Lines with a common AI pattern are marked. Tap one to see why.</p><div class="x88-text x97-text" id="aidMarks"></div><p class="x88-why" id="aidWhyOne" aria-live="polite" hidden></p>' +
       '<div class="x88-acts"><button type="button" class="btn btn-primary" id="aidHum">Open in the Humanizer</button><button type="button" class="btn btn-secondary" id="aidCopy">Copy the result</button></div></section>' +
-      '<div class="x97-limits"><h3 class="x97-h">What this can and can’t tell you</h3>' +
-      '<p>It measures style, not who wrote something, so it can be wrong both ways. Never treat a result as proof, and never use it alone to accuse anyone.</p>' +
-      '<p>We tested it on ' + TESTS.human.toLocaleString("en") + ' essays and articles by people and ' + TESTS.ai.toLocaleString("en") + ' by AI, 250 words or longer. It wrongly flagged ' + Math.round(1000 * TESTS.flagged / TESTS.human) / 10 + '% of the writing by people, found ' + Math.round(100 * TESTS.caught / TESTS.ai) + '% of the AI writing, and called ' + Math.round(1000 * TESTS.missed / TESTS.ai) / 10 + '% of it human. The rest it could not tell.</p>' +
-      '<p>Detectors, this one included, go wrong most on short texts, on formal or technical writing such as abstracts, and on writing by people using a second language. AI writing that a person has rewritten is often missed.</p></div>' +
       "</div>";
     near.parentNode.insertBefore(s, near.nextSibling);
     var inp = $("aidIn");
@@ -267,7 +262,7 @@ window.AID97MODEL={"keys":["sl_mean","sl_cv","sl_short","sl_long","mattr","wlen"
   function why1(e) {
     var m = e.target.closest("mark"); if (!m || !LAST) return;
     var x = LAST.marked.filter(function (k) { return String(k.i) === m.dataset.i; })[0]; if (!x) return;
-    var w = $("aidWhyOne"); w.innerHTML = "<strong>Why this line:</strong> " + esc(x.why.join("; ")) + ". A pattern is a reason to look again, not proof."; w.hidden = false;
+    var w = $("aidWhyOne"); w.innerHTML = "<strong>Why this line:</strong> " + esc(x.why.join("; ")) + "."; w.hidden = false;
   }
   function openAid(text) {
     aidScreen();
@@ -307,7 +302,7 @@ window.AID97MODEL={"keys":["sl_mean","sl_cv","sl_short","sl_long","mattr","wlen"
       GUIDES.x97 = 1;
       GUIDES.forEach(function (g) { if (g.id === "natural") { g.title = "Humanizer"; g.line = "Make your writing sound like you"; g.steps = ["Paste your writing and choose Find what sounds stiff. Each stiff pattern is marked and explained.", "Choose Rewrite on my phone, free, or Rewrite with Ramz. Your facts, figures, names and citations stay as they are.", "Read the new version, then use it. This is editing help: it can’t promise what any checker will say, and your school’s rules still apply."]; g.try = ["Open the Humanizer", function () { openHumanizer(); }]; } });
       var at = -1; GUIDES.forEach(function (g, i) { if (g.id === "natural") at = i; });
-      if (!GUIDES.some(function (g) { return g.id === "aid"; })) GUIDES.splice(at < 0 ? GUIDES.length : at + 1, 0, { id: "aid", group: "Write and present", icon: "word", tint: "hi-word", title: "AI detector", line: "Which lines read like AI, and why", steps: ["Paste at least 250 words and choose Check the writing.", "You see how many signs of AI writing it has, what points to AI and what points to a person, and the lines that show the signs.", "It can be wrong both ways, most on short, technical or second-language writing. A result is a reason to look again, never proof."], try: ["Open the AI detector", function () { openAid(); }] });
+      if (!GUIDES.some(function (g) { return g.id === "aid"; })) GUIDES.splice(at < 0 ? GUIDES.length : at + 1, 0, { id: "aid", group: "Write and present", icon: "word", tint: "hi-word", title: "AI detector", line: "Which lines read like AI, and why", steps: ["Paste at least 250 words and choose Check the writing.", "You see how many signs of AI writing it has, what points to AI and what points to a person, and the lines that show the signs.", "Tap a marked line to see why it was marked."], try: ["Open the AI detector", function () { openAid(); }] });
     }
   }
 
