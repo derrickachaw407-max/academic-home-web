@@ -20,5 +20,8 @@ const D=w.R11W[L], same=k=>D[k]===k, left=Object.keys(seen).filter(k=>!same(k)&&
 let fails=0; const ok=(c,m,x)=>{console.log((c?'PASS ':'FAIL ')+m+(c?'':'   ['+String(x).slice(0,600)+']')); if(!c) fails++;};
 ok(!left.length,L+': nothing that has a translation is left in English on the research screens',left.map(k=>seen[k]+': '+k).join(' | '));
 ok(!d.querySelector('.az80-results')||!/%\s{2,}|\u2068\u2068/.test(d.body.textContent),'nothing is turned twice');
+const news=()=>[...d.querySelectorAll('#whatsNewBackdrop [data-r11-say]')], en=e=>e.getAttribute('data-r11-say');
+ok(news().length>=11&&news().every(e=>e.textContent===D[en(e)]),'What’s new in 11.0 is in '+L,(news().find(e=>e.textContent!==D[en(e)])||{}).textContent);
+js('x95.set("en")'); await sleep(200); ok(news().every(e=>e.textContent===en(e)),'and in English again when English is chosen',(news().find(e=>e.textContent!==en(e))||{}).textContent);
 ok(!a.errs.length,'no error on the way',a.errs[0]);
 console.log(fails?fails+' FAILED':'ALL PASS'); process.exit(fails?1:0)})().catch(e=>{console.log('FAIL crash',e.stack);process.exit(1)});
