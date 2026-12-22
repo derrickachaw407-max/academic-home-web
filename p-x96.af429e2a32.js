@@ -83,7 +83,8 @@
   }
   /* every page closes the same way: the back arrow at the top left */
   function backs() {
-    D.querySelectorAll(".screen.mini .mini-x:not([data-x96b])").forEach(function (b) {
+    D.querySelectorAll(".screen.mini .mini-x:not([data-x96b]), .screen.active button[aria-label^=Close]:not([data-x96b]), .x96-full button[aria-label^=Close]:not([data-x96b]), .b50-x:not([data-x96b])").forEach(function (b) {
+      var r = b.getBoundingClientRect(); if (!r.width || r.top > 140) return; // only the page's own top bar
       b.setAttribute("data-x96b", "1");
       if (/M18 6|M6 6/.test(b.innerHTML)) { b.innerHTML = BACK; var l = b.getAttribute("aria-label") || ""; b.setAttribute("aria-label", l.replace(/^Close\b/, "Back from") || "Back"); }
     });
@@ -130,12 +131,116 @@
       var apa = a.querySelector(".az80-apa"); if (apa && apa.nextSibling) a.insertBefore(box, apa.nextSibling); else a.appendChild(box);
     });
   }
+  /* the menu drops down from its button: groups open and close, and a box at the top finds any item */
+  var CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  var SHUT_KEY = "ah96_menu_shut";
+  function menu() {
+    var dr = $("drawer70"); if (!dr) return;
+    var btn = $("menuBtn");
+    if (btn) { var r = btn.getBoundingClientRect(); D.documentElement.style.setProperty("--x96-menu-top", Math.round(r.bottom + 8) + "px"); D.documentElement.style.setProperty("--x96-menu-left", Math.max(8, Math.round(r.left)) + "px"); }
+    var sc = dr.querySelector(".d70-scroll"); if (!sc || sc.querySelector(".x96-mfind")) return;
+    var shut = {}; try { shut = JSON.parse(localStorage.getItem(SHUT_KEY) || "{}"); } catch (e) {}
+    var f = D.createElement("label"); f.className = "x96-mfind";
+    f.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Find in the menu" aria-label="Find in the menu" autocomplete="off">';
+    sc.insertBefore(f, sc.firstChild);
+    var none = D.createElement("p"); none.className = "x96-mnone"; none.hidden = true; none.textContent = "Nothing in the menu matches. Search looks through everything."; sc.appendChild(none);
+    sc.querySelectorAll(".d70-group").forEach(function (g) {
+      var h = g.querySelector(".d70-h"); if (!h) return;
+      var name = h.textContent.trim(), rows = g.querySelectorAll(".d70-row");
+      var b = D.createElement("button"); b.type = "button"; b.className = "x96-gh";
+      b.innerHTML = '<span></span><small></small>' + CHEV; b.firstChild.textContent = name; b.children[1].textContent = rows.length;
+      var first = !g.previousElementSibling || g.previousElementSibling.classList.contains("x96-mfind");
+      var open = g.querySelector(".d70-row.on") ? true : (shut[name] === undefined ? first : !shut[name]);
+      g.classList.toggle("x96-shut", !open); b.setAttribute("aria-expanded", String(open));
+      b.addEventListener("click", function () { var now = g.classList.toggle("x96-shut"); b.setAttribute("aria-expanded", String(!now)); shut[name] = now; try { localStorage.setItem(SHUT_KEY, JSON.stringify(shut)); } catch (e) {} });
+      g.insertBefore(b, g.firstChild);
+    });
+    var inp = f.querySelector("input");
+    inp.addEventListener("input", function () {
+      var q = inp.value.trim().toLowerCase(), any = false;
+      sc.querySelectorAll(".d70-group").forEach(function (g) {
+        var hit = 0; g.querySelectorAll(".d70-row").forEach(function (rw) { var ok = !q || rw.textContent.toLowerCase().indexOf(q) >= 0; rw.classList.toggle("x96-hide", !ok); if (ok) hit++; });
+        g.hidden = !!q && !hit; if (q && hit) g.classList.remove("x96-shut"); any = any || hit > 0;
+      });
+      none.hidden = !q || any;
+    });
+  }
+  /* Your tools on Home: the tools you use most, three to a page; swipe for the next page, Show more for all of them */
+  var TOOL_WORDS = {
+    ramz: "Chat, explain, write and make slides, with real sources.", autowrite: "A research paper from real papers, written step by step.",
+    path: "Your study from topic to defence, one step at a time.", survey: "Put a questionnaire online and collect the answers.",
+    interviews: "Plan your questions and turn the answers into themes.", sample: "How many people your study needs, with the working.",
+    analyse: "The right test for your spreadsheet, written up in APA.", results: "Your answers as chapter four's tables and text.",
+    quiz: "A quiz from your notes, with your scores kept.", footnotes: "Citations with no reference, and references never cited.",
+    tidy: "Fixes to grammar, flow and referencing, for you to accept.", grammar: "Spelling, punctuation and small slips, marked clearly.",
+    library: "Papers and PDFs you keep, ready for your research.", convert: "Word, PDF, pictures and slides, from one to another.",
+    pdf: "Merge, split, sign, number and arrange PDF pages.", scan: "Paper into a clean, straight PDF.", word: "Essays, reports and letters from a template, saved as Word.",
+    slides: "Decks from a design, or from a topic with Ramz.", meet: "Notes and the actions agreed, from a meeting.",
+    askfile: "Everything you can do with a file you have.", exam: "Your exams, and a little study planned each day.", focus: "Time your study, with calm sounds.",
+    files: "Everything you have made, in one place."
+  };
+  var FIRST = ["ramz", "autowrite", "convert", "pdf", "word", "slides", "quiz", "analyse", "scan", "path", "survey", "sample", "library", "exam", "results", "footnotes", "tidy", "grammar", "interviews", "focus", "askfile", "meet", "files"];
+  var USE_KEY = "ah96_tools_used";
+  function used() { try { return JSON.parse(localStorage.getItem(USE_KEY) || "{}"); } catch (e) { return {}; } }
+  function count(k) { var u = used(); u[k] = (u[k] || 0) + 1; try { localStorage.setItem(USE_KEY, JSON.stringify(u)); } catch (e) {} }
+  function toolList() {
+    var G; try { G = D70_GROUPS; } catch (e) { return []; } if (!G) return [];
+    var all = {}; G.forEach(function (g) { (g[1] || []).forEach(function (t) { if (TOOL_WORDS[t[0]] && typeof t[2] === "function") all[t[0]] = { key: t[0], name: t[1], go: t[2] }; }); });
+    if (all.files) all.files.name = "Your files";
+    var u = used();
+    return Object.keys(all).map(function (k) { return all[k]; }).sort(function (a, b) {
+      return (u[b.key] || 0) - (u[a.key] || 0) || FIRST.indexOf(a.key) - FIRST.indexOf(b.key); });
+  }
+  function iconFor(key) {
+    var dr = $("drawer70"); if (!dr) { try { _d70Build(); } catch (e) {} dr = $("drawer70"); }
+    var ic = dr && dr.querySelector('.d70-row[onclick*="\'' + key + '\'"] .d70-ic');
+    return ic ? ic.innerHTML : "";
+  }
+  var ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+  function yourTools() {
+    var s = $("screen-home"); if (!s || !s.classList.contains("active")) return;
+    var box = $("x96Tools"), list = toolList(); if (!list.length) return;
+    var anchor = $("x90HoCard"); if (!anchor || anchor.parentNode !== s) anchor = $("x89Home");
+    if (box && anchor && anchor.parentNode === s && anchor.nextElementSibling !== box) anchor.after(box);
+    var sig = list.map(function (t) { return t.key; }).join(",");
+    if (box && box.dataset.sig === sig) return;
+    if (!box) {
+      box = D.createElement("section"); box.id = "x96Tools"; box.className = "x96-tools"; box.setAttribute("aria-labelledby", "x96ToolsH");
+      var after = $("x90HoCard") || $("x89Home"); if (after && after.parentNode === s) after.after(box); else s.appendChild(box);
+      box.addEventListener("click", function (e) {
+        var b = e.target.closest("[data-x96tool]");
+        if (b) { var k = b.dataset.x96tool, t = toolList().filter(function (x) { return x.key === k; })[0]; if (t) { count(k); try { t.go(); } catch (er) {} } return; }
+        if (e.target.closest(".x96-more")) { var open = box.classList.toggle("x96-all"); e.target.closest(".x96-more").textContent = open ? "Show fewer" : "Show more"; e.target.closest(".x96-more").setAttribute("aria-expanded", String(open)); return; }
+        if (e.target.closest(".x96-th")) { try { switchTab("tools"); } catch (er) {} return; }
+        var nav = e.target.closest("[data-x96page]"); if (nav) { var tr = box.querySelector(".x96-track"), dir = getComputedStyle(tr).direction === "rtl" ? -1 : 1; tr.scrollBy({ left: dir * (+nav.dataset.x96page) * tr.querySelector(".x96-page").getBoundingClientRect().width, behavior: "smooth" }); }
+      });
+    }
+    box.dataset.sig = sig;
+    var pages = []; for (var i = 0; i < list.length; i += 3) pages.push(list.slice(i, i + 3));
+    box.innerHTML = '<div class="x96-thead"><button type="button" class="x96-th" id="x96ToolsH">Your tools ' + ARROW + '</button>' +
+      '<span class="x96-tnav"><button type="button" data-x96page="-1" aria-label="Previous tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" data-x96page="1" aria-label="More tools">' + ARROW + "</button></span></div>" +
+      '<div class="x96-track" role="list">' + pages.map(function (p, pi) {
+        return '<div class="x96-page" role="presentation">' + p.map(function (t) {
+          return '<div class="x96-trow" role="listitem"><span class="x96-tic" aria-hidden="true">' + iconFor(t.key) + '</span><span class="x96-tt"><strong>' + esc(t.name) + "</strong><small>" + esc(TOOL_WORDS[t.key]) +
+            '</small></span><button type="button" class="x96-open" data-x96tool="' + t.key + '" aria-label="Open ' + esc(t.name) + '">Open</button></div>';
+        }).join("") + "</div>";
+      }).join("") + '</div><button type="button" class="x96-more" aria-expanded="false">Show more</button>';
+  }
+  try { var _go = window.d70Go; if (typeof _go === "function" && !_go.x96) { window.d70Go = function (g, k) { count(k); return _go.apply(this, arguments); }; window.d70Go.x96 = true; } } catch (e) {}
+  /* words: plain, without long dashes, and right for a phone */
+  var SAY = [[/\s+—\s+no waiting for a new one\./, ", with no wait for a new one."], [/Saved on this computer only\./, "Saved on this device only."], [/kept on this computer/i, "kept on this device"]];
+  function words() {
+    D.querySelectorAll(".x96-full, .screen.active").forEach(function (root) {
+      var w = D.createTreeWalker(root, NodeFilter.SHOW_TEXT), n;
+      while ((n = w.nextNode())) { var v = n.nodeValue, o = v; for (var i = 0; i < SAY.length; i++) v = v.replace(SAY[i][0], SAY[i][1]); if (v !== o) n.nodeValue = v; }
+    });
+  }
   var pend = false;
   function way() {
     var a = D.querySelector('.screen.active'), w = a && getComputedStyle(a).getPropertyValue('--way').trim();
     D.documentElement.classList.toggle('x96-way', !!w); if (w) D.documentElement.style.setProperty('--x96-way', w);
   }
-  function tick() { pend = false; way(); var tw = D.querySelector(".tabbar-wrap"), tr = tw && tw.getBoundingClientRect(); D.documentElement.classList.toggle("x96-notab", !!(tw && (getComputedStyle(tw).visibility === "hidden" || getComputedStyle(tw).display === "none" || tr.top >= innerHeight - 2 || getComputedStyle(tw).opacity === "0"))); var ai = $("screen-ai"); D.documentElement.classList.toggle("x96-ramz", !!(ai && ai.classList.contains("active"))); home(); sheets(); full(); backs(); general(); tools(); charts(); }
+  function tick() { pend = false; way(); var tw = D.querySelector(".tabbar-wrap"), tr = tw && tw.getBoundingClientRect(); D.documentElement.classList.toggle("x96-notab", !!(tw && (getComputedStyle(tw).visibility === "hidden" || getComputedStyle(tw).display === "none" || tr.top >= innerHeight - 2 || getComputedStyle(tw).opacity === "0"))); var ai = $("screen-ai"); D.documentElement.classList.toggle("x96-ramz", !!(ai && ai.classList.contains("active"))); home(); sheets(); full(); backs(); general(); tools(); charts(); menu(); yourTools(); words(); }
   function soon() { if (!pend) { pend = true; (window.requestAnimationFrame || setTimeout)(tick, 40); } }
   function start() { tick(); D.addEventListener("focusin", soon); D.addEventListener("focusout", function () { setTimeout(soon, 60); }); addEventListener("resize", soon); try { new MutationObserver(soon).observe(D.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["open", "style", "class"] }); } catch (e) {} }
   if (D.body) start(); else D.addEventListener("DOMContentLoaded", start);
