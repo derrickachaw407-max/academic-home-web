@@ -179,8 +179,8 @@ html.x96-ramz #screen-ai { background: transparent !important; }
 #screen-natural, #screen-word-editor, #screen-proof, #screen-slides, #screen-meet { --way: #12896a; }
 #screen-convert, #screen-pdftools, #screen-pdf-editor, #screen-scan, #screen-library, #screen-kept, #screen-activity { --way: #d29433; }
 #screen-projects, #screen-guides, #screen-films, #screen-you, #screen-pricing { --way: #8a46a3; }
-.screen.mini.active::before, #screen-pricing.active::before, #screen-you.active::before { content: ""; position: fixed; left: 0; right: 0; top: 0; height: 260px; pointer-events: none; z-index: -1;
-  background: radial-gradient(90% 100% at 20% 0%, color-mix(in srgb, var(--way, var(--d-brass)) 38%, transparent) 0%, transparent 70%); }
+html.x96-way body::before { background: radial-gradient(130% 75% at 10% 0%, color-mix(in srgb, var(--x96-way) 80%, transparent) 0%, color-mix(in srgb, var(--x96-way) 25%, transparent) 45%, transparent 80%), var(--w-wash), var(--w-photo) center/cover !important; }
+html.x96-way.x96-ramz body::before { background: radial-gradient(color-mix(in srgb, var(--d-text) 7%, transparent) 1px, transparent 1.3px) 0 0/22px 22px, var(--d-base) !important; }
 .screen.mini .s70-title, .screen.mini .mini-title { text-decoration: none; }
 .screen.mini .s70-title::after { content: ""; display: block; width: 44px; height: 4px; border-radius: 2px; margin-top: 10px; background: var(--way, var(--d-brass)); }
 /* Tools: each group carries the colour of its way in */
@@ -208,3 +208,11 @@ html body #screen-home.x96-desk.active > #h70Foot { grid-row: auto !important; }
 html[data-theme=light] #screen-home .td-link, html[data-theme=light] .remy-followups .intent-chip, html[data-theme=light] #screen-ai .intent-chip {
   background: #ffffff !important; border: 1px solid rgba(20, 22, 30, .18) !important; color: #16181f !important; box-shadow: 0 1px 0 rgba(20, 22, 30, .06) !important; }
 html:not([data-theme=light]) .remy-followups .intent-chip { border: 1px solid var(--d-line) !important; }
+
+/* Describe's charts in Analyse my data */
+.x96-charts { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin: 12px 0; }
+.x96-chart { margin: 0; padding: 12px; border-radius: 14px; background: var(--d-raised); border: 1px solid var(--d-line); color: var(--d-text); }
+.x96-chart figcaption { font: 700 14px var(--sans); margin: 0 0 6px; }
+.x96-chart figcaption span { font-weight: 600; color: var(--d-muted); margin-left: 6px; }
+.x96-chart svg { width: 100%; height: auto; display: block; }
+.az80-test, .az80-copy, .cw78-gh { color: var(--champagne-text) !important; }

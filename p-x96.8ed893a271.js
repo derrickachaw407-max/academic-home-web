@@ -103,8 +103,36 @@
   // a tap on a citation or a source tab doesn't move the focus away from what you were typing in: that would move the page
   // under your finger, and the tap would land beside the citation
   D.addEventListener("mousedown", function (e) { if (e.target.closest && e.target.closest("#remyChatMessages .x92-cite, #remyChatMessages .x96-tab")) e.preventDefault(); }, true);
+  /* Analyse my data: Describe draws each answer's spread (a histogram for numbers, bars for answers), with the unanswered named */
+  function chartSvg(c) {
+    var W = 320, H = 170, pad = 28, n = c.counts.length, max = Math.max.apply(null, c.counts.concat([1])), bw = (W - pad - 8) / Math.max(1, n);
+    var bars = c.counts.map(function (v, i) {
+      var h = (H - pad - 20) * v / max, x = pad + i * bw, y = H - pad - h;
+      return '<rect x="' + (x + (c.kind === "hist" ? 0.5 : bw * .14)).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + (c.kind === "hist" ? bw - 1 : bw * .72).toFixed(1) + '" height="' + h.toFixed(1) + '" rx="' + (c.kind === "hist" ? 2 : 5) + '" fill="' + (c.kind === "hist" ? "#d9ae4f" : ["#2f56c9", "#12896a", "#d29433", "#8a46a3", "#c2516b", "#3b8fb3"][i % 6]) + '"><title>' + v + "</title></rect>" +
+        '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (y - 4).toFixed(1) + '" text-anchor="middle" font-size="11" fill="currentColor">' + v + "</text>";
+    }).join("");
+    var labs = c.kind === "hist" ? [0, n].map(function (i) { var x = pad + i * bw; return '<text x="' + x.toFixed(1) + '" y="' + (H - pad + 14) + '" text-anchor="middle" font-size="11" fill="currentColor">' + (+c.edges[i].toFixed(2)) + "</text>"; }).join("")
+      : c.cats.map(function (k, i) { var t = String(k); if (t.length > 10) t = t.slice(0, 9) + "…"; return '<text x="' + (pad + i * bw + bw / 2).toFixed(1) + '" y="' + (H - pad + 14) + '" text-anchor="middle" font-size="11" fill="currentColor">' + esc(t) + "</text>"; }).join("");
+    var desc = c.kind === "hist" ? "How the answers to " + c.label + " spread, from " + (+c.edges[0].toFixed(2)) + " to " + (+c.edges[n].toFixed(2)) : "How many chose each answer to " + c.label;
+    return '<figure class="x96-chart"><figcaption>' + esc(c.label) + (c.missing ? ' <span>' + c.missing + " left it unanswered</span>" : "") + '</figcaption><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(desc) + '"><line x1="' + pad + '" y1="' + (H - pad) + '" x2="' + (W - 8) + '" y2="' + (H - pad) + '" stroke="currentColor" stroke-opacity=".3"/>' + bars + labs + "</svg></figure>";
+  }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function charts() {
+    var R; try { R = AZ80 && AZ80.results; } catch (e) { return; } if (!R) return;
+    D.querySelectorAll("article.az80-res").forEach(function (a) {
+      if (a.querySelector(".x96-charts")) return;
+      var i = +(String(a.getAttribute("aria-labelledby") || "").replace("az80R", "")), r = R[i];
+      if (!r || !r.charts || !r.charts.length) return;
+      var box = D.createElement("div"); box.className = "x96-charts"; box.innerHTML = r.charts.slice(0, 30).filter(function (c) { return c.counts && c.counts.length; }).map(chartSvg).join("");
+      var apa = a.querySelector(".az80-apa"); if (apa && apa.nextSibling) a.insertBefore(box, apa.nextSibling); else a.appendChild(box);
+    });
+  }
   var pend = false;
-  function tick() { pend = false; var tw = D.querySelector(".tabbar-wrap"), tr = tw && tw.getBoundingClientRect(); D.documentElement.classList.toggle("x96-notab", !!(tw && (getComputedStyle(tw).visibility === "hidden" || getComputedStyle(tw).display === "none" || tr.top >= innerHeight - 2 || getComputedStyle(tw).opacity === "0"))); var ai = $("screen-ai"); D.documentElement.classList.toggle("x96-ramz", !!(ai && ai.classList.contains("active"))); home(); sheets(); full(); backs(); general(); tools(); }
+  function way() {
+    var a = D.querySelector('.screen.active'), w = a && getComputedStyle(a).getPropertyValue('--way').trim();
+    D.documentElement.classList.toggle('x96-way', !!w); if (w) D.documentElement.style.setProperty('--x96-way', w);
+  }
+  function tick() { pend = false; way(); var tw = D.querySelector(".tabbar-wrap"), tr = tw && tw.getBoundingClientRect(); D.documentElement.classList.toggle("x96-notab", !!(tw && (getComputedStyle(tw).visibility === "hidden" || getComputedStyle(tw).display === "none" || tr.top >= innerHeight - 2 || getComputedStyle(tw).opacity === "0"))); var ai = $("screen-ai"); D.documentElement.classList.toggle("x96-ramz", !!(ai && ai.classList.contains("active"))); home(); sheets(); full(); backs(); general(); tools(); charts(); }
   function soon() { if (!pend) { pend = true; (window.requestAnimationFrame || setTimeout)(tick, 40); } }
   function start() { tick(); D.addEventListener("focusin", soon); D.addEventListener("focusout", function () { setTimeout(soon, 60); }); addEventListener("resize", soon); try { new MutationObserver(soon).observe(D.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["open", "style", "class"] }); } catch (e) {} }
   if (D.body) start(); else D.addEventListener("DOMContentLoaded", start);
