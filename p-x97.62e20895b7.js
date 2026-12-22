@@ -163,6 +163,20 @@ window.AID97MODEL={"keys":["sl_mean","sl_cv","sl_short","sl_long","mattr","wlen"
     if (text) { var i = $("nwIn"); if (i) { i.value = text; i.dispatchEvent(new Event("input")); } }
   }
   window.openHumanizer = openHumanizer;
+  // while the Humanizer is open, its own short messages go in a line above the before-and-after text, not in a pop-up over it
+  if (typeof window.showToast === "function" && !window.showToast.x97) {
+    var _toast = window.showToast;
+    window.showToast = function (m) {
+      var s = $("screen-natural"), out = $("nwOut");
+      if (s && s.classList.contains("active") && out && !out.hidden && typeof m === "string") {
+        var line = $("x97Said");
+        if (!line) { var at = out.querySelector(".rs-tabs"); (at || out.firstChild).insertAdjacentHTML("beforebegin", '<p class="x97-said" id="x97Said" role="status"></p>'); line = $("x97Said"); }
+        line.textContent = m; line.hidden = false; return;
+      }
+      return _toast.apply(this, arguments);
+    };
+    window.showToast.x97 = 1;
+  }
 
   /* ================================================================ 2. the AI detector */
   var ADRAFT = "ah97_aid_draft", MIN = 250;
@@ -185,7 +199,8 @@ window.AID97MODEL={"keys":["sl_mean","sl_cv","sl_short","sl_long","mattr","wlen"
     var down = parts.filter(function (x) { return x[1] < -0.25 && SIGN[x[0]] && SIGN[x[0]][1]; }).sort(function (a, b) { return a[1] - b[1]; }).slice(0, 4).map(function (x) { return SIGN[x[0]][1]; });
     // the AI-favoured words this text uses, to name them
     var L = window.AID97LEX || {}, seen = {}, words = (String(text).toLowerCase().replace(/’/g, "'").match(/[a-z']{3,}/g) || []).filter(function (w) { if (seen[w] || !(L[w] > 1.2)) return false; seen[w] = 1; return true; }).sort(function (a, b) { return L[b] - L[a]; }).slice(0, 5);
-    return { p: p, words: f.words, up: up, down: down, aiWords: words };
+    // one word count everywhere: the same as under the box
+    return { p: p, words: NW ? NW.wordCount(text) : f.words, up: up, down: down, aiWords: words };
   }
   function verdict(r) {
     if (r.words < MIN) return { k: "short", h: "Too short to judge", s: "Paste at least " + MIN + " words for an overall result. Short texts are too easy to get wrong. The lines that show common AI patterns are still marked below." };
@@ -313,6 +328,16 @@ window.AID97MODEL={"keys":["sl_mean","sl_cv","sl_short","sl_long","mattr","wlen"
       }
     });
   }
+  // a full-page panel's title bar that reaches the top of the screen keeps its title below the phone's status bar
+  function safeHeads() {
+    safeTop();
+    var top = parseFloat(getComputedStyle(D.documentElement).getPropertyValue("--x97-top")) || 0; if (!top) return;
+    D.querySelectorAll(".x88-sheet-head, .modal-head").forEach(function (h) {
+      if (h.classList.contains("x97-safe-head") || !h.getClientRects().length) return;
+      var sheet = h.parentElement && (h.closest(".x88-sheet, .modal-sheet, [role=dialog]") || h.parentElement), r = (sheet || h).getBoundingClientRect();
+      if (r.top < top) h.classList.add("x97-safe-head");
+    });
+  }
   function safeTop() {
     // the phone's status bar height, read once from the safe area
     var p = D.createElement("div"); p.style.cssText = "position:fixed;top:0;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none";
@@ -322,7 +347,7 @@ window.AID97MODEL={"keys":["sl_mean","sl_cv","sl_short","sl_long","mattr","wlen"
 
   /* ================================================================ every change */
   var pend = false;
-  function tick() { pend = false; try { if (typeof MINI !== "undefined") { MINI.natural = "Humanizer"; MINI.aid = "AI detector"; } if (typeof BAR_OF !== "undefined") BAR_OF.aid = "tools"; } catch (e) {} humanizerScreen(); aidScreen(); rows(); lists(); fitMenus(); }
+  function tick() { pend = false; try { if (typeof MINI !== "undefined") { MINI.natural = "Humanizer"; MINI.aid = "AI detector"; } if (typeof BAR_OF !== "undefined") BAR_OF.aid = "tools"; } catch (e) {} humanizerScreen(); aidScreen(); rows(); lists(); fitMenus(); safeHeads(); }
   function soon() { if (!pend) { pend = true; (window.requestAnimationFrame || setTimeout)(tick, 30); } }
   function start() {
     safeTop(); tick();

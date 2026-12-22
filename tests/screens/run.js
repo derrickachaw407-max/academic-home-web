@@ -464,6 +464,46 @@ const VISIBLE_TEXT = () => {
     await browser.close();
   }
 
+  {
+    // 11.1: on an iPhone with a status bar, a page's title bar stays flush at the top while the page scrolls (no band, no text
+    // showing through), the app's top bar is solid, pop-up messages are navy, and the detector uses one word count
+    const { browser, ctx, page, errors } = await open({ ls: { mc_theme: 'light' }, viewport: { width: 390, height: 844 }, wait: 10 });
+    const cdp = await ctx.newCDPSession(page);
+    await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 47, topMax: 47, bottom: 34, bottomMax: 34, left: 0, leftMax: 0, right: 0, rightMax: 0 } });
+    await page.addInitScript(() => { Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' }); });
+    await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(2500);
+    await page.evaluate(START);
+    const T = 'Moreover, education plays a crucial role in shaping society, highlighting the importance of collaboration. '.repeat(25);
+    const bars = [];
+    for (const go of ['openAidDetector', 'openHumanizer', 'openLookAndFeel']) {
+      await page.evaluate(([g, t]) => { try { window[g](t); } catch (e) {} }, [go, T]); await page.waitForTimeout(500);
+      for (const y of [600, 1800]) {
+        await page.evaluate((y) => { window.scrollTo(0, y); document.querySelectorAll('.x88-sheet, #x88Look, .modal-body').forEach((e) => { if (e.getClientRects().length) e.scrollTop = y; }); }, y); await page.waitForTimeout(250);
+        bars.push(await page.evaluate(() => {
+          const bar = [...document.querySelectorAll('.x88-sheet-head, .modal-head')].find((h) => h.getClientRects().length && h.getBoundingClientRect().top < 5) || document.querySelector('.screen.active .mini-top');
+          if (!bar) return 'none';
+          const b = bar.getBoundingClientRect(), title = bar.querySelector('h1, h2, .mini-title, .modal-title, [class*=title]');
+          const pts = [2, 30, Math.round(b.bottom) - 2].map((yy) => { const e = document.elementFromPoint(195, yy); return e && (bar.contains(e) || !!e.closest('.top59')); });
+          const ok = b.top <= 1 && pts.every(Boolean) && (!title || title.getBoundingClientRect().top >= 47);
+          return ok ? 'ok' : JSON.stringify([b.top, b.bottom, pts, title && title.getBoundingClientRect().top]); }));
+      }
+      await page.keyboard.press('Escape'); await page.evaluate(() => { try { closeLookAndFeel(); } catch (e) {} });
+    }
+    ok(await page.evaluate(() => document.documentElement.classList.contains('ios59')) && bars.every((b) => b === 'ok'), '11.1: on an iPhone, a scrolled page\'s or panel\'s title bar stays flush at the top, its title below the status bar, with nothing showing above or through it ' + bars.join(','));
+    await page.evaluate(() => switchTab('tools')); await page.waitForTimeout(400);
+    const tb = await page.evaluate(() => { const h = document.querySelector('header.topbar'); return ['::before', '::after'].map((p) => { const c = getComputedStyle(h, p); return [c.backdropFilter, c.backgroundColor]; }); });
+    ok(tb.every(([f, bg]) => (f === 'none' || !f) && !/rgba\([^)]*,\s*0?\.\d+\)$/.test(bg)), '11.1: the app\'s top bar is solid, with no blur ' + JSON.stringify(tb));
+    const toast = await page.evaluate(() => { showToast('Saved'); const t = document.querySelector('.toast'); const m = getComputedStyle(t).backgroundColor.match(/\d+/g).map(Number); const L = (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255; return { bg: getComputedStyle(t).backgroundColor, L, blue: m[2] - m[0] }; });
+    ok(toast.L > 0.08 && toast.blue > 20, '11.1: pop-up messages are navy, not near-black ' + JSON.stringify(toast));
+    await page.waitForTimeout(3500);
+    const hz = await page.evaluate((t) => { openHumanizer(t); document.getElementById('nwCheck').click(); document.getElementById('nwFix').click(); const said = document.getElementById('x97Said'); const shown = [...document.querySelectorAll('.toast.show')].length; return { said: said && !said.hidden ? said.textContent : '', shown }; }, T);
+    ok(hz.said && hz.shown === 0, '11.1: the Humanizer says what changed in the page, not in a pop-up over the text ' + JSON.stringify(hz));
+    const wc = await page.evaluate((t) => { openAidDetector(t); const under = document.getElementById('aidCount').textContent.match(/\d[\d,]*/)[0]; const res = document.getElementById('aidNum').textContent.match(/from ([\d,]+) words/)[1]; return [under, res]; }, T);
+    ok(wc[0] === wc[1], '11.1: the detector shows one word count, under the box and in the result ' + JSON.stringify(wc));
+    ok(quiet(errors).length === 0, '11.1: no errors on the iPhone checks ' + quiet(errors).join(' | '));
+    await browser.close();
+  }
+
   console.log(fails ? fails + ' FAILED' : 'ALL PASS');
   process.exit(fails ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });
