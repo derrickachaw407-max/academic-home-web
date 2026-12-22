@@ -314,12 +314,31 @@ const VISIBLE_TEXT = () => {
     ok(await page.evaluate(() => document.getElementById('x94Tour').hidden && localStorage.getItem('mc_orient_v2') === '1'), '9.4: Escape closes the tour and it does not come back by itself');
     const full = await page.evaluate(() => [Math.round(document.getElementById('root').getBoundingClientRect().width), innerWidth, parseFloat(getComputedStyle(document.documentElement).paddingLeft)]);
     ok(full[0] === full[1] && full[2] === 0, '9.4: pages fill the phone screen (' + full.join(', ') + ')');
-    // 10.0: a language is offered only when every screen is in it; until then there is no choice and the app stays in English
-    await page.evaluate(() => { localStorage.setItem('ah95_lang', 'es'); }); await page.reload(); await page.waitForTimeout(1500);
-    const en = await page.evaluate(() => [document.documentElement.dir || 'ltr', document.querySelector('.tabbar').innerText.replace(/\s+/g, ' ').trim()]);
-    ok(en[0] === 'ltr' && /Home Tools Ramz New Search/.test(en[1]), '10.0: the app stays in English, even with a language saved earlier (' + en[1] + ')');
+    // 10.0: the six languages are offered in Look and feel; each one works, the choice is remembered, Arabic reads right to left, English comes back
     await page.evaluate(() => openLookAndFeel()); await page.waitForTimeout(800);
-    ok(await page.evaluate(() => !document.getElementById('x95Lang') && !document.querySelector('.x95-lang')), '10.0: no language choice is shown while the languages are not complete');
+    const choice = await page.evaluate(() => [...document.querySelectorAll('#x95Lang .x95-lang')].map((b) => b.dataset.x95lang).join(' '));
+    ok(choice === 'en es fr pt ar zh hi', '10.0: Look and feel offers English and the six languages (' + choice + ')');
+    const TAB = { es: /Inicio Herramientas/, fr: /Accueil Outils/, pt: /Início Ferramentas/, ar: /الرئيسية/, zh: /首页/, hi: /होम/ };
+    for (const L of ['es', 'fr', 'pt', 'ar', 'zh', 'hi']) {
+      await page.click('#x95Lang [data-x95lang="' + L + '"]'); await page.waitForTimeout(700);
+      const st = await page.evaluate(() => [document.documentElement.lang, document.documentElement.dir, document.querySelector('.tabbar').innerText.replace(/\s+/g, ' ').trim(), document.querySelector('#x95Lang [aria-checked=true]').dataset.x95lang]);
+      ok(st[0] === L && st[3] === L && st[1] === (L === 'ar' ? 'rtl' : 'ltr') && TAB[L].test(st[2]), '10.0: ' + L + ' works, ' + (L === 'ar' ? 'right to left' : 'left to right') + ' (' + st[2] + ')');
+    }
+    await page.reload(); await page.waitForTimeout(1500);
+    const kept = await page.evaluate(() => [document.documentElement.lang, document.documentElement.dir, localStorage.getItem('ah95_lang')]);
+    ok(kept.join(' ') === 'hi ltr hi', '10.0: the language chosen is remembered after the app opens again (' + kept.join(' ') + ')');
+    await page.evaluate(() => openLookAndFeel()); await page.waitForTimeout(800);
+    await page.click('#x95Lang [data-x95lang="en"]'); await page.waitForTimeout(700);
+    const back = await page.evaluate(() => [document.documentElement.lang, document.documentElement.dir, document.querySelector('.tabbar').innerText.replace(/\s+/g, ' ').trim()]);
+    ok(back[0] === 'en' && back[1] === 'ltr' && /Home Tools Ramz New Search/.test(back[2]), '10.0: choosing English brings every word back (' + back[2] + ')');
+    await browser.close();
+  }
+  // 10.0: a phone set to another language opens the app in it; a phone in English stays in English
+  for (const [loc, L, re] of [['es-ES', 'es', /Inicio Herramientas/], ['ar-EG', 'ar', /الرئيسية/], ['en-GB', 'en', /Home Tools Ramz New Search/]]) {
+    const { browser, page } = await open({ email: 'ama.test@example.com', locale: loc });
+    await page.evaluate(START); await page.waitForTimeout(800);
+    const st = await page.evaluate(() => [document.documentElement.lang, document.documentElement.dir, document.querySelector('.tabbar').innerText.replace(/\s+/g, ' ').trim()]);
+    ok(st[0] === L && st[1] === (L === 'ar' ? 'rtl' : 'ltr') && re.test(st[2]), '10.0: a phone set to ' + loc + ' opens the app in ' + L + ' (' + st[2] + ')');
     await browser.close();
   }
   // 10.0: the whole menu sits on the left on tablets and laptops; the menu button hides or shows it

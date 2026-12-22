@@ -11,7 +11,7 @@ async function token(email) {
 async function open(opts) {
   opts = opts || {};
   const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--disable-web-security', '--no-sandbox'] });
-  const ctx = await browser.newContext({ viewport: opts.viewport || { width: 390, height: 844 }, deviceScaleFactor: 1, colorScheme: opts.scheme || 'dark', serviceWorkers: 'block' });
+  const ctx = await browser.newContext({ viewport: opts.viewport || { width: 390, height: 844 }, deviceScaleFactor: 1, colorScheme: opts.scheme || 'dark', serviceWorkers: 'block', locale: opts.locale || 'en-US' });
   await ctx.route(API + '/**', async (route) => {
     const u = route.request().url().replace(API, LOCAL);
     try {

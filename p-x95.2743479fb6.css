@@ -15,3 +15,5 @@ html[data-x95-lang=hi] body { font-family: "Noto Sans Devanagari", "Kohinoor Dev
 html[data-x95-lang=zh] body { font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", var(--sans); }
 /* longer words in the bottom bar (Herramientas, Ferramentas) fit without being cut */
 html:not([lang=en]) .tabbar .tab-label { font-size: 10.5px; letter-spacing: -.01em; overflow: visible; text-overflow: clip; }
+/* what people wrote and what Ramz wrote keep their own direction inside an Arabic page: English stays left to right, Arabic right to left */
+html[dir=rtl] :is(.chat-bubble-user, .chat-bubble-assistant > p, .chat-bubble-assistant > ul, .chat-bubble-assistant > ol, .chat-bubble-assistant > h2, .chat-bubble-assistant > h3, .chat-bubble-assistant > blockquote, .x96-src .x96-tab, .x92-src-title, .x92-src-meta, .x92-src-ref, .qp-question, .qp-option, .qp-explain, .st-question, .st-answer, #notesBody, #summarizeBulletList, #quizQuestionList, #docPreviewBody, textarea, input:not([type=checkbox]):not([type=radio])) { unicode-bidi: plaintext; text-align: start; }
