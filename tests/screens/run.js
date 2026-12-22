@@ -289,6 +289,9 @@ const VISIBLE_TEXT = () => {
     ok(figs.length === 5 && figs.every(Boolean), 'the handout shows 5 pictures of the app, each with its caption');
     const font = await page.evaluate(() => { const p = document.querySelector('#hoPage .x90-read p'), c = getComputedStyle(p); return c.fontFamily.split(',')[0] + ' ' + c.fontSize + ' ' + c.color; });
     ok(font === '"Times New Roman" 16px rgb(0, 0, 0)', 'the handout text is black Times New Roman 12 (' + font + ')');
+    // 9.3.2 (the owner: "remove the short dashes"): no short line above the headings
+    const lines = await page.evaluate(() => [...document.querySelectorAll('#hoPage .x90-read h3')].filter((h) => { const b = getComputedStyle(h, '::before'); return b.content !== 'none' && parseFloat(b.height) > 0; }).length);
+    ok(lines === 0, 'the handout’s headings have no short line above them (' + lines + ' have one)');
     await page.screenshot({ path: path.join(SHOTS, 'handout.png') });
     await browser.close();
   }

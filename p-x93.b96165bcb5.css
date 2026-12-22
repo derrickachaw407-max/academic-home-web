@@ -193,7 +193,6 @@ html[data-motion=calm] .tab-btn.tab-ramzai.active svg{animation:none!important}
 .x93-pn{font:700 12pt "Times New Roman",Times,serif;letter-spacing:.28em;text-transform:uppercase}
 .x93-pt{font:700 12pt "Times New Roman",Times,serif}
 .x93-book .x90-read h3{font-size:12pt!important;font-weight:700;margin:22px 0 8px!important}
-.x93-book .x90-read h3::before{content:"";display:block;width:36px;height:1px;background:#000;margin:0 0 12px}
 .x93-book .x90-read p,.x93-book .x90-read li,.x93-book .x90-read td,.x93-book .x90-read th{font-size:12pt!important;line-height:1.7}
 .x93-book .x90-read table{border-collapse:collapse}
 .x93-book .x90-read td,.x93-book .x90-read th{border:1px solid #000!important;background:transparent!important}
