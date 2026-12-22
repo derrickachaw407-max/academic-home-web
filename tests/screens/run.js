@@ -68,10 +68,14 @@ const VISIBLE_TEXT = () => {
     const { browser, page, ctx } = await open({ ls: { mc_theme: 'dark' } });
     await page.evaluate(START);
     await page.evaluate(() => openLookAndFeel()); await page.waitForTimeout(500);
-    await page.click('[data-x92-preset="midnight"]'); await page.waitForTimeout(300);
+    await page.click('[data-x92-preset="cover"]'); await page.waitForTimeout(300);
     // the page colour is the --obsidian setting (the body itself is see-through over the photo layer, which Midnight turns off)
-    const mid = await page.evaluate(() => { const cs = getComputedStyle(document.documentElement); return { p: document.documentElement.getAttribute('data-preset'), bg: cs.getPropertyValue('--obsidian').trim(), photo: cs.getPropertyValue('--w-photo').trim(), on: document.querySelector('[data-x92-preset="midnight"]').getAttribute('aria-checked') }; });
-    ok(mid.p === 'midnight' && /^#0{3}(0{3})?$/.test(mid.bg) && mid.photo === 'none' && mid.on === 'true', 'Midnight turns the page black and shows as chosen ' + JSON.stringify(mid));
+    const mid = await page.evaluate(() => { const cs = getComputedStyle(document.documentElement); return { p: document.documentElement.getAttribute('data-preset'), bg: cs.getPropertyValue('--obsidian').trim(), photo: cs.getPropertyValue('--w-photo').trim(), on: document.querySelector('[data-x92-preset="cover"]').getAttribute('aria-checked') }; });
+    ok(mid.p === 'cover' && mid.bg.toLowerCase() === '#0f1522' && mid.on === 'true', '9.4: Handout Navy turns the page the handout cover\'s navy and shows as chosen ' + JSON.stringify(mid));
+    await page.click('[data-bg="plain"]'); await page.waitForTimeout(300);
+    const plain = await page.evaluate(() => ({ bg: document.documentElement.getAttribute('data-x94-bg'), on: document.querySelector('[data-bg="plain"]').getAttribute('aria-checked'), img: getComputedStyle(document.body, '::before').backgroundImage }));
+    ok(plain.bg === 'plain' && plain.on === 'true' && !/url\(/.test(plain.img), '9.4: the Plain background takes the photo away ' + JSON.stringify(plain).slice(0, 160));
+    await page.click('[data-bg="photo"]'); await page.waitForTimeout(200);
     await page.click('[data-x92-preset="paper"]'); await page.waitForTimeout(300);
     const pap = await page.evaluate(() => ({ t: document.documentElement.getAttribute('data-theme'), p: document.documentElement.getAttribute('data-preset'), a: document.documentElement.getAttribute('data-accent') }));
     ok(pap.t === 'light' && pap.p === 'paper' && pap.a === 'clay', 'Paper is light, warm and clay coloured ' + JSON.stringify(pap));
@@ -289,7 +293,42 @@ const VISIBLE_TEXT = () => {
     ok(figs.length === 5 && figs.every(Boolean), 'the handout shows 5 pictures of the app, each with its caption');
     const font = await page.evaluate(() => { const p = document.querySelector('#hoPage .x90-read p'), c = getComputedStyle(p); return c.fontFamily.split(',')[0] + ' ' + c.fontSize + ' ' + c.color; });
     ok(font === '"Times New Roman" 16px rgb(0, 0, 0)', 'the handout text is black Times New Roman 12 (' + font + ')');
+    // 9.3.2 (the owner: "remove the short dashes"): no short line above the headings
+    const lines = await page.evaluate(() => [...document.querySelectorAll('#hoPage .x90-read h3')].filter((h) => { const b = getComputedStyle(h, '::before'); return b.content !== 'none' && parseFloat(b.height) > 0; }).length);
+    ok(lines === 0, 'the handout’s headings have no short line above them (' + lines + ' have one)');
     await page.screenshot({ path: path.join(SHOTS, 'handout.png') });
+    await browser.close();
+  }
+
+  // 9.4: the tour, zoom, languages, full-size pages and the tablet side menu
+  {
+    const { browser, page } = await open({ email: 'ama.test@example.com' });
+    await page.waitForTimeout(900);
+    const zoom = await page.evaluate(() => document.querySelector('meta[name="viewport"]').getAttribute('content'));
+    ok(!/user-scalable=no|maximum-scale/.test(zoom), '9.4: people can pinch to zoom (' + zoom + ')');
+    await page.evaluate(() => x94.tourOpen(0)); await page.waitForTimeout(500);
+    let seen = [];
+    for (let i = 0; i < 10; i++) { seen.push(await page.evaluate(() => document.getElementById('x94TourT').textContent)); if (i < 9) { await page.click('#x94Next'); await page.waitForTimeout(450); } }
+    ok(new Set(seen).size === 10 && seen[0] === 'Welcome to Academic-Home', '9.4: the tour has 10 steps, each with its own title');
+    await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+    ok(await page.evaluate(() => document.getElementById('x94Tour').hidden && localStorage.getItem('mc_orient_v2') === '1'), '9.4: Escape closes the tour and it does not come back by itself');
+    const full = await page.evaluate(() => [Math.round(document.getElementById('root').getBoundingClientRect().width), innerWidth, parseFloat(getComputedStyle(document.documentElement).paddingLeft)]);
+    ok(full[0] === full[1] && full[2] === 0, '9.4: pages fill the phone screen (' + full.join(', ') + ')');
+    await page.evaluate(() => x95.set('es')); await page.waitForTimeout(400);
+    const es = await page.evaluate(() => document.querySelector('.tabbar').innerText.replace(/\s+/g, ' ').trim());
+    ok(/Inicio/.test(es) && /Buscar/.test(es), '9.4: Spanish changes the app\'s words (' + es + ')');
+    await page.evaluate(() => x95.set('ar')); await page.waitForTimeout(400);
+    ok(await page.evaluate(() => document.documentElement.dir === 'rtl' && document.documentElement.lang === 'ar'), '9.4: Arabic reads right to left');
+    await page.evaluate(() => x95.set('en')); await page.waitForTimeout(400);
+    const en = await page.evaluate(() => [document.documentElement.dir, document.querySelector('.tabbar').innerText.replace(/\s+/g, ' ').trim()]);
+    ok(en[0] === 'ltr' && /Home Tools Ramz New Search/.test(en[1]), '9.4: English comes back whole (' + en[1] + ')');
+    await browser.close();
+  }
+  {
+    const { browser, page } = await open({ email: 'ama.test@example.com', viewport: { width: 820, height: 1180 }, ls: { mc_theme: 'light' } });
+    await page.evaluate(START);
+    const c = await page.evaluate(() => [...document.querySelectorAll('.tabbar .tab-btn:not(.active)')].map((b) => getComputedStyle(b).color));
+    ok(c.length === 4 && c.every((x) => !/255, 255, 255/.test(x)), '9.4: on a tablet the side menu\'s words can be read on the light page ' + JSON.stringify(c));
     await browser.close();
   }
 

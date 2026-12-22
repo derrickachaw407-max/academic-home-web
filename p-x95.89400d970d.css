@@ -1,0 +1,17 @@
+/* Academic-Home 9.4: languages (p-x95) */
+.x95-langs { display: flex; flex-wrap: wrap; gap: 8px; }
+.x95-lang { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--steel); color: var(--bone);
+  font: 650 15px var(--sans); cursor: pointer; }
+.x95-lang[aria-checked=true] { border-color: var(--champagne); box-shadow: 0 0 0 1.5px var(--champagne) inset; }
+#x94TourX .x95-langs { margin: 2px 0 12px; }
+#x94TourX .x95-lang { min-height: 36px; font-size: 13.5px; padding: 0 11px; }
+.x95-note:empty { display: none; }
+/* right to left (Arabic): the page reads from the right; numbers and the brand keep their own direction */
+html[dir=rtl] body { text-align: right; }
+html[dir=rtl] .x94-card { text-align: right; }
+html[dir=rtl] [class*="chev"], html[dir=rtl] .chev, html[dir=rtl] .home-list svg:last-child { transform: scaleX(-1); }
+html[data-x95-lang=ar] body { font-family: "Noto Naskh Arabic", "Noto Sans Arabic", "Geeza Pro", Tahoma, var(--sans); }
+html[data-x95-lang=hi] body { font-family: "Noto Sans Devanagari", "Kohinoor Devanagari", Mangal, var(--sans); }
+html[data-x95-lang=zh] body { font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", var(--sans); }
+/* longer words in the bottom bar (Herramientas, Ferramentas) fit without being cut */
+html:not([lang=en]) .tabbar .tab-label { font-size: 10.5px; letter-spacing: -.01em; overflow: visible; text-overflow: clip; }
