@@ -75,3 +75,11 @@ html[dir=rtl] .r11-more:not([open]) > summary::before { transform: rotate(135deg
 .r11-ck { margin: 12px 0; } .r11-out:not(:empty) { margin-top: 12px; }
 @media (prefers-reduced-motion: reduce) { .r11-more > summary::before { transition: none; } }
 @media (forced-colors: active) { .r11-bars i.on { background: Highlight; } .r11-bars i { border: 1px solid; } .r11-line, .r11-ci { stroke: CanvasText; } }
+
+/* right to left: the app's own marks move to the right; English sentences, tables, sums and charts keep their own direction, so a minus sign stays before its number */
+html[dir=rtl] :is(#analysePage, #correctPage) .cw78-sum li { padding-left: 0; padding-right: 22px; }
+html[dir=rtl] :is(#analysePage, #correctPage) .cw78-sum li::before { left: auto; right: 3px; }
+html[dir=rtl] #analysePage .az80-warn { padding: 12px 32px 12px 14px; }
+html[dir=rtl] :is(.az80-apa-t, .az80-cap, .az80-t, .az80-note, .ss80-write, .ss80-refs) { direction: ltr; text-align: left; }
+html[dir=rtl] :is(#analysePage, #resPage, #screen-research) svg { direction: ltr; }
+html[dir=rtl] .ss80-steps li { unicode-bidi: plaintext; text-align: right; }
