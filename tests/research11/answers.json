@@ -3041,7 +3041,7 @@
 "people": "312 students",
 "answer": "yes",
 "cited": true,
-"read": "full",
+"read": "paper",
 "sents": [
 "Students who took weekly practice tests scored higher at the end of term than those who did not."
 ],
@@ -3078,7 +3078,7 @@
 "people": "29 studies",
 "answer": "yes",
 "cited": true,
-"read": "full",
+"read": "paper",
 "sents": [
 "Across the studies, practice tests went with higher scores."
 ],
