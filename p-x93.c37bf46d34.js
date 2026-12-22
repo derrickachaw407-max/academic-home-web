@@ -608,17 +608,36 @@
       });
     };
     var css = "@page{size:A4;margin:2.54cm}body{font:12pt/1.6 'Times New Roman',Times,serif;color:#000;margin:0}" +
-      ".cover{height:24.6cm;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:1.5pt solid #000;outline:0.5pt solid #000;outline-offset:-6pt;page-break-after:always}" +
+      ".cover{box-sizing:border-box;height:24cm;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:1.5pt solid #000;outline:0.5pt solid #000;outline-offset:-6pt;page-break-after:always}" +
       ".crest{width:60pt;height:60pt;border-radius:50%;border:1pt solid #000;display:flex;align-items:center;justify-content:center;font-weight:700;letter-spacing:1pt;margin-bottom:24pt}" +
       ".cover h1{font-size:12pt;font-weight:700;letter-spacing:3pt;text-transform:uppercase;margin:0 0 10pt}.cover p{margin:0}.rule{width:90pt;border-top:0.75pt solid #000;margin:18pt auto}" +
       "h2{page-break-before:always;font-size:12pt;font-weight:700;text-align:center;margin:0 0 18pt;padding-bottom:12pt;border-bottom:0.75pt solid #000}h2 small{display:block;font-size:12pt;letter-spacing:3pt;text-transform:uppercase;margin-bottom:4pt}" +
       "h3,h4{font-size:12pt;font-weight:700;margin:16pt 0 6pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:4px 6px;text-align:left}" +
       "figure{margin:14pt 0;text-align:center;page-break-inside:avoid}figure img{width:5.2cm;border:0.75pt solid #000;border-radius:10pt}figcaption{font-style:italic;margin-top:6pt}.orn{text-align:center;margin-top:18pt}";
+    // a heading stays on the page of the words under it, a picture beside its words, and the closing mark with the last block
+    var keep = function (h) {
+      var box = D.createElement("div"); box.innerHTML = h;
+      var kids = [].slice.call(box.children), out = [];
+      for (var i = 0; i < kids.length; i++) {
+        var k = kids[i];
+        if (/^H[34]$/.test(k.tagName) || (k.tagName === "P" && k.children.length === 1 && k.firstElementChild.tagName === "STRONG" && k.textContent.trim() === k.firstElementChild.textContent.trim())) {
+          var g = [k.outerHTML], side = false;
+          if (kids[i + 1]) g.push(kids[++i].outerHTML);
+          if (kids[i + 1] && kids[i + 1].tagName === "FIGURE") { g.push(kids[++i].outerHTML); side = g.length === 3; }
+          out.push('<div class="keep' + (side ? " side" : "") + '">' + g.join("") + "</div>");
+        } else out.push(k.outerHTML);
+      }
+      var end = '<p class="orn">❦</p>';
+      if (out.length) out[out.length - 1] = '<div class="keep">' + out[out.length - 1] + end + "</div>"; else out.push(end);
+      return out.join("");
+    };
+    css += ".keep{break-inside:avoid;page-break-inside:avoid}h2{break-after:avoid;page-break-after:avoid}h3,h4{break-after:avoid;page-break-after:avoid}" +
+      ".side{display:grid;grid-template-columns:1fr 4.4cm;grid-template-rows:auto 1fr;column-gap:0.8cm;align-items:start}.side h3{margin-top:0}.side h3,.side p{grid-column:1}.side figure{grid-column:2;grid-row:1/span 2;margin:0}.side figure img{width:3.8cm}";
     return "<!doctype html><html><head><meta charset=\"utf-8\"><title>" + esc(d.title) + "</title><style>" + css + "</style></head><body>" +
       '<section class="cover"><div class="crest">AH</div><h1>' + esc(d.title) + '</h1><div class="rule"></div><p>' + esc(d.subtitle || "") + '</p><div class="rule"></div><p>Academic-Home</p></section>' +
       d.parts.map(function (p) {
         var m = /^Part (\d+): (.*)$/.exec(p.title);
-        return "<h2>" + (m ? "<small>Part " + esc(m[1]) + "</small>" + esc(m[2]) : esc(p.title)) + "</h2>" + fig(md(p.md)) + '<p class="orn">❦</p>';
+        return "<h2>" + (m ? "<small>Part " + esc(m[1]) + "</small>" + esc(m[2]) : esc(p.title)) + "</h2>" + keep(fig(md(p.md)));
       }).join("") + "</body></html>";
   }
   D.addEventListener("click", function (e) {
