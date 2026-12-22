@@ -174,7 +174,7 @@
     { t: "Ramz’s menu", p: "Tap Ramz at the top for new chats, your past chats, search in a chat, and the way Ramz helps (Chat, Study or Research).", go: "ramzai", el: function () { return q("#screen-ai .rz77"); } },
     { t: "Start something new", p: "A document, slides, a scan or a survey, from anywhere in the app.", go: "home", el: function () { return q("#tabNew"); } },
     { t: "Find anything", p: "Search finds tools, your files and help.", el: function () { return q(".tabbar .tab-search"); } },
-    { t: "Make it yours", p: "In the menu, Look and feel changes the colours, the background, the letters and the language.", el: function () { return q("#menuBtn, .topbar .avatar, #profileBtn"); } },
+    { t: "Make it yours", p: "In the menu, Look and feel changes the colours, the background and the letters.", el: function () { return q("#menuBtn, .topbar .avatar, #profileBtn"); } },
     { t: "You’re ready", p: "Where would you like to start?", end: true }
   ];
   var THEMES = [["obsidian", "Obsidian Gold"], ["cover", "Handout Navy"], ["emerald", "Emerald"], ["paper", "Paper"]];

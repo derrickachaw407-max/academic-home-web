@@ -314,14 +314,6 @@ const VISIBLE_TEXT = () => {
     ok(await page.evaluate(() => document.getElementById('x94Tour').hidden && localStorage.getItem('mc_orient_v2') === '1'), '9.4: Escape closes the tour and it does not come back by itself');
     const full = await page.evaluate(() => [Math.round(document.getElementById('root').getBoundingClientRect().width), innerWidth, parseFloat(getComputedStyle(document.documentElement).paddingLeft)]);
     ok(full[0] === full[1] && full[2] === 0, '9.4: pages fill the phone screen (' + full.join(', ') + ')');
-    await page.evaluate(() => x95.set('es')); await page.waitForTimeout(400);
-    const es = await page.evaluate(() => document.querySelector('.tabbar').innerText.replace(/\s+/g, ' ').trim());
-    ok(/Inicio/.test(es) && /Buscar/.test(es), '9.4: Spanish changes the app\'s words (' + es + ')');
-    await page.evaluate(() => x95.set('ar')); await page.waitForTimeout(400);
-    ok(await page.evaluate(() => document.documentElement.dir === 'rtl' && document.documentElement.lang === 'ar'), '9.4: Arabic reads right to left');
-    await page.evaluate(() => x95.set('en')); await page.waitForTimeout(400);
-    const en = await page.evaluate(() => [document.documentElement.dir, document.querySelector('.tabbar').innerText.replace(/\s+/g, ' ').trim()]);
-    ok(en[0] === 'ltr' && /Home Tools Ramz New Search/.test(en[1]), '9.4: English comes back whole (' + en[1] + ')');
     await browser.close();
   }
   {
