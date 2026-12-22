@@ -173,3 +173,38 @@ html body #remyChatMessages .chat-bubble-assistant .x93-grow { background: #efec
 html.x96-ramz body::before { background: radial-gradient(color-mix(in srgb, var(--d-text) 7%, transparent) 1px, transparent 1.3px) 0 0/22px 22px, var(--d-base) !important; filter: none !important; }
 html.x96-ramz #screen-ai { background: transparent !important; }
 #aiComposer, #screen-ai .chat-composer { background: transparent !important; box-shadow: none !important; border: 0 !important; }
+
+/* ---------------------------------------------------------------- the colour of a page says which way in it belongs to */
+#screen-research, #screen-analyse, #screen-surveys, #screen-path, #screen-sample, #screen-interviews, #screen-results, #screen-cites, #screen-correct, #screen-handout { --way: #2f56c9; }
+#screen-natural, #screen-word-editor, #screen-proof, #screen-slides, #screen-meet { --way: #12896a; }
+#screen-convert, #screen-pdftools, #screen-pdf-editor, #screen-scan, #screen-library, #screen-kept, #screen-activity { --way: #d29433; }
+#screen-projects, #screen-guides, #screen-films, #screen-you, #screen-pricing { --way: #8a46a3; }
+.screen.mini.active::before, #screen-pricing.active::before, #screen-you.active::before { content: ""; position: fixed; left: 0; right: 0; top: 0; height: 260px; pointer-events: none; z-index: -1;
+  background: radial-gradient(90% 100% at 20% 0%, color-mix(in srgb, var(--way, var(--d-brass)) 38%, transparent) 0%, transparent 70%); }
+.screen.mini .s70-title, .screen.mini .mini-title { text-decoration: none; }
+.screen.mini .s70-title::after { content: ""; display: block; width: 44px; height: 4px; border-radius: 2px; margin-top: 10px; background: var(--way, var(--d-brass)); }
+/* Tools: each group carries the colour of its way in */
+#screen-tools .home-h, #screen-tools h2 { display: flex; align-items: center; gap: 8px; }
+#screen-tools .hr-ic { background: color-mix(in srgb, var(--grp, var(--d-brass)) 22%, transparent) !important; }
+
+html body #remyChatMessages .chat-bubble-assistant .x92-cite.x96-lp::before { content: "("; display: inline-block; color: #000; text-decoration: none; }
+
+/* Ramz: while you type and the bottom bar steps aside, the box to write in sits at the bottom, with no empty band */
+html.x96-notab #screen-ai { padding-bottom: 0 !important; }
+html.x96-notab #aiComposer { bottom: max(8px, env(safe-area-inset-bottom)) !important; }
+/* laptop: Ramz's top bar and the box to write in have no strip of their own colour */
+@media (min-width: 1000px) {
+  #screen-ai .ai-top { background: transparent !important; -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom: 0 !important; }
+}
+#aiComposer::before, #aiComposer::after { display: none !important; }
+/* Arrange Home sits at the end of Home, not above it */
+#screen-home #h70Foot { order: 99; }
+html body #screen-home.x96-desk.active > #h70Foot { grid-row: auto !important; }
+/* the handout row has its own picture: a bound book in brass */
+#screen-home .x90-hocard > .hr-ic { display: none !important; }
+#screen-home .x90-hocard .x96-glyph { flex: none; width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; background: linear-gradient(160deg, #d9ae4f, #8f6a1f); }
+#screen-home .x90-hocard .x96-glyph svg { width: 24px; height: 24px; }
+/* light look: secondary buttons look like buttons */
+html[data-theme=light] #screen-home .td-link, html[data-theme=light] .remy-followups .intent-chip, html[data-theme=light] #screen-ai .intent-chip {
+  background: #ffffff !important; border: 1px solid rgba(20, 22, 30, .18) !important; color: #16181f !important; box-shadow: 0 1px 0 rgba(20, 22, 30, .06) !important; }
+html:not([data-theme=light]) .remy-followups .intent-chip { border: 1px solid var(--d-line) !important; }

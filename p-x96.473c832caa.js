@@ -25,6 +25,10 @@
     // the date and the greeting sit inside the desk card, above the ask
     if (hero && head && head.parentNode !== hero) hero.insertBefore(head, hero.firstChild);
     if (hero && tiles && hero.nextElementSibling !== tiles && tiles.parentNode === s) hero.after(tiles);
+    var ho = $("x90HoCard");
+    if (ho && !ho.querySelector(".x96-glyph")) { var g2 = D.createElement("span"); g2.className = "x96-glyph"; g2.setAttribute("aria-hidden", "true");
+      g2.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#1a1408" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19"/><path d="M9 7h6"/></svg>';
+      ho.insertBefore(g2, ho.firstChild); }
     s.classList.add("x96-desk");
     var side = s.querySelector(":scope > .x96-side");
     if (!side) { side = D.createElement("div"); side.className = "x96-side"; s.appendChild(side); }
@@ -55,12 +59,9 @@
   }
   // "(" and the citation after it stay on one line
   function glue(b) {
-    b.querySelectorAll(".x92-cite").forEach(function (c) {
-      if (c.parentNode.classList && c.parentNode.classList.contains("x96-nb")) return;
-      var prev = c.previousSibling; if (!prev || prev.nodeType !== 3 || !/\($/.test(prev.nodeValue)) return;
-      prev.nodeValue = prev.nodeValue.slice(0, -1);
-      var sp = D.createElement("span"); sp.className = "x96-nb"; c.before(sp); sp.appendChild(D.createTextNode("(")); sp.appendChild(c);
-      var nx = sp.nextSibling; if (nx && nx.nodeType === 3 && /^\)/.test(nx.nodeValue)) { nx.nodeValue = nx.nodeValue.slice(1); sp.appendChild(D.createTextNode(")")); }
+    // the "(" before a citation is drawn as part of the citation, so the two never part at a line's end; nothing moves
+    b.querySelectorAll(".x92-cite:not(.x96-lp)").forEach(function (c) {
+      var prev = c.previousSibling; if (prev && prev.nodeType === 3 && /\(\u2060?$/.test(prev.nodeValue)) { prev.nodeValue = prev.nodeValue.replace(/\(\u2060?$/, ""); c.classList.add("x96-lp"); }
     });
   }
   /* a panel that holds a whole page fills the phone screen, with the same back arrow as every page */
@@ -88,10 +89,24 @@
   function general() {
     D.querySelectorAll('input[placeholder*="Tamale Teaching Hospital"]').forEach(function (i) { i.placeholder = "For example: a teaching hospital"; });
   }
+  /* Tools: a group's rows take the colour of its way in */
+  var GROUP = [[/research|study/i, "#2f56c9"], [/write|present/i, "#12896a"], [/file|pdf/i, "#d29433"], [/plan|focus|project/i, "#8a46a3"]];
+  function tools() {
+    D.querySelectorAll("#screen-tools h2").forEach(function (h) {
+      if (h.dataset.x96) return; h.dataset.x96 = "1";
+      for (var i = 0; i < GROUP.length; i++) if (GROUP[i][0].test(h.textContent)) {
+        var box = h.nextElementSibling; if (box) box.style.setProperty("--grp", GROUP[i][1]);
+        var dot = D.createElement("i"); dot.setAttribute("aria-hidden", "true"); dot.style.cssText = "width:10px;height:10px;border-radius:3px;background:" + GROUP[i][1]; h.insertBefore(dot, h.firstChild); break;
+      }
+    });
+  }
+  // a tap on a citation or a source tab doesn't move the focus away from what you were typing in: that would move the page
+  // under your finger, and the tap would land beside the citation
+  D.addEventListener("mousedown", function (e) { if (e.target.closest && e.target.closest("#remyChatMessages .x92-cite, #remyChatMessages .x96-tab")) e.preventDefault(); }, true);
   var pend = false;
-  function tick() { pend = false; var ai = $("screen-ai"); D.documentElement.classList.toggle("x96-ramz", !!(ai && ai.classList.contains("active"))); home(); sheets(); full(); backs(); general(); }
+  function tick() { pend = false; var tw = D.querySelector(".tabbar-wrap"), tr = tw && tw.getBoundingClientRect(); D.documentElement.classList.toggle("x96-notab", !!(tw && (getComputedStyle(tw).visibility === "hidden" || getComputedStyle(tw).display === "none" || tr.top >= innerHeight - 2 || getComputedStyle(tw).opacity === "0"))); var ai = $("screen-ai"); D.documentElement.classList.toggle("x96-ramz", !!(ai && ai.classList.contains("active"))); home(); sheets(); full(); backs(); general(); tools(); }
   function soon() { if (!pend) { pend = true; (window.requestAnimationFrame || setTimeout)(tick, 40); } }
-  function start() { tick(); try { new MutationObserver(soon).observe(D.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["open", "style", "class"] }); } catch (e) {} }
+  function start() { tick(); D.addEventListener("focusin", soon); D.addEventListener("focusout", function () { setTimeout(soon, 60); }); addEventListener("resize", soon); try { new MutationObserver(soon).observe(D.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["open", "style", "class"] }); } catch (e) {} }
   if (D.body) start(); else D.addEventListener("DOMContentLoaded", start);
   window.x96 = { tick: tick };
 })();
