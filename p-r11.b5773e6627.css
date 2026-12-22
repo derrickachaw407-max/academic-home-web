@@ -1,0 +1,86 @@
+/* Academic-Home 11: how sure a result is, the look at a file, six more analyses, the look at questions (p-r11.js) */
+:root { --r11-1: #6f9bf5; --r11-2: #22b088; --r11-3: #c98f2b; --r11-4: #bb7fd6; --r11-good: #3fc79a; --r11-mid: #e3b04e; --r11-poor: #ef8f9f; --r11-off: rgba(205, 214, 228, .28); }
+html[data-theme=light] { --r11-1: #2f56c9; --r11-2: #12896a; --r11-3: #b5761a; --r11-4: #8a46a3; --r11-good: #0f7a5d; --r11-mid: #9a6410; --r11-poor: #b3364d; --r11-off: rgba(20, 22, 30, .16); }
+
+/* how sure is this? */
+.r11-sure { margin: 0 0 14px; padding: 14px 16px 6px; border-radius: 16px; background: var(--d-raised); border: 1px solid var(--d-line); color: var(--d-text); }
+.r11-high { --r11-lv: var(--r11-good); } .r11-fair { --r11-lv: var(--r11-mid); } .r11-low, .r11-none { --r11-lv: var(--r11-poor); }
+.r11-sh { display: flex; align-items: center; gap: 14px; margin: 0 0 10px; }
+.r11-sh p { margin: 0; display: grid; gap: 1px; }
+.r11-sk { font: 500 13.5px/1.3 var(--sans); color: var(--d-muted); }
+.r11-sw { font: 700 18px/1.25 var(--sans); color: var(--d-text); }
+.r11-bars { flex: none; display: flex; align-items: flex-end; gap: 4px; height: 30px; }
+.r11-bars i { width: 9px; border-radius: 3px; background: var(--r11-off); }
+.r11-bars i:nth-child(1) { height: 12px; } .r11-bars i:nth-child(2) { height: 21px; } .r11-bars i:nth-child(3) { height: 30px; }
+.r11-bars i.on { background: var(--r11-lv); }
+.r11-l { margin: 0 0 8px; padding: 0; list-style: none; display: grid; gap: 7px; }
+.r11-l li { position: relative; padding-inline-start: 20px; font: 400 15px/1.5 var(--sans); color: var(--d-text); overflow-wrap: anywhere; }
+.r11-l li::before { content: ""; position: absolute; inset-inline-start: 3px; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--d-muted); }
+.r11-ok li::before { top: .5em; width: 10px; height: 5px; border-radius: 0; background: none; border: solid var(--r11-good); border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg); }
+.r11-no li::before { width: 8px; height: 8px; top: .5em; background: none; border: 2px solid var(--r11-mid); }
+.r11-n-look li::before { background: var(--r11-poor); width: 8px; height: 8px; top: .55em; }
+.r11-n-fixed li::before { background: var(--r11-good); }
+.r11-more { margin: 0; }
+.r11-more > summary { display: flex; align-items: center; gap: 8px; min-height: 46px; cursor: pointer; list-style: none; font: 600 14.5px/1.35 var(--sans); color: var(--champagne-text); }
+.r11-more > summary::-webkit-details-marker { display: none; }
+.r11-more > summary::before { content: ""; flex: none; width: 7px; height: 7px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform .15s; }
+.r11-more[open] > summary::before { transform: rotate(45deg); }
+html[dir=rtl] .r11-more:not([open]) > summary::before { transform: rotate(135deg); }
+.r11-more > div { padding: 0 0 10px; }
+.r11-more h5, .r11-look h4 { margin: 10px 0 6px; font: 650 14px/1.35 var(--sans); color: var(--d-muted); }
+.r11-rule { margin: 8px 0 6px; font: 400 14px/1.5 var(--sans); color: var(--d-muted); }
+.r11-rule a { display: inline-block; padding: 4px 0; font-weight: 600; color: var(--champagne-text); text-underline-offset: 3px; }
+#rsReport > .r11-sure { margin: 4px 0 18px; }
+
+/* check my file, and the small words of the new parts */
+.r11-lead { margin: 0 0 10px; font: 400 15.5px/1.5 var(--sans); color: var(--d-text); }
+.r11-warn { padding-inline-start: 12px; border-inline-start: 3px solid var(--r11-poor); font-weight: 600; }
+.r11-small { display: block; margin: 4px 0 8px; font: 400 14px/1.5 var(--sans); color: var(--d-muted); }
+.r11-asis { margin: 0 0 6px; font: 400 15px/1.5 var(--sans); color: var(--d-text); }
+.r11-look .az80-link, .r11-tips .az80-link { background: none; border: 0; box-shadow: none; padding: 10px 2px; min-height: 44px; font: 600 14.5px/1.3 var(--sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }   /* the app styles this link on three pages only */
+.az80-link.r11-in { min-height: 44px; padding: 0 2px; color: var(--champagne-text); }
+.r11-look .az80-link, .az80-card > .az80-link[data-r11], .r11-tips .az80-link { color: var(--champagne-text); }
+.r70-page .r11-look, #resPage .r11-look { border-radius: var(--d-r-row, 18px); }
+.r11-show { display: block; margin-top: 4px; font: 400 13.5px/1.45 var(--sans); color: var(--d-muted); }
+.r11-kind { margin: 0 0 14px; } .rs-card .r11-l li { color: var(--bone); }
+.x96-charts:empty { display: none; }
+
+/* the two pictures */
+.r11-chart { margin: 0 0 16px; padding: 14px 14px 8px; border-radius: 16px; border: 1px solid var(--d-line); background: var(--d-surface); color: var(--d-text); }
+.r11-chart figcaption { margin: 0 0 8px; font: 650 15px/1.35 var(--sans); }
+.r11-svg { overflow-x: auto; }
+.r11-svg svg { display: block; width: 100%; min-width: 400px; max-width: 640px; height: auto; }
+.r11-svg text { font: 500 11.5px var(--sans); fill: var(--d-text); }
+.r11-grid { stroke: var(--d-line); stroke-width: 1; }
+.r11-none { stroke: var(--d-muted); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.r11-ci { stroke: var(--r11-1); stroke-width: 2; stroke-linecap: round; }
+.r11-sq { fill: var(--r11-1); stroke: var(--d-surface); stroke-width: 1.5; }
+.r11-hit { fill: transparent; } .r11-row:hover .r11-hit { fill: var(--d-line); }
+.r11-all path { fill: var(--r11-3); } .r11-all text { font-weight: 700; }
+.r11-line { fill: none; stroke-width: 2.4; stroke-linejoin: round; }
+.r11-c1 { stroke: var(--r11-1); } .r11-c2 { stroke: var(--r11-2); stroke-dasharray: 9 4; } .r11-c3 { stroke: var(--r11-3); stroke-dasharray: 3 3; } .r11-c4 { stroke: var(--r11-4); stroke-dasharray: 12 3 3 3; }
+.r11-key { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 8px; font: 500 14px/1.4 var(--sans); }
+.r11-key span { display: inline-flex; align-items: center; gap: 8px; }
+.r11-key i { width: 24px; border-top: 3px solid var(--r11-1); } .r11-key .r11-k2 { border-top: 3px dashed var(--r11-2); } .r11-key .r11-k3 { border-top: 3px dotted var(--r11-3); } .r11-key .r11-k4 { border-top: 3px dashed var(--r11-4); }
+
+/* check my questions */
+.r11-h { margin: 0 0 6px; font: 600 19px/1.3 "AH Caslon", Georgia, serif; color: var(--d-text); }
+.r11-tips { margin: 0 0 10px; padding: 0; list-style: none; display: grid; gap: 10px; }
+.r11-tip { padding: 12px 14px; border-radius: 14px; background: var(--d-raised); border: 1px solid var(--d-line); }
+.r11-tip p { margin: 0; font: 400 15px/1.5 var(--sans); color: var(--d-text); overflow-wrap: anywhere; }
+.r11-nr { display: block; margin: 0 0 3px; font: 650 13.5px/1.3 var(--sans); color: var(--champagne-text); }
+.r11-tip .r11-try { margin-top: 5px; color: var(--d-muted); }
+.r11-tip .r11-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 8px; }
+.r11-tip .r11-acts .btn { min-height: 44px; margin: 0; padding: 8px 16px; width: auto; }
+.r11-ck { margin: 12px 0; } .r11-out:not(:empty) { margin-top: 12px; }
+@media (prefers-reduced-motion: reduce) { .r11-more > summary::before { transition: none; } }
+@media (forced-colors: active) { .r11-bars i.on { background: Highlight; } .r11-bars i { border: 1px solid; } .r11-line, .r11-ci { stroke: CanvasText; } }
+
+/* right to left: the app's own marks move to the right; English sentences, tables, sums and charts keep their own direction, so a minus sign stays before its number */
+html[dir=rtl] :is(#analysePage, #correctPage) .cw78-sum li { padding-left: 0; padding-right: 22px; }
+html[dir=rtl] :is(#analysePage, #correctPage) .cw78-sum li::before { left: auto; right: 3px; }
+html[dir=rtl] #analysePage .az80-warn { padding: 12px 32px 12px 14px; }
+html[dir=rtl] :is(.az80-apa-t, .az80-cap, .az80-t, .az80-note, .ss80-write, .ss80-refs) { direction: ltr; text-align: left; }
+html[dir=rtl] :is(#analysePage, #resPage, #screen-research) svg { direction: ltr; }
+html[dir=rtl] :is(#analysePage, #samplePage, #surveysPage, #resPage) :is([role=radio], [role=checkbox]) { text-align: right; }
+html[dir=rtl] .ss80-steps li { unicode-bidi: plaintext; text-align: right; }
