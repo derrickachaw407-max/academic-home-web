@@ -2227,7 +2227,7 @@
 "With fewer than ten studies, there is no good test of whether some that found nothing were never published.",
 "This adds the figures up. It can’t tell whether each study was done well: judge that yourself (for example with RoB 2 or a JBI checklist) and say so."
 ],
-"apa": "A random-effects meta-analysis of 7 studies gave an average risk ratio of 1.44, 95% CI [1.19, 1.73], p = .003 (Hartung–Knapp). The studies’ results varied, Q(6) = 3.64, p = .725, I² = 0.0%, τ² = 0.000. The 95% prediction interval was [1.18, 1.75].",
+"apa": "A random-effects meta-analysis of 7 studies gave an average risk ratio of 1.44, 95% CI [1.19, 1.73], p = .003 (Hartung–Knapp). The studies’ results were much alike, Q(6) = 3.64, p = .725, I² = 0.0%, τ² = 0.000. The 95% prediction interval was [1.18, 1.75].",
 "plain": [
 "Put together, the studies’ average risk ratio is 1.44, likely between 1.19 and 1.73.",
 "That is: the risk in the first group is about 1.44 times that in the second.",
@@ -2400,7 +2400,8 @@
 "level": "fair",
 "word": "Fairly sure",
 "why": [
-"7 studies were put together."
+"7 studies were put together.",
+"It would take ten or more that agree to be quite sure."
 ],
 "why_t": [
 {
@@ -2409,6 +2410,11 @@
 "k": "7"
 },
 "say": "7 studies were put together."
+},
+{
+"t": "It would take ten or more that agree to be quite sure.",
+"v": {},
+"say": "It would take ten or more that agree to be quite sure."
 }
 ],
 "checked": [
@@ -3035,7 +3041,7 @@
 "people": "312 students",
 "answer": "yes",
 "cited": true,
-"read": "paper",
+"read": "full",
 "sents": [
 "Students who took weekly practice tests scored higher at the end of term than those who did not."
 ],
@@ -3072,7 +3078,7 @@
 "people": "29 studies",
 "answer": "yes",
 "cited": true,
-"read": "paper",
+"read": "full",
 "sents": [
 "Across the studies, practice tests went with higher scores."
 ],

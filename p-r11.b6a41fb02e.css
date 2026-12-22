@@ -37,6 +37,7 @@ html[dir=rtl] .r11-more:not([open]) > summary::before { transform: rotate(135deg
 .r11-warn { padding-inline-start: 12px; border-inline-start: 3px solid var(--r11-poor); font-weight: 600; }
 .r11-small { display: block; margin: 4px 0 8px; font: 400 14px/1.5 var(--sans); color: var(--d-muted); }
 .r11-asis { margin: 0 0 6px; font: 400 15px/1.5 var(--sans); color: var(--d-text); }
+.r11-look .az80-link, .r11-tips .az80-link { background: none; border: 0; box-shadow: none; padding: 10px 2px; min-height: 44px; font: 600 14.5px/1.3 var(--sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }   /* the app styles this link on three pages only */
 .az80-link.r11-in { min-height: 44px; padding: 0 2px; color: var(--champagne-text); }
 .r11-look .az80-link, .az80-card > .az80-link[data-r11], .r11-tips .az80-link { color: var(--champagne-text); }
 .r70-page .r11-look, #resPage .r11-look { border-radius: var(--d-r-row, 18px); }

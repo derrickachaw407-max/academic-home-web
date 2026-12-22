@@ -12,7 +12,7 @@
 (function () {
   "use strict";
   var D = document, W = window;
-  var FILES = {"es": "p-r11es.636b9eef1c.js", "fr": "p-r11fr.0aaefa05ea.js", "pt": "p-r11pt.7b61e2cb01.js", "ar": "p-r11ar.42ea09c16a.js", "zh": "p-r11zh.5f2a3421dc.js", "hi": "p-r11hi.5a50bf00a2.js"};
+  var FILES = {"es": "p-r11es.1e3a24871f.js", "fr": "p-r11fr.be5b7442fe.js", "pt": "p-r11pt.0c81b1198a.js", "ar": "p-r11ar.feb7e9690a.js", "zh": "p-r11zh.5b8ba4ffc7.js", "hi": "p-r11hi.4d04b275de.js"};
   function $(id) { return D.getElementById(id); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function toast(m, ms) { try { showToast(m, ms || 2600); } catch (e) {} }
@@ -607,7 +607,7 @@
   ];
   var SIZE = { paired: ["d", [.2, .5, .8]], two_means: ["d", [.2, .5, .8]], correlation: ["r", [.1, .3, .5]], anova: ["f", [.1, .25, .4]], chi2: ["w", [.1, .3, .5]], regression: ["f²", [.02, .15, .35]] };
   function kindOf(k) { return KINDS.filter(function (x) { return x[0] === k; })[0]; }
-  function sizeWord(k, es) { var b = SIZE[k][1]; return es > b[2] * 1.6 ? "very large" : es > (b[1] + b[2]) / 2 ? "large" : es > (b[0] + b[1]) / 2 ? "medium" : "small"; }
+  function sizeWord(k, es) { var b = SIZE[k][1]; return es > b[2] * 1.6 ? "very large" : es >= b[2] ? "large" : es >= b[1] ? "medium" : es >= b[0] ? "small" : "very small"; }   // the cut-offs Analyse my data uses (size_d and the rest)
   function dot(x, d) { return x.toFixed(d == null ? 2 : d).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "").replace(/^0\./, "."); }
   function whole(k, lo, hi) { var x = Math.round(parseFloat(String(SS80.v[k]).replace(",", "."))); return x >= lo && x <= hi ? x : null; }
   function effect(k) {
