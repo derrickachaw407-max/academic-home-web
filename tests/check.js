@@ -44,6 +44,11 @@ const shown = (index.match(/id="appVersionLabel">Academic-Home (\d+\.\d+)/) || [
 const wn = (index.match(/What’s new in (\d+\.\d+)/) || [])[1] || '';
 ok(shown === shipped, 'the menu shows the version that ships (' + shown + ' vs ' + shipped + ')');
 ok(wn === shipped, 'What’s new is about the version that ships (' + wn + ' vs ' + shipped + ')');
+// A script writes the version over the page's own once the app runs (the menu's foot, the side menu, the help email).
+fs.readdirSync(ROOT).filter((f) => /^p-[a-z0-9]+\.[0-9a-f]{10}\.js$/.test(f) && index.includes(f)).forEach((f) => {
+  const m = /\bvar VER = "(\d+\.\d+)"/.exec(fs.readFileSync(path.join(ROOT, f), 'utf8'));
+  if (m) ok(m[1] === shipped, f + ' writes the version that ships (' + m[1] + ' vs ' + shipped + ')');
+});
 
 // 4. No test page or plain handout text is shipped.
 ok(!fs.readdirSync(ROOT).some((f) => /-demo\.html$/.test(f)), 'no check page (*-demo.html) left in the site');
