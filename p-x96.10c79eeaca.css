@@ -445,3 +445,6 @@ html:not([data-theme=light]) body .switch-track::before { background: #f4f1e8 !i
 /* longer words in other languages (Herramientas, Ferramentas) are shown whole: the word may use the button's side space */
 html:not([lang=en]) .tabbar .tab-label { font-size: 10px !important; letter-spacing: -.015em; white-space: nowrap; overflow: visible; text-overflow: clip; max-width: none; width: max-content; }
 html:not([lang=en]) .tabbar .tab-btn { overflow: visible; min-width: 0; }
+/* less movement for everyone who asks for it (the phone's setting, or Movement in Look and feel): nothing slides, bounces or loops */
+@media (prefers-reduced-motion: reduce) { html body *, html body *::before, html body *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+html[data-motion=calm] body *, html[data-motion=calm] body *::before, html[data-motion=calm] body *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }

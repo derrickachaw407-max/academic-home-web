@@ -382,6 +382,37 @@ const VISIBLE_TEXT = () => {
     await browser.close();
   }
 
+  {
+    // 10.1: every feature can be found: the side list, search and the guides reach the four that were missing
+    const { browser, page } = await open({ email: 'ama.test@example.com', viewport: { width: 1366, height: 860 } });
+    await page.evaluate(START); await page.waitForTimeout(900);
+    const rows = await page.evaluate(() => [...document.querySelectorAll('#drawer70 .d70-row')].map((b) => b.textContent.trim()));
+    ok(['Projects', 'Natural writing', 'Research words', 'Research handout', 'Look and feel'].every((n) => rows.includes(n)), '10.1: the side list holds Projects, Natural writing, Research words, Research handout and Look and feel');
+    const labs = await page.evaluate(() => SEARCH_ACTIONS.map((a) => a[0]));
+    ok(['Research handout', 'Natural writing', 'Projects', 'Research words', 'Look and feel', 'Your payments', "What's new", 'Flashcards'].every((n) => labs.includes(n)) && labs.filter((n) => /^Delete (my )?account$/.test(n)).length === 1, '10.1: search finds every feature, with no entry twice');
+    await page.evaluate(() => SEARCH_ACTIONS.find((a) => a[0] === 'Projects')[3]()); await page.waitForTimeout(1200);
+    ok(await page.evaluate(() => document.querySelector('.screen.active').id === 'screen-projects'), '10.1: searching Projects opens Projects');
+    const g = await page.evaluate(() => GUIDES.map((x) => x.id));
+    ok(['look', 'projects', 'path', 'sample', 'surveys', 'interviews', 'analyse', 'words', 'handout', 'cites', 'correct', 'proof', 'natural'].every((i) => g.includes(i)), '10.1: every tool has a guide (' + g.length + ' guides)');
+    // screen readers: Ramz's menu button is not hidden; file choosers have a name
+    await page.evaluate(() => switchTab('ramzai')); await page.waitForTimeout(800);
+    ok(await page.evaluate(() => { const t = document.querySelector('#screen-ai .ai-top-title'); return t && t.getAttribute('aria-hidden') === null && t.getAttribute('role') === 'button'; }), '10.1: a screen reader can reach Ramz\'s menu button');
+    await browser.close();
+  }
+  {
+    // 10.1: signed out on a laptop, no side list beside the welcome card; the welcome card offers the six languages, and Arabic reads right to left
+    const { browser, page } = await open({ signedIn: false, viewport: { width: 1366, height: 860 } });
+    await page.waitForTimeout(1500);
+    const st = await page.evaluate(() => [document.documentElement.classList.contains('x96-rail'), (() => { const d = document.getElementById('drawer70'); return !d || getComputedStyle(d).display === 'none' || !d.getClientRects().length; })(), !!document.getElementById('x95AuthLang')]);
+    ok(!st[0] && st[1] && st[2], '10.1: signed out on a laptop, only the welcome card shows, with a language choice ' + JSON.stringify(st));
+    await page.selectOption('#x95AuthLang', 'ar'); await page.waitForTimeout(1000);
+    ok(await page.evaluate(() => document.documentElement.dir === 'rtl' && /اللغة/.test(document.getElementById('x95AuthLang').getAttribute('aria-label'))), '10.1: choosing Arabic on the welcome card turns the page right to left and names the choice in Arabic');
+    await page.selectOption('#x95AuthLang', 'en'); await page.waitForTimeout(600);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    ok(await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('#authScreen button')).transitionDuration) < 0.01), '10.1: a phone set to reduce motion gets no movement');
+    await browser.close();
+  }
+
   console.log(fails ? fails + ' FAILED' : 'ALL PASS');
   process.exit(fails ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });
