@@ -177,7 +177,7 @@
     { t: "Make it yours", p: "In the menu, Look and feel changes the colours, the background and the letters.", el: function () { return q("#menuBtn, .topbar .avatar, #profileBtn"); } },
     { t: "You’re ready", p: "Where would you like to start?", end: true }
   ];
-  var THEMES = [["obsidian", "Obsidian Gold"], ["cover", "Handout Navy"], ["emerald", "Emerald"], ["paper", "Paper"]];
+  var THEMES = [["obsidian", "Navy Gold"], ["cover", "Handout Navy"], ["emerald", "Emerald"], ["paper", "Paper"]];
   function tourShell() {
     var o = $("x94Tour"); if (o) return o;
     o = D.createElement("div"); o.id = "x94Tour"; o.className = "x94-tour"; o.hidden = true;

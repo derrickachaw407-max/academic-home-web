@@ -49,10 +49,10 @@
 
   /* ================================================================ 2. Looks */
   var PRESETS = [
-    ["obsidian", "Obsidian Gold", "dark", { accent: "gold", font: "modern" }, ["#17141f", "#f4b740"]],
+    ["obsidian", "Navy Gold", "dark", { accent: "gold", font: "modern" }, ["#22304b", "#e3b24f"]],
     ["paper", "Paper", "light", { accent: "clay", font: "classic" }, ["#f6efe2", "#b4561e"]],
-    ["cover", "Handout Navy", "dark", { accent: "gold", font: "modern" }, ["#141b2b", "#d4ae5a"]],
-    ["emerald", "Emerald", "dark", { accent: "gold", font: "modern" }, ["#0b1b16", "#d9b25c"]]
+    ["cover", "Handout Navy", "dark", { accent: "gold", font: "modern" }, ["#243256", "#d4ae5a"]],
+    ["emerald", "Emerald", "dark", { accent: "gold", font: "modern" }, ["#1c4136", "#d9b25c"]]
   ];
   function look() { try { return JSON.parse(ls("ah88_look") || "{}") || {}; } catch (e) { return {}; } }
   function themeNow() { return H.getAttribute("data-theme") === "light" ? "light" : "dark"; }

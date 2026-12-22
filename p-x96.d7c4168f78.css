@@ -1,14 +1,23 @@
 /* Academic-Home 10: the study desk (p-x96). One set of parts for every screen:
    a page bar, section words, grouped rows, tiles, brass buttons and paper sheets for Ramz's answers. */
 :root {
-  --d-base: #101219; --d-surface: #191c26; --d-raised: #232736; --d-line: rgba(255, 255, 255, .08);
-  --d-brass: #d9ae4f; --d-brass-ink: #1a1408; --d-text: #f3efe6; --d-muted: #b9b2a3;
+  --d-base: #18233a; --d-surface: #22304b; --d-raised: #2c3b58; --d-line: rgba(205, 214, 228, .14);
+  --d-brass: #d9ae4f; --d-brass-ink: #1a1408; --d-text: #f4f1e8; --d-muted: #c6cbd8;
+  --d-main: var(--d-brass); --d-main-ink: var(--d-brass-ink); --d-gold: var(--d-brass);
   --d-paper: #fbfaf5; --d-ink: #121212; --d-r-tile: 24px; --d-r-row: 18px; --d-r-btn: 14px;
 }
 html[data-theme=light] { --d-base: #f3f1ec; --d-surface: #ffffff; --d-raised: #f7f5f0; --d-line: rgba(20, 22, 30, .1);
-  --d-brass: #a77b22; --d-brass-ink: #ffffff; --d-text: #16181f; --d-muted: #55524b; }
-html[data-preset=cover]:not([data-theme=light]) { --d-base: #0f1522; --d-surface: #182238; --d-raised: #212d47; --d-brass: #d4ae5a; }
-html[data-preset=emerald]:not([data-theme=light]) { --d-base: #0b1b16; --d-surface: #12271f; --d-raised: #19342a; --d-brass: #d9b25c; }
+  --d-brass: #a77b22; --d-brass-ink: #ffffff; --d-text: #16181f; --d-muted: #55524b; --d-main: var(--d-brass); --d-main-ink: var(--d-brass-ink); --d-gold: var(--d-brass); }
+html[data-preset=cover]:not([data-theme=light]) { --d-base: #1a2440; --d-surface: #243256; --d-raised: #2e3e66; --d-brass: #d4ae5a; --d-brass-ink: #1a1408; --d-main: #d4ae5a; --d-main-ink: #1a1408; --d-muted: #d3cbb6; }
+html[data-preset=emerald]:not([data-theme=light]) { --d-base: #143229; --d-surface: #1c4136; --d-raised: #255043; --d-brass: #d9b25c; --d-brass-ink: #1a1408; --d-main: #d9b25c; --d-main-ink: #1a1408; --d-muted: #c9d6cc; }
+/* 10.0: the navy app. No black surfaces: pages, cards, sheets and the plain background are navy */
+html:not([data-theme=light]):not([data-preset]) { --obsidian: #18233a !important; --charcoal: #22304b !important; --steel: #2c3b58 !important; --overlay-bg: #1e2a43 !important; --x94-card-rgb: 34, 48, 75 !important;
+  --bone: #f2f5fa; --ash: #dde3ee; --ash-dim: #c3cddd; }
+html:not([data-theme=light]):not([data-preset]):not([data-x94-bg=plain]):not([data-x94-bg=mine]) { --w-wash: linear-gradient(rgba(24, 35, 58, .40), rgba(24, 35, 58, .66)) !important; }
+html[data-preset=cover]:not([data-theme=light]) { --obsidian: #1a2440 !important; --charcoal: #243256 !important; --steel: #2e3e66 !important; --overlay-bg: #202c4c !important; --x94-card-rgb: 36, 50, 86 !important; }
+html[data-preset=emerald]:not([data-theme=light]) { --obsidian: #143229 !important; --charcoal: #1c4136 !important; --steel: #255043 !important; --overlay-bg: #183a30 !important; --x94-card-rgb: 28, 65, 54 !important; }
+html[data-preset=cover]:not([data-theme=light]) body::before { background-color: #1a2440 !important; }
+html[data-preset=emerald]:not([data-theme=light]) body::before { background-color: #143229 !important; }
 
 /* ---------------------------------------------------------------- shared parts */
 .x96-bar { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 4px; margin: -4px 0 8px;
@@ -29,7 +38,7 @@ html[dir=rtl] .x96-back svg { transform: scaleX(-1); }
 .hr-ic, .x89-tile .hr-ic { background: color-mix(in srgb, var(--d-brass) 16%, transparent) !important; border-radius: 12px !important; }
 
 /* brass buttons: flat, full colour */
-.btn-primary, .x96-go { background: var(--d-brass) !important; color: var(--d-brass-ink) !important; border: 0 !important; border-radius: var(--d-r-btn) !important; box-shadow: none !important; font-weight: 750; }
+.btn-primary, .x96-go { background: var(--d-main) !important; color: var(--d-main-ink) !important; border: 0 !important; border-radius: var(--d-r-btn) !important; box-shadow: none !important; font-weight: 750; }
 
 /* ---------------------------------------------------------------- Home: the desk */
 #screen-home .x96-hero > .s70-head { margin: 0 0 16px !important; padding: 0 !important; }
@@ -38,7 +47,7 @@ html[dir=rtl] .x96-back svg { transform: scaleX(-1); }
 #screen-home .s70-pill::before { display: none !important; }
 #screen-home #greeting { font: 600 34px/1.1 "AH Caslon", Georgia, serif !important; letter-spacing: -.01em; color: var(--d-text) !important; width: auto !important; max-width: none !important; display: block !important; }
 @media (min-width: 700px) { #screen-home #greeting br { display: none; } }
-#screen-home #greeting em { font-style: italic; color: var(--d-brass) !important; }
+#screen-home #greeting em { font-style: italic; color: var(--d-gold) !important; }
 /* the ask comes first, inside the one bold thing on Home: the desk card */
 #screen-home .hero.x96-hero { position: relative; margin: 12px 0 18px !important; padding: 20px 18px 16px !important; border-radius: 30px !important; overflow: hidden; border: 1px solid var(--d-line) !important; box-shadow: none !important;
   background: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--d-brass) 55%, transparent) 0%, transparent 55%),
@@ -48,7 +57,7 @@ html[data-theme=light] #screen-home .hero.x96-hero { background: radial-gradient
 #screen-home .x96-hero .ask-bar { min-height: 62px; border-radius: 20px !important; background: color-mix(in srgb, var(--d-base) 70%, transparent) !important; border: 1px solid color-mix(in srgb, var(--d-brass) 45%, transparent) !important; box-shadow: none !important; }
 html[data-theme=light] #screen-home .x96-hero .ask-bar { background: #fff !important; }
 #screen-home .x96-hero #homeAsk { font: 600 17px var(--sans) !important; color: var(--d-text) !important; }
-#screen-home .x96-hero .ask-send { background: var(--d-brass) !important; color: var(--d-brass-ink) !important; }
+#screen-home .x96-hero .ask-send { background: var(--d-main) !important; color: var(--d-main-ink) !important; }
 #screen-home .x96-hero .intent-chip { background: color-mix(in srgb, var(--d-base) 45%, transparent) !important; border: 1px solid var(--d-line) !important; color: var(--d-text) !important; box-shadow: none !important; }
 html[data-theme=light] #screen-home .x96-hero .intent-chip { background: rgba(255, 255, 255, .7) !important; }
 /* four ways in: each its own colour from one set of jewel tones, each its own picture */
@@ -86,14 +95,14 @@ html[data-theme=light] #screen-home .x96-hero .intent-chip { background: rgba(25
   border-radius: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
 #screen-ai .rz77 > svg { display: none; }
 #screen-ai .rz77::before { content: ""; flex: none; width: 40px; height: 40px; margin-right: 10px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #f1d48a, var(--d-brass) 55%, #8f6a1f); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .25); }
+  background: radial-gradient(circle at 35% 30%, #f1d48a, #e3b24f 55%, #8f6a1f); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .25); }
 #screen-ai .rz77 { display: inline-flex !important; align-items: center; }
 #screen-ai .rz77-name { font: 700 18px var(--sans) !important; }
 #screen-ai .rz77-way { color: var(--d-muted) !important; }
 /* the chat's own wallpaper: a quiet pattern, so answers stand out */
 
 #remyChatMessages { gap: 14px; }
-#remyChatMessages .chat-bubble-user { align-self: flex-end; max-width: 82%; background: var(--d-brass) !important; color: var(--d-brass-ink) !important;
+#remyChatMessages .chat-bubble-user { align-self: flex-end; max-width: 82%; background: var(--d-main) !important; color: var(--d-main-ink) !important;
   border-radius: 20px 20px 6px 20px !important; padding: 11px 15px !important; font: 600 16px/1.45 var(--sans) !important; box-shadow: none !important; border: 0 !important; }
 /* Ramz's answer is a sheet of paper: black Times New Roman 12 */
 html body #remyChatMessages .chat-bubble-assistant.chat-bubble-assistant, html.x93 body #remyChatMessages .chat-bubble-assistant.x93-b { align-self: stretch; max-width: 100% !important; background: var(--d-paper) !important; color: var(--d-ink) !important;
@@ -115,7 +124,7 @@ html body #remyChatMessages .chat-bubble-assistant .x92-cite { display: inline !
 /* the box to write in: one pill */
 #aiComposer .ai-box { border-radius: 26px !important; background: var(--d-surface) !important; border: 1px solid var(--d-line) !important; box-shadow: none !important; outline: none !important; }
 #aiComposer .chat-textarea { border: 0 !important; background: transparent !important; box-shadow: none !important; outline: none !important; }
-#aiComposer .ai-box:focus-within { border-color: color-mix(in srgb, var(--d-brass) 60%, transparent) !important; }
+
 
 /* ---------------------------------------------------------------- no half-screen pages on phones */
 @media (max-width: 699px) {
@@ -138,7 +147,7 @@ html:not([data-guide=new]) .v75-note, html:not([data-guide=new]) #sc63L { displa
 .x88-sheet .x88-sheet-body > .x96-none { background: var(--d-surface) !important; border: 1px solid var(--d-line) !important; border-radius: var(--d-r-row) !important; box-shadow: none !important; color: var(--d-text); }
 .screen.mini .cw75-card h2, .screen.mini .cw75-card h3 { font-family: "AH Caslon", Georgia, serif !important; color: var(--d-text) !important; }
 /* the main button on a page is brass, flat and full width */
-.screen.mini .cw75-go, .screen.mini .v75-new, .screen.mini .mini-go, .screen.mini .btn-wide, .x88-sheet .x88-go { background: var(--d-brass) !important; color: var(--d-brass-ink) !important;
+.screen.mini .cw75-go, .screen.mini .v75-new, .screen.mini .mini-go, .screen.mini .btn-wide, .x88-sheet .x88-go { background: var(--d-main) !important; color: var(--d-main-ink) !important;
   border: 0 !important; border-radius: var(--d-r-btn) !important; box-shadow: none !important; min-height: 52px; font-weight: 750 !important; width: 100%; }
 /* the page's own top bar: the back arrow and the title, on the page's colour */
 .screen.mini .mini-top, .screen.mini .mini-head { background: color-mix(in srgb, var(--d-base) 82%, transparent) !important; -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border: 0 !important; box-shadow: none !important; }
@@ -151,13 +160,15 @@ html:not([data-guide=new]) .v75-note, html:not([data-guide=new]) #sc63L { displa
 
 /* ---------------------------------------------------------------- one accent: brass. The old teal and blue go */
 /* the colour someone picks in Look and feel (Colour) still wins; with Gold, or none picked, everything is brass */
+html[data-accent]:not([data-accent=gold]) { --d-brass: var(--champagne) !important; }
 html:not([data-accent=lagoon]) { --sage: var(--d-brass) !important; --lagoon: var(--d-brass) !important; --lagoon-link: var(--champagne-text) !important;
   --lagoon-fill: linear-gradient(180deg, color-mix(in srgb, var(--d-brass) 85%, #fff) 0%, var(--d-brass) 100%) !important; --ic59-eb: var(--d-brass) !important; }
 html:is(:not([data-accent]), [data-accent=gold]):not([data-theme=light]) { --champagne-text: #e6c77c !important; }
 html:is(:not([data-accent]), [data-accent=gold])[data-theme=light] { --champagne-text: #8a6417 !important; }
-html[data-accent]:not([data-accent=gold]) { --d-brass: var(--champagne) !important; }
+html.x96-way body::before { background: radial-gradient(130% 75% at 10% 0%, color-mix(in srgb, var(--x96-way) 80%, transparent) 0%, color-mix(in srgb, var(--x96-way) 25%, transparent) 45%, transparent 80%), var(--w-wash), var(--w-photo) center/cover !important; }
+html:not([data-accent=lagoon]) { --sage-dim: color-mix(in srgb, var(--d-brass) 16%, transparent) !important; }
 #screen-home .td-h { color: var(--d-text) !important; font: 600 20px "AH Caslon", Georgia, serif !important; }
-.chip.selected, .chip[aria-checked=true], .seg-btn.active { background: var(--d-brass) !important; color: var(--d-brass-ink) !important; border-color: transparent !important; }
+.chip.selected, .chip[aria-checked=true], .seg-btn.active { background: var(--d-main) !important; color: var(--d-main-ink) !important; border-color: transparent !important; }
 /* a heading that the app moves the focus to for screen readers needs no box around it */
 h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus, h1[tabindex="-1"]:focus-visible, h2[tabindex="-1"]:focus-visible { outline: none !important; box-shadow: none !important; }
 
@@ -167,7 +178,7 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus, h1[tabindex="-1"]:focus-visibl
 .td-day.now i, #screen-home .td-days i { background-color: color-mix(in srgb, var(--d-brass) 22%, transparent) !important; }
 /* Ramz's picture: a brass coin with Ramz's spark */
 #screen-ai .rz77::before { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%231a1408' d='M12 3.5l1.9 5.6 5.6 1.9-5.6 1.9L12 18.5l-1.9-5.6L4.5 11l5.6-1.9z'/%3E%3C/svg%3E") center/22px no-repeat,
-  radial-gradient(circle at 35% 30%, #f6dc95, var(--d-brass) 55%, #8f6a1f) !important; }
+  radial-gradient(circle at 35% 30%, #f6dc95, #e3b24f 55%, #8f6a1f) !important; }
 /* the full-screen button on a paper answer can be seen */
 html body #remyChatMessages .chat-bubble-assistant .x93-grow { background: #efece4 !important; color: #2a2a2a !important; border: 1px solid rgba(0, 0, 0, .12) !important; }
 /* a citation never leaves its bracket behind */
@@ -182,7 +193,6 @@ html.x96-ramz #screen-ai { background: transparent !important; }
 #screen-natural, #screen-word-editor, #screen-proof, #screen-slides, #screen-meet { --way: #12896a; }
 #screen-convert, #screen-pdftools, #screen-pdf-editor, #screen-scan, #screen-library, #screen-kept, #screen-activity { --way: #d29433; }
 #screen-projects, #screen-guides, #screen-films, #screen-you, #screen-pricing { --way: #8a46a3; }
-html.x96-way body::before { background: radial-gradient(130% 75% at 10% 0%, color-mix(in srgb, var(--x96-way) 80%, transparent) 0%, color-mix(in srgb, var(--x96-way) 25%, transparent) 45%, transparent 80%), var(--w-wash), var(--w-photo) center/cover !important; }
 html.x96-way.x96-ramz body::before { background: radial-gradient(color-mix(in srgb, var(--d-text) 7%, transparent) 1px, transparent 1.3px) 0 0/22px 22px, var(--d-base) !important; }
 .screen.mini .s70-title, .screen.mini .mini-title { text-decoration: none; }
 .screen.mini .s70-title::after { content: ""; display: block; width: 44px; height: 4px; border-radius: 2px; margin-top: 10px; background: var(--way, var(--d-brass)); }
@@ -219,20 +229,40 @@ html:not([data-theme=light]) .remy-followups .intent-chip { border: 1px solid va
 .x96-chart figcaption span { font-weight: 600; color: var(--d-muted); margin-left: 6px; }
 .x96-chart svg { width: 100%; height: auto; display: block; }
 .az80-test, .az80-copy, .cw78-gh { color: var(--champagne-text) !important; }
-html:not([data-accent=lagoon]) { --sage-dim: color-mix(in srgb, var(--d-brass) 16%, transparent) !important; }
 .progress-fill { background: var(--d-brass) !important; }
 
-/* ---------------------------------------------------------------- the menu: a list that drops down from the menu button */
-html body #drawer70.d70 .d70-shade { background: rgba(5, 8, 16, .38) !important; -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
-html body #drawer70.d70 .d70-panel { position: fixed !important; top: var(--x96-menu-top, 72px) !important; left: 8px !important; right: 8px !important; bottom: auto !important;
-  width: auto !important; height: auto !important; max-height: calc(100dvh - var(--x96-menu-top, 72px) - 10px) !important; display: flex !important; flex-direction: column;
-  border-radius: 24px !important; border: 1px solid var(--d-line) !important; background: color-mix(in srgb, var(--d-surface) 96%, transparent) !important;
-  -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .6) !important;
-  transform-origin: top left; transform: translateY(-6px) scale(.985) !important; opacity: 0; transition: transform .26s var(--x94-ease, ease), opacity .2s ease !important; }
-html body #drawer70.d70.in .d70-panel { transform: none !important; opacity: 1; }
-@media (min-width: 700px) { html body #drawer70.d70 .d70-panel { right: auto !important; left: var(--x96-menu-left, 8px) !important; width: 380px !important; } }
-html body #drawer70.d70 .d70-top { display: none !important; }
+/* ---------------------------------------------------------------- the menu: everything in the app, listed along the left side.
+   Laptop and tablet: always in view (the menu button hides or shows it). Phone: the menu button slides it in, full height. */
+html body #drawer70.d70 .d70-shade { background: rgba(10, 16, 30, .42) !important; -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+html body #drawer70.d70 .d70-panel { position: fixed !important; top: 0 !important; bottom: 0 !important; left: 0 !important; right: auto !important;
+  width: min(88vw, 380px) !important; height: auto !important; max-height: none !important; display: flex !important; flex-direction: column;
+  border-radius: 0 24px 24px 0 !important; border: 0 !important; border-right: 1px solid var(--d-line) !important; background: var(--d-surface) !important;
+  box-shadow: 0 0 60px -10px rgba(10, 16, 30, .7) !important; padding-top: env(safe-area-inset-top, 0) !important;
+  transform: translateX(-104%) !important; opacity: 1 !important; transition: transform .3s var(--x94-ease, ease) !important; }
+html body #drawer70.d70.in .d70-panel { transform: translateX(var(--x96-drag, 0px)) !important; }
+html body #drawer70.d70.x96-dragging .d70-panel { transition: none !important; }
+html[dir=rtl] body #drawer70.d70 .d70-panel { left: auto !important; right: 0 !important; border-radius: 24px 0 0 24px !important; border-right: 0 !important; border-left: 1px solid var(--d-line) !important; transform: translateX(104%) !important; }
+html[dir=rtl] body #drawer70.d70.in .d70-panel { transform: translateX(var(--x96-drag, 0px)) !important; }
+html body #drawer70.d70 .d70-top { display: flex !important; background: transparent !important; border: 0 !important; }
+html body #drawer70 .d70-row.x96-dup { display: none !important; }
+.x96-five { padding: 4px 0 8px; border-bottom: 1px solid var(--d-line); margin-bottom: 4px; }
+/* laptop and tablet: the list stays in view on the left */
+html.x96-rail #drawer70, html.x96-rail #drawer70[hidden] { display: block !important; }
+html.x96-rail body #drawer70.d70 .d70-shade, html.x96-rail body #drawer70.d70 .d70-top { display: none !important; }
+html.x96-rail body #drawer70.d70 .d70-panel, html.x96-rail body #drawer70.d70.in .d70-panel { top: var(--x96-rail-top, 92px) !important; width: 248px !important; transform: none !important; border-radius: 0 !important;
+  background: color-mix(in srgb, var(--d-base) 90%, transparent) !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: none !important; z-index: 25 !important; padding-top: 0 !important; }
+html.x96-rail body #drawer70 { position: static !important; z-index: auto !important; }
+html.x96-railable .tabbar-wrap { display: none !important; }
+html.x96-railable main { margin-left: 0 !important; transition: margin .3s var(--x94-ease, ease); }
+html.x96-rail body main { margin-left: 248px !important; }
+html[dir=rtl].x96-railable main { margin-right: 0 !important; }
+html[dir=rtl].x96-rail body main { margin-left: 0 !important; margin-right: 248px !important; }
+html.x96-railable header.topbar { padding-left: 28px !important; }
+html.x96-railable :is(.profile-backdrop, .notif-backdrop.notif-page) { left: 0 !important; }
+html.x96-rail :is(.profile-backdrop, .notif-backdrop.notif-page) { left: 248px !important; }
+html.x96-rail body.d70-on, html.x96-rail.d70-on body { overflow: auto !important; }
 html body #drawer70.d70 .d70-scroll { overflow: auto; padding: 8px 8px 12px !important; overscroll-behavior: contain; }
+/* the find box was dropped: Search finds tools, files and help */
 .x96-mfind { display: flex; align-items: center; gap: 10px; margin: 4px 4px 8px; padding: 0 14px; min-height: 48px; border-radius: 14px; background: var(--d-raised); border: 1px solid var(--d-line); color: var(--d-muted); }
 .x96-mfind input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--d-text); font: 600 16px var(--sans); }
 .x96-mfind svg { width: 18px; height: 18px; flex: none; }
@@ -280,10 +310,10 @@ html[dir=rtl] .x96-tnav svg, html[dir=rtl] .x96-th svg { transform: scaleX(-1); 
 /* Show more: every tool in one list */
 .x96-tools.x96-all .x96-track { grid-auto-flow: row; grid-auto-columns: auto; overflow: visible; scroll-snap-type: none; gap: 0; }
 .x96-tools.x96-all .x96-page .x96-trow:last-child { border-bottom: 1px solid var(--d-line); }
-@media (min-width: 700px) {
+.x96-tools { container-type: inline-size; }
+@media (min-width: 700px) { .x96-tnav { display: inline-flex; } .x96-tools.x96-all .x96-tnav { display: none; } }
+@container (min-width: 620px) {
   .x96-track { grid-auto-columns: calc(50% - 10px); }
-  .x96-tnav { display: inline-flex; }
-  .x96-tools.x96-all .x96-tnav { display: none; }
   .x96-tools.x96-all .x96-track { grid-template-columns: 1fr 1fr; column-gap: 20px; }
 }
 
@@ -291,11 +321,10 @@ html[dir=rtl] .x96-tnav svg, html[dir=rtl] .x96-th svg { transform: scaleX(-1); 
 /* section words are easy to read: full colour, not grey */
 .home-h, .x88-set legend, #screen-tools h2, .x89-home-h { color: var(--d-text) !important; opacity: .92; font-weight: 750 !important; }
 /* one card colour in the default look */
-html:not([data-theme=light]):not([data-preset=cover]):not([data-preset=emerald]):not([data-preset=paper]) { --charcoal: #191c26 !important; --steel: #232736 !important; --x94-card-rgb: 25, 28, 38 !important; --overlay-bg: #191c26 !important; }
 /* a full page has no grab handle */
 .x96-full .sh70-grab { display: none !important; }
 /* full pages carry the same glow as other pages */
-.x96-full { background: radial-gradient(110% 50% at 10% 0%, color-mix(in srgb, var(--x96-way, var(--d-brass)) 30%, transparent) 0%, transparent 70%), var(--d-base) !important; }
+.x96-full { background: radial-gradient(110% 50% at 10% 0%, color-mix(in srgb, var(--x96-way, var(--d-brass)) 34%, transparent) 0%, transparent 70%), var(--w-wash, linear-gradient(transparent, transparent)), var(--w-photo, none) center/cover no-repeat, var(--d-base) !important; }
 /* the note in Natural writing ends on a whole line */
 .x88-note.x92-clamp { max-height: none !important; padding-top: 0 !important; padding-bottom: 0 !important; line-height: 1.45 !important; }
 
@@ -377,3 +406,31 @@ html:not([data-guide=new]) body #screen-tools .home-row.x96-tl .hr-txt small { d
 .x96-ex .x96-paper:first-of-type { padding-top: 0; }
 html body #drawer70 .d70-row.on::before { background: var(--d-brass) !important; top: 10px; bottom: 10px; }
 html body #drawer70 .d70-row.on { box-shadow: none !important; border-left: 0 !important; }
+
+/* ===== No rings while typing (the owner, 22 Dec): the cursor shows where you type ===== */
+html body :is(input, textarea, select, [contenteditable=true], [contenteditable=""]):is(:focus, :focus-visible) { outline: none !important; box-shadow: none !important; caret-color: var(--d-brass); }
+html body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select):focus { border-color: color-mix(in srgb, var(--d-text) 22%, transparent) !important; }
+html body :is(.ask-bar, .chat-input-row, .search-field, .ai-box, .studio-search, .fix-sw-other, .pe-fcheck, .x96-mfind):focus-within { outline: none !important; box-shadow: none !important; }
+html body #screen-ai .ai-box:focus-within, html body .search-field:focus-within, html body .chat-input-row:focus-within { border-color: color-mix(in srgb, var(--d-text) 22%, transparent) !important; }
+html body #screen-home .x96-hero .ask-bar:focus-within { border-color: color-mix(in srgb, var(--d-brass) 45%, transparent) !important; }
+html body .code-input:focus ~ span.cur { box-shadow: none !important; }
+/* rings on buttons and headings are for people moving with the keyboard only; a tap or a click never shows one */
+html.x96-pointer body :focus, html.x96-pointer body :focus-visible { outline: none !important; }
+html.x96-pointer body :is(button, a, [role=button], [role=tab], [role=radio], [role=checkbox], summary, h1, h2, h3, [tabindex]):focus-visible { box-shadow: none !important; }
+html body [tabindex="-1"]:focus { outline: none !important; }
+
+/* Your tools: the list sits on a card so its words read well on any photo */
+.x96-tools { background: color-mix(in srgb, var(--d-surface) 94%, transparent); border: 1px solid var(--d-line); border-radius: 24px; padding: 14px 14px 6px; }
+.x96-tt small { color: color-mix(in srgb, var(--d-text) 80%, transparent) !important; font-weight: 550 !important; }
+.x96-tic { background: var(--d-raised) !important; }
+/* Tools page: each tool's own picture on a tile in its group's colour */
+#screen-tools .x96-tl .hr-ic.x96-old-ic { display: none !important; }
+#screen-tools .x96-tl .x96-tgi { flex: none; width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: linear-gradient(160deg, var(--grp, #2f56c9), color-mix(in srgb, var(--grp, #2f56c9) 55%, #0d1426)) !important; }
+#screen-tools .x96-tl .x96-tgi svg { width: 26px; height: 26px; }
+#screen-tools .x96-tl .hr-ic.x96-tgl::before, #screen-tools .x96-tl .hr-ic.x96-tgl::after { display: none !important; }
+html.x96-rail body #drawer70 .d70-row { min-height: 46px !important; font-size: 15px !important; padding-top: 6px !important; padding-bottom: 6px !important; }
+html.x96-rail body #drawer70 .x96-gh { min-height: 44px; }
+html body #drawer70 .x96-fr .d70-ic svg { width: 22px; height: 22px; }
+html body #drawer70 .x96-fr .d70-ic { display: grid; place-items: center; width: 32px; }
+
+html:not([data-guide=new]) body .x96-keepnote.x96-keepnote { display: revert !important; }
