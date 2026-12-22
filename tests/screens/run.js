@@ -562,6 +562,7 @@ const VISIBLE_TEXT = () => {
     await page.evaluate(() => { const a = SEARCH_ACTIONS.find((x) => x[0] === 'See it at work'); a[3](); }); await page.waitForTimeout(1200);
     const fl = await page.evaluate(() => ({ n: [...document.querySelectorAll('.x98-films .f70-card')].length, old: [...document.querySelectorAll('#filmsPage .f70-card')].length }));
     ok(fl.n === 8 && fl.old >= 13, '11.2.1: See it at work has the eight films of the app above the tool films ' + JSON.stringify(fl));
+    ok(await page.evaluate(() => document.getElementById('f70H').textContent === 'The tools at work'), '11.2.1: the heading over the five tool films says what they are');
     await page.evaluate(() => document.querySelectorAll('.x98-films .f70-card')[6].click()); await page.waitForTimeout(1500);
     const fv = await page.evaluate(() => { const v = document.getElementById('f85Video'); return { src: v.getAttribute('src'), ok: v.readyState > 0 && v.videoWidth > 0, cap: document.querySelector('#f70Player .f70-cap').textContent, cta: document.querySelector('#f70Player .f70-cta').textContent }; });
     ok(/guide-7-research/.test(fv.src) && fv.ok && fv.cap === 'Research, step by step' && fv.cta === 'Open Research path', '11.2.1: a film of the app plays in the player, with its own name and button ' + JSON.stringify(fv));
