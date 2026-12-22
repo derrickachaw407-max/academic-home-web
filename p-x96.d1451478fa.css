@@ -326,7 +326,6 @@ html[dir=rtl] .x96-tnav svg, html[dir=rtl] .x96-th svg { transform: scaleX(-1); 
 /* full pages carry the same glow as other pages */
 .x96-full { background: radial-gradient(110% 50% at 10% 0%, color-mix(in srgb, var(--x96-way, var(--d-brass)) 34%, transparent) 0%, transparent 70%), var(--w-wash, linear-gradient(transparent, transparent)), var(--w-photo, none) center/cover no-repeat, var(--d-base) !important; }
 /* the note in Natural writing ends on a whole line */
-.x88-note.x92-clamp { max-height: none !important; padding-top: 0 !important; padding-bottom: 0 !important; line-height: 1.45 !important; }
 
 /* ===== Tools page, shaped like Your tools ===== */
 #screen-tools .home-group.x96-tg { background: var(--d-surface); border: 1px solid var(--d-line); border-radius: 22px; padding: 6px 16px 8px; margin: 0 0 16px; position: relative; overflow: hidden; }
@@ -446,5 +445,3 @@ html:not([data-theme=light]) body .switch-track::before { background: #f4f1e8 !i
 html:not([lang=en]) .tabbar .tab-label { font-size: 10px !important; letter-spacing: -.015em; white-space: nowrap; overflow: visible; text-overflow: clip; max-width: none; width: max-content; }
 html:not([lang=en]) .tabbar .tab-btn { overflow: visible; min-width: 0; }
 /* less movement for everyone who asks for it (the phone's setting, or Movement in Look and feel): nothing slides, bounces or loops */
-@media (prefers-reduced-motion: reduce) { html body *, html body *::before, html body *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
-html[data-motion=calm] body *, html[data-motion=calm] body *::before, html[data-motion=calm] body *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }

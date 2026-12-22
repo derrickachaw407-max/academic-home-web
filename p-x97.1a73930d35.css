@@ -1,0 +1,107 @@
+/* Academic-Home 11.1: the Humanizer and the AI detector, long text in full, menus that fit the screen,
+   no blur at the top, smooth movement. */
+
+/* ---------------------------------------------------------------- the AI detector */
+.x97-sum { font: 500 15px/1.5 var(--sans); margin: 6px 0 0; color: var(--d-ink, inherit); }
+.x97-aid .x97-num { font: 700 15px var(--sans); margin: 6px 0 0; }
+.x97-aid .x88-meter i.mid { background: #e0a43a; }
+.x97-aid .x97-h { font: 800 16px var(--sans); margin: 20px 0 6px; color: var(--d-ink, inherit); }
+.x97-list ul { margin: 4px 0 0; padding-inline-start: 1.2em; }
+.x97-list li { margin: 4px 0; line-height: 1.45; }
+.x97-up .x97-h::before, .x97-down .x97-h::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-inline-end: 8px; vertical-align: 1px; }
+.x97-up .x97-h::before { background: #e0a43a; }
+.x97-down .x97-h::before { background: #4fb486; }
+.x97-text { line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.x97-m { background: rgba(224, 164, 58, .26); color: inherit; border-radius: 4px; padding: 1px 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; cursor: pointer; }
+.x97-m:focus-visible { outline: 2px solid var(--champagne, #d8b35a); outline-offset: 2px; }
+
+/* ---------------------------------------------------------------- long text in full: the Word preview's Go to bar no longer covers a line */
+html body #docPreviewBody .ap84-bar { position: static !important; box-shadow: none !important; background: transparent !important; }
+
+/* ---------------------------------------------------------------- no blur at the top: solid bars on the page's own colour */
+html body .mini-top, html body .screen.mini .mini-top, html body .screen.mini .mini-head, html body #screen-ai .ai-top,
+html body .x96-bar, html body .x96-full .x88-sheet-head, html body .x96-full .modal-head, html[data-glass=glass] body .topbar {
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: var(--d-base, var(--obsidian)) !important; }
+html body header.topbar::before { background: var(--d-base, var(--obsidian)) !important; bottom: -10px !important; -webkit-mask-image: none !important; mask-image: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+/* the app's top bar is solid: no page text shows blurred through it */
+html body header.topbar::after { background: var(--charcoal, #fff) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.x96-rail body #drawer70.d70 .d70-panel { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: var(--d-base, var(--obsidian)) !important; }
+
+/* a page's title bar sits flush at the top, its own colour reaching up under the phone's status bar: no band or gap
+   above it while the page scrolls (on iPhones the bar used to sit lower, with a separate strip above it) */
+html body .screen.mini .mini-top, html.ios59 body .screen.mini .mini-top { top: 0 !important; margin-top: 0 !important; padding-top: calc(env(safe-area-inset-top, 0px) + 10px) !important; }
+html.ios59 body .screen.mini .mini-top::before { display: none !important; }
+/* the same for a full-page panel (Look and feel, What's new and the rest) */
+html body .x97-safe-head { padding-top: calc(env(safe-area-inset-top, 0px) + 12px) !important; top: 0 !important; }
+/* a full-page panel fills the whole screen, edge to edge: its own title bar takes the status bar's room, so no empty band sits above it */
+html body .modal-backdrop .modal-sheet.x96-full { padding-top: 0 !important; margin: 0 !important; top: 0 !important; height: 100dvh !important; max-height: none !important; width: 100vw !important; max-width: none !important; border-radius: 0 !important; }
+
+/* ---------------------------------------------------------------- menus fit the screen, below the status bar */
+.x93-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: var(--charcoal, #fff) !important;
+  max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 24px); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.x93-menu .x93-mi { min-height: 46px; }
+.x93-menu .x93-mi span { white-space: normal; text-align: start; }
+html body .modal-sheet, html body .x88-sheet, html body dialog[open] { max-height: calc(100dvh - env(safe-area-inset-top, 0px)); }
+html body .modal-body, html body .x88-sheet-body { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+html body #drawer70.d70 .d70-panel { padding-top: env(safe-area-inset-top, 0px); max-height: 100dvh; }
+
+/* ---------------------------------------------------------------- smooth movement */
+/* a page comes in with one soft fade, not pieces one after another */
+html body .screen.active { animation: x97In .24s var(--x94-ease, ease-out) both; }
+html body .screen.active > *, html body .screen.active .bento > * { animation: none; }
+@keyframes x97In { from { opacity: 0; } to { opacity: 1; } }
+@keyframes x97Pop { from { opacity: 0; transform: translate3d(0, -4px, 0) scale(.98); } to { opacity: 1; transform: none; } }
+.x93-menu { animation: x97Pop .18s var(--x94-ease, ease-out) both; }
+/* scrolling glides, and a scrolled panel doesn't drag the page behind it (the page itself keeps the phone's own scrolling,
+   so a title bar never lags behind a jump) */
+#docPreviewBody, #filePreviewBody, .x93-full-body, #screen-ai .chat-messages, #aiMessages { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scroll-behavior: smooth; }
+.chat-bubble, .ai-msg { overflow-anchor: none; }
+/* less movement (the phone's setting, or Calm in Look and feel): nothing slides, grows or bounces; colours and fades still change gently, so the app doesn't feel stiff */
+@media (prefers-reduced-motion: reduce) {
+  html body *, html body *::before, html body *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-property: opacity, color, background-color, border-color, box-shadow !important; transition-duration: .12s !important; scroll-behavior: auto !important; }
+  html body .screen.active { animation: x97In .16s ease-out both !important; }
+}
+html[data-motion=calm] body *, html[data-motion=calm] body *::before, html[data-motion=calm] body *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-property: opacity, color, background-color, border-color, box-shadow !important; transition-duration: .12s !important; scroll-behavior: auto !important; }
+html[data-motion=calm] body .screen.active { animation: x97In .16s ease-out both !important; }
+
+/* ---------------------------------------------------------------- pop-up messages in rich navy, never near-black */
+:root { --x97-navy: #1f2d55; }
+html body .toast { background: var(--x97-navy) !important; color: #fff !important; border: 1px solid rgba(255, 255, 255, .16); box-shadow: 0 10px 28px rgba(16, 24, 48, .28) !important;
+  max-width: min(420px, calc(100vw - 32px)); text-align: center; }
+html body .pen-menu { background: var(--x97-navy) !important; }
+html body .tip-acts .tip-show { background: var(--x97-navy) !important; border-color: var(--x97-navy) !important; color: #fff !important; }
+html body .ap84-zb { background: rgba(31, 45, 85, .9) !important; }
+/* on the Humanizer, its own message sits in the page above the before-and-after text, not over it */
+.x97-said { margin: 8px 0 6px; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--x97-navy) 10%, transparent); font: 600 14.5px/1.45 var(--sans); color: var(--d-ink, inherit); }
+.x97-said[hidden] { display: none; }
+
+/* ---------------------------------------------------------------- no notes nobody asked for (11.1, on Achaw's word)
+   Lines that explain, comment or give tips are taken out. What a person needs to act stays: labels, errors, prices
+   before use, what a delete can't undo, empty lists, the privacy lines (Survey links, memory, the microphone, files
+   sent to the server), and the guides, which people open themselves. */
+html body :is(#todayLine, .pt64-foot, #ptRamzLine, #weRamzLine, .rz-bridge-line, #aiHelloSub, .ai-hello-sub, #chatsLead, .chats-lead,
+  #chatsNote, #quizzesNote, .chats-note, #lsOn > p.hint, #lsBetter, .gd-lead, .lb-lead, #actNote, .act-note, #dsBackdrop .modal-body > p.hint,
+  .ds-fine, #pfNote, .pf-note, .cc66-lead, .h70-how, .n71-empty-sub, .cw78-first, .x88-note, .ap84-zh, #docPreviewBody .rd59-tools > span:not(.rd59-acts),
+  .k70-note:not(:has(a)), .s70-sub.x96-keepnote:not(#surveysPage .s70-sub)) { display: none !important; }
+
+/* ---------------------------------------------------------------- file previews: open, they cover the whole screen, edge to edge,
+   with one slim bar on top for closing and the main actions */
+:is(#docPreviewBackdrop, #filePreviewBackdrop) .modal-head { padding-bottom: 8px !important; min-height: 0 !important; gap: 10px !important; }
+:is(#docPreviewBackdrop, #filePreviewBackdrop) .modal-head:not(.x97-safe-head) { padding-top: 8px !important; }
+html body :is(#docPreviewBackdrop, #filePreviewBackdrop) .modal-head .modal-title { font-size: 18px !important; line-height: 1.25 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1 1 auto; }
+@media (max-width: 760px) {
+  html body #docPreviewBody, html body #filePreviewBody { padding: 8px 0 calc(16px + env(safe-area-inset-bottom, 0px)) !important; }
+  html body #docPreviewBody .rd59-desk { padding: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; max-width: none !important; }
+  html body #docPreviewBody .rd59-desk > .word-page { box-shadow: none !important; border-radius: 0 !important; }
+  html body #docPreviewBody .rd59-tools, html body #docPreviewBody .ap84-bar { padding-left: 12px !important; padding-right: 12px !important; margin-bottom: 8px !important; }
+  html body #docPreviewBody .rd59-acts .chat-act { min-height: 40px !important; padding: 0 14px !important; font-size: 14px !important; }
+  html body #docPreviewBody .ap84-sel { min-height: 40px !important; }
+  html body #filePreviewBody :is(img, canvas, iframe, video, .fp-page, .fp-text) { max-width: 100% !important; border-radius: 0 !important; }
+}
+/* one slim row: back, the file's name, then its actions */
+html body #filePreviewBackdrop .modal-head { display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; align-items: center !important; justify-content: flex-start !important; }
+html body #filePreviewBackdrop .modal-head-actions { display: contents !important; }
+html body #filePreviewBackdrop .modal-head .modal-close { order: 0 !important; flex: 0 0 auto; }
+html body #filePreviewBackdrop .modal-head .modal-title { order: 1 !important; }
+html body #filePreviewBackdrop .modal-head .modal-action { order: 2 !important; flex: 0 0 auto; min-height: 40px; }
+@media (max-width: 420px) { html body #filePreviewBackdrop .modal-head .modal-action span { display: none; } }

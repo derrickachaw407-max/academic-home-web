@@ -29,7 +29,7 @@
     if (ho && !ho.querySelector(".x96-glyph")) { var g2 = D.createElement("span"); g2.className = "x96-glyph"; g2.setAttribute("aria-hidden", "true");
       g2.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#1a1408" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19"/><path d="M9 7h6"/></svg>';
       ho.insertBefore(g2, ho.firstChild); }
-    s.classList.add("x96-desk");
+    if (!s.classList.contains("x96-desk")) s.classList.add("x96-desk");
     var side = s.querySelector(":scope > .x96-side");
     if (!side) { side = D.createElement("div"); side.className = "x96-side"; s.appendChild(side); }
     ["todayCard", "homeContinue", "usageCard", "films70"].forEach(function (id) { var e = $(id); if (e && e.parentNode !== side) side.appendChild(e); });
@@ -104,6 +104,7 @@
     files: '<path d="M8 3h7l4 4v11H8z"/><path d="M15 3v4h4"/><path d="M5 7v14h11"/>',
     slidesapp: '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8"/><path d="M7 12l3-3 2 2 4-4"/>',
     natural: '<path d="M4 15c2.5-4 4.5-4 7 0s4.5 4 7 0"/><path d="M18 4l.8 1.7L20.5 6.5l-1.7.8L18 9l-.8-1.7-1.7-.8 1.7-.8z"/>',
+    aid: '<path d="M4 6h10M4 10h7M4 14h5"/><circle cx="15.5" cy="14.5" r="4"/><path d="M18.5 17.5L21 20"/>',
     meet: '<rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 10.5l6-3.5v10l-6-3.5"/>',
     path: '<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6"/>',
     survey: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 11l1.5 1.5L13 10M9 16h6"/>',
@@ -360,7 +361,10 @@
       if (KEEP_RE.test(e.textContent)) e.classList.add("x96-keepnote");
     });
   }
-  function tick() { pend = false; way(); var tw = D.querySelector(".tabbar-wrap"), tr = tw && tw.getBoundingClientRect(); D.documentElement.classList.toggle("x96-notab", !!(tw && (getComputedStyle(tw).visibility === "hidden" || getComputedStyle(tw).display === "none" || tr.top >= innerHeight - 2 || getComputedStyle(tw).opacity === "0"))); var ai = $("screen-ai"); D.documentElement.classList.toggle("x96-ramz", !!(ai && ai.classList.contains("active"))); home(); sheets(); full(); backs(); general(); tools(); charts(); menu(); yourTools(); words(); research(); empties(); keepNotes(); a11y(); }
+  /* 11.1: the page's own changes wake tick, but tick's changes don't wake it again (it used to run on every frame, all the time) */
+  var MO = null;
+  function tick() { pend = false; try { tick0(); } finally { if (MO) MO.takeRecords(); } }
+  function tick0() { way(); var tw = D.querySelector(".tabbar-wrap"), tr = tw && tw.getBoundingClientRect(); D.documentElement.classList.toggle("x96-notab", !!(tw && (getComputedStyle(tw).visibility === "hidden" || getComputedStyle(tw).display === "none" || tr.top >= innerHeight - 2 || getComputedStyle(tw).opacity === "0"))); var ai = $("screen-ai"); D.documentElement.classList.toggle("x96-ramz", !!(ai && ai.classList.contains("active"))); home(); sheets(); full(); backs(); general(); tools(); charts(); menu(); yourTools(); words(); research(); empties(); keepNotes(); a11y(); }
   // things a screen reader or keyboard needs: no hidden buttons, named file pickers, scrollable text reachable by keyboard
   function a11y() {
     D.querySelectorAll('[aria-hidden="true"][role="button"],[aria-hidden="true"][tabindex="0"]').forEach(function (e) { e.removeAttribute("aria-hidden"); });
@@ -423,7 +427,7 @@
     ];
     add.forEach(function (g) { if (!have[g.id]) GUIDES.push(g); });
   }
-  function start() { findAll(); menuAll(); guidesAll(); tick(); D.addEventListener("focusin", soon); D.addEventListener("focusout", function () { setTimeout(soon, 60); }); addEventListener("resize", soon); try { new MutationObserver(soon).observe(D.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["open", "style", "class"] }); } catch (e) {} }
+  function start() { findAll(); menuAll(); guidesAll(); tick(); D.addEventListener("focusin", soon); D.addEventListener("focusout", function () { setTimeout(soon, 60); }); addEventListener("resize", soon); try { MO = new MutationObserver(soon); MO.observe(D.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["open", "style", "class"] }); } catch (e) {} }
   if (D.body) start(); else D.addEventListener("DOMContentLoaded", start);
   window.x96 = { tick: tick };
 })();

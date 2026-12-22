@@ -278,9 +278,13 @@
       return '<button type="button" role="menuitem" class="x93-mi' + (it.pressed ? " on" : "") + '" data-i="' + i + '">' + (it.icon || "") + "<span>" + esc(it.label) + "</span></button>";
     }).join("");
     D.body.appendChild(el);
+    // 11.1: the menu stays below the phone's status bar and above its home bar, and scrolls if it is taller
+    var safeT = parseFloat(getComputedStyle(D.documentElement).getPropertyValue("--x97-top")) || 0, minT = safeT + 10, maxB = innerHeight - 10;
+    el.style.maxHeight = (maxB - minT) + "px";
     var r = at.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight;
     var left = Math.min(Math.max(10, r.left + r.width / 2 - w / 2), innerWidth - w - 10);
-    var top = r.bottom + 8; if (top + h > innerHeight - 10) top = Math.max(10, r.top - h - 8);
+    var top = r.bottom + 8;
+    if (top + h > maxB) { var up = r.top - h - 8; top = up >= minT ? up : Math.max(minT, Math.min(top, maxB - h)); }
     el.style.left = left + "px"; el.style.top = top + "px";
     el.style.transformOrigin = (r.left + r.width / 2 - left) + "px " + (top > r.top ? "0" : "100%");
     MENU = { el: el, back: at, at: r.top };
@@ -541,17 +545,18 @@
     for (var i = 0; i < lists.length; i++) {
       var l = lists[i];
       var cs = getComputedStyle(l);
-      if (cs.display !== "grid") { l.classList.remove("x93-fit"); continue; }
+      if (cs.display !== "grid") { if (l.classList.contains("x93-fit")) l.classList.remove("x93-fit"); continue; }
       var cols = cs.gridTemplateColumns.split(" ").filter(Boolean).length;
       if (l.classList.contains("x93-fit")) cols = +l.dataset.cols || cols;
       if (cols !== 3) continue;
-      l.dataset.cols = "3";
+      // 11.1: a class is changed only when it must, so this doesn't wake the page's change watchers on every frame
+      if (l.dataset.cols !== "3") l.dataset.cols = "3";
       var kids = [].slice.call(l.children).filter(function (c) { return c.getClientRects().length && getComputedStyle(c).display !== "none"; });
-      [].slice.call(l.children).forEach(function (c) { c.classList.remove("x93-w3", "x93-w6"); });
-      l.classList.add("x93-fit");
-      var rest = kids.length % 3;
-      if (rest === 1) kids[kids.length - 1].classList.add("x93-w6");
-      if (rest === 2) { kids[kids.length - 1].classList.add("x93-w3"); kids[kids.length - 2].classList.add("x93-w3"); }
+      if (!l.classList.contains("x93-fit")) l.classList.add("x93-fit");
+      var rest = kids.length % 3, want = new Map();
+      if (rest === 1) want.set(kids[kids.length - 1], "x93-w6");
+      if (rest === 2) { want.set(kids[kids.length - 1], "x93-w3"); want.set(kids[kids.length - 2], "x93-w3"); }
+      [].slice.call(l.children).forEach(function (c) { ["x93-w3", "x93-w6"].forEach(function (k) { var on = want.get(c) === k; if (c.classList.contains(k) !== on) c.classList.toggle(k, on); }); });
     }
   }
 
