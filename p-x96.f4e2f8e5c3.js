@@ -95,7 +95,20 @@
   }
   /* Tools: a group's rows take the colour of its way in */
   var GROUP = [[/research|study/i, "#2f56c9"], [/write|present/i, "#12896a"], [/file|pdf/i, "#d29433"], [/plan|focus|project/i, "#8a46a3"]];
+  var ROW_KEY = { convert: "convert", pdftools: "pdf", scan: "scan", files: "files", write: "word", slidesapp: "slides", meet: "meet", path: "path", survey: "survey", sample: "sample", analyse: "analyse", interviews: "interviews", quiz: "quiz", library: "library", exam: "exam", focus: "focus", results: "results", footnotes: "footnotes", tidy: "tidy", grammar: "grammar" };
   function tools() {
+    /* each row reads like a row of Your tools: a coloured tile, the name, two lines on what it does, and an Open button */
+    D.querySelectorAll("#screen-tools .home-row:not(.x96-tl)").forEach(function (r) {
+      r.classList.add("x96-tl");
+      var m = /\btool-([a-z]+)/.exec(r.className), k = m && ROW_KEY[m[1]], sm = r.querySelector(".hr-txt small");
+      if (k && TOOL_WORDS[k] && sm) sm.textContent = TOOL_WORDS[k];
+      var o = D.createElement("span"); o.className = "x96-open x96-tlo"; o.setAttribute("aria-hidden", "true"); o.textContent = "Open"; r.appendChild(o);
+    });
+    D.querySelectorAll("#screen-tools .home-group:not(.x96-tg)").forEach(function (g) {
+      g.classList.add("x96-tg"); var h = g.querySelector("h2"); if (h) { var c = D.createElement("span"); c.className = "x96-tgn"; h.appendChild(c); }
+    });
+    D.querySelectorAll("#screen-tools .x96-tgn").forEach(function (c) {
+      var n = c.closest(".home-group").querySelectorAll(".home-row").length, t = n + (n === 1 ? " tool" : " tools"); if (c.textContent !== t) c.textContent = t; });
     D.querySelectorAll("#screen-tools h2").forEach(function (h) {
       if (h.dataset.x96) return; h.dataset.x96 = "1";
       for (var i = 0; i < GROUP.length; i++) if (GROUP[i][0].test(h.textContent)) {
@@ -240,7 +253,39 @@
     var a = D.querySelector('.screen.active'), w = a && getComputedStyle(a).getPropertyValue('--way').trim();
     D.documentElement.classList.toggle('x96-way', !!w); if (w) D.documentElement.style.setProperty('--x96-way', w);
   }
-  function tick() { pend = false; way(); var tw = D.querySelector(".tabbar-wrap"), tr = tw && tw.getBoundingClientRect(); D.documentElement.classList.toggle("x96-notab", !!(tw && (getComputedStyle(tw).visibility === "hidden" || getComputedStyle(tw).display === "none" || tr.top >= innerHeight - 2 || getComputedStyle(tw).opacity === "0"))); var ai = $("screen-ai"); D.documentElement.classList.toggle("x96-ramz", !!(ai && ai.classList.contains("active"))); home(); sheets(); full(); backs(); general(); tools(); charts(); menu(); yourTools(); words(); }
+  /* Research: the question comes first; years and kinds of sources wait behind one "Choose sources" row */
+  function research() {
+    var y = $("rsYears"), k = $("rsKinds"); if (!y || !k) return;
+    var fy = y.closest("fieldset"), fk = k.closest("fieldset"), box = $("x96Src");
+    if (!box) {
+      box = D.createElement("details"); box.id = "x96Src"; box.className = "x96-src-pick";
+      box.innerHTML = '<summary><span class="x96-sp-t"><strong>Choose sources</strong><small id="x96SrcSum"></small></span><span class="x96-sp-c">Change</span></summary><div class="x96-sp-body"></div>';
+      fy.parentNode.insertBefore(box, fy); var b = box.querySelector(".x96-sp-body"); b.appendChild(fy); b.appendChild(fk);
+    }
+    var yr = y.querySelector('[aria-checked="true"]'), ks = [].map.call(k.querySelectorAll('[aria-pressed="true"]'), function (e) { return e.textContent.trim(); });
+    var sum = (yr ? yr.textContent.trim() : "Any time") + ". " + (ks.length ? ks.join(", ") : "No kind chosen yet") + ".";
+    var el = $("x96SrcSum"); if (el && el.textContent !== sum) el.textContent = sum;
+  }
+  /* empty pages show a picture of what they will hold, so there is something to see before the first one */
+  var EMPTY = {
+    exam: { tag: "Example", html: '<div class="x96-ex-top"><span class="x96-ring"><b>12</b><small>days</small></span><span class="x96-ex-t"><strong>Statistics exam</strong><small>Tuesday, 9 in the morning</small></span></div><div class="x96-days" title="">' + [1, 1, 1, 0, 1, 0, 0].map(function (d, i) { return '<i class="' + (d ? "on" : "") + '">' + "MTWTFSS".charAt(i) + "</i>"; }).join("") + "</div>", cap: "Add an exam and it shows like this, with a little study planned for each day." },
+    survey: { tag: "Example", html: '<div class="x96-ex-top"><span class="x96-ex-t"><strong>Study habits survey</strong><small>Open, link shared</small></span><span class="x96-pill-n">34 answers</span></div><div class="x96-bars">' + [62, 88, 45, 30, 72].map(function (h) { return '<i style="height:' + h + '%"></i>'; }).join("") + "</div>", cap: "Share the link, and the answers come in here as they arrive." },
+    library: { tag: "Example", html: [0, 1].map(function (i) { return '<div class="x96-paper"><span class="x96-pdf">' + (i ? "PDF" : "Paper") + '</span><span class="x96-lines"><i style="width:' + (i ? 70 : 88) + '%"></i><i style="width:' + (i ? 52 : 64) + '%"></i><i class="s" style="width:40%"></i></span></div>'; }).join(""), cap: "" },
+    projects: { tag: "Example", html: '<div class="x96-ex-top"><span class="x96-ex-t"><strong>Chapter 3 methodology</strong><small>Due Friday. 1,240 words. 6 sources.</small></span></div><div class="x96-prog"><i style="width:40%"></i></div><div class="x96-steps"><span class="on">Plan</span><span class="on">Sources</span><span>Draft</span><span>Check</span><span>Hand in</span></div>', cap: "Each project keeps its draft, steps, sources and files together." }
+  };
+  function emptyCard(k, after) {
+    var e = EMPTY[k], f = D.createElement("figure"); f.className = "x96-empty"; f.dataset.x96e = k;
+    f.innerHTML = '<div class="x96-ex" aria-hidden="true"><span class="x96-tag">' + e.tag + "</span>" + e.html + "</div>" + (e.cap ? "<figcaption>" + e.cap + "</figcaption>" : "");
+    after.parentNode.insertBefore(f, after.nextSibling); return f;
+  }
+  function empties() {
+    var n = D.querySelector("#edView .ed-none"); if (n && !n.nextElementSibling.matches(".x96-empty")) emptyCard("exam", n);
+    var v = D.querySelector(".v75-empty"); if (v && !(v.nextElementSibling && v.nextElementSibling.matches(".x96-empty"))) emptyCard("survey", v);
+    var l = $("lbPapersEmpty"); if (l && !l.hidden && getComputedStyle(l).display !== "none") { if (!(l.previousElementSibling && l.previousElementSibling.matches(".x96-empty"))) { var g = emptyCard("library", l); l.parentNode.insertBefore(g, l); } }
+    else { var old = D.querySelector('.x96-empty[data-x96e="library"]'); if (old) old.remove(); }
+    var pf = $("pjNew"), pg = $("pjPage"); if (pf && pg && !pg.querySelector(".x89-card") && !pg.querySelector(".x96-empty")) emptyCard("projects", pf);
+  }
+  function tick() { pend = false; way(); var tw = D.querySelector(".tabbar-wrap"), tr = tw && tw.getBoundingClientRect(); D.documentElement.classList.toggle("x96-notab", !!(tw && (getComputedStyle(tw).visibility === "hidden" || getComputedStyle(tw).display === "none" || tr.top >= innerHeight - 2 || getComputedStyle(tw).opacity === "0"))); var ai = $("screen-ai"); D.documentElement.classList.toggle("x96-ramz", !!(ai && ai.classList.contains("active"))); home(); sheets(); full(); backs(); general(); tools(); charts(); menu(); yourTools(); words(); research(); empties(); }
   function soon() { if (!pend) { pend = true; (window.requestAnimationFrame || setTimeout)(tick, 40); } }
   function start() { tick(); D.addEventListener("focusin", soon); D.addEventListener("focusout", function () { setTimeout(soon, 60); }); addEventListener("resize", soon); try { new MutationObserver(soon).observe(D.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["open", "style", "class"] }); } catch (e) {} }
   if (D.body) start(); else D.addEventListener("DOMContentLoaded", start);
