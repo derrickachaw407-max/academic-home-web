@@ -306,6 +306,7 @@
   /* words: plain, without long dashes, and right for a phone */
   var SAY = [[/\s+—\s+no waiting for a new one\./, ", with no wait for a new one."], [/Saved on this computer only\./, "Saved on this device only."], [/([Kk])ept on this computer/g, "$1ept on this device"], [/\be-mail\b/g, "email"], [/\bE-mail\b/g, "Email"]];
   function words() {
+    var lg = D.documentElement.getAttribute("lang"); if (lg && lg !== "en") return; /* only the English words are put in other words; the languages have their own */
     D.querySelectorAll(".x96-full, .screen.active, #drawer70").forEach(function (root) {
       var w = D.createTreeWalker(root, NodeFilter.SHOW_TEXT), n;
       while ((n = w.nextNode())) { var v = n.nodeValue, o = v; for (var i = 0; i < SAY.length; i++) v = v.replace(SAY[i][0], SAY[i][1]); if (v !== o) n.nodeValue = v; }

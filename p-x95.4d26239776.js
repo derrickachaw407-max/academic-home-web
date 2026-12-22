@@ -136,7 +136,7 @@
   // switching back to English puts every word back as the app wrote it
   function restore(root) {
     var w = D.createTreeWalker(root, NodeFilter.SHOW_TEXT), n;
-    while ((n = w.nextNode())) { var en = orig && orig.get(n); if (en !== undefined && mine.get(n) === n.nodeValue) { n.nodeValue = en; mine.set(n, en); } }
+    while ((n = w.nextNode())) { var en = orig && orig.get(n); if (en !== undefined && mine.get(n) === n.nodeValue) { n.nodeValue = en; mine.delete(n); orig.delete(n); } }
     D.querySelectorAll("[data-x95placeholder],[data-x95arialabel],[data-x95title]").forEach(function (el) {
       ATTR.forEach(function (a) { var k = "x95" + a.replace(/-/g, ""); if (el.dataset[k] !== undefined) { el.setAttribute(a, el.dataset[k]); el.dataset[k + "T"] = el.dataset[k]; } });
     });
