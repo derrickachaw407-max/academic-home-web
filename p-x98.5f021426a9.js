@@ -127,7 +127,8 @@
       var head = bd.querySelector(".modal-sheet > .modal-head"), body = bd.querySelector(".modal-body"); if (!head || !body) return;
       var sel = body.querySelector(".ap84-bar .ap84-sel"), acts = body.querySelector(".rd59-acts");
       if (acts && !acts.children.length) acts = null;
-      if (!sel && !acts) return;
+      if (!sel && !acts) { if (!head.querySelector(".x98-acts")) body.style.removeProperty("padding-top"); return; }
+      body.style.setProperty("padding-top", "0", "important");   // the page starts right under the title bar
       var box = head.querySelector(".x98-acts");
       if (!box) { box = D.createElement("div"); box.className = "x98-acts"; var close = head.querySelector(".modal-close"); head.insertBefore(box, close && close.parentNode === head ? close : null); }
       box.textContent = "";
@@ -144,10 +145,28 @@
         });
         var row = body.querySelector(".rd59-tools"); if (row) row.hidden = true;
       }
+      // a title that fits beside the buttons
+      var tt = head.querySelector(".modal-title");
+      if (tt && /^Word document preview$/i.test(tt.textContent.trim())) tt.textContent = T("Preview");
     });
   }
 
   /* ---------------------------------------------------------------- manual research writing, on a phone */
+  var GA = { i: -1, at: 0, t: 0 };
+  function T(s) { try { if (window.x95 && x95.t) return x95.t(s); } catch (e) {} return s; }
+  function subLine() {
+    var el = $("wgListSub"), g = null; try { g = _wg(); } catch (e) {} if (!el || !g || !g.items) return;
+    var n = g.items.filter(function (x) { return x.added; }).length;
+    var want = T("In your page") + ": " + n + ". " + T("Check the paper before you rely on it.");
+    if (el.textContent !== want) el.textContent = want;
+    el.classList.add("x98-sub");
+    // "Added" is said on the statement itself, inside the panel, not in a pop-up over the text
+    D.querySelectorAll("#wgItems .x98-added").forEach(function (x) { x.remove(); });
+    if (GA.at && Date.now() - GA.at < 5900 && GA.i >= 0) {
+      var card = D.querySelectorAll("#wgItems .we-guide-item")[GA.i];
+      if (card) { var p = D.createElement("p"); p.className = "x98-added"; p.setAttribute("role", "status"); p.textContent = T("Added to your page, with its citation and reference."); card.appendChild(p); }
+    }
+  }
   function guide() {
     // adding a statement also adds its reference, and on a phone the statements stay open for the next one
     if (typeof weGuideAdd === "function" && !weGuideAdd.x98) {
@@ -156,15 +175,26 @@
         var g = null, it = null, was = false; try { g = _wg(); it = g && g.items[i]; was = !!(it && it.added); } catch (e) {}
         var list = $("wgItems"), box = list; while (box && box !== D.body && box.scrollHeight <= box.clientHeight + 2) box = box.parentElement;
         var top = box ? box.scrollTop : 0;
-        var r = add0.apply(this, arguments);
+        // its own "added" pop-ups would cover the statements: the panel says it instead (see subLine)
+        var st = window.showToast, quiet = function (m) { if (/^(In your page, with its citation|Reference added under References)/.test(String(m || ""))) return; return st.apply(this, arguments); };
+        window.showToast = quiet;
+        var r; try { r = add0.apply(this, arguments); } finally { window.showToast = st; }
         if (it && it.added && !was) {
+          window.showToast = quiet;
           try { if (it.ref && !(g.refs[_wgRefId(it)] && g.refs[_wgRefId(it)].added)) weGuideRef(i); } catch (e) {}
+          window.showToast = st;
           if (innerWidth < 900) { try { weGuideOpen(true); } catch (e) {} if (box) box.scrollTop = top; }
-          try { showToast("Added to your page, with its citation and reference."); } catch (e) {}
+          GA.i = i; GA.at = Date.now(); subLine(); clearTimeout(GA.t); GA.t = setTimeout(subLine, 6000);
         }
         return r;
       };
       weGuideAdd.x98 = true;
+    }
+    // the note above the statements says only how many are in the page, and to check the paper
+    if (typeof _wgPaintList === "function" && !_wgPaintList.x98) {
+      var pl = _wgPaintList;
+      _wgPaintList = function () { var r = pl.apply(this, arguments); try { subLine(); } catch (e) {} return r; };
+      _wgPaintList.x98 = true;
     }
     // the subtopics list doesn't repeat "From your template" under every heading
     if (typeof _wgPaintOutline === "function" && !_wgPaintOutline.x98) {

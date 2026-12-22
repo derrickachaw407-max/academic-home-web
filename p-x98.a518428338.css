@@ -106,3 +106,10 @@ textarea::placeholder, input::placeholder { color: color-mix(in srgb, var(--ash,
 .mq-notifs:has(.mq-list > .mq-empty:only-child) { display: none !important; }
 /* a Back arrow stays pointing back when the mouse is over it (the spin is for an X) */
 html body :is(.modal-close, .d70-x, #rzPanelX).x96-back:hover svg, html body .x96-back:hover svg, html body .mini-x:hover svg { transform: none !important; }
+
+/* 11.2 fixes: the preview page starts right under its title bar */
+.modal-sheet:has(> .modal-head .x98-acts) > .modal-body { padding-top: 0 !important; }
+/* manual research writing: no line across the blue top; "Added" said on the statement */
+#wordEd .we58-tbar { box-shadow: none !important; }
+#wgListSub.x98-sub { font-size: .95em; }
+#wgItems .x98-added { margin: 10px 0 0; padding: 8px 12px; border-radius: 12px; background: rgba(26, 83, 172, .12); color: inherit; font-weight: 600; font-size: .92em; line-height: 1.4; }
