@@ -143,13 +143,14 @@
 <link rel="stylesheet" href="p-x89.a192e3d454.css">
 <link rel="stylesheet" href="p-x90.5a61128a40.css">
 <link rel="stylesheet" href="p-x91.a3de8dc092.css">
-  <link rel="stylesheet" href="p-x92.3d7cffef41.css">
-  <link rel="stylesheet" href="p-x93.b96165bcb5.css">
-  <link rel="stylesheet" href="p-x94.82409e1472.css">
-  <link rel="stylesheet" href="p-x95.9d14223b5c.css">
-  <link rel="stylesheet" href="p-x96.d1451478fa.css">
+  <link rel="stylesheet" href="p-x92.8ed8175d56.css">
+  <link rel="stylesheet" href="p-x93.474e797843.css">
+  <link rel="stylesheet" href="p-x94.64a2e5fa59.css">
+  <link rel="stylesheet" href="p-x95.e9f19f536e.css">
+  <link rel="stylesheet" href="p-x96.55819eb7d0.css">
   <link rel="stylesheet" href="p-r11.b5773e6627.css">
   <link rel="stylesheet" href="p-x97.1a73930d35.css">
+  <link rel="stylesheet" href="p-x98.a518428338.css">
 
 
 
@@ -976,7 +977,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
             Delete account
           </button>
-          <div class="profile-version" id="appVersionLabel">Academic-Home 11.1</div>
+          <div class="profile-version" id="appVersionLabel">Academic-Home 11.2</div>
           <button class="profile-menu-item" id="installMenuItem" style="display:none;" onclick="closeProfile(); _maybeShowInstall(true)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 8v6M9 12l3 3 3-3"/></svg>
             Install the app
@@ -1824,30 +1825,6 @@
   </div>
   <!-- Live Activity (as in iOS 17): ongoing work shown while you're elsewhere; tap to go back. -->
   <button type="button" class="live-island" id="liveIsland" hidden onclick="_liveGo()"><span class="li-dot" aria-hidden="true"></span><span class="li-text" aria-live="polite"></span><span class="li-bar" aria-hidden="true"><i></i></span></button>
-  <div class="tabbar-wrap">
-    <nav class="tabbar">
-      <button class="tab-btn active" data-tab="home" onclick="switchTab('home')">
-        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v9a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-9"/></svg>
-        <span class="tab-label">Home</span>
-      </button>
-      <button class="tab-btn" data-tab="tools" onclick="switchTab('tools')">
-        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>
-        <span class="tab-label">Tools</span>
-      </button>
-      <button class="tab-btn tab-ramzai" data-tab="ramzai" onclick="switchTab('ramzai')">
-        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2c.5 4.1 2.7 6.4 8.6 8.8-5.9 2.4-8.1 4.7-8.6 8.8-.5-4.1-2.7-6.4-8.6-8.8 5.9-2.4 8.1-4.7 8.6-8.8z"/></svg>
-        <span class="tab-label">Ramz</span>
-      </button>
-      <button class="tab-btn tab-new" id="tabNew" aria-expanded="false" aria-controls="newPop" onclick="toggleNewPop()">
-        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-        <span class="tab-label">New</span>
-      </button>
-      <button class="tab-btn tab-search" onclick="openSearch()" aria-label="Search Academic-Home">
-        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <span class="tab-label">Search</span>
-      </button>
-    </nav>
-  </div>
 
 
   <!-- RAMZAI'S PANEL (5.2): what Ramz's page showed. It opens from the button at the top left of Ramz -->
@@ -2171,6 +2148,15 @@
         </button>
       </div>
       <div class="modal-body">
+        <p class="wn-lead">What’s new in 11.2:</p>
+        <div class="wn-list" id="wn112">
+        <div class="wn-item"><span class="wn-icon wn-t t-word ic59" data-ic="theme"></span><div><strong>More room on every page</strong><p>The bar at the bottom is gone. Home, Tools, Ramz, New and Search come first in the list at the top left, and Search is at the top of every page.</p></div></div>
+        <div class="wn-item"><span class="wn-icon wn-t t-word ic59" data-ic="files"></span><div><strong>A way back from every page</strong><p>Every page has Back, and a Home button or the logo takes you Home.</p></div></div>
+        <div class="wn-item"><span class="wn-icon wn-t t-word ic59" data-ic="clearer"></span><div><strong>Actions for the words you choose</strong><p>Hold on any words, or choose them with the mouse, to copy them, make them plainer, ask Ramz, search, or open them in the Humanizer or the AI detector.</p></div></div>
+        <div class="wn-item"><span class="wn-icon wn-t t-word ic59" data-ic="research"></span><div><strong>Easier manual research writing</strong><p>Statements stay open as you add them, each one brings its reference, your page takes your topic as its name, and you can carry on where you stopped.</p></div></div>
+        <div class="wn-item"><span class="wn-icon wn-t t-word ic59" data-ic="doc"></span><div><strong>Files fill the screen</strong><p>Go to, Open in Word and Download sit in one slim bar, and the file has the rest.</p></div></div>
+        <div class="wn-item"><span class="wn-icon wn-t t-word ic59" data-ic="theme"></span><div><strong>A calmer Home</strong><p>Home shows what you can carry on with, and the background is a soft picture of the app itself. Look and feel has the desk photo and the other choices.</p></div></div>
+        </div>
         <p class="wn-lead">What’s new in 11.1:</p>
         <div class="wn-list">
         <div class="wn-item"><span class="wn-icon wn-t t-word ic59" data-ic="shield"></span><div><strong>An AI detector</strong><p>See which lines read like AI writing and why. Free, on your phone.</p></div></div>
@@ -2767,12 +2753,13 @@
 <script src="p-x89.a0f2d972c3.js"></script>
 <script src="p-x90.521229303f.js"></script>
 <script src="p-x91.64011b4f52.js"></script>
-  <script src="p-x92.62ee989c5b.js"></script>
-  <script src="p-x93.88ab6812ce.js"></script>
-  <script src="p-x94.cea698be9c.js"></script>
-  <script src="p-x95.5b94032848.js"></script>
-  <script src="p-x96.ecd82f3b3d.js"></script>
+  <script src="p-x92.1c9135190a.js"></script>
+  <script src="p-x93.32e86c188e.js"></script>
+  <script src="p-x94.81f3d78620.js"></script>
+  <script src="p-x95.d008fcf5af.js"></script>
+  <script src="p-x96.645b4b5272.js"></script>
   <script src="p-r11.e5bb6d5423.js"></script>
   <script src="p-x97.a062254d3d.js"></script>
+  <script src="p-x98.5f021426a9.js"></script>
 </body>
 </html>

@@ -499,45 +499,6 @@
     } catch (e) {}
   }
 
-  /* ================================================================ 4. the bottom bar */
-  function pill() {
-    var bar = D.querySelector(".tabbar"); if (!bar) return;
-    H.classList.add("x93-nav");
-    var p = bar.querySelector(".x93-pill");
-    if (!p) { p = D.createElement("span"); p.className = "x93-pill"; p.setAttribute("aria-hidden", "true"); bar.insertBefore(p, bar.firstChild); }
-    var a = bar.querySelector(".tab-btn.active");
-    if (!a || !a.getClientRects().length) { p.style.opacity = "0"; return; }
-    var br = bar.getBoundingClientRect(), r = a.getBoundingClientRect();
-    var x = r.left - br.left - bar.clientLeft + bar.scrollLeft, y = r.top - br.top - bar.clientTop + bar.scrollTop;
-    var first = !p.dataset.on;
-    if (first || calm()) p.style.transition = "none";
-    p.style.width = r.width + "px"; p.style.height = r.height + "px";
-    p.style.transform = "translate(" + x + "px," + y + "px)";
-    p.style.opacity = "1";
-    p.dataset.tab = a.dataset.tab || "";
-    if (first || calm()) { void p.offsetWidth; p.style.transition = ""; }
-    p.dataset.on = "1";
-  }
-  function tapFx(btn, e) {
-    if (calm()) return;
-    var ic = btn.querySelector("svg");
-    if (ic) { btn.classList.remove("x93-tap"); void btn.offsetWidth; btn.classList.add("x93-tap"); setTimeout(function () { btn.classList.remove("x93-tap"); }, 520); }
-    var r = btn.getBoundingClientRect(), s = D.createElement("span");
-    s.className = "x93-ripple"; s.setAttribute("aria-hidden", "true");
-    var size = Math.max(r.width, r.height) * 1.6;
-    s.style.width = s.style.height = size + "px";
-    s.style.left = ((e && e.clientX ? e.clientX : r.left + r.width / 2) - r.left - size / 2) + "px";
-    s.style.top = ((e && e.clientY ? e.clientY : r.top + r.height / 2) - r.top - size / 2) + "px";
-    btn.appendChild(s); setTimeout(function () { s.remove(); }, 600);
-  }
-  D.addEventListener("click", function (e) {
-    var b = e.target.closest && e.target.closest(".tabbar .tab-btn");
-    if (!b) return;
-    tapFx(b, e);
-    setTimeout(pill, 0); setTimeout(pill, 260);
-  }, true);
-  addEventListener("resize", function () { setTimeout(pill, 60); });
-
   /* ================================================================ 5. smaller fixes */
   // the last row of tools on Home fills the row (no tile left alone)
   function tiles() {
@@ -667,14 +628,14 @@
   /* ================================================================ hooks */
   function wrapSwitch() {
     var sw = window.switchTab; if (typeof sw !== "function" || sw.x93) return;
-    var w = function () { var r = sw.apply(this, arguments); setTimeout(pill, 0); setTimeout(pill, 300); setTimeout(tiles, 50); return r; };
+    var w = function () { var r = sw.apply(this, arguments); setTimeout(tiles, 50); return r; };
     w.x93 = true; window.switchTab = w;
   }
   var pend = false, n = 0;
   function tick() {
     pend = false;
     wrapSwitch(); wrapExam(); wrapToast();
-    answers(); decks(); quiz(); header(); busy(); bubbles(); followups(); composer(); tiles(); handout(); pill();
+    answers(); decks(); quiz(); header(); busy(); bubbles(); followups(); composer(); tiles(); handout();
     if ($("studySession") && !$("studySession").hidden) navRender();
   }
   function soon() { if (!pend) { pend = true; (window.requestAnimationFrame || setTimeout)(tick, 40); } }
@@ -690,5 +651,5 @@
   } catch (e) {}
   var iv = setInterval(function () { tick(); if (++n > 24) clearInterval(iv); }, 500);
   words(D.body); tick();
-  window.x93 = { bookHtml: bookHtml, fsOpen: fsOpen, fsClose: fsClose, navRender: navRender, findOpen: findOpen, pill: pill, tiles: tiles, menuOpen: menuOpen };
+  window.x93 = { bookHtml: bookHtml, fsOpen: fsOpen, fsClose: fsClose, navRender: navRender, findOpen: findOpen, tiles: tiles, menuOpen: menuOpen };
 })();

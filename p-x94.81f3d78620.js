@@ -65,22 +65,6 @@
     }).observe(D.head, { childList: true });
   } catch (e) {}
 
-  // the gold marker moves the moment a tab is pressed, before the new screen is built
-  function pillTo(btn) {
-    var bar = D.querySelector(".tabbar"), p = bar && bar.querySelector(".x93-pill");
-    if (!bar || !p || !btn || !btn.getClientRects().length || !btn.dataset.tab) return;
-    var br = bar.getBoundingClientRect(), r = btn.getBoundingClientRect();
-    p.style.width = r.width + "px"; p.style.height = r.height + "px";
-    p.style.transform = "translate(" + (r.left - br.left - bar.clientLeft + bar.scrollLeft) + "px," + (r.top - br.top - bar.clientTop + bar.scrollTop) + "px)";
-  }
-  D.addEventListener("pointerdown", function (e) {
-    var b = e.target.closest && e.target.closest(".tabbar .tab-btn"); if (!b) return;
-    b.classList.add("x94-down");
-    if (b.dataset.tab) pillTo(b);
-  }, true);
-  ["pointerup", "pointercancel", "pointerleave"].forEach(function (k) { D.addEventListener(k, function () { D.querySelectorAll(".x94-down").forEach(function (b) { b.classList.remove("x94-down"); }); }, true); });
-  D.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.closest && e.target.closest(".tabbar .tab-btn[data-tab]")) pillTo(e.target.closest(".tab-btn")); }, true);
-
   // a screen that opens fades in and rises a little (opacity and position only, so the phone draws it smoothly)
   var lastScreen = null;
   function screenIn() {
@@ -92,8 +76,8 @@
   }
 
   /* ================================================================ 2. backgrounds */
-  var BGS = [["photo", "Desk photo"], ["glow", "Soft glow"], ["plain", "Plain"], ["mine", "Your photo"]];
-  function bgNow() { var b = ls("ah94_bg"); return BGS.some(function (x) { return x[0] === b; }) ? b : "photo"; }
+  var BGS = [["app", "The app"], ["photo", "Desk photo"], ["glow", "Soft glow"], ["plain", "Plain"], ["mine", "Your photo"]];
+  function bgNow() { var b = ls("ah94_bg"); return BGS.some(function (x) { return x[0] === b; }) ? b : "app"; }   // 11.2: a blurred picture of the app itself, unless you chose another
   function idb(mode, fn) {
     return new Promise(function (res, rej) {
       var r; try { r = indexedDB.open("academic-home-look", 1); } catch (e) { return rej(e); }
@@ -140,7 +124,7 @@
     };
     inp.click();
   }
-  function bgSet(b) { if (b === "mine") return pickMine(); ls("ah94_bg", b === "photo" ? null : b); bgApply(); paintBg(); }
+  function bgSet(b) { if (b === "mine") return pickMine(); ls("ah94_bg", b); bgApply(); paintBg(); }
   function paintBg() { D.querySelectorAll("[data-bg]").forEach(function (b) { b.setAttribute("aria-checked", b.dataset.bg === bgNow() ? "true" : "false"); }); }
   function lookBg() {
     var d = $("x88Look"); if (!d) return;
@@ -168,12 +152,12 @@
   var STEPS = [
     { t: "Welcome to Academic-Home", p: "A quick look at where everything is. It takes about a minute, and you can stop at any time.", look: true },
     { t: "Home", p: "What you’re working on, what’s due this week, and your tools, all in one place.", go: "home", el: function () { return q("#homeContinue, .home-group, #nums70, .home-list"); } },
-    { t: "Tools", p: "Every tool, grouped by what you’re doing: research, writing, files and studying.", go: "tools", el: function () { return q('.tabbar .tab-btn[data-tab="tools"]'); } },
+    { t: "The list at the top left", p: "Tools, Ramz, New, Search and every other page are in this list. On a computer it stays open beside the page.", go: "home", el: function () { return q('.x96-rail .x96-five') || q('#menuBtn'); } },
     { t: "Research, step by step", p: "Research path, Survey links, Analyse my data and Sample size take you from topic to results.", go: "tools", el: function () { return q("#screen-tools .home-list, #screen-tools .tool-group, #screen-tools section"); } },
     { t: "Ramz", p: "Ask anything. Ramz writes, explains, makes slides and quizzes, and shows the source behind every citation.", go: "ramzai", el: function () { return q("#aiComposer .ai-box, #aiComposer"); } },
     { t: "Ramz’s menu", p: "Tap Ramz at the top for new chats, your past chats, search in a chat, and the way Ramz helps (Chat, Study or Research).", go: "ramzai", el: function () { return q("#screen-ai .rz77"); } },
-    { t: "Start something new", p: "A document, slides, a scan or a survey, from anywhere in the app.", go: "home", el: function () { return q("#tabNew"); } },
-    { t: "Find anything", p: "Search finds tools, your files and help.", el: function () { return q(".tabbar .tab-search"); } },
+    { t: "Start something new", p: "New, in the list at the top left, starts a document, slides, a scan or a survey.", go: "home", el: function () { return q('.x96-rail #tabNew') || q('#menuBtn'); } },
+    { t: "Find anything", p: "Search finds tools, your files and help.", el: function () { return q("#x98Search"); } },
     { t: "Make it yours", p: "In the menu, Look and feel changes the colours, the background, the letters and the language.", el: function () { return q("#menuBtn, .topbar .avatar, #profileBtn"); } },
     { t: "You’re ready", p: "Where would you like to start?", end: true }
   ];

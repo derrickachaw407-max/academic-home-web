@@ -195,26 +195,31 @@
     else if (panel.getAttribute("role") !== "dialog") { panel.setAttribute("role", "dialog"); panel.setAttribute("aria-modal", "true"); }
     var tb = D.querySelector("header.topbar"); if (tb) { var tr = tb.getBoundingClientRect(), top = Math.round(tr.bottom + 10) + "px"; if (H.style.getPropertyValue("--x96-rail-top") !== top) H.style.setProperty("--x96-rail-top", top); }
     var btn = $("menuBtn"); if (btn) { var lab = wide ? (H.classList.contains("x96-rail") ? "Hide the side list" : "Show the side list") : "Open the menu"; if (btn.getAttribute("aria-label") !== lab) btn.setAttribute("aria-label", lab); if (wide) btn.setAttribute("aria-expanded", String(H.classList.contains("x96-rail"))); }
-    // the five places from the bottom bar come first; Home is not listed twice
+    // Home, Tools, Ramz, New and Search come first (11.2: there is no bottom bar any more); Home is not listed twice
     var five = sc.querySelector(".x96-five");
     if (!five) {
-      var tabs = D.querySelectorAll(".tabbar .tab-btn");
-      if (tabs.length) {
-        five = D.createElement("div"); five.className = "x96-five";
-        [].forEach.call(tabs, function (t) {
-          var lb = t.querySelector(".tab-label"), ic = t.querySelector("svg"); if (!lb) return;
-          var b = D.createElement("button"); b.type = "button"; b.className = "d70-row x96-fr";
-          b.innerHTML = '<span class="d70-ic">' + (ic ? ic.outerHTML : "") + "</span><span></span>"; b.lastChild.textContent = lb.textContent.trim();
-          b.addEventListener("click", function () { if (!H.classList.contains("x96-rail")) { try { d70Close(); } catch (e) {} } setTimeout(function () { t.click(); }, wide ? 0 : 200); });
-          b._tab = t; five.appendChild(b);
-        });
-        sc.insertBefore(five, sc.firstChild);
-      }
+      var IC = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>"; };
+      var FIVE = [
+        ["home", "Home", IC('<path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v9a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-9"/>'), function () { switchTab("home"); }],
+        ["tools", "Tools", IC('<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>'), function () { switchTab("tools"); }],
+        ["ramzai", "Ramz", IC('<path d="M12 3.2c.5 4.1 2.7 6.4 8.6 8.8-5.9 2.4-8.1 4.7-8.6 8.8-.5-4.1-2.7-6.4-8.6-8.8 5.9-2.4 8.1-4.7 8.6-8.8z"/>'), function () { switchTab("ramzai"); }],
+        ["new", "New", IC('<path d="M12 5v14M5 12h14"/>'), function () { toggleNewPop(); }],
+        ["search", "Search", IC('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'), function () { openSearch(); }]
+      ];
+      five = D.createElement("div"); five.className = "x96-five";
+      FIVE.forEach(function (f) {
+        var b = D.createElement("button"); b.type = "button"; b.className = "d70-row x96-fr"; b.dataset.go = f[0];
+        if (f[0] === "new") { b.id = "tabNew"; b.setAttribute("aria-expanded", "false"); b.setAttribute("aria-controls", "newPop"); }
+        b.innerHTML = '<span class="d70-ic">' + f[2] + "</span><span></span>"; b.lastChild.textContent = f[1];
+        b.addEventListener("click", function () { var w = H.classList.contains("x96-rail"); if (!w) { try { d70Close(); } catch (e) {} } setTimeout(function () { try { f[3](); } catch (e) {} }, w ? 0 : 200); });
+        five.appendChild(b);
+      });
+      sc.insertBefore(five, sc.firstChild);
     }
     var homeRow = sc.querySelector('.d70-group .d70-row[onclick*="\'home\'"]'); if (homeRow && five) homeRow.classList.add("x96-dup");
     // the page you are on is marked
     var act = D.querySelector(".screen.active"), id = act && act.id.replace(/^screen-/, "");
-    if (five) five.querySelectorAll(".x96-fr").forEach(function (b) { var tb2 = ({ ramzai: "ai" })[b._tab.dataset.tab] || b._tab.dataset.tab, on = !!(tb2 && act && act.id === "screen-" + tb2); b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+    if (five) five.querySelectorAll(".x96-fr").forEach(function (b) { var tb2 = ({ ramzai: "ai" })[b.dataset.go] || b.dataset.go, on = !!(tb2 && act && act.id === "screen-" + tb2); b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     var anyFive = five && five.querySelector(".x96-fr.on");
     sc.querySelectorAll(".d70-group .d70-row").forEach(function (r) { var on = !anyFive && !!id && r.dataset.screen === id; if (r.classList.contains("on") !== on) r.classList.toggle("on", on); });
     // groups fold, and stay as you left them
@@ -364,7 +369,7 @@
   /* 11.1: the page's own changes wake tick, but tick's changes don't wake it again (it used to run on every frame, all the time) */
   var MO = null;
   function tick() { pend = false; try { tick0(); } finally { if (MO) MO.takeRecords(); } }
-  function tick0() { way(); var tw = D.querySelector(".tabbar-wrap"), tr = tw && tw.getBoundingClientRect(); D.documentElement.classList.toggle("x96-notab", !!(tw && (getComputedStyle(tw).visibility === "hidden" || getComputedStyle(tw).display === "none" || tr.top >= innerHeight - 2 || getComputedStyle(tw).opacity === "0"))); var ai = $("screen-ai"); D.documentElement.classList.toggle("x96-ramz", !!(ai && ai.classList.contains("active"))); home(); sheets(); full(); backs(); general(); tools(); charts(); menu(); yourTools(); words(); research(); empties(); keepNotes(); a11y(); }
+  function tick0() { way(); var tw = D.querySelector(".tabbar-wrap"), tr = tw && tw.getBoundingClientRect(); D.documentElement.classList.toggle("x96-notab", !tw || !!((getComputedStyle(tw).visibility === "hidden" || getComputedStyle(tw).display === "none" || tr.top >= innerHeight - 2 || getComputedStyle(tw).opacity === "0"))); var ai = $("screen-ai"); D.documentElement.classList.toggle("x96-ramz", !!(ai && ai.classList.contains("active"))); home(); sheets(); full(); backs(); general(); tools(); charts(); menu(); yourTools(); words(); research(); empties(); keepNotes(); a11y(); }
   // things a screen reader or keyboard needs: no hidden buttons, named file pickers, scrollable text reachable by keyboard
   function a11y() {
     D.querySelectorAll('[aria-hidden="true"][role="button"],[aria-hidden="true"][tabindex="0"]').forEach(function (e) { e.removeAttribute("aria-hidden"); });

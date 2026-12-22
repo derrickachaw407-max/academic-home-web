@@ -1,0 +1,115 @@
+/* ================================================================ Academic-Home 11.2 */
+/* the bottom bar is gone, with the space it kept free */
+:root { --tabbar-h: 0px; --rz-bar: 0px; }
+@media (max-width: 699px) { html main { padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px)); } }
+.new-pop { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+.chat-composer { bottom: 0; }
+.music-mini { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+.tip-card { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+
+/* the top bar: Back (on pages without their own), the logo goes Home, Search */
+header.topbar .brand[role=link] { cursor: pointer; border-radius: 12px; }
+header.topbar .x98-back[hidden] { display: none !important; }
+header.topbar .x98-back { order: 0; }
+header.topbar .x98-search { order: 3; }
+header.topbar .x98-search, header.topbar .x98-back { width: 42px; height: 42px; flex: 0 0 auto; border: 0; color: var(--bone); }
+html body header.topbar .x98-search { border-radius: 50%; background: var(--pb72-well, var(--wash)); box-shadow: var(--pb72-well-sh, none); }
+html body header.topbar .x98-back { border-radius: 50%; background: transparent; box-shadow: none; }
+/* phones: the logo stands alone, so Search fits and no word is cut */
+@media (max-width: 429px) {
+  header.topbar .brand .word { display: none; }
+  html body header.topbar { gap: 8px; }
+}
+/* a way Home on every page with its own title bar, and in Ramz */
+.mini-top .x98-home { margin-inline-start: auto; flex: 0 0 auto; width: 42px; height: 42px; display: grid; place-items: center; border: 0; border-radius: 50%;
+  background: var(--charcoal, #fff); color: var(--bone, #1d1b18); box-shadow: 0 1px 2px rgba(16, 24, 40, .08), 0 4px 14px -6px rgba(16, 24, 40, .18); cursor: pointer; }
+.mini-top .x98-home:hover { background: var(--wash, rgba(128, 128, 128, .14)); }
+#screen-ai .ai-top .x98-home { display: grid; place-items: center; }
+
+/* Home: with a pass, the plan card lives in Your account (it stays on Home for free points and packs) */
+html.x98-pass #screen-home #usageCard { display: none !important; }
+
+/* previews: Go to, Open in Word and Download sit in the one slim bar, and the file has the rest */
+.modal-head .x98-acts { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; margin-inline-start: auto; }
+.modal-head .x98-goto { position: relative; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; color: var(--bone);
+  background: var(--pb72-well, var(--wash)); box-shadow: var(--pb72-well-sh, none); cursor: pointer; }
+.modal-head .x98-goto select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+.modal-head .x98-act { width: 42px; height: 42px; min-width: 0; padding: 0 !important; display: grid !important; place-items: center; border-radius: 50% !important;
+  border: 0 !important; background: var(--pb72-well, var(--wash)) !important; box-shadow: var(--pb72-well-sh, none) !important; color: var(--bone) !important; }
+.modal-head .x98-act > span { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.modal-head .x98-act svg { width: 18px; height: 18px; }
+.ap84-bar[hidden], .rd59-tools[hidden] { display: none !important; }
+#filePreviewBody .fp-native { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 0 !important; margin: 0 !important; background: transparent !important; }
+#filePreviewBody .fp-native img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: 0; box-shadow: none; }
+.modal-head:has(.x98-acts) { flex-direction: row !important; }
+.modal-head:has(.x98-acts) > .modal-close { order: 0; }
+.modal-head:has(.x98-acts) > .modal-title { order: 1; flex: 1 1 auto; min-width: 0; }
+.modal-head .x98-acts { order: 2; }
+@media (max-width: 760px) {
+  #docPreviewBody { display: flex; flex-direction: column; padding-bottom: 0 !important; }
+  #docPreviewBody .rd59-desk { margin-bottom: 0 !important; padding-bottom: 0 !important; }
+  #docPreviewBody .rd59-desk { flex: 1 0 auto; display: flex; flex-direction: column; }
+  #docPreviewBody .rd59-desk > .word-page { flex: 1 0 auto; }
+}
+@media (max-width: 760px) {
+  .modal-backdrop .modal-sheet.x96-full:has(#docPreviewBody, #filePreviewBody) { padding-bottom: 0 !important; }
+  .modal-sheet.x96-full > .modal-head:has(+ #docPreviewBody) { margin-bottom: 0 !important; }
+  #docPreviewBody .rd59-desk > .word-page { padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)) !important; margin-bottom: 0 !important; }
+}
+
+/* manual research writing: the button back to the statements is navy, never black */
+html body .we-guide-back { background: var(--x97-navy, #1f2d55) !important; color: #fff !important; box-shadow: 0 10px 24px -10px rgba(31, 45, 85, .55) !important; }
+
+/* Home: "What to do next" shows only what you can carry on with */
+#homeContinue .n70-s, #homeContinue.x98-none { display: none !important; }
+/* manual research writing: carry on with the page you were writing */
+.x98-carry { display: grid; gap: 2px; width: 100%; text-align: start; margin: 4px 0 18px; padding: 14px 16px; border: 0; border-radius: 18px; cursor: pointer;
+  background: var(--charcoal, #fff); color: var(--bone); box-shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 8px 22px -12px rgba(16, 24, 40, .22); font: inherit; }
+.x98-carry small { font: 600 13px var(--sans); color: var(--champagne-deep, #8a6a1c); }
+.x98-carry strong { font: 700 16.5px/1.3 var(--sans); }
+.x98-carry span { font: 500 13.5px var(--sans); color: var(--ash); }
+/* the points strip above a paid step takes one line on a phone (it scrolls sideways if it must) */
+@media (max-width: 699px) {
+  .c87-strip { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .c87-strip::-webkit-scrollbar { display: none; }
+  .c87-strip > * { flex: 0 0 auto; }
+}
+
+/* the bar of actions under chosen text */
+.x98-sel { position: fixed; z-index: 2147483000; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; max-width: min(460px, calc(100vw - 16px)); padding: 5px;
+  border-radius: 16px; background: var(--x97-navy, #1f2d55); box-shadow: 0 12px 30px -12px rgba(16, 24, 40, .5); animation: x98SelIn .16s ease-out; }
+.x98-sel[hidden] { display: none !important; }
+.x98-sel::-webkit-scrollbar { display: none; }
+.x98-sel button { flex: 0 0 auto; border: 0; border-radius: 11px; padding: 9px 12px; background: transparent; color: #fff; font: 600 14px var(--sans); white-space: nowrap; cursor: pointer; }
+.x98-sel button:hover, .x98-sel button:focus-visible { background: rgba(255, 255, 255, .14); outline: none !important; }
+.x98-sel button[hidden] { display: none; }
+@keyframes x98SelIn { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .x98-sel { animation: none; } }
+html[data-motion=calm] .x98-sel { animation: none; }
+
+/* writing areas: soft and calm, never a ring or a black edge. A box you're typing in lifts a little and warms */
+textarea:not(.chat-textarea), .b50 input[type=text], #screen-natural textarea, #screen-aid textarea {
+  line-height: 1.6; transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease; }
+textarea:not(.chat-textarea):focus, .b50 input[type=text]:focus {
+  outline: none !important; border-color: color-mix(in srgb, var(--champagne, #c8922b) 40%, transparent) !important;
+  box-shadow: 0 10px 26px -18px rgba(167, 123, 34, .55), inset 0 1px 0 rgba(255, 255, 255, .6) !important;
+  background-color: color-mix(in srgb, var(--charcoal, #fff) 96%, var(--champagne, #c8922b)); }
+textarea::placeholder, input::placeholder { color: color-mix(in srgb, var(--ash, #6b6760) 78%, transparent); }
+[contenteditable=true]:focus { outline: none !important; }
+
+/* Your files with nothing in it: say so, and offer the next step */
+#x98FilesEmpty { visibility: visible !important; }
+.x98-empty { display: grid; justify-items: center; gap: 14px; padding: 48px 16px 24px; text-align: center; }
+.x98-empty-h { margin: 0; font: 700 18px var(--sans); color: var(--bone); }
+.x98-empty .btn { width: auto; padding-inline: 22px; }
+/* Your account: the notifications box shows only when there is news (the bell has them too) */
+.mq-notifs:has(.mq-list > .mq-empty:only-child) { display: none !important; }
+/* a Back arrow stays pointing back when the mouse is over it (the spin is for an X) */
+html body :is(.modal-close, .d70-x, #rzPanelX).x96-back:hover svg, html body .x96-back:hover svg, html body .mini-x:hover svg { transform: none !important; }
+
+/* 11.2 fixes: the preview page starts right under its title bar */
+.modal-sheet:has(> .modal-head .x98-acts) > .modal-body { padding-top: 0 !important; }
+/* manual research writing: no line across the blue top; "Added" said on the statement */
+#wordEd .we58-tbar { box-shadow: none !important; }
+#wgListSub.x98-sub { font-size: .95em; }
+#wgItems .x98-added { margin: 10px 0 0; padding: 8px 12px; border-radius: 12px; background: rgba(26, 83, 172, .12); color: inherit; font-weight: 600; font-size: .92em; line-height: 1.4; }

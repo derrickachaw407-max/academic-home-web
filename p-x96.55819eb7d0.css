@@ -252,7 +252,6 @@ html.x96-rail body #drawer70.d70 .d70-shade, html.x96-rail body #drawer70.d70 .d
 html.x96-rail body #drawer70.d70 .d70-panel, html.x96-rail body #drawer70.d70.in .d70-panel { top: var(--x96-rail-top, 92px) !important; width: 248px !important; transform: none !important; border-radius: 0 !important;
   background: color-mix(in srgb, var(--d-base) 90%, transparent) !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: none !important; z-index: 25 !important; padding-top: 0 !important; }
 html.x96-rail body #drawer70 { position: static !important; z-index: auto !important; }
-html.x96-railable .tabbar-wrap { display: none !important; }
 html.x96-railable main { margin-left: 0 !important; transition: margin .3s var(--x94-ease, ease); }
 html.x96-rail body main { margin-left: 248px !important; }
 html[dir=rtl].x96-railable main { margin-right: 0 !important; }
@@ -441,7 +440,4 @@ html:not([data-theme=light]) body .td-link { background: var(--d-raised) !import
 html:not([data-theme=light]) body #cvDrop.cv-drop { background: color-mix(in srgb, var(--d-surface) 92%, transparent) !important; }
 html:not([data-theme=light]) body .switch-track::before { background: #f4f1e8 !important; }
 #screen-home .x89-t-write { --tile2: #0e6b53 !important; }
-/* longer words in other languages (Herramientas, Ferramentas) are shown whole: the word may use the button's side space */
-html:not([lang=en]) .tabbar .tab-label { font-size: 10px !important; letter-spacing: -.015em; white-space: nowrap; overflow: visible; text-overflow: clip; max-width: none; width: max-content; }
-html:not([lang=en]) .tabbar .tab-btn { overflow: visible; min-width: 0; }
 /* less movement for everyone who asks for it (the phone's setting, or Movement in Look and feel): nothing slides, bounces or loops */
