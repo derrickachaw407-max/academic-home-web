@@ -558,6 +558,17 @@ const VISIBLE_TEXT = () => {
     await page.evaluate(() => switchTab('home')); await page.waitForTimeout(800);
     const hs = await page.evaluate(() => ({ starter: [...document.querySelectorAll('#homeContinue .n70-s')].filter((e) => e.getClientRects().length).length, films: !!(document.getElementById('films70') && document.getElementById('films70').getClientRects().length), bg: document.documentElement.getAttribute('data-x94-bg') }));
     ok(hs.starter === 0 && !hs.films && hs.bg === 'app', '11.2: Home shows no getting-started rows or film card, and its background is the app itself ' + JSON.stringify(hs));
+    // 11.2.1: eight films of the whole app in See it at work, and no guide sends anyone to the bottom bar
+    await page.evaluate(() => { const a = SEARCH_ACTIONS.find((x) => x[0] === 'See it at work'); a[3](); }); await page.waitForTimeout(1200);
+    const fl = await page.evaluate(() => ({ n: [...document.querySelectorAll('.x98-films .f70-card')].length, old: [...document.querySelectorAll('#filmsPage .f70-card')].length }));
+    ok(fl.n === 8 && fl.old >= 13, '11.2.1: See it at work has the eight films of the app above the tool films ' + JSON.stringify(fl));
+    await page.evaluate(() => document.querySelectorAll('.x98-films .f70-card')[6].click()); await page.waitForTimeout(1500);
+    const fv = await page.evaluate(() => { const v = document.getElementById('f85Video'); return { src: v.getAttribute('src'), ok: v.readyState > 0 && v.videoWidth > 0, cap: document.querySelector('#f70Player .f70-cap').textContent, cta: document.querySelector('#f70Player .f70-cta').textContent }; });
+    ok(/guide-7-research/.test(fv.src) && fv.ok && fv.cap === 'Research, step by step' && fv.cta === 'Open Research path', '11.2.1: a film of the app plays in the player, with its own name and button ' + JSON.stringify(fv));
+    await page.evaluate(() => { document.getElementById('f85Video').pause(); document.querySelector('#f70Player .f70-cta').click(); }); await page.waitForTimeout(900);
+    ok(await page.evaluate(() => document.querySelector('.screen.active').id !== 'screen-films'), '11.2.1: the film’s button opens the part of the app it shows');
+    const gl = await page.evaluate(() => GUIDES.filter((g) => /the bar\b|in the bar|Text size/.test([g.line].concat(g.steps || []).join(' '))).map((g) => g.id));
+    ok(gl.length === 0 || (gl.length === 1 && gl[0] === 'word'), '11.2.1: no guide mentions the bottom bar or Text size (the Word guide’s own bar is fine) ' + gl.join(','));
     ok(quiet(errors).length === 0, '11.2: no errors ' + quiet(errors).join(' | '));
     await browser.close();
   }

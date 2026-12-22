@@ -302,6 +302,59 @@
     else if (k === "aid") { try { openAidDetector(t); } catch (e) {} }
   }
 
+
+  /* ---------------------------------------------------------------- See it at work: films of the whole app */
+  // Eight longer films walk through the app (11.2), with spoken words and captions. They sit above the short
+  // tool films, play in the same player, stream only when played and are never saved for offline (sw.js).
+  var G98 = /*G98*/[{"k": "g1", "title": "Find your way around", "open": "Guides", "sec": 84, "src": "/films/guide-1-find-your-way.3bef3346d3.mp4", "poster": "/films/guide-1-find-your-way.dd483193b8.jpg"}, {"k": "g2", "title": "Make it yours", "open": "Look and feel", "sec": 42, "src": "/films/guide-2-make-it-yours.3406aacaa7.mp4", "poster": "/films/guide-2-make-it-yours.1325ed85f4.jpg"}, {"k": "g3", "title": "Files and PDFs", "open": "Convert a file", "sec": 50, "src": "/films/guide-3-files-and-pdfs.ede81bf3c7.mp4", "poster": "/films/guide-3-files-and-pdfs.8878a8bf88.jpg"}, {"k": "g4", "title": "Write and present", "open": "Humanizer", "sec": 55, "src": "/films/guide-4-write-and-present.d57dc82849.mp4", "poster": "/films/guide-4-write-and-present.ebd20d311d.jpg"}, {"k": "g5", "title": "Ramz", "open": "Ramz", "sec": 53, "src": "/films/guide-5-ramz.9807fb071e.mp4", "poster": "/films/guide-5-ramz.4c0053bc41.jpg"}, {"k": "g6", "title": "Study and plan", "open": "Exam dates", "sec": 39, "src": "/films/guide-6-study-and-plan.56fe086fcd.mp4", "poster": "/films/guide-6-study-and-plan.7ce23ee8b3.jpg"}, {"k": "g7", "title": "Research, step by step", "open": "Research path", "sec": 73, "src": "/films/guide-7-research-step-by-step.ae1cc385ae.mp4", "poster": "/films/guide-7-research-step-by-step.85bf715d3b.jpg"}, {"k": "g8", "title": "Your account", "open": "Your account", "sec": 35, "src": "/films/guide-8-your-account.8075524c2b.mp4", "poster": "/films/guide-8-your-account.454ad1207d.jpg"}]/*G98*/, G98CUR = null;
+  function g98Film(k) { for (var i = 0; i < G98.length; i++) if (G98[i].k === k) return G98[i]; return null; }
+  function g98Time(sec) { var m = Math.floor(sec / 60), s = sec % 60; return m ? m + " min " + (s ? s + " s" : "") : s + " s"; }
+  function g98Run(label) { try { var a = SEARCH_ACTIONS.filter(function (x) { return x[0] === label; })[0]; if (a) a[3](); } catch (e) {} }
+  (function () {
+    if (typeof window._f70Draw !== "function" || window._f70Draw.x98) return;
+    var d0 = window._f70Draw;
+    window._f70Draw = function () {
+      var r = d0.apply(this, arguments), pg = $("filmsPage"); if (!pg || !G98.length) return r;
+      var f = G98CUR ? g98Film(G98CUR) : null, pl = $("f70Player");
+      if (f && pl) {
+        var v = $("f85Video");
+        if (v) { v.setAttribute("poster", f.poster); v.setAttribute("src", f.src); v.setAttribute("aria-label", "Film: " + f.title); }
+        pl.setAttribute("aria-label", f.title); pl.classList.remove("wide"); pl.classList.add("x98-tall");
+        var tl = pl.querySelector(".f70-tool"), cp = pl.querySelector(".f70-cap"), go = pl.querySelector(".f70-cta");
+        if (tl) tl.textContent = g98Time(f.sec); if (cp) cp.textContent = f.title;
+        if (go) { go.textContent = "Open " + f.open; go.setAttribute("onclick", ""); go.onclick = function () { try { v && v.pause(); } catch (e) {} g98Run(f.open); }; }
+        pg.querySelectorAll(".f70-card.on").forEach(function (c) { c.classList.remove("on"); c.removeAttribute("aria-current"); });
+      }
+      var sub = pg.querySelector(".s70-sub"); if (sub) sub.textContent = "The people and the work in them are made up.";
+      var sec = D.createElement("section"); sec.className = "home-group x98-films"; sec.setAttribute("aria-labelledby", "x98FilmsH");
+      sec.innerHTML = '<h2 class="home-h" id="x98FilmsH"></h2><div class="f70-grid x98-grid"></div>';
+      sec.firstChild.textContent = "Learn the app";
+      var grid = sec.lastChild;
+      G98.forEach(function (g) {
+        var b = D.createElement("button"); b.type = "button"; b.className = "f70-card" + (g.k === G98CUR ? " on" : "");
+        if (g.k === G98CUR) b.setAttribute("aria-current", "true");
+        b.innerHTML = '<span class="f85-thumb x98-thumb" aria-hidden="true"><img alt="" loading="lazy" decoding="async"><span class="f70-playdot"></span></span><span class="f70-ct"><strong></strong><small></small></span>';
+        b.querySelector("img").src = g.poster; b.querySelector("strong").textContent = g.title; b.querySelector("small").textContent = g98Time(g.sec);
+        try { b.querySelector(".f70-playdot").innerHTML = F70_IC.play; } catch (e) {}
+        b.addEventListener("click", function () { window.x98FilmPick(g.k); });
+        grid.appendChild(b);
+      });
+      var pl2 = $("f70Player"); if (pl2 && pl2.nextSibling) pg.insertBefore(sec, pl2.nextSibling); else pg.appendChild(sec);
+      return r;
+    };
+    window._f70Draw.x98 = true;
+    var pick0 = window.f70Pick; window.f70Pick = function () { G98CUR = null; return pick0.apply(this, arguments); };
+    var open0 = window.f70Open; window.f70Open = function (k) { if (k) G98CUR = g98Film(k) ? k : null; if (g98Film(k)) { if (currentTab !== "films") switchTab("films"); window._f70Draw(); var v = $("f85Video"); if (v && navigator.onLine) { try { var q = v.play(); q && q.catch && q.catch(function () {}); } catch (e) {} } return; } return open0.apply(this, arguments); };
+    window.x98FilmPick = function (k) {
+      G98CUR = k; window._f70Draw();
+      var v = $("f85Video");
+      if (v) { if (!navigator.onLine) { var o = $("f85Off"); if (o) { o.textContent = "The films play when you’re online."; o.hidden = false; } } else { try { var q = v.play(); q && q.catch && q.catch(function () {}); } catch (e) {} } }
+      try { var p = $("f70Player"); p && p.scrollIntoView({ block: "start", behavior: "smooth" }); } catch (e) {}
+    };
+    // Search finds each film by its name
+    try { G98.forEach(function (g) { SEARCH_ACTIONS.push(["Film: " + g.title, "Help", "film video watch learn " + g.title.toLowerCase(), function () { window.f70Open(g.k); }]); }); } catch (e) {}
+  })();
+
   var pend = false, MO = null;
   function tick() { pend = false; try { track(); topbar(); homes(); plan(); slimBars(); guide(); carryOn(); filesEmpty(); } finally { if (MO) MO.takeRecords(); } }
   function soon() { if (!pend) { pend = true; requestAnimationFrame(tick); } }
