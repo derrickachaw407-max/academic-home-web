@@ -12,7 +12,7 @@
 (function () {
   "use strict";
   var D = document, W = window;
-  var FILES = {"es": "p-r11es.533a531422.js", "fr": "p-r11fr.33c5689cd5.js", "pt": "p-r11pt.2ade55993e.js", "ar": "p-r11ar.948837dea5.js", "zh": "p-r11zh.fb41c19809.js", "hi": "p-r11hi.adac1c1807.js"};
+  var FILES = {"es": "p-r11es.636b9eef1c.js", "fr": "p-r11fr.0aaefa05ea.js", "pt": "p-r11pt.7b61e2cb01.js", "ar": "p-r11ar.42ea09c16a.js", "zh": "p-r11zh.5f2a3421dc.js", "hi": "p-r11hi.5a50bf00a2.js"};
   function $(id) { return D.getElementById(id); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function toast(m, ms) { try { showToast(m, ms || 2600); } catch (e) {} }
@@ -72,7 +72,7 @@
     return (MET[k] = out);
   }
   // "Journal · 2021 · Journal article": what is ours in it is turned, the rest is left
-  function pieces(m, k) { var ps = k.split(" · "), on = false; if (ps.length < 2) return null; ps = ps.map(function (p) { var x = m[p]; on = on || !!x; return x || p; }); return on ? ps.join(" · ") : null; }
+  function pieces(m, k) { var ps = k.split(" · "), on = false; if (ps.length < 2) return null; ps = ps.map(function (p) { var x = m[p] || plain(p); on = on || !!x; return x || p; }); return on ? ps.join(" · ") : null; }
   function titled(k) { var h = /^(.+?) by (.+)$/.exec(k); return h ? T("{y} by {g}", { y: h[1], g: h[2] }) : null; }
   var DONE = new WeakMap();                      // what was turned already, so that it isn't read as English again
   function swap(root) {
@@ -493,7 +493,9 @@
           old.querySelector(".rs-h").textContent = "The papers behind it";
           old.querySelectorAll(".x88-ev-rows > div").forEach(function (d) { if (/^(?:Consistency of findings|Checked against the papers)$/.test(d.firstChild.textContent)) d.remove(); });
         }
-        ["rsReport", "rsEvidence", "rsRefs"].forEach(function (i) { swap($(i)); });
+        var meta = $("rsOutMeta"), some = cur ? (cur.papers || []).filter(function (p) { return p.read; }) : [], ab = some.filter(function (p) { return p.read === "abstract"; }).length;
+        if (meta && ab) meta.textContent = meta.textContent.replace("every sentence checked against its paper", ab === some.length ? "every sentence checked against its paper’s abstract" : "every sentence checked against its paper or its abstract");
+        ["rsOutMeta", "rsReport", "rsEvidence", "rsRefs"].forEach(function (i) { swap($(i)); });
       } catch (e) {}
       return r;
     });
