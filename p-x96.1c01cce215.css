@@ -436,3 +436,9 @@ html body #drawer70 .x96-fr .d70-ic { display: grid; place-items: center; width:
 html:not([data-guide=new]) body .x96-keepnote.x96-keepnote { display: revert !important; }
 html:not([data-theme=light]) { background-color: var(--d-base) !important; }
 html:not([data-theme=light]) body #screen-ai .ai-top { background: var(--d-base) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+/* no dark teal or green surfaces left from the old look: they read as black on a phone */
+html:not([data-theme=light]):not([data-preset=emerald]) { --lagoon-tint: #2c3b58 !important; --lagoon-rgb: 217, 174, 79 !important; --lagoon-ring: rgba(217, 174, 79, .32) !important; }
+html:not([data-theme=light]) body .td-link { background: var(--d-raised) !important; border-color: var(--d-line) !important; }
+html:not([data-theme=light]) body #cvDrop.cv-drop { background: color-mix(in srgb, var(--d-surface) 92%, transparent) !important; }
+html:not([data-theme=light]) body .switch-track::before { background: #f4f1e8 !important; }
+#screen-home .x89-t-write { --tile2: #0e6b53 !important; }
