@@ -40,7 +40,9 @@ const VISIBLE_TEXT = () => {
       await page.evaluate((s) => { try { (0, eval)(s); } catch (e) {} }, step);
       await page.waitForTimeout(700);
       const t = await page.evaluate(VISIBLE_TEXT);
-      if (/\bA\.?I\b/.test(t)) where.push(step + ': ' + (t.match(/.{0,40}\bA\.?I\b.{0,40}/) || [''])[0]);
+      // Ramz is never called AI. The one exception is the AI detector, the tool Achaw asked for by that name (11.1): its own name and line
+      const t2 = t.replace(/\bAI detector\b/g, '').replace(/Which lines read like AI, and why/g, '');
+      if (/\bA\.?I\b/.test(t2)) where.push(step + ': ' + (t2.match(/.{0,40}\bA\.?I\b.{0,40}/) || [''])[0]);
       await page.screenshot({ path: path.join(SHOTS, 'screen-' + step.replace(/\W+/g, '') + '.png') });
       await page.keyboard.press('Escape');
     }
@@ -387,13 +389,13 @@ const VISIBLE_TEXT = () => {
     const { browser, page } = await open({ email: 'ama.test@example.com', viewport: { width: 1366, height: 860 } });
     await page.evaluate(START); await page.waitForTimeout(900);
     const rows = await page.evaluate(() => [...document.querySelectorAll('#drawer70 .d70-row')].map((b) => b.textContent.trim()));
-    ok(['Projects', 'Natural writing', 'Research words', 'Research handout', 'Look and feel'].every((n) => rows.includes(n)), '10.1: the side list holds Projects, Natural writing, Research words, Research handout and Look and feel');
+    ok(['Projects', 'Humanizer', 'AI detector', 'Research words', 'Research handout', 'Look and feel'].every((n) => rows.includes(n)), '10.1, 11.1: the side list holds Projects, the Humanizer, the AI detector, Research words, Research handout and Look and feel');
     const labs = await page.evaluate(() => SEARCH_ACTIONS.map((a) => a[0]));
-    ok(['Research handout', 'Natural writing', 'Projects', 'Research words', 'Look and feel', 'Your payments', "What's new", 'Flashcards'].every((n) => labs.includes(n)) && labs.filter((n) => /^Delete (my )?account$/.test(n)).length === 1, '10.1: search finds every feature, with no entry twice');
+    ok(['Research handout', 'Humanizer', 'AI detector', 'Projects', 'Research words', 'Look and feel', 'Your payments', "What's new", 'Flashcards'].every((n) => labs.includes(n)) && labs.filter((n) => /^Delete (my )?account$/.test(n)).length === 1, '10.1: search finds every feature, with no entry twice');
     await page.evaluate(() => SEARCH_ACTIONS.find((a) => a[0] === 'Projects')[3]()); await page.waitForTimeout(1200);
     ok(await page.evaluate(() => document.querySelector('.screen.active').id === 'screen-projects'), '10.1: searching Projects opens Projects');
     const g = await page.evaluate(() => GUIDES.map((x) => x.id));
-    ok(['look', 'projects', 'path', 'sample', 'surveys', 'interviews', 'analyse', 'words', 'handout', 'cites', 'correct', 'proof', 'natural'].every((i) => g.includes(i)), '10.1: every tool has a guide (' + g.length + ' guides)');
+    ok(['look', 'projects', 'path', 'sample', 'surveys', 'interviews', 'analyse', 'words', 'handout', 'cites', 'correct', 'proof', 'natural', 'aid'].every((i) => g.includes(i)), '10.1: every tool has a guide (' + g.length + ' guides)');
     // screen readers: Ramz's menu button is not hidden; file choosers have a name
     await page.evaluate(() => switchTab('ramzai')); await page.waitForTimeout(800);
     ok(await page.evaluate(() => { const t = document.querySelector('#screen-ai .ai-top-title'); return t && t.getAttribute('aria-hidden') === null && t.getAttribute('role') === 'button'; }), '10.1: a screen reader can reach Ramz\'s menu button');
@@ -409,7 +411,56 @@ const VISIBLE_TEXT = () => {
     ok(await page.evaluate(() => document.documentElement.dir === 'rtl' && /اللغة/.test(document.getElementById('x95AuthLang').getAttribute('aria-label'))), '10.1: choosing Arabic on the welcome card turns the page right to left and names the choice in Arabic');
     await page.selectOption('#x95AuthLang', 'en'); await page.waitForTimeout(600);
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    ok(await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('#authScreen button')).transitionDuration) < 0.01), '10.1: a phone set to reduce motion gets no movement');
+    ok(await page.evaluate(() => { const cs = getComputedStyle(document.querySelector('#authScreen button')); return !/transform|all|left|top|width|height/.test(cs.transitionProperty) && parseFloat(cs.transitionDuration) <= 0.15 && parseFloat(cs.animationDuration) < 0.01; }), '11.1: a phone set to reduce motion gets no movement (nothing slides or grows), only short fades');
+    await browser.close();
+  }
+
+  {
+    // 11.1: the Humanizer and the AI detector
+    const { browser, page, errors } = await open({ ls: { mc_theme: 'dark' }, viewport: { width: 360, height: 740 } });
+    await page.evaluate(START);
+    const where = await page.evaluate(() => ({
+      search: SEARCH_ACTIONS.map((a) => a[0]).filter((x) => /Humanizer|AI detector|Natural writing/.test(x)),
+      menu: D70_GROUPS.map((g) => g[1].map((r) => r[1])).flat().filter((x) => /Humanizer|AI detector|Natural writing/.test(x)),
+      guides: GUIDES.filter((g) => g.id === 'natural' || g.id === 'aid').map((g) => g.title) }));
+    ok(JSON.stringify(where) === JSON.stringify({ search: ['Humanizer', 'AI detector'], menu: ['Humanizer', 'AI detector'], guides: ['Humanizer', 'AI detector'] }), '11.1: Natural writing is called the Humanizer everywhere, and the AI detector is in Search, the side list and the guides ' + JSON.stringify(where));
+    await page.evaluate(() => switchTab('tools')); await page.waitForTimeout(600);
+    ok(await page.evaluate(() => !/Natural writing/.test(document.body.innerText) && !!document.querySelector('#screen-tools .tool-aid .x96-tgi')), '11.1: the Tools page lists the Humanizer and the AI detector, each with its picture');
+    const HUMAN = 'I nearly missed the bus on Monday, so I ran. My bag split open and my notes went everywhere, which was funny afterwards but not then. ';
+    const AI = 'Moreover, education plays a crucial role in shaping society, highlighting the importance of collaboration. Furthermore, technology fosters innovation and empowers learners to delve into complex subjects. ';
+    const r = await page.evaluate(([h, a]) => {
+      const run = (t) => { openAidDetector(t); return document.getElementById('aidVerdict').textContent; };
+      return { short: run(h), human: run(h.repeat(12)), ai: run(a.repeat(12)), marked: document.querySelectorAll('#aidMarks mark').length, limits: document.querySelector('.x97-limits').innerText };
+    }, [HUMAN, AI]);
+    ok(r.short === 'Too short to judge', '11.1: under 250 words the detector gives no overall verdict (' + r.short + ')');
+    ok(r.human === 'Reads like a person wrote it' && r.ai === 'Many signs of AI writing' && r.marked > 0, '11.1: the detector tells a plain personal story from stock AI-style text, and marks the lines ' + JSON.stringify([r.human, r.ai, r.marked]));
+    ok(/1\.5%/.test(r.limits) && /never use it alone to accuse/i.test(r.limits) && /second language/.test(r.limits), '11.1: the detector always shows its limits and how often it was wrong in tests');
+    await page.evaluate(() => document.getElementById('aidHum').click()); await page.waitForTimeout(500);
+    const hz = await page.evaluate(() => { document.getElementById('nwCheck').click(); document.getElementById('nwFix').click(); const c = document.querySelector('#nwDiff .x88-text').cloneNode(true); c.querySelectorAll('del').forEach((e) => e.remove()); return { title: document.querySelector('#screen-natural .mini-title').textContent, after: c.textContent }; });
+    ok(hz.title === 'Humanizer' && !/\b(Moreover|Furthermore|delve|fosters|crucial)\b/.test(hz.after) && /education/i.test(hz.after), '11.1: the Humanizer rewrites stock words in plain ones on the phone and keeps the meaning');
+    ok(await page.evaluate(() => !/get past|bypass|undetect|beat (the )?(ai )?detector/i.test(document.getElementById('screen-natural').innerText + document.getElementById('screen-aid').innerText)), '11.1: nothing in the Humanizer or the detector promises to get past a checker');
+    ok(quiet(errors).length === 0, '11.1: no errors in the Humanizer or the detector ' + quiet(errors).join(' | '));
+    await browser.close();
+  }
+  {
+    // 11.1: long text in full, menus inside the screen, no blur at the top
+    const { browser, page, errors } = await open({ ls: { mc_theme: 'dark' }, viewport: { width: 320, height: 568 } });
+    await page.evaluate(START);
+    const p = 'Sentence one explains how the sample was chosen and why it matters for the study. '.repeat(14);
+    await page.evaluate((t) => { citeChatHistory.push({ content: '# Chapter Three\n\n## 3.1 Design\n\n' + t + '\n\n## 3.2 Sample\n\n' + t, references: [] }); previewCiteChatMessage(citeChatHistory.length - 1); }, p);
+    await page.waitForTimeout(800);
+    ok(await page.evaluate(() => !document.querySelector('.x92-more-btn, .x92-clamp') && getComputedStyle(document.querySelector('#docPreviewBody .ap84-bar')).position !== 'sticky'), '11.1: the Word preview shows every line, with no Read more cut and no bar over the text');
+    await page.evaluate(() => closeDocPreview());
+    await page.evaluate(() => { switchTab('ramzai'); document.documentElement.style.setProperty('--x97-top', '47px'); }); await page.waitForTimeout(700);
+    await page.click('#screen-ai .ai-top-title'); await page.waitForTimeout(400);
+    const m1 = await page.evaluate(() => { const r = document.querySelector('.x93-menu').getBoundingClientRect(); return [r.top, r.bottom, innerHeight]; });
+    ok(m1[0] >= 57 && m1[1] <= m1[2] - 10, '11.1: Ramz\'s menu stays below the status bar and inside the screen ' + JSON.stringify(m1));
+    await page.evaluate(() => { const b = [...document.querySelectorAll('.x93-mi')].find((x) => /More/.test(x.textContent)); b.click(); }); await page.waitForTimeout(600);
+    const m2 = await page.evaluate(() => { const m = document.getElementById('aiMorePop'); const r = m.getBoundingClientRect(); return [r.top, r.bottom, innerHeight]; });
+    ok(m2[0] >= 57 && m2[1] <= m2[2] - 9, '11.1: Ramz\'s More list (Your chats, memory, ideas) opens below the status bar and inside the screen ' + JSON.stringify(m2));
+    const blur = await page.evaluate(() => [...document.querySelectorAll('.mini-top, #screen-ai .ai-top, .x96-bar, header.topbar, .x93-menu, #aiMorePop')].filter((e) => e.getClientRects().length).map((e) => getComputedStyle(e).backdropFilter).filter((b) => b && b !== 'none'));
+    ok(blur.length === 0, '11.1: no blur at the top of the pages or in the menus ' + JSON.stringify(blur));
+    ok(quiet(errors).length === 0, '11.1: no errors in the preview or the menus ' + quiet(errors).join(' | '));
     await browser.close();
   }
 

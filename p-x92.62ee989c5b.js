@@ -487,19 +487,7 @@
       el.innerHTML = '<span class="x92-sr">' + esc(t) + '</span><span class="x92-skel"></span><span class="x92-skel"></span><span class="x92-skel x92-skel-s"></span>';
     });
   }
-  // Read more on long text.
-  var NO_CLAMP = ".chat-bubble, #wordEd, #pdfEd, #slideStudio, .x90-read, .legal, textarea, [contenteditable], .x92-src-card, .rs-p, .x88-sheet-body .x88-term, #studySession, .tr47-card, .ahm-card, #ahMove, .x92-why, .sch-faq, details";
-  function readMore(root) {
-    (root || D).querySelectorAll(".screen.active p, .screen.active li, dialog[open] p, .modal-backdrop[style*=flex] p").forEach(function (p) {
-      if (p.dataset.x92rm || p.closest(NO_CLAMP)) return;
-      var t = (p.textContent || "").trim(); if (t.length < 200 || p.querySelector("input, button, a, select, ul, ol, p, div")) return;
-      p.dataset.x92rm = "1"; p.classList.add("x92-clamp");
-      if (p.scrollHeight <= p.clientHeight + 2) { p.classList.remove("x92-clamp"); return; }
-      var b = D.createElement("button"); b.type = "button"; b.className = "x92-more-btn"; b.setAttribute("aria-expanded", "false"); b.innerHTML = "<span>Read more</span>" + GO;
-      b.addEventListener("click", function () { var open = p.classList.toggle("x92-clamp") === false; b.setAttribute("aria-expanded", open ? "true" : "false"); b.firstChild.textContent = open ? "Read less" : "Read more"; });
-      p.parentNode.insertBefore(b, p.nextSibling);
-    });
-  }
+  // 11.1: long text shows in full. The old "Read more" cut hid parts of documents, answers and reports.
 
 
   /* ================================================================ the owner: answer ratings */
@@ -525,12 +513,11 @@
         (s.recent.length ? '<h3 class="x92-r-h">Answers marked Not helpful</h3>' + s.recent.map(function (x) {
           return '<div class="x92-r-ans"><span class="x92-r-tag">' + esc(new Date(x.at).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + " · " + (x.kind === "research" ? "Research" : "Chat") + (x.reason ? " · " + (WHY[x.reason] || x.reason) : "")) + "</span><p>" + esc(x.answer) + "</p></div>";
         }).join("") : '<p class="x92-empty">No answers have been marked Not helpful yet.</p>');
-      readMore(body);
     }).catch(function () { body.innerHTML = '<p class="x92-empty">The ratings couldn’t be loaded. Check your connection, then open this again.</p>'; });
   }
 
   /* The version the app shows is the one that ships (the menu's foot, the side menu, the help email's subject). */
-  var VER = "11.0";
+  var VER = "11.1";
   function version() {
     ["d70Foot", "appVersionLabel"].forEach(function (id) { var e = $(id); if (e && /^Academic-Home \d/.test(e.textContent) && e.textContent !== "Academic-Home " + VER) e.textContent = "Academic-Home " + VER; });
     if (typeof window.contactSupport === "function" && !window.contactSupport.x92) {
@@ -548,7 +535,7 @@
   var ticks = 0, pend = false;
   function tick() {
     pend = false;
-    wrapTheme(); wrapLook(); wrapSwitch(); ownerItem(); version(); navWords(); hints(); buttonNames(); stepsPct(); skeletons(); answers(); srcButton(); readMore();
+    wrapTheme(); wrapLook(); wrapSwitch(); ownerItem(); version(); navWords(); hints(); buttonNames(); stepsPct(); skeletons(); answers(); srcButton();
   }
   function soon() { if (!pend) { pend = true; (window.requestAnimationFrame || setTimeout)(tick, 50); } }
   try { new MutationObserver(soon).observe(D.body, { childList: true, subtree: true }); } catch (e) {}

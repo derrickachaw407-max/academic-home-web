@@ -1,0 +1,59 @@
+/* Academic-Home 11.1: the Humanizer and the AI detector, long text in full, menus that fit the screen,
+   no blur at the top, smooth movement. */
+
+/* ---------------------------------------------------------------- the AI detector */
+.x97-sum { font: 500 15px/1.5 var(--sans); margin: 6px 0 0; color: var(--d-ink, inherit); }
+.x97-aid .x97-num { font: 700 15px var(--sans); margin: 6px 0 0; }
+.x97-aid .x88-meter i.mid { background: #e0a43a; }
+.x97-aid .x97-h { font: 800 16px var(--sans); margin: 20px 0 6px; color: var(--d-ink, inherit); }
+.x97-list ul { margin: 4px 0 0; padding-inline-start: 1.2em; }
+.x97-list li { margin: 4px 0; line-height: 1.45; }
+.x97-up .x97-h::before, .x97-down .x97-h::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-inline-end: 8px; vertical-align: 1px; }
+.x97-up .x97-h::before { background: #e0a43a; }
+.x97-down .x97-h::before { background: #4fb486; }
+.x97-text { line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.x97-m { background: rgba(224, 164, 58, .26); color: inherit; border-radius: 4px; padding: 1px 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; cursor: pointer; }
+.x97-m:focus-visible { outline: 2px solid var(--champagne, #d8b35a); outline-offset: 2px; }
+.x97-limits { margin-top: 24px; padding: 14px 16px; border-radius: 16px; background: var(--d-card, rgba(128, 128, 128, .1)); border: 1px solid var(--d-line, rgba(128, 128, 128, .2)); }
+.x97-limits .x97-h { margin-top: 0; }
+.x97-limits p { margin: 6px 0; line-height: 1.5; font-size: 14.5px; }
+
+/* ---------------------------------------------------------------- long text in full: the Word preview's Go to bar no longer covers a line */
+html body #docPreviewBody .ap84-bar { position: static !important; box-shadow: none !important; background: transparent !important; }
+
+/* ---------------------------------------------------------------- no blur at the top: solid bars on the page's own colour */
+html body .mini-top, html body .screen.mini .mini-top, html body .screen.mini .mini-head, html body #screen-ai .ai-top,
+html body .x96-bar, html body .x96-full .x88-sheet-head, html body .x96-full .modal-head, html[data-glass=glass] body .topbar {
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: var(--d-base, var(--obsidian)) !important; }
+html body header.topbar::before { background: var(--d-base, var(--obsidian)) !important; bottom: 0 !important; }
+html.x96-rail body #drawer70.d70 .d70-panel { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: var(--d-base, var(--obsidian)) !important; }
+
+/* ---------------------------------------------------------------- menus fit the screen, below the status bar */
+.x93-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: var(--charcoal, #fff) !important;
+  max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 24px); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.x93-menu .x93-mi { min-height: 46px; }
+.x93-menu .x93-mi span { white-space: normal; text-align: start; }
+html body .modal-sheet, html body .x88-sheet, html body dialog[open] { max-height: calc(100dvh - env(safe-area-inset-top, 0px)); }
+html body .modal-body, html body .x88-sheet-body { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+html body #drawer70.d70 .d70-panel { padding-top: env(safe-area-inset-top, 0px); max-height: 100dvh; }
+
+/* ---------------------------------------------------------------- smooth movement */
+/* a page comes in with one soft fade, not pieces one after another */
+html body .screen.active { animation: x97In .24s var(--x94-ease, ease-out) both; }
+html body .screen.active > *, html body .screen.active .bento > * { animation: none; }
+@keyframes x97In { from { opacity: 0; } to { opacity: 1; } }
+@keyframes x97Pop { from { opacity: 0; transform: translate3d(0, -4px, 0) scale(.98); } to { opacity: 1; transform: none; } }
+.x93-menu { animation: x97Pop .18s var(--x94-ease, ease-out) both; }
+/* scrolling glides, and a scrolled panel doesn't drag the page behind it */
+html { scroll-behavior: smooth; }
+#docPreviewBody, #filePreviewBody, .x93-full-body, #screen-ai .chat-messages, #aiMessages { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scroll-behavior: smooth; }
+.chat-bubble, .ai-msg { overflow-anchor: none; }
+/* less movement (the phone's setting, or Calm in Look and feel): nothing slides, grows or bounces; colours and fades still change gently, so the app doesn't feel stiff */
+@media (prefers-reduced-motion: reduce) {
+  html body *, html body *::before, html body *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-property: opacity, color, background-color, border-color, box-shadow !important; transition-duration: .12s !important; scroll-behavior: auto !important; }
+  html body .screen.active { animation: x97In .16s ease-out both !important; }
+  html { scroll-behavior: auto; }
+}
+html[data-motion=calm] body *, html[data-motion=calm] body *::before, html[data-motion=calm] body *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-property: opacity, color, background-color, border-color, box-shadow !important; transition-duration: .12s !important; scroll-behavior: auto !important; }
+html[data-motion=calm] body .screen.active { animation: x97In .16s ease-out both !important; }
+html[data-motion=calm] { scroll-behavior: auto; }

@@ -278,9 +278,13 @@
       return '<button type="button" role="menuitem" class="x93-mi' + (it.pressed ? " on" : "") + '" data-i="' + i + '">' + (it.icon || "") + "<span>" + esc(it.label) + "</span></button>";
     }).join("");
     D.body.appendChild(el);
+    // 11.1: the menu stays below the phone's status bar and above its home bar, and scrolls if it is taller
+    var safeT = parseFloat(getComputedStyle(D.documentElement).getPropertyValue("--x97-top")) || 0, minT = safeT + 10, maxB = innerHeight - 10;
+    el.style.maxHeight = (maxB - minT) + "px";
     var r = at.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight;
     var left = Math.min(Math.max(10, r.left + r.width / 2 - w / 2), innerWidth - w - 10);
-    var top = r.bottom + 8; if (top + h > innerHeight - 10) top = Math.max(10, r.top - h - 8);
+    var top = r.bottom + 8;
+    if (top + h > maxB) { var up = r.top - h - 8; top = up >= minT ? up : Math.max(minT, Math.min(top, maxB - h)); }
     el.style.left = left + "px"; el.style.top = top + "px";
     el.style.transformOrigin = (r.left + r.width / 2 - left) + "px " + (top > r.top ? "0" : "100%");
     MENU = { el: el, back: at, at: r.top };

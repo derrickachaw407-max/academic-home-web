@@ -100,17 +100,13 @@ html[data-preset=paper][data-theme=light] body, html[data-preset=midnight]:not([
 
 /* ---------- 6. The design pictures ---------- */
 /* Links look like links: colour, underline and an arrow */
-:is(.link-btn, .forgot-password-link, .mq-all, .chat-recent-all, .d57-note-go, .b50-link, .update-later, .np-clear, .notif-mark-read, .fix-reset, .mix-reset, .tr47-skip, .x92-more-btn) {
+:is(.link-btn, .forgot-password-link, .mq-all, .chat-recent-all, .d57-note-go, .b50-link, .update-later, .np-clear, .notif-mark-read, .fix-reset, .mix-reset, .tr47-skip) {
   color: var(--champagne-text) !important; text-decoration: underline; text-underline-offset: 3px; }
 :is(.mq-all, .chat-recent-all, .d57-note-go, .b50-link)::after { content: " ›"; text-decoration: none; display: inline-block; margin-left: 2px; }
 .back-link::before { content: "‹ "; }
 /* Labels in words: the Search tab shows its word like the others */
 .tab-btn.tab-search .tab-label { display: block !important; }
 /* Read more */
-.x92-clamp { display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.x92-more-btn { display: inline-flex; align-items: center; gap: 2px; background: none; border: 0; padding: 4px 0; margin: -4px 0 8px; font: 700 14px var(--sans); cursor: pointer; min-height: 36px; }
-.x92-more-btn .hr-go { width: 16px; height: 16px; transition: transform .15s; }
-.x92-more-btn[aria-expanded=true] .hr-go { transform: rotate(-90deg); }
 /* Full-width buttons in sheets on a phone */
 @media (max-width: 600px) {
   :is(.x88-sheet-body, .modal-sheet) > :is(.btn, button.btn) { width: 100%; justify-content: center; }
