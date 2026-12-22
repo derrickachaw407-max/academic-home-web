@@ -186,8 +186,8 @@
 (function (root) {
   "use strict";
   var G = [
-    ["Research question", "The one question your study sets out to answer. A good one says who, where and what you want to find out.", "Does peer tutoring improve reading scores among Primary 4 pupils in Accra?"],
-    ["Setting", "The place and situation where your study happens.", "Two public hospitals in Kumasi."],
+    ["Research question", "The one question your study sets out to answer. A good one says who, where and what you want to find out.", "Does peer tutoring improve reading scores among Primary 4 pupils in city schools?"],
+    ["Setting", "The place and situation where your study happens.", "Two public hospitals in one city."],
     ["Intervention or exposure", "The thing whose effect you want to know: something done to people (an intervention) or something they meet in life (an exposure).", "A tutoring programme; working night shifts."],
     ["Comparison", "What the intervention or exposure is compared with, so you can see its effect.", "Pupils who got no tutoring."],
     ["Outcome", "The result you measure to see whether there was an effect.", "Reading scores at the end of term."],
@@ -198,7 +198,7 @@
     ["Variable", "Anything you measure or that can change between people or over time.", "Age, test score, hours of sleep."],
     ["Independent variable", "The thing you change or compare, which you think causes an effect.", "Whether a pupil gets peer tutoring or not."],
     ["Dependent variable", "The result you measure, which you think depends on the independent variable.", "The pupil's reading score."],
-    ["Population", "The whole group your findings are meant to describe.", "All Primary 4 pupils in public schools in Accra."],
+    ["Population", "The whole group your findings are meant to describe.", "All Primary 4 pupils in the city's public schools."],
     ["Sample", "The people (or things) you actually study, taken from the population.", "120 pupils from four schools."],
     ["Sampling", "How you choose the sample. The way you choose it decides how far your results can be trusted for the whole population.", "Picking schools at random from a list."],
     ["Random sampling", "Everyone in the population has the same chance of being chosen. It lowers bias.", "Drawing names from the full class lists."],
@@ -380,7 +380,7 @@
     feel: { label: "What do people think or feel?", f: ["who", "where", "what"], what: ["About what?", "phenomenon", "online lectures"],
       make: function (v) { return "What are the experiences and views of " + v.who + (v.where ? " in " + v.where : "") + " on " + v.what + "?"; } }
   };
-  var QB_FIELD = { who: ["Who are you studying?", "population", "nursing students"], where: ["Where?", "setting", "Kumasi, Ghana"], cmp: ["Compared with what? (optional)", "comparison", "no tutoring"] };
+  var QB_FIELD = { who: ["Who are you studying?", "population", "nursing students"], where: ["Where?", "setting", "two city hospitals"], cmp: ["Compared with what? (optional)", "comparison", "no tutoring"] };
   var qbKind = "effect";
   function qbPaint() {
     var k = QB[qbKind], box = $("x88QbFields"); if (!box) return;
