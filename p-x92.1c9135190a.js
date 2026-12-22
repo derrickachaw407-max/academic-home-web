@@ -146,7 +146,7 @@
     var item = $("x88LookItem");
     if (item && !item.dataset.x92) { item.dataset.x92 = "1"; item.addEventListener("click", function () { setTimeout(function () { var d = $("x88Look"); if (d) lookExtras(d); }, 0); }); }
     if (item && !$("x92HelpItem")) {
-      item.insertAdjacentHTML("afterend", '<button type="button" class="profile-menu-item" id="x92HelpItem">Help on screens</button>');
+      item.insertAdjacentHTML("afterend", '<button type="button" class="profile-menu-item" id="x92HelpItem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.4v.6"/><path d="M12 17h.01"/></svg>Help on screens</button>');
       $("x92HelpItem").addEventListener("click", function () { window.openLookAndFeel(); setTimeout(function () { var f = $("x92Guide"); if (f) f.scrollIntoView({ block: "start" }); }, 80); });
     }
   }
@@ -461,7 +461,6 @@
 
   /* ================================================================ 6. The design pictures */
   // Labels in words: the Search tab gets its word.
-  function navWords() { var s = D.querySelector(".tab-btn.tab-search"); if (s && !s.querySelector(".tab-label")) s.insertAdjacentHTML("beforeend", '<span class="tab-label">Search</span>'); }
   // Buttons that name what they do.
   var NAMES = [["confirmPurchase()", "Continue", "Go to payment"], ["schKeyClose()", "Continue", "Start using them"]];
   function buttonNames(root) {
@@ -517,7 +516,7 @@
   }
 
   /* The version the app shows is the one that ships (the menu's foot, the side menu, the help email's subject). */
-  var VER = "11.1";
+  var VER = "11.2";
   function version() {
     ["d70Foot", "appVersionLabel"].forEach(function (id) { var e = $(id); if (e && /^Academic-Home \d/.test(e.textContent) && e.textContent !== "Academic-Home " + VER) e.textContent = "Academic-Home " + VER; });
     if (typeof window.contactSupport === "function" && !window.contactSupport.x92) {
@@ -535,7 +534,7 @@
   var ticks = 0, pend = false;
   function tick() {
     pend = false;
-    wrapTheme(); wrapLook(); wrapSwitch(); ownerItem(); version(); navWords(); hints(); buttonNames(); stepsPct(); skeletons(); answers(); srcButton();
+    wrapTheme(); wrapLook(); wrapSwitch(); ownerItem(); version(); hints(); buttonNames(); stepsPct(); skeletons(); answers(); srcButton();
   }
   function soon() { if (!pend) { pend = true; (window.requestAnimationFrame || setTimeout)(tick, 50); } }
   try { new MutationObserver(soon).observe(D.body, { childList: true, subtree: true }); } catch (e) {}

@@ -105,7 +105,6 @@ html[data-preset=paper][data-theme=light] body, html[data-preset=midnight]:not([
 :is(.mq-all, .chat-recent-all, .d57-note-go, .b50-link)::after { content: " ›"; text-decoration: none; display: inline-block; margin-left: 2px; }
 .back-link::before { content: "‹ "; }
 /* Labels in words: the Search tab shows its word like the others */
-.tab-btn.tab-search .tab-label { display: block !important; }
 /* Read more */
 /* Full-width buttons in sheets on a phone */
 @media (max-width: 600px) {
@@ -141,4 +140,3 @@ html[data-motion=calm] .x92-skel { animation: none; }
 .x92-r-ans { padding: 12px 14px; border-radius: 14px; background: var(--steel); margin-bottom: 10px; }
 .x92-r-ans p { margin: 6px 0 0; line-height: 1.5; font-size: 14px; }
 .x92-r-tag { font: 700 12px var(--sans); color: var(--ash); }
-.tab-btn.tab-search .tab-label { overflow: visible; text-overflow: clip; }

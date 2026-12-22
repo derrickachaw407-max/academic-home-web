@@ -4,7 +4,6 @@
 .x93-full{position:fixed;inset:0;z-index:2147482000;display:flex;flex-direction:column;background:var(--obsidian,#0f1115);color:var(--bone);will-change:clip-path}
 .x93-full[hidden]{display:none!important}
 html.x93-full-open,html.x93-full-open body{overflow:hidden!important}
-html.x93-full-open .tabbar-wrap,html.x93-full-open .tabbar{visibility:hidden}
 .x93-full-bar{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0)) 14px 10px 18px;border-bottom:1px solid var(--b-hairline,rgba(128,128,128,.18));background:var(--obsidian,#0f1115)}
 .x93-full-t{flex:1;min-width:0;margin:0;font:700 17px/1.3 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--bone)}
 .x93-full-tools{display:flex;gap:8px}
@@ -141,33 +140,6 @@ html.x93 #aiComposer .ai-box:not(.x93-has) #aiMic{animation:x93Pop .26s cubic-be
 .x93-find-b{width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:10px;background:none;color:var(--bone);cursor:pointer}
 .x93-find-b:hover{background:var(--wash,rgba(128,128,128,.14))}
 .x93-find-b svg{width:18px;height:18px}
-
-/* ---------------------------------------------------------------- 4. the bottom bar */
-html.x93-nav .tabbar{position:relative;isolation:isolate}
-.x93-pill{position:absolute;left:0;top:0;z-index:0;border-radius:16px;background:var(--w-gold,var(--champagne));box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 8px 18px -8px rgba(227,178,79,.7);pointer-events:none;opacity:0;transition:transform .48s cubic-bezier(.3,1.25,.4,1),width .4s cubic-bezier(.3,1.2,.4,1),height .4s cubic-bezier(.3,1.2,.4,1),opacity .2s}
-html.x93-nav .tabbar .tab-btn{position:relative;z-index:1}
-html.x93-nav .tabbar .tab-btn.active{background:transparent!important;box-shadow:none!important}
-html.x93-nav .tabbar .tab-btn .tab-icon,html.x93-nav .tabbar .tab-btn svg{transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
-html.x93-nav .tabbar .tab-btn.active svg{animation:none}
-html.x93-nav .tabbar .tab-btn.active .tab-icon{transform:none}
-.tab-btn.x93-tap svg{animation:x93Tap .5s cubic-bezier(.3,1.6,.5,1)!important}
-@keyframes x93Tap{0%{transform:scale(1)}30%{transform:scale(.78) translateY(1px)}65%{transform:scale(1.14) translateY(-2px)}100%{transform:none}}
-.tab-btn.tab-ramzai.active svg{animation:x93Star 2.8s ease-in-out .5s infinite!important}
-@keyframes x93Star{0%,70%,100%{transform:none}80%{transform:rotate(18deg) scale(1.12)}90%{transform:rotate(-8deg) scale(1.04)}}
-.tab-btn.tab-new svg{transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
-.tab-btn.tab-new[aria-expanded=true] svg{transform:rotate(135deg)}
-.tab-btn.tab-search.x93-tap svg{animation:x93Lens .55s ease!important}
-@keyframes x93Lens{0%,100%{transform:none}25%{transform:rotate(-16deg)}55%{transform:rotate(12deg)}80%{transform:rotate(-5deg)}}
-.x93-ripple{position:absolute;z-index:-1;border-radius:50%;background:currentColor;opacity:.16;transform:scale(0);pointer-events:none;animation:x93Ripple .6s ease-out forwards}
-@keyframes x93Ripple{to{transform:scale(1);opacity:0}}
-@media (max-width:699px){
-  html.x93-nav .tabbar .tab-btn.tab-search{flex:1 1 0!important;min-width:0}
-  html.x93-nav .tabbar .tab-btn.tab-search .tab-icon,html.x93-nav .tabbar .tab-btn.tab-search svg{width:21px!important;height:21px!important}
-  html.x93-nav .tabbar .tab-btn.tab-search .tab-label{display:block!important}
-}
-@media (prefers-reduced-motion:reduce){.x93-pill{transition:none}.tab-btn.x93-tap svg,.tab-btn.tab-ramzai.active svg,.x93-ripple{animation:none!important}}
-html[data-motion=calm] .x93-pill{transition:none}
-html[data-motion=calm] .tab-btn.tab-ramzai.active svg{animation:none!important}
 
 /* ---------------------------------------------------------------- 5. smaller fixes */
 .home-list.x93-fit{grid-template-columns:repeat(6,minmax(0,1fr))!important}
