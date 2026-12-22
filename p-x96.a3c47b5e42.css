@@ -11,11 +11,11 @@ html[data-theme=light] { --d-base: #f3f1ec; --d-surface: #ffffff; --d-raised: #f
 html[data-preset=cover]:not([data-theme=light]) { --d-base: #1a2440; --d-surface: #243256; --d-raised: #2e3e66; --d-brass: #d4ae5a; --d-brass-ink: #1a1408; --d-main: #d4ae5a; --d-main-ink: #1a1408; --d-muted: #d3cbb6; }
 html[data-preset=emerald]:not([data-theme=light]) { --d-base: #143229; --d-surface: #1c4136; --d-raised: #255043; --d-brass: #d9b25c; --d-brass-ink: #1a1408; --d-main: #d9b25c; --d-main-ink: #1a1408; --d-muted: #c9d6cc; }
 /* 10.0: the navy app. No black surfaces: pages, cards, sheets and the plain background are navy */
-html:not([data-theme=light]):not([data-preset]) { --obsidian: #18233a !important; --charcoal: #22304b !important; --steel: #2c3b58 !important; --overlay-bg: #1e2a43 !important; --x94-card-rgb: 34, 48, 75 !important;
+html:not([data-theme=light]):not([data-preset]) { --obsidian: #18233a !important; --charcoal: #22304b !important; --steel: #2c3b58 !important; --overlay-bg: #1e2a43 !important; --x94-card-rgb: 34, 48, 75 !important; --obsidian-rgb: 24, 35, 58 !important;
   --bone: #f2f5fa; --ash: #dde3ee; --ash-dim: #c3cddd; }
 html:not([data-theme=light]):not([data-preset]):not([data-x94-bg=plain]):not([data-x94-bg=mine]) { --w-wash: linear-gradient(rgba(24, 35, 58, .40), rgba(24, 35, 58, .66)) !important; }
-html[data-preset=cover]:not([data-theme=light]) { --obsidian: #1a2440 !important; --charcoal: #243256 !important; --steel: #2e3e66 !important; --overlay-bg: #202c4c !important; --x94-card-rgb: 36, 50, 86 !important; }
-html[data-preset=emerald]:not([data-theme=light]) { --obsidian: #143229 !important; --charcoal: #1c4136 !important; --steel: #255043 !important; --overlay-bg: #183a30 !important; --x94-card-rgb: 28, 65, 54 !important; }
+html[data-preset=cover]:not([data-theme=light]) { --obsidian: #1a2440 !important; --charcoal: #243256 !important; --steel: #2e3e66 !important; --overlay-bg: #202c4c !important; --x94-card-rgb: 36, 50, 86 !important; --obsidian-rgb: 26, 36, 64 !important; }
+html[data-preset=emerald]:not([data-theme=light]) { --obsidian: #143229 !important; --charcoal: #1c4136 !important; --steel: #255043 !important; --overlay-bg: #183a30 !important; --x94-card-rgb: 28, 65, 54 !important; --obsidian-rgb: 20, 50, 41 !important; }
 html[data-preset=cover]:not([data-theme=light]) body::before { background-color: #1a2440 !important; }
 html[data-preset=emerald]:not([data-theme=light]) body::before { background-color: #143229 !important; }
 
@@ -434,3 +434,5 @@ html body #drawer70 .x96-fr .d70-ic svg { width: 22px; height: 22px; }
 html body #drawer70 .x96-fr .d70-ic { display: grid; place-items: center; width: 32px; }
 
 html:not([data-guide=new]) body .x96-keepnote.x96-keepnote { display: revert !important; }
+html:not([data-theme=light]) { background-color: var(--d-base) !important; }
+html:not([data-theme=light]) body #screen-ai .ai-top { background: var(--d-base) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
