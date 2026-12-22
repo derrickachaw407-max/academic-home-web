@@ -82,4 +82,5 @@ html[dir=rtl] :is(#analysePage, #correctPage) .cw78-sum li::before { left: auto;
 html[dir=rtl] #analysePage .az80-warn { padding: 12px 32px 12px 14px; }
 html[dir=rtl] :is(.az80-apa-t, .az80-cap, .az80-t, .az80-note, .ss80-write, .ss80-refs) { direction: ltr; text-align: left; }
 html[dir=rtl] :is(#analysePage, #resPage, #screen-research) svg { direction: ltr; }
+html[dir=rtl] :is(#analysePage, #samplePage, #surveysPage, #resPage) :is([role=radio], [role=checkbox]) { text-align: right; }
 html[dir=rtl] .ss80-steps li { unicode-bidi: plaintext; text-align: right; }
