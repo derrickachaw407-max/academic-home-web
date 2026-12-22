@@ -12,7 +12,7 @@
 (function () {
   "use strict";
   var D = document, W = window;
-  var FILES = {"es": "p-r11es.d7b0c61bc5.js", "fr": "p-r11fr.a4fb2f96dd.js", "pt": "p-r11pt.1f9ac73add.js", "ar": "p-r11ar.c16dc147df.js", "zh": "p-r11zh.f9fb7abce7.js", "hi": "p-r11hi.077fc0ca0b.js"};
+  var FILES = {"es": "p-r11es.cfebd738c5.js", "fr": "p-r11fr.db8069511c.js", "pt": "p-r11pt.aff6c66533.js", "ar": "p-r11ar.090bf9f26c.js", "zh": "p-r11zh.cc70651f55.js", "hi": "p-r11hi.f31948b42f.js"};
   function $(id) { return D.getElementById(id); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function toast(m, ms) { try { showToast(m, ms || 2600); } catch (e) {} }
@@ -89,8 +89,11 @@
       ["placeholder", "aria-label"].forEach(function (a) { var v = e.getAttribute(a), d = DONE.get(e) || {}; if (!v || d[a] === v || e.closest(".notranslate")) return; var x = m[v.trim()] || plain(v.trim()); if (x) { e.setAttribute(a, x); d[a] = x; DONE.set(e, d); } });
     });
   }
+  // what is written in the page itself about 11 (What's new): kept in English beside it, so that it can be turned and turned back
+  function news() { D.querySelectorAll("[data-r11-say]").forEach(function (e) { e.textContent = T(e.getAttribute("data-r11-say")); }); }
   function again() {                             // the page on screen, drawn again in the language just chosen
     PLAIN = null; MET = {};
+    news();
     try {
       var t = tab();
       if (t === "analyse") _az80Draw();

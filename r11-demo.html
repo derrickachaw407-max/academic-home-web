@@ -24,7 +24,7 @@
  function list(){ var h=document.getElementById('screen-home'); if(!h||document.getElementById('r11list')) return; var L=q.get('l')||'en',t=q.get('t')||'dark', u=function(s,l,x){return '?s='+s+'&l='+(l||L)+'&t='+(x||t)}, a=function(h,x){return '<a href="'+h+'" style="display:block;padding:14px 16px;margin:8px 0;border-radius:14px;background:var(--d-raised);border:1px solid var(--d-line);color:var(--d-text);text-decoration:none;font:600 16px/1.35 var(--sans)">'+x+'</a>'};
   var x=document.createElement('section'); x.id='r11list'; x.className='notranslate'; x.style.cssText='max-width:760px;margin:24px auto 60px;padding:0 4px;color:var(--d-text)';
   x.innerHTML='<h1 style="font:700 28px/1.2 var(--t70-serif,serif);margin:0 0 8px">The new research screens</h1><p style="font:400 16px/1.5 var(--sans);margin:0 0 14px">All on made-up answers. The arrow at the top of each screen brings you back here.</p>'
-   +a(u('analyse'),'Check my file, and the 20 kinds of test')+a(u('res-compare'),'Two groups compared, and how sure that is')+a(u('res-equivalent'),'Are two groups the same?')+a(u('res-accuracy'),'How well a test finds who is ill')+a(u('res-survival'),'How long until something happens')+a(u('res-meta'),'Several studies put together')+a(u('report'),'A research report, and how strong its evidence is')+a(u('size-known')+'&out=1','Sample size, and what it can show')+a(u('builder'),'Check my survey questions')+a(u('guide'),'Check my interview questions')
+   +a(u('analyse'),'Check my file, and the 20 kinds of test')+a(u('news'),'What’s new in 11.0')+a(u('res-compare'),'Two groups compared, and how sure that is')+a(u('res-equivalent'),'Are two groups the same?')+a(u('res-accuracy'),'How well a test finds who is ill')+a(u('res-survival'),'How long until something happens')+a(u('res-meta'),'Several studies put together')+a(u('report'),'A research report, and how strong its evidence is')+a(u('size-known')+'&out=1','Sample size, and what it can show')+a(u('builder'),'Check my survey questions')+a(u('guide'),'Check my interview questions')
    +'<h2 style="font:650 18px/1.3 var(--sans);margin:22px 0 4px">In another language or look</h2>'+[['ar','العربية'],['es','Español'],['fr','Français'],['pt','Português'],['zh','中文'],['hi','हिन्दी'],['en','English']].map(function(v){return a(u('res-compare',v[0]),v[1])}).join('')+a(u('res-compare',null,t==='light'?'dark':'light'),t==='light'?'Dark colours':'Light colours');
   h.appendChild(x); }
  document.addEventListener('DOMContentLoaded',list);
@@ -39,6 +39,7 @@
   if(k==='builder'){ v75Open(); return setTimeout(function(){ var f=F.advice_form; V75.build={title:f.title||'Study habits',intro:'',consent:'',consentOwn:true,parts:f.sections.map(function(s){return{title:s.title,qs:s.questions.map(function(x){return{type:x.type==='scale'?'agree':x.type,text:x.text,options:(x.options||[]).join('\n'),mid:false,min:'',max:''}})}})}; V75.view='build'; _v75Draw(); setTimeout(function(){ var b=document.querySelector('[data-r11="check"]'); if(b){ b.click(); setTimeout(function(){ document.querySelector('.r11-adv').scrollIntoView(); },300); } },300); },300); }
   if(k==='guide'){ ivOpen(); return setTimeout(function(){ var t=document.getElementById('iv80Qs'); if(t){ t.value='Do you like working at night?\n- Why?\nHow do you rest after a night shift? What helps you?\nTell me about your last night shift.'; t.dispatchEvent(new Event('input',{bubbles:true})); } var b=document.querySelector('[data-r11="guide"]'); if(b) b.click(); },300); }
   if(k==='report'||k==='card'){ switchTab('research'); return setTimeout(function(){ RS.cur=F.research; if(q.get('old')){ RS.cur=JSON.parse(JSON.stringify(F.research)); delete RS.cur.sure; RS.cur.papers.forEach(function(p){delete p.sure}); } rsShow('out'); document.getElementById('rsOutQ').textContent=RS.cur.question||''; _rsRender(); if(k==='card') rsCard(-1,3); },400); }
+  if(k==='news'){ return setTimeout(function(){ document.getElementById('whatsNewBackdrop').style.display='flex'; },300); }
   if(k==='results'){ resOpen(); return setTimeout(function(){ R70.w=_r70New(); R70.w.title='A study of sleep'; R70.w.objectives=['To see']; R70.view='data'; _r70Draw(); },300); }
  }
  window.R11GO=go;
@@ -1018,7 +1019,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
             Delete account
           </button>
-          <div class="profile-version" id="appVersionLabel">Academic-Home 10.0</div>
+          <div class="profile-version" id="appVersionLabel">Academic-Home 11.0</div>
           <button class="profile-menu-item" id="installMenuItem" style="display:none;" onclick="closeProfile(); _maybeShowInstall(true)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 8v6M9 12l3 3 3-3"/></svg>
             Install the app
@@ -2213,9 +2214,17 @@
         </button>
       </div>
       <div class="modal-body">
-        <p class="wn-lead">What’s new in 10.0:</p>
+        <p class="wn-lead notranslate" data-r11-say="What’s new in 11.0:">What’s new in 11.0:</p>
         <div class="wn-list">
         <div class="wn-item" id="wnPromo" hidden><span class="wn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M7.5 8a2.5 2.5 0 1 1 4.5-1.5V8M16.5 8A2.5 2.5 0 1 0 12 6.5V8"/></svg></span><div><strong>Scholar is free this month</strong><p><span id="wnPromoText">Every account gets everything in Scholar for free. Nothing to pay, no card needed.</span></p></div></div>
+        <div class="wn-item"><span class="wn-icon wn-t t-word ic59" data-ic="research"></span><div><strong class="notranslate" data-r11-say="Research you can weigh up">Research you can weigh up</strong><p class="notranslate" data-r11-say="Every result and research report says how sure it is, why, what was checked and what could not be.">Every result and research report says how sure it is, why, what was checked and what could not be.</p></div></div>
+        <div class="wn-item"><span class="wn-icon wn-t t-word ic59" data-ic="files"></span><div><strong class="notranslate" data-r11-say="Your file is checked first">Your file is checked first</strong><p class="notranslate" data-r11-say="Likely typing slips, repeated rows and impossible answers are pointed out before you analyse. You decide what to change.">Likely typing slips, repeated rows and impossible answers are pointed out before you analyse. You decide what to change.</p></div></div>
+        <div class="wn-item"><span class="wn-icon wn-t t-word ic59" data-ic="footnotes"></span><div><strong class="notranslate" data-r11-say="More ways to analyse">More ways to analyse</strong><p class="notranslate" data-r11-say="See whether two groups are the same, how well a test finds who is ill, how long until something happens, or put several studies together.">See whether two groups are the same, how well a test finds who is ill, how long until something happens, or put several studies together.</p></div></div>
+        <div class="wn-item"><span class="wn-icon wn-t t-word ic59" data-ic="survey"></span><div><strong class="notranslate" data-r11-say="Your questions are checked too">Your questions are checked too</strong><p class="notranslate" data-r11-say="Survey and interview questions that could spoil the answers are pointed out, with a way to put each one better.">Survey and interview questions that could spoil the answers are pointed out, with a way to put each one better.</p></div></div>
+        <div class="wn-item"><span class="wn-icon wn-t t-word ic59" data-ic="study"></span><div><strong class="notranslate" data-r11-say="The right number of people">The right number of people</strong><p class="notranslate" data-r11-say="Work out how many people a survey, a comparison or a link needs, and see what your sample can show.">Work out how many people a survey, a comparison or a link needs, and see what your sample can show.</p></div></div>
+        </div>
+        <p class="wn-lead">What’s new in 10.0:</p>
+        <div class="wn-list">
         <div class="wn-item"><span class="wn-icon wn-t t-word ic59" data-ic="theme"></span><div><strong>A new look</strong><p>Home is a study desk in deep colours, with one design on every page, on phones and laptops alike.</p></div></div>
         <div class="wn-item"><span class="wn-icon wn-t t-word ic59" data-ic="research"></span><div><strong>Your tools on Home</strong><p>Your most used tools, three at a time. Swipe for more, or tap Your tools to see them all.</p></div></div>
         <div class="wn-item"><span class="wn-icon wn-t t-word ic59" data-ic="files"></span><div><strong>The menu down the left side</strong><p>On a laptop or tablet, everything in the menu is listed down the left side. On a phone, the menu button opens the same list from the left.</p></div></div>
@@ -2799,6 +2808,6 @@
   <script src="p-x94.cea698be9c.js"></script>
   <script src="p-x95.c09b206d93.js"></script>
   <script src="p-x96.076068fac6.js"></script>
-  <script src="p-r11.93c34964ce.js"></script>
+  <script src="p-r11.e5bb6d5423.js"></script>
 </body>
 </html>

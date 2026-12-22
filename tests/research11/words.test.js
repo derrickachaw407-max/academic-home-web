@@ -31,4 +31,7 @@ const said = new Set(); let m; const re = /\b[TH]\("((?:[^"\\]|\\.)+)"/g;
 while ((m = re.exec(src))) said.add(JSON.parse('"' + m[1] + '"'));
 const missing = [...said].filter((k) => !W.es.es[k]);
 ok(said.size > 60 && !missing.length, 'every phrase of p-r11.js is in the lists (' + said.size + ')', missing.join(' | '));
+// and so can what the page itself says about 11 (What's new)
+const page = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), news = [...page.matchAll(/data-r11-say="([^"]+)">([^<]*)</g)];
+ok(news.length >= 11 && news.every((n) => n[1] === n[2] && W.es.es[n[1]]), 'What’s new in 11.0 is in the lists (' + news.length + ' phrases)', (news.find((n) => n[1] !== n[2] || !W.es.es[n[1]]) || [])[1]);
 console.log(fails ? fails + ' FAILED' : 'ALL PASS'); process.exit(fails ? 1 : 0);
