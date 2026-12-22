@@ -333,12 +333,15 @@ window.AID97MODEL={"keys":["sl_mean","sl_cv","sl_short","sl_long","mattr","wlen"
       if (r.top < top) h.classList.add("x97-safe-head");
     });
   }
+  var PROBE = null;
   function safeTop() {
-    // the phone's status bar height, read once from the safe area
-    var p = D.createElement("div"); p.style.cssText = "position:fixed;top:0;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none";
-    D.body.appendChild(p); var h = p.getBoundingClientRect().height; p.remove();
-    D.documentElement.style.setProperty("--x97-top", h + "px");
+    // the phone's status bar height, from one hidden measuring box that stays on the page (adding and removing a box on
+    // every change would wake the page's change watcher again and again)
+    if (!PROBE) { PROBE = D.createElement("div"); PROBE.id = "x97Probe"; PROBE.setAttribute("aria-hidden", "true"); PROBE.style.cssText = "position:fixed;top:0;left:0;width:0;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none"; D.body.appendChild(PROBE); }
+    var h = PROBE.getBoundingClientRect().height + "px";
+    if (D.documentElement.style.getPropertyValue("--x97-top") !== h) D.documentElement.style.setProperty("--x97-top", h);
   }
+
 
   /* ================================================================ every change */
   var pend = false;

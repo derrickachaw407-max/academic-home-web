@@ -491,8 +491,8 @@ const VISIBLE_TEXT = () => {
     }
     ok(await page.evaluate(() => document.documentElement.classList.contains('ios59')) && bars.every((b) => b === 'ok'), '11.1: on an iPhone, a scrolled page\'s or panel\'s title bar stays flush at the top, its title below the status bar, with nothing showing above or through it ' + bars.join(','));
     await page.evaluate(() => switchTab('tools')); await page.waitForTimeout(400);
-    const tb = await page.evaluate(() => { const h = document.querySelector('header.topbar'); return ['::before', '::after'].map((p) => { const c = getComputedStyle(h, p); return [c.backdropFilter, c.backgroundColor]; }); });
-    ok(tb.every(([f, bg]) => (f === 'none' || !f) && !/rgba\([^)]*,\s*0?\.\d+\)$/.test(bg)), '11.1: the app\'s top bar is solid, with no blur ' + JSON.stringify(tb));
+    const tb = await page.evaluate(() => { const h = document.querySelector('header.topbar'); return ['::before', '::after'].map((p) => { const c = getComputedStyle(h, p); return [c.backdropFilter, c.backgroundColor, c.maskImage || c.webkitMaskImage || 'none']; }); });
+    ok(tb.every(([f, bg, m]) => (f === 'none' || !f) && !/rgba\([^)]*,\s*0?\.\d+\)$/.test(bg) && m === 'none'), '11.1: the app\'s top bar and the band behind it are solid, with no blur or fade ' + JSON.stringify(tb));
     const toast = await page.evaluate(() => { showToast('Saved'); const t = document.querySelector('.toast'); const m = getComputedStyle(t).backgroundColor.match(/\d+/g).map(Number); const L = (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255; return { bg: getComputedStyle(t).backgroundColor, L, blue: m[2] - m[0] }; });
     ok(toast.L > 0.08 && toast.blue > 20, '11.1: pop-up messages are navy, not near-black ' + JSON.stringify(toast));
     await page.waitForTimeout(3500);
@@ -501,6 +501,23 @@ const VISIBLE_TEXT = () => {
     const wc = await page.evaluate((t) => { openAidDetector(t); const under = document.getElementById('aidCount').textContent.match(/\d[\d,]*/)[0]; const res = document.getElementById('aidNum').textContent.match(/from ([\d,]+) words/)[1]; return [under, res]; }, T);
     ok(wc[0] === wc[1], '11.1: the detector shows one word count, under the box and in the result ' + JSON.stringify(wc));
     ok(quiet(errors).length === 0, '11.1: no errors on the iPhone checks ' + quiet(errors).join(' | '));
+    await browser.close();
+  }
+
+  {
+    // 11.1: the app rests when nobody touches it; notes nobody asked for are gone; open previews fill the screen edge to edge
+    const { browser, page, errors } = await open({ ls: { mc_theme: 'light' }, viewport: { width: 390, height: 844 } });
+    await page.evaluate(START); await page.waitForTimeout(13000);
+    const busy = await page.evaluate(() => new Promise((res) => { let c = 0; const mo = new MutationObserver((l) => { c += l.length; }); mo.observe(document.body, { childList: true, subtree: true, attributes: true }); setTimeout(() => { mo.disconnect(); res(c); }, 3000); }));
+    ok(busy < 30, '11.1: with nobody touching it, the app stops changing the page (it used to rework Home on every frame): ' + busy + ' changes in 3 seconds');
+    await page.evaluate(() => { citeChatHistory.push({ content: '# Chapter\n\n## Part\n\n' + 'A line of the chapter. '.repeat(40), references: [] }); previewCiteChatMessage(citeChatHistory.length - 1); }); await page.waitForTimeout(800);
+    const pv = await page.evaluate(() => { const p = document.querySelector('#docPreviewBody .word-page').getBoundingClientRect(), s = document.querySelector('#docPreviewBackdrop .modal-sheet').getBoundingClientRect(); const note = [...document.querySelectorAll('#docPreviewBody .rd59-tools > span')].filter((e) => e.getClientRects().length && !e.classList.contains('rd59-acts')).length; return { pageL: Math.round(p.left), pageW: Math.round(p.width), sheet: [Math.round(s.top), Math.round(s.width)], note, acts: !!document.querySelector('#docPreviewBody .rd59-acts').getClientRects().length }; });
+    ok(pv.pageL === 0 && pv.pageW === 390 && pv.sheet[0] === 0 && pv.sheet[1] === 390 && pv.note === 0 && pv.acts, '11.1: an open Word preview fills the screen edge to edge, with its actions and without the font and zoom note ' + JSON.stringify(pv));
+    await page.evaluate(() => closeDocPreview());
+    const gone = await page.evaluate(() => { const sel = ['#todayLine', '.pt64-foot', '#ptRamzLine', '#weRamzLine', '#aiHelloSub', '#chatsNote', '#actNote', '#pfNote', '.x88-note', '.h70-how']; return sel.filter((q) => [...document.querySelectorAll(q)].some((e) => e.getClientRects().length)); });
+    ok(gone.length === 0, '11.1: notes and tips nobody asked for are gone ' + JSON.stringify(gone));
+    ok(await page.evaluate(() => { try { SEARCH_ACTIONS.find((a) => a[0] === 'Survey links')[3](); } catch (e) {} return new Promise((r) => setTimeout(() => r(!!document.querySelector('#surveysPage .s70-sub') && !!document.querySelector('#surveysPage .s70-sub').getClientRects().length), 700)); }), '11.1: the Survey links privacy note stays, as Achaw asked');
+    ok(quiet(errors).length === 0, '11.1: no errors with notes taken out ' + quiet(errors).join(' | '));
     await browser.close();
   }
 

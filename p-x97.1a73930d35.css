@@ -22,7 +22,7 @@ html body #docPreviewBody .ap84-bar { position: static !important; box-shadow: n
 html body .mini-top, html body .screen.mini .mini-top, html body .screen.mini .mini-head, html body #screen-ai .ai-top,
 html body .x96-bar, html body .x96-full .x88-sheet-head, html body .x96-full .modal-head, html[data-glass=glass] body .topbar {
   -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: var(--d-base, var(--obsidian)) !important; }
-html body header.topbar::before { background: var(--d-base, var(--obsidian)) !important; bottom: 0 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html body header.topbar::before { background: var(--d-base, var(--obsidian)) !important; bottom: -10px !important; -webkit-mask-image: none !important; mask-image: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 /* the app's top bar is solid: no page text shows blurred through it */
 html body header.topbar::after { background: var(--charcoal, #fff) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 html.x96-rail body #drawer70.d70 .d70-panel { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: var(--d-base, var(--obsidian)) !important; }
@@ -33,6 +33,8 @@ html body .screen.mini .mini-top, html.ios59 body .screen.mini .mini-top { top: 
 html.ios59 body .screen.mini .mini-top::before { display: none !important; }
 /* the same for a full-page panel (Look and feel, What's new and the rest) */
 html body .x97-safe-head { padding-top: calc(env(safe-area-inset-top, 0px) + 12px) !important; top: 0 !important; }
+/* a full-page panel fills the whole screen, edge to edge: its own title bar takes the status bar's room, so no empty band sits above it */
+html body .modal-backdrop .modal-sheet.x96-full { padding-top: 0 !important; margin: 0 !important; top: 0 !important; height: 100dvh !important; max-height: none !important; width: 100vw !important; max-width: none !important; border-radius: 0 !important; }
 
 /* ---------------------------------------------------------------- menus fit the screen, below the status bar */
 .x93-menu { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: var(--charcoal, #fff) !important;
@@ -72,3 +74,34 @@ html body .ap84-zb { background: rgba(31, 45, 85, .9) !important; }
 /* on the Humanizer, its own message sits in the page above the before-and-after text, not over it */
 .x97-said { margin: 8px 0 6px; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--x97-navy) 10%, transparent); font: 600 14.5px/1.45 var(--sans); color: var(--d-ink, inherit); }
 .x97-said[hidden] { display: none; }
+
+/* ---------------------------------------------------------------- no notes nobody asked for (11.1, on Achaw's word)
+   Lines that explain, comment or give tips are taken out. What a person needs to act stays: labels, errors, prices
+   before use, what a delete can't undo, empty lists, the privacy lines (Survey links, memory, the microphone, files
+   sent to the server), and the guides, which people open themselves. */
+html body :is(#todayLine, .pt64-foot, #ptRamzLine, #weRamzLine, .rz-bridge-line, #aiHelloSub, .ai-hello-sub, #chatsLead, .chats-lead,
+  #chatsNote, #quizzesNote, .chats-note, #lsOn > p.hint, #lsBetter, .gd-lead, .lb-lead, #actNote, .act-note, #dsBackdrop .modal-body > p.hint,
+  .ds-fine, #pfNote, .pf-note, .cc66-lead, .h70-how, .n71-empty-sub, .cw78-first, .x88-note, .ap84-zh, #docPreviewBody .rd59-tools > span:not(.rd59-acts),
+  .k70-note:not(:has(a)), .s70-sub.x96-keepnote:not(#surveysPage .s70-sub)) { display: none !important; }
+
+/* ---------------------------------------------------------------- file previews: open, they cover the whole screen, edge to edge,
+   with one slim bar on top for closing and the main actions */
+:is(#docPreviewBackdrop, #filePreviewBackdrop) .modal-head { padding-bottom: 8px !important; min-height: 0 !important; gap: 10px !important; }
+:is(#docPreviewBackdrop, #filePreviewBackdrop) .modal-head:not(.x97-safe-head) { padding-top: 8px !important; }
+html body :is(#docPreviewBackdrop, #filePreviewBackdrop) .modal-head .modal-title { font-size: 18px !important; line-height: 1.25 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1 1 auto; }
+@media (max-width: 760px) {
+  html body #docPreviewBody, html body #filePreviewBody { padding: 8px 0 calc(16px + env(safe-area-inset-bottom, 0px)) !important; }
+  html body #docPreviewBody .rd59-desk { padding: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; max-width: none !important; }
+  html body #docPreviewBody .rd59-desk > .word-page { box-shadow: none !important; border-radius: 0 !important; }
+  html body #docPreviewBody .rd59-tools, html body #docPreviewBody .ap84-bar { padding-left: 12px !important; padding-right: 12px !important; margin-bottom: 8px !important; }
+  html body #docPreviewBody .rd59-acts .chat-act { min-height: 40px !important; padding: 0 14px !important; font-size: 14px !important; }
+  html body #docPreviewBody .ap84-sel { min-height: 40px !important; }
+  html body #filePreviewBody :is(img, canvas, iframe, video, .fp-page, .fp-text) { max-width: 100% !important; border-radius: 0 !important; }
+}
+/* one slim row: back, the file's name, then its actions */
+html body #filePreviewBackdrop .modal-head { display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; align-items: center !important; justify-content: flex-start !important; }
+html body #filePreviewBackdrop .modal-head-actions { display: contents !important; }
+html body #filePreviewBackdrop .modal-head .modal-close { order: 0 !important; flex: 0 0 auto; }
+html body #filePreviewBackdrop .modal-head .modal-title { order: 1 !important; }
+html body #filePreviewBackdrop .modal-head .modal-action { order: 2 !important; flex: 0 0 auto; min-height: 40px; }
+@media (max-width: 420px) { html body #filePreviewBackdrop .modal-head .modal-action span { display: none; } }
