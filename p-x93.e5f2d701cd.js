@@ -618,12 +618,14 @@
     var keep = function (h) {
       var box = D.createElement("div"); box.innerHTML = h;
       var kids = [].slice.call(box.children), out = [];
+      var isHead = function (k) { return /^H[34]$/.test(k.tagName) || (k.tagName === "P" && k.children.length === 1 && k.firstElementChild.tagName === "STRONG" && k.textContent.trim() === k.firstElementChild.textContent.trim()); };
       for (var i = 0; i < kids.length; i++) {
         var k = kids[i];
-        if (/^H[34]$/.test(k.tagName) || (k.tagName === "P" && k.children.length === 1 && k.firstElementChild.tagName === "STRONG" && k.textContent.trim() === k.firstElementChild.textContent.trim())) {
+        if (isHead(k)) {
           var g = [k.outerHTML], side = false;
+          while (kids[i + 1] && isHead(kids[i + 1])) g.push(kids[++i].outerHTML); // heading on heading: keep going to the words
           if (kids[i + 1]) g.push(kids[++i].outerHTML);
-          if (kids[i + 1] && kids[i + 1].tagName === "FIGURE") { g.push(kids[++i].outerHTML); side = g.length === 3; }
+          if (kids[i + 1] && kids[i + 1].tagName === "FIGURE") { g.push(kids[++i].outerHTML); side = g.length === 3 && /^<h3/i.test(g[0]); }
           out.push('<div class="keep' + (side ? " side" : "") + '">' + g.join("") + "</div>");
         } else out.push(k.outerHTML);
       }
