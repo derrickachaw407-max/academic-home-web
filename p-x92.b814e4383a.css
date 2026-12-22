@@ -14,11 +14,9 @@ html[data-guide=sure] :is(#homeContinue, #films70, .intent-row, #todayLine) { di
 html[data-preset=paper][data-theme=light] {
   --obsidian: #f6efe2; --charcoal: #fffaf0; --steel: #efe5d2; --bone: #2a2118; --ash: #5b4c3b; --ash-dim: #75644f;
   --line: rgba(90, 62, 30, .2); --line-soft: rgba(90, 62, 30, .1); --overlay-bg: #fffaf0;
-  --w-photo: none; --w-wash: linear-gradient(#f6efe2, #f6efe2);
 }
 html[data-preset=midnight]:not([data-theme=light]) {
   --obsidian: #000; --charcoal: #0b0b0d; --steel: #17171b; --overlay-bg: #0b0b0d;
-  --w-photo: none; --w-wash: linear-gradient(#000, #000);
 }
 html[data-preset=paper][data-theme=light] body, html[data-preset=midnight]:not([data-theme=light]) body { background: var(--obsidian); }
 .x92-presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
