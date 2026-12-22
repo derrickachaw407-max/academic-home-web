@@ -1,4 +1,4 @@
-// Screen checks (9.2). See README.md. Prints PASS/FAIL lines and ALL PASS.
+// Screen checks (9.2, 9.3). See README.md. Prints PASS/FAIL lines and ALL PASS.
 // Never weaken a check to make it pass: fix the app (AGENTS.md).
 const path = require('path');
 const fs = require('fs');
@@ -50,7 +50,8 @@ const VISIBLE_TEXT = () => {
     ok(subs === 0, 'Home tiles show titles only, with no side comments (' + subs + ' shown)');
     ok(await page.evaluate(() => getComputedStyle(document.querySelector('.tab-btn.tab-search .tab-label')).display !== 'none'), 'the Search tab has its word, like the other tabs');
     const vers = await page.evaluate(() => [...document.querySelectorAll('#appVersionLabel, #d70Foot')].map((e) => e.textContent.trim()).filter(Boolean));
-    ok(vers.length && vers.every((v) => v === 'Academic-Home 9.2'), 'the menus show the version that ships: ' + vers.join(', '));
+    const SHIPS = 'Academic-Home ' + (fs.readFileSync(path.join(__dirname, '..', '..', 'sw.js'), 'utf8').match(/VERSION = 'ah-shell-(\d+\.\d+)/) || [])[1];
+    ok(vers.length && vers.every((v) => v === SHIPS), 'the menus show the version that ships (' + SHIPS + '): ' + vers.join(', '));
     ok(quiet(errors).length === 0, 'no errors on the main screens ' + quiet(errors).join(' | '));
     await browser.close();
   }
@@ -106,7 +107,7 @@ const VISIBLE_TEXT = () => {
     await page.evaluate(PROJECT, 30);
     await page.evaluate(START); await page.evaluate(() => switchTab('ramzai')); await page.waitForTimeout(600);
     await page.fill('#remyInput', 'Does spaced practice help?'); await page.keyboard.press('Enter');
-    await page.waitForSelector('.chat-bubble-assistant .x92-up', { timeout: 20000 });
+    await page.waitForSelector('.chat-bubble-assistant .x93-amore', { timeout: 20000 });
     const cites = await page.evaluate(() => [...document.querySelectorAll('.chat-bubble-assistant .x92-cite')].map((b) => b.textContent));
     ok(cites.join('|') === 'Cepeda et al., 2006|Dunlosky et al., 2013', 'both citations in the answer are tappable: ' + cites.join(', '));
     await page.click('.x92-cite'); await page.waitForTimeout(500);
@@ -116,7 +117,11 @@ const VISIBLE_TEXT = () => {
     await page.click('[data-x92-p="p1"]'); await page.waitForTimeout(800);
     const kept = await page.evaluate(() => new Promise((res) => { const r = indexedDB.open('academic-home-projects', 1); r.onsuccess = () => { const g = r.result.transaction('projects').objectStore('projects').get('p1'); g.onsuccess = () => { const p = g.result; r.result.close(); res(p.research.map((x) => x.refs.map((y) => y.title).join(';')).join('|')); }; }; }));
     ok(/Distributed practice in verbal recall tasks/.test(kept), 'Keep in a project adds the paper to the project: ' + kept);
-    await page.click('.chat-bubble-assistant .x92-down'); await page.waitForTimeout(300);
+    // 9.3: Copy, Listen and the ratings are in the answer's menu (the arrow on the answer)
+    await page.click('.chat-bubble-assistant .x93-amore'); await page.waitForTimeout(300);
+    const items = await page.evaluate(() => [...document.querySelectorAll('.x93-menu .x93-mi')].map((b) => b.textContent.trim()));
+    ok(['Copy', 'Listen', 'Helpful', 'Not helpful'].every((w) => items.indexOf(w) !== -1), 'the answer’s menu holds Copy, Listen, Helpful and Not helpful: ' + items.join(', '));
+    await page.evaluate(() => [...document.querySelectorAll('.x93-menu .x93-mi')].find((b) => b.textContent.trim() === 'Not helpful').click()); await page.waitForTimeout(300);
     await page.click('.x92-why [data-why="missed"]'); await page.waitForTimeout(800);
     const pressed = await page.evaluate(() => document.querySelector('.chat-bubble-assistant .x92-down').getAttribute('aria-pressed'));
     ok(pressed === 'true', 'Not helpful shows as chosen');
@@ -129,6 +134,7 @@ const VISIBLE_TEXT = () => {
     await p2.evaluate(() => document.getElementById('x92RatingsItem').click()); await p2.waitForTimeout(1200);
     const txt = await p2.evaluate(() => document.querySelector('#x92Ratings').innerText);
     ok(/Not helpful/.test(txt) && /Missed the question/.test(txt) && /Spaced practice/.test(txt), 'the owner reads the rating, its reason and the answer');
+    ok(/Rated helpful/.test(txt), 'the share of helpful ratings is labelled Rated helpful');
     await p2.screenshot({ path: path.join(SHOTS, 'ratings.png') });
     await b2.close();
     const { browser: b3, page: p3 } = await open({ ls: { mc_theme: 'dark' } });
@@ -222,6 +228,68 @@ const VISIBLE_TEXT = () => {
     results.forEach((r) => console.log('     ' + r[0] + ': ' + r[1] + ' -> ' + r[2].slice(0, 90)));
     ok(results.length >= 20, 'tried ' + results.length + ' tiles and rows');
     ok(bad.length === 0, 'each opens what its words say' + (bad.length ? ': ' + bad.map((b) => b[1] + ' -> ' + b[2].slice(0, 60)).join(' | ') : ''));
+    await browser.close();
+  }
+
+  // 9.3. Full screen and shrink; the exam panel at phone, tablet and laptop sizes; Ramz's menu; the bottom bar
+  for (const [w, h, name] of [[390, 844, 'phone'], [820, 1180, 'tablet'], [1280, 800, 'laptop']]) {
+    const { browser, page, errors } = await open({ viewport: { width: w, height: h }, ls: { mc_theme: 'dark' } });
+    await page.evaluate(START);
+    await page.evaluate(async () => {
+      await _part('study');
+      const qs = []; for (let i = 1; i <= 24; i++) qs.push({ type: 'multiple_choice', question: 'Made-up question ' + i, options: ['One', 'Two', 'Three', 'Four'], correct_answer: 'Two' });
+      quizGeneratedData = { title: 'Made-up quiz', questions: qs }; studyExamSetup(); await new Promise((r) => setTimeout(r, 300)); studyExamStart();
+    });
+    await page.waitForTimeout(600);
+    await page.click('#stBody .ex-opt >> nth=1'); await page.evaluate(() => _exJump(1)); await page.keyboard.press('f');
+    await page.click('#x93Nav .x93-q[data-q="9"]'); await page.waitForTimeout(400);
+    const st = await page.evaluate(() => { const n = document.getElementById('x93Nav'), r = n.getBoundingClientRect(), b = document.getElementById('stBody').getBoundingClientRect();
+      return { right: r.left >= b.right - 2, top: r.bottom <= b.top + 2, n: n.querySelectorAll('.x93-q').length, done: [...n.querySelectorAll('.x93-q.done')].map((x) => x.textContent).join(','), flag: [...n.querySelectorAll('.x93-q.flag')].map((x) => x.textContent).join(','), now: (n.querySelector('.x93-q.now') || {}).textContent, says: document.querySelector('.ex-n').textContent }; });
+    ok(st.n === 24 && st.done === '1' && st.flag === '2' && st.now === '10' && st.says === 'Question 10 of 24', name + ': the exam panel shows every question, answered 1, flagged 2, and a tap went to 10 ' + JSON.stringify(st));
+    ok(w >= 740 ? st.right : st.top, name + ': the panel sits ' + (w >= 740 ? 'at the right of the questions' : 'above the question'));
+    await page.screenshot({ path: path.join(SHOTS, 'exam-' + name + '.png') });
+    await page.evaluate(() => studyClose(true)); await page.waitForTimeout(300);
+    // a long answer opens over everything and shrinks back
+    await page.evaluate(() => switchTab('ramzai')); await page.waitForTimeout(500);
+    await page.fill('#remyInput', 'Does spaced practice help?'); await page.keyboard.press('Enter');
+    await page.waitForSelector('#remyChatMessages .x93-grow', { timeout: 20000 });
+    await page.click('#remyChatMessages .x93-grow'); await page.waitForTimeout(700);
+    const cover = await page.evaluate(() => { const o = document.getElementById('x93Full'); const pts = [[5, 5], [innerWidth - 5, innerHeight - 5], [innerWidth / 2, innerHeight - 3], [3, innerHeight / 2]];
+      return !o.hidden && pts.every(([x, y]) => { const e = document.elementFromPoint(x, y); return e && o.contains(e); }) && !!o.querySelector('.chat-bubble-assistant'); });
+    ok(cover, name + ': the answer covers the whole screen, with nothing else showing');
+    await page.click('#x93Shrink'); await page.waitForTimeout(600);
+    ok(await page.evaluate(() => document.getElementById('x93Full').hidden && !!document.querySelector('#remyChatMessages .chat-bubble-assistant')), name + ': Shrink puts the answer back in the chat');
+    await page.click('#screen-ai .rz77'); await page.waitForTimeout(300);
+    const menu = await page.evaluate(() => [...document.querySelectorAll('.x93-menu .x93-mi')].map((b) => b.textContent.trim()).join(', '));
+    ok(menu === 'New chat, Your chats, Search in this chat, Chat, Study or Research, More', name + ': tapping Ramz at the top opens its menu: ' + menu);
+    await page.keyboard.press('Escape');
+    ok(quiet(errors).length === 0, name + ': no errors ' + quiet(errors).join(' | '));
+    await browser.close();
+  }
+  {
+    const { browser, page } = await open({ ls: { mc_theme: 'dark' } });
+    await page.evaluate(START);
+    for (const t of ['tools', 'home']) { await page.click('.tabbar .tab-btn[data-tab="' + t + '"]'); await page.waitForTimeout(700); }
+    const pill = await page.evaluate(() => { const p = document.querySelector('.x93-pill').getBoundingClientRect(), a = document.querySelector('.tabbar .tab-btn.active').getBoundingClientRect(); return Math.abs(p.left - a.left) + Math.abs(p.top - a.top) + Math.abs(p.width - a.width); });
+    ok(pill < 2, 'the gold marker moves to the tab you choose (off by ' + pill + 'px)');
+    const line = await page.evaluate(() => [...document.querySelectorAll('.tabbar .tab-btn')].map((b) => { const i = b.querySelector('svg').getBoundingClientRect(), l = b.querySelector('.tab-label').getBoundingClientRect(); return [Math.round(i.top), Math.round(i.height), Math.round(l.top), Math.round(b.getBoundingClientRect().width)]; }));
+    ok(line.every((x) => x[0] === line[0][0] && x[1] === line[0][1] && x[2] === line[0][2] && Math.abs(x[3] - line[0][3]) <= 1), 'every tab, Search too, has the same size and lines up ' + JSON.stringify(line));
+    const lone = await page.evaluate(() => [...document.querySelectorAll('.home-list')].filter((l) => getComputedStyle(l).display === 'grid').map((l) => { const k = [...l.children].filter((c) => c.getClientRects().length); if (!k.length) return 0; const last = k[k.length - 1].getBoundingClientRect(), r = l.getBoundingClientRect(); return Math.round(r.right - last.right); }));
+    ok(lone.every((g) => g <= 2), 'no tool is left alone on the last row (gap at the end of each grid: ' + lone.join(', ') + ')');
+    const old = await page.evaluate(() => document.body.innerText.indexOf('Your activity'));
+    ok(old === -1, 'no screen says Your activity (the screen is Your files)');
+    await browser.close();
+  }
+  {
+    const { browser, page } = await open({ email: 'owner.test@example.com', ls: { mc_theme: 'dark' } });
+    await page.evaluate(START);
+    await page.evaluate(() => openHandout()); await page.waitForTimeout(2500);
+    await page.click('#hoPage [data-part="1"]'); await page.waitForTimeout(900);
+    const figs = await page.evaluate(() => [...document.querySelectorAll('#hoPage .x93-fig')].map((f) => f.querySelector('img').naturalWidth > 0 && f.querySelector('figcaption').textContent.length > 5));
+    ok(figs.length === 5 && figs.every(Boolean), 'the handout shows 5 pictures of the app, each with its caption');
+    const font = await page.evaluate(() => { const p = document.querySelector('#hoPage .x90-read p'), c = getComputedStyle(p); return c.fontFamily.split(',')[0] + ' ' + c.fontSize + ' ' + c.color; });
+    ok(font === '"Times New Roman" 16px rgb(0, 0, 0)', 'the handout text is black Times New Roman 12 (' + font + ')');
+    await page.screenshot({ path: path.join(SHOTS, 'handout.png') });
     await browser.close();
   }
 

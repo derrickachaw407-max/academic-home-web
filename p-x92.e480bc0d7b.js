@@ -518,7 +518,7 @@
     authFetch("/api/feedback/summary", {}).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (s) {
       var all = s.helpful + s.not_helpful, pct = all ? Math.round(100 * s.helpful / all) : 0;
       var rs = Object.keys(s.reasons || {}).sort(function (a, b) { return s.reasons[b] - s.reasons[a]; });
-      body.innerHTML = '<div class="x92-r-nums"><div><b>' + s.helpful + '</b><span>Helpful</span></div><div><b>' + s.not_helpful + '</b><span>Not helpful</span></div><div><b>' + pct + '%</b><span>Helpful</span></div></div>' +
+      body.innerHTML = '<div class="x92-r-nums"><div><b>' + s.helpful + '</b><span>Helpful</span></div><div><b>' + s.not_helpful + '</b><span>Not helpful</span></div><div><b>' + pct + '%</b><span>Rated helpful</span></div></div>' +
         '<p class="x92-r-note">The last ' + s.days + ' days. Ratings don’t say who gave them.</p>' +
         (rs.length ? '<h3 class="x92-r-h">What was wrong</h3><ul class="x92-r-list">' + rs.map(function (k) { return "<li><span>" + esc(WHY[k] || k) + "</span><b>" + s.reasons[k] + "</b></li>"; }).join("") + "</ul>" : "") +
         (s.recent.length ? '<h3 class="x92-r-h">Answers marked Not helpful</h3>' + s.recent.map(function (x) {
@@ -529,7 +529,7 @@
   }
 
   /* The version the app shows is the one that ships (the menu's foot, the side menu, the help email's subject). */
-  var VER = "9.2";
+  var VER = "9.3";
   function version() {
     ["d70Foot", "appVersionLabel"].forEach(function (id) { var e = $(id); if (e && /^Academic-Home \d/.test(e.textContent) && e.textContent !== "Academic-Home " + VER) e.textContent = "Academic-Home " + VER; });
     if (typeof window.contactSupport === "function" && !window.contactSupport.x92) {
