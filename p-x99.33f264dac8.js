@@ -705,3 +705,59 @@
   function go() { var d = D.getElementById("nwDiff"); if (d && !d.dataset.x99o) { d.dataset.x99o = "1"; MO.observe(d, { childList: true, subtree: true }); rebuild(); } }
   setInterval(go, 1000); go();
 })();
+
+/* 11.5: the Humanizer's short message after a rewrite, in plain words and in the app's language */
+(function () {
+  var W = { en: ["1 fewer thing to fix", "{n} fewer things to fix"], es: ["1 cosa menos que corregir", "{n} cosas menos que corregir"], fr: ["1 point de moins à corriger", "{n} points de moins à corriger"],
+    pt: ["1 coisa a menos para corrigir", "{n} coisas a menos para corrigir"], ar: ["شيء واحد أقل لإصلاحه", "{n} أشياء أقل لإصلاحها"], zh: ["需要修改的地方少了 1 处", "需要修改的地方少了 {n} 处"], hi: ["ठीक करने को 1 चीज़ कम", "ठीक करने को {n} चीज़ें कम"] };
+  function wrap() {
+    var f = window.showToast; if (typeof f !== "function" || f.x99f) return;
+    window.showToast = function (m) {
+      var k = typeof m === "string" && m.match(/^(\d+) things? fewer to look at now$/);
+      if (k) { var l = (document.documentElement.lang || "en").slice(0, 2), w = W[l] || W.en, n = +k[1]; m = (n === 1 ? w[0] : w[1]).replace("{n}", n); arguments[0] = m; }
+      return f.apply(this, arguments);
+    };
+    window.showToast.x99f = 1;
+  }
+  wrap(); setTimeout(wrap, 1500); setTimeout(wrap, 4000);
+})();
+
+/* 11.5: Write. Before a download, guide text still in [brackets] is pointed out, so it never goes into the file by mistake;
+   and a new document is named after its title line rather than "Essay" or "Untitled document" */
+(function () {
+  var D = document, NAMES = ["Untitled document", "Document", "Essay", "Report", "Letter", "CV", "Minutes", "Research proposal", "Assignment", "Lab report"];
+  function T(s) { try { return (window.x95T || window.T95 || function (x) { return x; })(s); } catch (e) { return s; } }
+  function left() { var d = D.getElementById("weDoc"); return d ? [].filter.call(d.querySelectorAll("p[data-ph]"), function (p) { return p.textContent.trim() === String(p.dataset.ph).trim(); }) : []; }
+  function name() {
+    try {
+      if (typeof we === "undefined" || !we || we.file) return;
+      var d = D.getElementById("weDoc"), tp = d && d.querySelector('p[data-style="Title"]'), t = tp && tp.textContent.trim();
+      if (!t || (tp.dataset.ph && t === String(tp.dataset.ph).trim()) || NAMES.indexOf(we.name) < 0) return;
+      t = t.replace(/[\\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80).trim();
+      if (t) we.name = t;
+    } catch (e) {}
+  }
+  function close() { var b = D.getElementById("x99Ask"); if (b) b.remove(); }
+  function ask(go, ps) {
+    close();
+    var b = D.createElement("div"); b.id = "x99Ask"; b.className = "x99-ask-bg"; b.setAttribute("role", "alertdialog"); b.setAttribute("aria-modal", "true"); b.setAttribute("aria-labelledby", "x99AskH");
+    b.innerHTML = '<div class="x99-ask"><h2 id="x99AskH"></h2><p></p><div class="x99-ask-acts"><button type="button" class="btn btn-primary btn-block" data-a="out"></button><button type="button" class="btn btn-secondary btn-block" data-a="fill"></button></div></div>';
+    b.querySelector("h2").textContent = "Some parts still show the guide text";
+    b.querySelector("p").textContent = "The parts in [brackets] say what to write there. They would go into your file as they are.";
+    b.querySelector('[data-a="out"]').textContent = "Leave them out and download";
+    b.querySelector('[data-a="fill"]').textContent = "Fill them in first";
+    b.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest("[data-a]"); if (!a && e.target !== b) return; close();
+      if (a && a.dataset.a === "out") { ps.forEach(function (p) { p.remove(); }); go(); return; }
+      var p = ps[0]; if (p) { try { p.scrollIntoView({ block: "center" }); var r = D.createRange(); r.selectNodeContents(p); var s = getSelection(); s.removeAllRanges(); s.addRange(r); } catch (er) {} }
+    });
+    D.body.appendChild(b); try { b.querySelector('[data-a="out"]').focus(); } catch (e) {}
+  }
+  function wrap() {
+    var o = window.weSave; if (typeof o !== "function" || o.x99w) return;
+    window.weSave = function () { var self = this, args = arguments; name(); var ps = left(); if (!ps.length) return o.apply(self, args); ask(function () { o.apply(self, args); }, ps); };
+    window.weSave.x99w = 1;
+  }
+  setInterval(wrap, 800); wrap();
+  D.addEventListener("keydown", function (e) { if (e.key === "Escape" && D.getElementById("x99Ask")) close(); });
+})();
