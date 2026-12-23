@@ -24,7 +24,7 @@
     } catch (e) { return false; }
   }
 
-  /* ---------------------------------------------------------------- 2. the handout, easier to find */
+  /* ---------------------------------------------------------------- 2. the Research Book, easier to find */
   var GO = '<svg class="hr-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
   function hoOff() { try { return !!(typeof currentUser !== "undefined" && currentUser && currentUser.handout_ready === false); } catch (e) { return false; } }
   function openHo() { try { if (typeof openHandout === "function") openHandout(); } catch (e) {} }
@@ -32,17 +32,17 @@
     var off = hoOff();
     var ask = $("rsAsk");
     if (ask && !$("x91RsHo")) {
-      ask.insertAdjacentHTML("afterend", '<button type="button" class="x91-ho-row" id="x91RsHo"><span><strong>New to research?</strong> The Research handout explains every step in plain words.</span>' + GO + "</button>");
+      ask.insertAdjacentHTML("afterend", '<button type="button" class="x91-ho-row" id="x91RsHo"><span><strong>New to research?</strong> The Research Book explains every step in plain words.</span>' + GO + "</button>");
       $("x91RsHo").addEventListener("click", openHo);
     }
     var wg = document.querySelector(".x90-wg");
     if (wg && !$("x91WgHo")) {
-      wg.insertAdjacentHTML("afterend", '<button type="button" class="x91-ho-link" id="x91WgHo">Stuck on a part? The Research handout shows how to write each one.</button>');
+      wg.insertAdjacentHTML("afterend", '<button type="button" class="x91-ho-link" id="x91WgHo">Stuck on a part? The Research Book shows how to write each one.</button>');
       $("x91WgHo").addEventListener("click", openHo);
     }
     var card = $("x90HoCard");
     if (card && !$("x91HoNew") && ls("ah91_ho_seen") !== "1") {
-      card.insertAdjacentHTML("beforebegin", '<div class="x91-new" id="x91HoNew" role="note"><span class="x91-new-tag">New</span><span class="x91-new-txt">The Research handout takes you from topic to defence in 12 short parts, with templates and checklists.</span>' +
+      card.insertAdjacentHTML("beforebegin", '<div class="x91-new" id="x91HoNew" role="note"><span class="x91-new-tag">New</span><span class="x91-new-txt">The Research Book is a practical guide in 22 Parts, from first idea to finished study, with templates, practice data and a glossary.</span>' +
         '<button type="button" class="x91-new-go" id="x91HoNewGo">Have a look</button><button type="button" class="x91-new-x" id="x91HoNewX" aria-label="Hide this note">×</button></div>');
       $("x91HoNewGo").addEventListener("click", function () { ls("ah91_ho_seen", "1"); var n = $("x91HoNew"); if (n) n.remove(); openHo(); });
       $("x91HoNewX").addEventListener("click", function () { ls("ah91_ho_seen", "1"); var n = $("x91HoNew"); if (n) n.remove(); });

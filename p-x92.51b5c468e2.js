@@ -51,7 +51,7 @@
   var PRESETS = [
     ["obsidian", "Navy Gold", "dark", { accent: "gold", font: "modern" }, ["#22304b", "#e3b24f"]],
     ["paper", "Paper", "light", { accent: "clay", font: "classic" }, ["#f6efe2", "#b4561e"]],
-    ["cover", "Handout Navy", "dark", { accent: "gold", font: "modern" }, ["#243256", "#d4ae5a"]],
+    ["cover", "Book Navy", "dark", { accent: "gold", font: "modern" }, ["#243256", "#d4ae5a"]],
     ["emerald", "Emerald", "dark", { accent: "gold", font: "modern" }, ["#1c4136", "#d9b25c"]]
   ];
   function look() { try { return JSON.parse(ls("ah88_look") || "{}") || {}; } catch (e) { return {}; } }
@@ -516,7 +516,7 @@
   }
 
   /* The version the app shows is the one that ships (the menu's foot, the side menu, the help email's subject). */
-  var VER = "11.2";
+  var VER = "11.3";
   function version() {
     ["d70Foot", "appVersionLabel"].forEach(function (id) { var e = $(id); if (e && /^Academic-Home \d/.test(e.textContent) && e.textContent !== "Academic-Home " + VER) e.textContent = "Academic-Home " + VER; });
     if (typeof window.contactSupport === "function" && !window.contactSupport.x92) {

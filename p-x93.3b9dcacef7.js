@@ -14,7 +14,7 @@
       menu, three next steps, and one bar to type in where the microphone turns into Send.
    4. The bottom bar: a gold marker that slides to the tab you choose, and each icon moves when tapped.
    5. Smaller fixes: the Search tab lines up, the last row of Your tools fills the row, "Your files" everywhere,
-      the handout reads like a printed book and shows pictures of the app.
+      the Research Book reads like a printed book and shows pictures of the app.
    Readable source; it wraps the app's own global functions and never edits the built files. */
 (function () {
   "use strict";
@@ -579,7 +579,7 @@
       ".cover h1{font-size:12pt;font-weight:700;letter-spacing:3pt;text-transform:uppercase;margin:0 0 10pt}.cover p{margin:0}.rule{width:90pt;border-top:0.75pt solid #000;margin:18pt auto}" +
       "h2{page-break-before:always;font-size:12pt;font-weight:700;text-align:center;margin:0 0 18pt;padding-bottom:12pt;border-bottom:0.75pt solid #000}h2 small{display:block;font-size:12pt;letter-spacing:3pt;text-transform:uppercase;margin-bottom:4pt}" +
       "h3,h4{font-size:12pt;font-weight:700;margin:16pt 0 6pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:4px 6px;text-align:left}" +
-      "figure{margin:14pt 0;text-align:center;page-break-inside:avoid}figure img{width:5.2cm;border:0.75pt solid #000;border-radius:10pt}figcaption{font-style:italic;margin-top:6pt}.orn{text-align:center;margin-top:18pt}";
+      "figure{margin:14pt 0;text-align:center;page-break-inside:avoid}figure img{width:5.2cm;border:0.75pt solid #000;border-radius:10pt}figure img[data-fig]{width:100%;height:auto;max-height:20cm;object-fit:contain;border:0;border-radius:0}a{color:#000;text-decoration:none;word-break:break-all}td,th{page-break-inside:avoid}figcaption{font-style:italic;margin-top:6pt}.orn{text-align:center;margin-top:18pt}";
     // a heading stays on the page of the words under it, a picture beside its words, and the closing mark with the last block
     var keep = function (h) {
       var box = D.createElement("div"); box.innerHTML = h;
@@ -613,16 +613,19 @@
     if (!b || typeof authFetch !== "function") return;
     e.preventDefault(); e.stopPropagation();
     var w = window.open("", "_blank");
-    if (!w) { try { showToast("Allow pop-ups to print the handout."); } catch (x) {} return; }
-    w.document.write('<!doctype html><p style="font:12pt Times New Roman,serif">Getting the handout ready…</p>');
+    if (!w) { try { showToast("Allow pop-ups to print the Research Book."); } catch (x) {} return; }
+    w.document.write('<!doctype html><p style="font:12pt Times New Roman,serif">Getting the Research Book ready…</p>');
     authFetch("/api/handout", {}, 45000).then(function (r) { return r.json(); }).then(function (d) {
       if (!d || !d.parts) throw new Error("not yours");
-      w.document.open(); w.document.write(bookHtml(d)); w.document.close();
+      // 11.3: the book's drawings are fetched with the account first, so the printed book has them too
+      return (window.AH90figs ? window.AH90figs(bookHtml(d)) : Promise.resolve(bookHtml(d))).then(function (html) {
+      w.document.open(); w.document.write(html); w.document.close();
       var go = function () { try { w.focus(); w.print(); } catch (x) {} };
       var imgs = w.document.images, left = imgs.length;
       if (!left) return setTimeout(go, 300);
       [].forEach.call(imgs, function (im) { var f = function () { if (--left === 0) setTimeout(go, 200); }; if (im.complete) f(); else { im.onload = f; im.onerror = f; } });
-    }).catch(function () { try { w.close(); showToast("The handout couldn’t be loaded. Check your connection and try again."); } catch (x) {} });
+      });
+    }).catch(function () { try { w.close(); showToast("The Research Book couldn’t be loaded. Check your connection and try again."); } catch (x) {} });
   }, true);
 
   /* ================================================================ hooks */

@@ -1,0 +1,224 @@
+/* ================================================================ Academic-Home 11.3 */
+
+/* ---------------------------------------------------------------- 1. References: the list alone, with no notes */
+.cite-refs .ref-note, .cite-refs-h small, .r70-note, .rs-tip, #citeChatMessages > .chat-bubble > .ref-note { display: none !important; }
+.x99-notice { position: fixed; z-index: 2147482500; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); width: min(560px, calc(100vw - 24px));
+  transform: translate(-50%, 140%); opacity: 0; pointer-events: none; transition: transform .32s var(--x94-ease, cubic-bezier(.2, .8, .2, 1)), opacity .2s ease; }
+.x99-notice.on { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
+.x99-notice-in { display: flex; align-items: flex-start; gap: 12px; padding: 14px 10px 14px 16px; border-radius: 18px; background: var(--d-surface, #fff); color: var(--d-text, #16181f);
+  border: 1px solid color-mix(in srgb, #d0533f 45%, transparent); box-shadow: 0 18px 40px -18px rgba(16, 24, 40, .45); }
+.x99-notice-ic { color: #d0533f; flex: 0 0 auto; margin-top: 1px; }
+.x99-notice-t { flex: 1 1 auto; min-width: 0; }
+.x99-notice-t p { margin: 0; font: 600 14.5px/1.45 var(--sans, system-ui); }
+.x99-notice-t p + p { margin-top: 6px; }
+.x99-notice-x { flex: 0 0 auto; width: 34px; height: 34px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; }
+.x99-notice-x:hover { background: var(--d-line, rgba(0, 0, 0, .08)); }
+@media (prefers-reduced-motion: reduce) { .x99-notice { transition: none; } }
+html[data-motion=calm] .x99-notice { transition: none; }
+
+/* ---------------------------------------------------------------- 2. modern scroll bars, everywhere */
+html, body, * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--d-text, #16181f) 22%, transparent) transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; background: transparent; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--d-text, #16181f) 22%, transparent); border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--d-text, #16181f) 38%, transparent); }
+::-webkit-scrollbar-button, ::-webkit-scrollbar-corner { display: none; width: 0; height: 0; background: transparent; }
+/* lists that slide sideways show no bar at all */
+.x96-track, .c87-strip, .x98-sel { scrollbar-width: none; }
+.x96-track::-webkit-scrollbar { display: none; }
+
+/* every panel is a whole page: phone, tablet and laptop */
+html body .x99-page { position: fixed !important; inset: 0 !important; left: var(--x99-left, 0px) !important; top: var(--x99-top, 0px) !important; bottom: 0 !important; width: auto !important; max-width: none !important;
+  height: 100% !important; max-height: none !important; margin: 0 !important; border-radius: 0 !important; transform: none !important; overflow-y: auto !important; overflow-x: hidden !important;
+  border: 0 !important; box-shadow: none !important; overscroll-behavior: contain; animation: x99PageIn .26s var(--x94-ease, cubic-bezier(.2, .8, .2, 1)); }
+html[dir=rtl] body .x99-page { left: 0 !important; right: var(--x99-left, 0px) !important; }
+dialog.x99-page { padding: 0 !important; }
+dialog.x99-page::backdrop { background: transparent; }
+.x99-page .x88-sheet-in { min-height: 100%; border-radius: 0 !important; }
+.modal-backdrop:has(> .x99-page) { background: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.x99-page { background: radial-gradient(110% 50% at 10% 0%, color-mix(in srgb, var(--x96-way, var(--d-brass)) 22%, transparent) 0%, transparent 70%), var(--w-wash, linear-gradient(transparent, transparent)), var(--w-photo, none) center/cover no-repeat, var(--d-base) !important; }
+.x99-page .x88-sheet-head, .x99-page .modal-head { position: sticky; top: 0; z-index: 2; flex-direction: row-reverse; justify-content: flex-end; gap: 12px; border-bottom: 0 !important;
+  background: color-mix(in srgb, var(--d-base) 90%, transparent) !important; -webkit-backdrop-filter: saturate(1.2); backdrop-filter: saturate(1.2); }
+.x99-page .x88-sheet-title, .x99-page .modal-title { font: 600 22px/1.2 "AH Caslon", Georgia, serif !important; }
+.x99-page .modal-body, .x99-page .x88-sheet-body { max-height: none !important; overflow: visible !important; }
+@media (min-width: 700px) {
+  /* on a wide screen the page keeps a calm reading width in the middle */
+  .x99-page .x88-sheet-head, .x99-page .modal-head { padding-inline: max(24px, calc((100% - 760px) / 2)) !important; padding-top: 18px !important; padding-bottom: 14px !important; }
+  .x99-page .x88-sheet-body, .x99-page .modal-body { padding-inline: max(24px, calc((100% - 760px) / 2)) !important; padding-bottom: 40px !important; }
+  .x99-page .x88-sheet-in { width: 100% !important; max-width: none !important; }
+}
+@keyframes x99PageIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { html body .x99-page { animation: none; } }
+html[data-motion=calm] body .x99-page { animation: none; }
+
+/* ---------------------------------------------------------------- 3. the side list: short and calm */
+html body #drawer70 .d70-scroll.x99-on > .d70-group { display: none !important; }
+html body #drawer70 .d70-scroll.x99-on > .x96-five { padding-bottom: 6px; }
+.x99-short { padding: 4px 0 18px; }
+.x99-sh { margin: 14px 12px 6px; font: 650 13px/1.2 var(--sans) !important; letter-spacing: 0; color: var(--d-muted, #6b6760) !important; text-transform: none; }
+.x99-grp { display: grid; gap: 2px; }
+.x99-grp2 { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--d-line); }
+html body #drawer70 .x99-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px !important; padding: 6px 12px !important; border: 0; border-radius: 12px !important;
+  background: transparent; color: var(--d-text) !important; font: 600 15px/1.25 var(--sans) !important; text-align: start; cursor: pointer; }
+html body #drawer70 .x99-row:hover { background: color-mix(in srgb, var(--d-text) 6%, transparent) !important; }
+.x99-ic { flex: 0 0 auto; width: 22px; display: grid; place-items: center; color: color-mix(in srgb, var(--d-text) 72%, transparent); }
+.x99-ic svg { width: 18px; height: 18px; }
+html body #drawer70 .x99-row.x99-all { color: color-mix(in srgb, var(--d-text) 78%, transparent) !important; }
+html body #drawer70 .x96-fr .d70-ic svg { width: 19px; height: 19px; }
+html body #drawer70 .x96-fr { min-height: 44px !important; font-size: 15px !important; }
+
+/* ---------------------------------------------------------------- 4. previews: a sheet over the page, never the whole screen */
+html body :is(#docPreviewBackdrop, #filePreviewBackdrop).x99-pv { z-index: 9000 !important; background: rgba(12, 18, 34, .38) !important; align-items: center !important; justify-content: center !important; }
+html body :is(#docPreviewBackdrop, #filePreviewBackdrop).x99-pv > .modal-sheet { position: relative !important; inset: auto !important; width: min(920px, calc(100vw - 48px)) !important; max-width: none !important; height: min(88vh, 980px) !important;
+  max-height: none !important; margin: 0 !important; border-radius: 22px !important; overflow: hidden !important; display: flex !important; flex-direction: column !important; transform: none !important;
+  box-shadow: 0 30px 80px -30px rgba(10, 16, 32, .55) !important; animation: x99Sheet .26s var(--x94-ease, cubic-bezier(.2, .8, .2, 1)); }
+html body :is(#docPreviewBackdrop, #filePreviewBackdrop).x99-pv > .modal-sheet > .modal-body { flex: 1 1 auto; min-height: 0; overflow: auto !important; overscroll-behavior: contain; }
+@media (max-width: 699px) {
+  html body :is(#docPreviewBackdrop, #filePreviewBackdrop).x99-pv { align-items: flex-end !important; padding: 0 !important; }
+  html body :is(#docPreviewBackdrop, #filePreviewBackdrop).x99-pv > .modal-sheet { width: 100% !important; height: calc(100% - 64px - env(safe-area-inset-top, 0px)) !important; border-radius: 22px 22px 0 0 !important; }
+}
+.x99-pv.x99-hid { display: none !important; }
+.x99-shrink { width: 42px; height: 42px; display: grid; place-items: center; flex: 0 0 auto; border: 0; border-radius: 50%; cursor: pointer; color: var(--bone, var(--d-text));
+  background: var(--pb72-well, var(--wash, rgba(128, 128, 128, .14))); box-shadow: var(--pb72-well-sh, none); }
+.x99-shrink:hover { filter: brightness(1.06); }
+@keyframes x99Sheet { from { opacity: 0; transform: translateY(18px) scale(.985); } to { opacity: 1; transform: none; } }
+/* the small file card that opens it again */
+.x99-mini { position: fixed; z-index: 2147482400; right: 16px; bottom: calc(16px + var(--x99-note-h, 0px) + env(safe-area-inset-bottom, 0px)); display: none; align-items: center; gap: 4px; max-width: min(360px, calc(100vw - 32px));
+  padding: 6px; border-radius: 18px; background: var(--d-surface, #fff); color: var(--d-text, #16181f); border: 1px solid var(--d-line); box-shadow: 0 16px 36px -16px rgba(16, 24, 40, .45); }
+html[dir=rtl] .x99-mini { right: auto; left: 16px; }
+.x99-mini.on { display: flex; animation: x99Mini .26s var(--x94-ease, cubic-bezier(.2, .8, .2, 1)); }
+.x99-mini-open { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 auto; padding: 6px 8px; border: 0; border-radius: 13px; background: transparent; color: inherit; text-align: start; cursor: pointer; font: inherit; }
+.x99-mini-open:hover { background: color-mix(in srgb, var(--d-text) 6%, transparent); }
+.x99-mini-ic { flex: 0 0 auto; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; color: var(--d-brass, #c8922b); background: color-mix(in srgb, var(--d-brass, #c8922b) 14%, transparent); }
+.x99-mini-t { display: grid; min-width: 0; }
+.x99-mini-t strong { font: 650 15px/1.25 var(--sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.x99-mini-t small { font: 500 13px var(--sans); color: var(--d-muted); }
+.x99-mini-x { flex: 0 0 auto; width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--d-muted); cursor: pointer; }
+.x99-mini-x:hover { background: color-mix(in srgb, var(--d-text) 8%, transparent); color: var(--d-text); }
+@keyframes x99Mini { from { opacity: 0; transform: translateY(16px) scale(.96); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .x99-mini.on, html body :is(#docPreviewBackdrop, #filePreviewBackdrop).x99-pv > .modal-sheet { animation: none; } }
+html[data-motion=calm] .x99-mini.on, html[data-motion=calm] body .x99-pv > .modal-sheet { animation: none; }
+
+/* ---------------------------------------------------------------- 5. scrolling stops where the page ends */
+html, body { overscroll-behavior-y: none; }
+.d70-scroll, .modal-body, .x88-sheet-body, .chat-messages, .x96-track { overscroll-behavior: contain; }
+
+/* ---------------------------------------------------------------- 6. the long press menu */
+.x98-sel { display: none !important; }            /* 11.2's bar under chosen words is replaced by the menu */
+.x99-dim { position: fixed; inset: 0; z-index: 2147483100; background: transparent; touch-action: none; }
+.x99-dim.x99-dim-plain { background: rgba(12, 18, 34, .34); animation: x99Fade .16s ease-out; }
+/* the dim is a ring of shadow around what was pressed, so the thing itself stays as it is, lit */
+.x99-lift { position: fixed; z-index: 2147483105; pointer-events: none; box-shadow: 0 0 0 200vmax rgba(12, 18, 34, .36), 0 22px 50px -14px rgba(10, 16, 32, .6), 0 0 0 1px rgba(255, 255, 255, .06);
+  animation: x99Spot .2s ease-out; }
+html[data-theme=light] .x99-lift { box-shadow: 0 0 0 200vmax rgba(28, 34, 52, .24), 0 22px 50px -14px rgba(10, 16, 32, .4); }
+.x99-lifted { transform: scale(1.012); transition: transform .2s var(--x94-ease, cubic-bezier(.2, .8, .2, 1)); position: relative; z-index: 1; }
+@keyframes x99Spot { from { box-shadow: 0 0 0 200vmax rgba(12, 18, 34, 0); } }
+.x99-menu { position: fixed; z-index: 2147483120; min-width: 224px; max-width: min(300px, calc(100vw - 20px)); max-height: calc(100vh - 20px); overflow-y: auto; padding: 6px;
+  border-radius: 20px; background: color-mix(in srgb, var(--d-surface, #fff) 96%, transparent); color: var(--d-text, #16181f); border: 1px solid var(--d-line);
+  box-shadow: 0 24px 60px -20px rgba(10, 16, 32, .5), 0 2px 8px rgba(10, 16, 32, .08); -webkit-backdrop-filter: saturate(1.4); backdrop-filter: saturate(1.4);
+  animation: x99Drop .2s var(--x94-ease, cubic-bezier(.2, .8, .2, 1)); }
+.x99-mi { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 48px; padding: 8px 14px; border: 0; border-radius: 14px; background: transparent; color: inherit;
+  font: 600 16px/1.2 var(--sans); text-align: start; cursor: pointer; }
+.x99-mi + .x99-mi { box-shadow: 0 -1px 0 color-mix(in srgb, var(--d-text) 7%, transparent); }
+.x99-mi:hover, .x99-mi:focus-visible { background: color-mix(in srgb, var(--d-text) 7%, transparent); outline: none !important; box-shadow: none; }
+.x99-mi:focus-visible { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--d-brass, #c8922b) 70%, transparent) !important; }
+.x99-mi-ic { flex: 0 0 auto; width: 22px; display: grid; place-items: center; }
+.x99-mi-ic svg { width: 20px; height: 20px; }
+.x99-mi-t { flex: 1 1 auto; }
+.x99-mi-s { flex: 0 0 auto; font: 600 12.5px var(--sans); color: var(--d-muted); }
+.x99-mi.x99-danger { color: #d0533f; }
+@keyframes x99Fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes x99Drop { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .x99-dim, .x99-lift, .x99-menu { animation: none; } .x99-lifted { transform: none; transition: none; } }
+html[data-motion=calm] .x99-dim, html[data-motion=calm] .x99-lift, html[data-motion=calm] .x99-menu { animation: none; }
+html[data-motion=calm] .x99-lifted { transform: none; transition: none; }
+/* on a phone, what you can press shows the menu instead of the phone's own text picker, until you choose Select text */
+@media (hover: none) and (pointer: coarse) {
+  .chat-bubble, .act-row, #docPreviewBody :is(p, li, h1, h2, h3, td), .x93-book :is(p, li, h2, h3), .x90-read :is(p, li) { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  .chat-bubble.x99-selectable, .chat-bubble.x99-selectable *, .x99-selectable { -webkit-user-select: text !important; user-select: text !important; }
+}
+.chat-bubble:focus-visible, .act-row:focus-visible { outline: 2px solid color-mix(in srgb, var(--d-brass, #c8922b) 70%, transparent) !important; outline-offset: 3px; }
+/* chosen words in a box you're typing in: one small More button */
+.x99-chip { position: fixed; z-index: 2147483000; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px 8px 10px; border: 0; border-radius: 999px;
+  background: var(--x97-navy, #1f2d55); color: #fff; font: 650 14px var(--sans); box-shadow: 0 12px 28px -12px rgba(16, 24, 40, .55); cursor: pointer; animation: x99Fade .16s ease-out; }
+.x99-chip[hidden] { display: none !important; }
+
+/* ---------------------------------------------------------------- 7. loading shapes in place of spinners */
+.x99-sr, .x92-sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.x99-skel { display: grid !important; gap: 12px; padding: 22px 18px !important; text-align: start !important; }
+.x99-sk { display: block; height: 14px; border-radius: 8px; background: color-mix(in srgb, var(--d-text, #16181f) 9%, transparent); position: relative; overflow: hidden; }
+.x99-sk::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--d-text, #16181f) 7%, transparent), transparent); animation: x99Shine 1.4s ease-in-out infinite; }
+.x99-sk-h { height: 26px; width: 58%; border-radius: 10px; margin-bottom: 6px; }
+.x99-sk-m { width: 82%; }
+.x99-sk-s { width: 46%; }
+.x99-sk-box { height: 120px; border-radius: 16px; margin: 6px 0; }
+@keyframes x99Shine { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .x99-sk::after, .x99-boot .x99-sk::after { animation: none; display: none; } }
+html[data-motion=calm] .x99-sk::after { animation: none; display: none; }
+#filePreviewLoading.x99-skel { min-height: 60vh; }
+/* the spinner on buttons and steps stays; the big page spinners go */
+#filePreviewBody .ai-spin, .x99-skel .ai-spin { display: none !important; }
+/* the floating top bar's gap no longer pushes the whole app down by a few pixels, and a page is only as tall as what it holds */
+#root, #appShell { display: flow-root; }
+html body #x94Main > .screen:not(#screen-ai):not(#screen-home) { min-height: 0 !important; }
+html body #x94Main > #screen-ai.active { min-height: calc(100svh - 32px) !important; }
+
+/* ---------------------------------------------------------------- the Research Book: ready for a longer guide */
+.x90-sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.x90-count { margin-inline-start: 8px; font: 600 13px var(--sans); color: var(--d-muted); }
+.x90-more { width: 100%; margin-top: 10px; }
+.x90-carry { display: grid; gap: 2px; width: 100%; margin: 14px 0 4px; padding: 14px 16px; border: 0; border-radius: 18px; text-align: start; cursor: pointer; font: inherit;
+  background: var(--d-surface); color: var(--d-text); box-shadow: inset 0 0 0 1px var(--d-line); }
+.x90-carry small { font: 650 13px var(--sans); color: var(--d-brass, #c8922b); }
+.x90-carry strong { font: 650 16px/1.3 var(--sans); }
+.x90-find { display: block; margin: 14px 0 6px; }
+.x90-find input { width: 100%; box-sizing: border-box; min-height: 48px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--d-line); background: var(--d-surface); color: var(--d-text); font: 500 16px var(--sans); }
+#hoList .home-row[hidden] { display: none !important; }
+.x90-pn { flex: 0 0 auto; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; margin-inline-end: 4px;
+  background: color-mix(in srgb, var(--d-brass, #c8922b) 16%, transparent); color: var(--d-text); font: 700 13px var(--sans); }
+.x90-where { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 10px; font: 600 13.5px var(--sans); color: var(--d-muted); }
+.x90-where button { border: 0; background: transparent; color: var(--d-text); font: 650 14px var(--sans); padding: 8px 4px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.x90-in { margin: 6px 0 22px; padding: 14px 16px; border-radius: 16px; background: color-mix(in srgb, var(--d-text) 4%, transparent); }
+.x90-in p { margin: 0 0 6px; font: 650 13px var(--sans) !important; color: var(--d-muted); text-indent: 0 !important; }
+.x90-in ol { margin: 0; padding-inline-start: 20px; }
+.x90-in button { border: 0; background: transparent; padding: 5px 0; color: inherit; font: 600 15px/1.35 var(--sans); text-align: start; cursor: pointer; }
+.x90-in button:hover { text-decoration: underline; }
+html body #drawer70 .x99-row.on { background: color-mix(in srgb, var(--d-brass) 14%, transparent) !important; }
+html body #drawer70 .x99-row.on .x99-ic { color: var(--d-text); }
+
+/* 11.3: the Research Book's drawings, sources, search and wide tables */
+.x90-read .x90-fig{margin:22px 0 18px;text-align:center}
+.x90-read .x90-fig-box{position:relative;background:#fff;border:1px solid #e6dfcf;border-radius:10px;overflow:hidden}
+.x90-read .x90-fig img{display:block;width:100%;height:auto;max-height:none}
+.x90-read .x90-fig-box.x90-fig-wait img{aspect-ratio:1512/1000;opacity:0}
+.x90-read .x90-fig-box.x90-fig-wait{background:linear-gradient(100deg,#f1ece0 30%,#faf7f0 50%,#f1ece0 70%);background-size:300% 100%;animation:x99FigWait 1.4s linear infinite}
+@keyframes x99FigWait{from{background-position:100% 0}to{background-position:0 0}}
+.x90-read .x90-fig-box.x90-fig-off img{display:none}
+.x90-read .x90-fig-box.x90-fig-off::after{content:attr(data-msg);display:block;padding:28px 16px;font-size:11pt!important}
+.x90-read .x90-fig figcaption{margin-top:8px;font-style:italic;font-size:11pt!important;line-height:1.45}
+.x90-read a.x90-url{text-decoration:underline;word-break:break-all;overflow-wrap:anywhere}
+.x90-read .x90-tw{max-width:100%;overflow-x:auto;background:linear-gradient(90deg,#fffdf8 30%,rgba(255,253,248,0)),linear-gradient(270deg,#fffdf8 30%,rgba(255,253,248,0)) 100% 0,radial-gradient(farthest-side at 0 50%,rgba(0,0,0,.14),transparent),radial-gradient(farthest-side at 100% 50%,rgba(0,0,0,.14),transparent) 100% 0;background-repeat:no-repeat;background-size:36px 100%,36px 100%,12px 100%,12px 100%;background-attachment:local,local,scroll,scroll}
+.x90-read .x90-tw td,.x90-read .x90-tw th{min-width:4.5em}
+@media (max-width:520px){.x93-book .x90-read .x90-tw td,.x93-book .x90-read .x90-tw th{font-size:11pt!important;line-height:1.45;padding:5px 6px}}
+.x90-read mark.x90-hit{background:#ffe58a!important;border-radius:2px;padding:0 1px}
+.x90-holds{margin:10px 0 0!important}
+.x90-found .x90-hits{margin:4px 2px 10px;color:var(--ash)}
+.x90-res .hr-txt small{display:block;color:var(--ash);font-weight:400;line-height:1.45;margin-top:3px}
+.x90-res .hr-txt small mark{background:rgba(214,178,94,.35);color:inherit;border-radius:2px;padding:0 1px}
+.x90-res .hr-txt small.x90-n{font-size:12px}
+@media (prefers-reduced-motion:reduce){.x90-read .x90-fig-box.x90-fig-wait{animation:none}}
+html[data-motion=calm] .x90-read .x90-fig-box.x90-fig-wait{animation:none}
+.x90-read .x90-fig img[src]{cursor:zoom-in}
+.x90-zoom{position:fixed;inset:0;z-index:9500;background:rgba(8,12,24,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(56px + env(safe-area-inset-top,0px)) 12px calc(16px + env(safe-area-inset-bottom,0px));animation:x99Fade .18s ease-out}
+.x90-zoom-in{max-width:100%;max-height:calc(100% - 48px);overflow:auto;border-radius:10px;background:#fff;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.x90-zoom-in img{display:block;max-width:100%;max-height:calc(100svh - 150px);width:auto;height:auto;cursor:zoom-in}
+.x90-zoom.big .x90-zoom-in img{max-width:none;max-height:none;width:1512px;cursor:zoom-out}
+@media (min-width:1600px){.x90-zoom.big .x90-zoom-in img{width:auto}}
+.x90-zoom-cap{color:#f3efe6;font:italic 15px/1.45 "Times New Roman",Times,serif;text-align:center;margin:12px 8px 0;max-width:720px}
+.x90-zoom-x{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:12px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;display:flex;align-items:center;justify-content:center}
+.x90-zoom-x svg{width:20px;height:20px}
+@media (prefers-reduced-motion:reduce){.x90-zoom{animation:none}}
+/* 11.3: an account that is free for good buys nothing */
+html.x99-ffg #schCard, html.x99-ffg #p70Pack, html.x99-ffg #proCta, html.x99-ffg #webPayNote { display: none !important; }
+.x99-ffg-line { margin: 8px 0 0; font-size: 14px; line-height: 1.45; color: var(--ash, #6b6f7a); }

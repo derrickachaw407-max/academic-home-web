@@ -152,7 +152,7 @@
   var STEPS = [
     { t: "Welcome to Academic-Home", p: "A quick look at where everything is. It takes about a minute, and you can stop at any time.", look: true },
     { t: "Home", p: "What you’re working on, what’s due this week, and your tools, all in one place.", go: "home", el: function () { return q("#homeContinue, .home-group, #nums70, .home-list"); } },
-    { t: "The list at the top left", p: "Tools, Ramz, New, Search and every other page are in this list. On a computer it stays open beside the page.", go: "home", el: function () { return q('.x96-rail .x96-five') || q('#menuBtn'); } },
+    { t: "The list at the top left", p: "Home, Tools, Ramz, New, Search and the tools you use most are in this list, and All tools has the rest. On a computer it stays open beside the page.", go: "home", el: function () { return q('.x96-rail .x96-five') || q('#menuBtn'); } },
     { t: "Research, step by step", p: "Research path, Survey links, Analyse my data and Sample size take you from topic to results.", go: "tools", el: function () { return q("#screen-tools .home-list, #screen-tools .tool-group, #screen-tools section"); } },
     { t: "Ramz", p: "Ask anything. Ramz writes, explains, makes slides and quizzes, and shows the source behind every citation.", go: "ramzai", el: function () { return q("#aiComposer .ai-box, #aiComposer"); } },
     { t: "Ramz’s menu", p: "Tap Ramz at the top for new chats, your past chats, search in a chat, and the way Ramz helps (Chat, Study or Research).", go: "ramzai", el: function () { return q("#screen-ai .rz77"); } },
@@ -161,7 +161,7 @@
     { t: "Make it yours", p: "In the menu, Look and feel changes the colours, the background, the letters and the language.", el: function () { return q("#menuBtn, .topbar .avatar, #profileBtn"); } },
     { t: "You’re ready", p: "Where would you like to start?", end: true }
   ];
-  var THEMES = [["obsidian", "Navy Gold"], ["cover", "Handout Navy"], ["emerald", "Emerald"], ["paper", "Paper"]];
+  var THEMES = [["obsidian", "Navy Gold"], ["cover", "Book Navy"], ["emerald", "Emerald"], ["paper", "Paper"]];
   function tourShell() {
     var o = $("x94Tour"); if (o) return o;
     o = D.createElement("div"); o.id = "x94Tour"; o.className = "x94-tour"; o.hidden = true;

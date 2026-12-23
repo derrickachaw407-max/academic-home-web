@@ -1,0 +1,531 @@
+/* Academic-Home 11.3: calmer and more modern. No notes under References, every panel is a whole page, a short side list,
+   a preview that shrinks to a file card, scrolling that stops where the page ends, a long press menu, and loading shapes. */
+(function () {
+  "use strict";
+  var D = document, H = D.documentElement;
+  function $(id) { return D.getElementById(id); }
+  function T(s) { try { if (window.x95 && x95.t) return x95.t(s); } catch (e) {} return s; }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function svg(d, w) { return '<svg viewBox="0 0 24 24" width="' + (w || 18) + '" height="' + (w || 18) + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + d + "</svg>"; }
+  function go(tab) { try { switchTab(tab); } catch (e) {} }
+  var coarse = function () { try { return matchMedia("(hover: none) and (pointer: coarse)").matches; } catch (e) { return false; } };
+  function toast(m) { try { showToast(m); } catch (e) {} }
+
+  /* ================================================================ 1. References without notes */
+  // The notes under References are gone (CSS hides .ref-note, the "each free to read" line and the report tip). What a writer
+  // must still know, a section left out or sentences that couldn't be checked, comes once, as a short message when the writing ends.
+  var SAID = "ah99_said";
+  function said() { try { return JSON.parse(sessionStorage.getItem(SAID) || "[]"); } catch (e) { return []; } }
+  function hash(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return String(h); }
+  function warnings(text) {
+    var out = [], m, re = /No paper found here supports (.+?), so (?:that section was|those sections were) left out\./g;
+    while ((m = re.exec(text))) out.push(T("Left out, because no paper found supports it:") + " " + m[1].replace(/^“|”$/g, "").replace(/”, “/g, ", "));
+    if (/Not every sentence could be checked against its paper/.test(text)) out.push(T("Some sentences couldn’t be checked. Check their citations before you use them."));
+    if (/Some sentences in this piece have no source/.test(text)) out.push(T("Some sentences have no source. Check them before you use them."));
+    return out;
+  }
+  function notice(lines) {
+    var n = $("x99Notice");
+    if (!n) {
+      n = D.createElement("div"); n.id = "x99Notice"; n.className = "x99-notice"; n.setAttribute("role", "alert");
+      n.innerHTML = '<div class="x99-notice-in"><span class="x99-notice-ic" aria-hidden="true">' + svg('<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/>', 20) + '</span><div class="x99-notice-t"></div><button type="button" class="x99-notice-x"></button></div>';
+      var x = n.querySelector(".x99-notice-x"); x.setAttribute("aria-label", T("Close")); x.innerHTML = svg('<path d="M6 6l12 12M18 6 6 18"/>', 18);
+      x.addEventListener("click", function () { n.classList.remove("on"); H.style.setProperty("--x99-note-h", "0px"); });
+      D.body.appendChild(n);
+    }
+    n.querySelector(".x99-notice-t").innerHTML = lines.map(function (l) { return "<p>" + esc(l) + "</p>"; }).join("");
+    n.classList.add("on");
+    H.style.setProperty("--x99-note-h", (n.offsetHeight + 12) + "px");
+  }
+  function notes() {
+    var seen = said(), add = [];
+    D.querySelectorAll(".cite-refs .ref-note, .r70-note, #citeChatMessages > .chat-bubble > .ref-note").forEach(function (p) {
+      if (p.dataset.x99) return; p.dataset.x99 = "1";
+      var b = p.closest(".chat-bubble"); if (b && b.querySelector(".typing, .ai-spin, .cite-pending")) { delete p.dataset.x99; return; }
+      var w = warnings(p.textContent || ""); if (!w.length) return;
+      var k = hash(p.textContent); if (seen.indexOf(k) >= 0) return; seen.push(k); add = add.concat(w);
+    });
+    if (add.length) { try { sessionStorage.setItem(SAID, JSON.stringify(seen.slice(-40))); } catch (e) {} notice(add); }
+  }
+
+  /* ================================================================ 2. every panel is a whole page, on every screen */
+  var BACK = svg('<path d="M15 18l-6-6 6-6"/>', 20);
+  var PREVIEWS = "#docPreviewBackdrop, #filePreviewBackdrop";
+  function pages() {
+    D.querySelectorAll("dialog.x88-sheet[open], .modal-backdrop .modal-sheet").forEach(function (sh) {
+      if (sh.classList.contains("x99-page") || !sh.getClientRects().length) return;
+      if (sh.closest(PREVIEWS)) return;                                  // previews have their own shape (see 4)
+      var titled = sh.matches("dialog.x88-sheet") || !!sh.querySelector(".modal-head, .x88-sheet-head");
+      if (!titled && sh.scrollHeight < innerHeight * 0.45) return;      // a short question stays a small card
+      if (sh.closest("[role=alertdialog]") || /confirm|alert/i.test(sh.className) || sh.closest("#actSheetBackdrop")) return;
+      sh.classList.add("x99-page");
+      var x = sh.querySelector(".x88-sheet-head button, .modal-head .modal-close, .modal-head button[aria-label=Close]");
+      if (x && !x.dataset.x96 && !x.dataset.x99) { x.dataset.x99 = x.innerHTML; x.innerHTML = BACK; x.setAttribute("aria-label", T("Back")); x.classList.add("x96-back"); }
+    });
+    D.querySelectorAll(".x99-page").forEach(function (sh) {
+      if (sh.getClientRects().length) return;
+      sh.classList.remove("x99-page");
+      var x = sh.querySelector("[data-x99]"); if (x) { x.innerHTML = x.dataset.x99; x.setAttribute("aria-label", T("Close")); x.classList.remove("x96-back"); delete x.dataset.x99; }
+    });
+    // pages sit beside the side list on a laptop, like every other page
+    var rail = H.classList.contains("x96-rail") && $("drawer70") && $("drawer70").querySelector(".d70-panel"), left = 0;
+    if (rail) { var r = rail.getBoundingClientRect(); if (r.width && r.left < 40) left = Math.round(r.right); }
+    var lv = left + "px"; if (H.style.getPropertyValue("--x99-left") !== lv) H.style.setProperty("--x99-left", lv);
+    var tb = D.querySelector("header.topbar"), tv = "0px";
+    if (innerWidth >= 700 && tb && tb.getClientRects().length) tv = Math.round(tb.getBoundingClientRect().bottom + 8) + "px";
+    if (H.style.getPropertyValue("--x99-top") !== tv) H.style.setProperty("--x99-top", tv);
+    // "Same as phone" means the device you're on
+    D.querySelectorAll("button, label, span").forEach(function (b) {
+      if (b.children.length || b.dataset.x99same) return;
+      var t = (b.textContent || "").trim(); if (t !== "Same as phone" && t !== T("Same as phone")) return;
+      b.dataset.x99same = "1"; b.textContent = T("Same as this device");
+    });
+  }
+  // the window's title bar takes the page's own navy (or paper) colour
+  function barColour() {
+    var m = D.querySelector('meta[name="theme-color"]'); if (!m) return;
+    var bg = getComputedStyle(D.body).getPropertyValue("--d-base").trim(); if (!bg) return;
+    if (m.getAttribute("content") !== bg) m.setAttribute("content", bg);
+  }
+
+  /* ================================================================ 3. a short, calm side list */
+  var IC = {
+    autowrite: '<path d="M6 3.5h8l4 4V20a.5.5 0 0 1-.5.5h-11A.5.5 0 0 1 6 20z"/><path d="M14 3.5V8h4"/><path d="M9 12h6M9 15.5h4"/>',
+    word: '<path d="M6 3.5h8l4 4V20a.5.5 0 0 1-.5.5h-11A.5.5 0 0 1 6 20z"/><path d="M14 3.5V8h4"/><path d="m9 12 1.2 4.5L12 12.8l1.8 3.7L15 12"/>',
+    convert: '<path d="M4 8h13l-3.5-3.5"/><path d="M20 16H7l3.5 3.5"/>',
+    pdf: '<path d="M6 3.5h8l4 4V20a.5.5 0 0 1-.5.5h-11A.5.5 0 0 1 6 20z"/><path d="M14 3.5V8h4"/><path d="M9 16v-4h1.5a1.3 1.3 0 0 1 0 2.6H9"/>',
+    scan: '<path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M7.5 12h9"/>',
+    slides: '<rect x="3.5" y="4.5" width="17" height="11" rx="1.5"/><path d="M12 15.5v4M8.5 20h7"/>',
+    meet: '<rect x="3.5" y="6.5" width="12" height="11" rx="2"/><path d="m15.5 10.5 5-3v9l-5-3"/>',
+    natural: '<path d="M4 20c4.5 0 6-2 7-6l2-8"/><path d="M13 6c2.5-1 4.5-.5 6.5 1.5-2 1.6-4 2.2-6.8 1.4"/><path d="M4 20h16"/>',
+    aid: '<path d="M12 3.5 19 6v5.5c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6z"/><path d="m9 12 2 2 4-4"/>',
+    ramz: '<path d="M12 3.2c.5 4.1 2.7 6.4 8.6 8.8-5.9 2.4-8.1 4.7-8.6 8.8-.5-4.1-2.7-6.4-8.6-8.8 5.9-2.4 8.1-4.7 8.6-8.8z"/>',
+    results: '<path d="M4 20h16"/><rect x="6" y="11" width="3" height="6" rx=".6"/><rect x="11" y="7" width="3" height="10" rx=".6"/><rect x="16" y="13" width="3" height="4" rx=".6"/>',
+    analyse: '<path d="M4 19c3-9 5-13 8-13s5 4 8 13"/><path d="M12 6v13"/>',
+    quiz: '<circle cx="12" cy="12" r="8.5"/><path d="M9.8 9.6a2.3 2.3 0 0 1 4.4.9c0 1.6-2.2 2-2.2 3.4M12 16.8h.01"/>',
+    footnotes: '<path d="M7 7h10M7 11h10M7 15h6"/><path d="m14.5 17.5 1.8 1.8 3.2-3.6"/>',
+    tidy: '<path d="m4 20 4-1 10.5-10.5a2.1 2.1 0 0 0-3-3L5 16z"/><path d="m13.5 7.5 3 3"/>',
+    grammar: '<path d="M5 18 9.5 6h1L15 18"/><path d="M6.8 13.5h6.4"/><path d="m15.5 16.5 1.8 1.8 3.2-3.6"/>',
+    library: '<path d="M5 4.5h3v15H5zM10 4.5h3v15h-3z"/><path d="m15.2 5.3 2.9-.8 3.2 14.6-2.9.8z"/>',
+    exam: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3.5v3M16 3.5v3M4 10h16"/>',
+    focus: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M10 3h4"/>',
+    path: '<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6"/>',
+    survey: '<rect x="6" y="3.5" width="12" height="17" rx="2"/><path d="M9.5 8.5h5M9.5 12h5M9.5 15.5h3"/>',
+    interviews: '<path d="M4.5 15.5V6a1.5 1.5 0 0 1 1.5-1.5h9A1.5 1.5 0 0 1 16.5 6v6a1.5 1.5 0 0 1-1.5 1.5H8z"/><path d="M19.5 9v9.5L17 16.5h-5"/>',
+    sample: '<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3.3 2.7-5 5.5-5s4.9 1.7 5.5 5"/><circle cx="17" cy="9.5" r="2.4"/><path d="M15.5 14.3c2.6-.4 4.5 1.2 5 4.2"/>',
+    words: '<path d="M5 4.5h10a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3z"/><path d="M5 16.5a3 3 0 0 1 3-3h10"/>',
+    handout: '<path d="M12 6.5c-2-1.5-4.8-2-8-1.5v13c3.2-.5 6 0 8 1.5 2-1.5 4.8-2 8-1.5V5c-3.2-.5-6 0-8 1.5z"/><path d="M12 6.5v13"/>',
+    projects: '<path d="M3.5 7.5A1.5 1.5 0 0 1 5 6h4l2 2h8a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z"/>',
+    files: '<path d="M3.5 7.5A1.5 1.5 0 0 1 5 6h4l2 2h8a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z"/>',
+    askfile: '<path d="M6 3.5h8l4 4V20a.5.5 0 0 1-.5.5h-11A.5.5 0 0 1 6 20z"/><path d="M14 3.5V8h4"/><path d="M10.3 12.2a1.8 1.8 0 1 1 2.5 1.7c-.5.2-.8.6-.8 1.1M12 17.5h.01"/>',
+    account: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c.9-3.6 3.6-5.5 7-5.5s6.1 1.9 7 5.5"/>',
+    look: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17c1.4 0 1.8-1 1.3-2-.6-1.3.2-2.5 1.7-2.5H17a3.5 3.5 0 0 0 3.5-3.5"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/>',
+    help: '<circle cx="12" cy="12" r="8.5"/><path d="M9.8 9.6a2.3 2.3 0 0 1 4.4.9c0 1.6-2.2 2-2.2 3.4M12 16.8h.01"/>',
+    all: '<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>'
+  };
+  var BYNAME = [[/humaniz/i, "natural"], [/detector/i, "aid"], [/research path/i, "path"], [/research writing|automatic/i, "autowrite"], [/survey/i, "survey"], [/interview/i, "interviews"],
+    [/sample/i, "sample"], [/analys/i, "analyse"], [/results/i, "results"], [/research words/i, "words"], [/research (handout|book)/i, "handout"], [/quiz/i, "quiz"], [/citation/i, "footnotes"],
+    [/correct/i, "tidy"], [/proofread/i, "grammar"], [/library/i, "library"], [/exam/i, "exam"], [/focus/i, "focus"], [/project/i, "projects"], [/convert/i, "convert"], [/pdf/i, "pdf"],
+    [/scan/i, "scan"], [/^write$/i, "word"], [/slides/i, "slides"], [/meeting/i, "meet"], [/start with a file/i, "askfile"], [/ask ramz/i, "ramz"]];
+  function iconOf(key, name) { if (IC[key]) return IC[key]; for (var i = 0; i < BYNAME.length; i++) if (BYNAME[i][0].test(name)) return IC[BYNAME[i][1]]; return IC.all; }
+  var USE_KEY = "ah96_tools_used";
+  var SKIP = { home: 1, files: 1, bell: 1, points: 1, account: 1, saver: 1, arrange: 1, video: 1, help: 1, map: 1 };
+  var DEF = ["autowrite", "convert", "natural", "pdf", "exam"];
+  function allTools() {
+    var G; try { G = D70_GROUPS; } catch (e) { return []; } var out = [], seen = {};
+    (G || []).forEach(function (g) { (g[1] || []).forEach(function (t) {
+      if (!t || SKIP[t[0]] || seen[t[0]] || typeof t[2] !== "function") return; seen[t[0]] = 1;
+      var nm = typeof t[1] === "function" ? t[1]() : t[1]; out.push({ key: t[0], name: nm, go: t[2], screen: t[3] || "" }); }); });
+    return out;
+  }
+  var FROZEN = null;   // the order is set once per visit, so rows never move while you use the list
+  function topTools() {
+    if (FROZEN) { var byk = {}; allTools().forEach(function (t) { byk[t.key] = t; }); var keep = FROZEN.map(function (k) { return byk[k]; }).filter(Boolean); if (keep.length === FROZEN.length) return keep; }
+    var u = {}; try { u = JSON.parse(localStorage.getItem(USE_KEY) || "{}"); } catch (e) {}
+    var all = allTools(), by = {}; all.forEach(function (t) { by[t.key] = t; });
+    var used = all.filter(function (t) { return u[t.key]; }).sort(function (a, b) { return u[b.key] - u[a.key]; }).slice(0, 5);
+    DEF.forEach(function (k) { if (used.length < 5 && by[k] && used.indexOf(by[k]) < 0) used.push(by[k]); });
+    all.forEach(function (t) { if (used.length < 5 && used.indexOf(t) < 0) used.push(t); });
+    if (used.length) FROZEN = used.map(function (t) { return t.key; });
+    return used;
+  }
+  function count(k) { var u = {}; try { u = JSON.parse(localStorage.getItem(USE_KEY) || "{}"); } catch (e) {} u[k] = (u[k] || 0) + 1; try { localStorage.setItem(USE_KEY, JSON.stringify(u)); } catch (e) {} }
+  function run(fn) { var w = H.classList.contains("x96-rail"); if (!w) { try { d70Close(); } catch (e) {} } setTimeout(function () { try { fn(); } catch (e) {} }, w ? 0 : 200); }
+  function row(icon, label, fn, cls) {
+    var b = D.createElement("button"); b.type = "button"; b.className = "d70-row x99-row" + (cls ? " " + cls : "");
+    b.innerHTML = '<span class="x99-ic">' + svg(icon, 18) + "</span><span></span>"; b.lastChild.textContent = T(label);
+    b.addEventListener("click", function () { run(fn); }); return b;
+  }
+  function shortList() {
+    var dr = $("drawer70"); if (!dr) return; var sc = dr.querySelector(".d70-scroll"), five = sc && sc.querySelector(".x96-five"); if (!five) return;
+    var tools = topTools(), sig = tools.map(function (t) { return t.key; }).join(",") + "|" + (H.getAttribute("lang") || "");
+    var box = $("x99Short"); if (box && box.dataset.sig === sig) { if (five.nextElementSibling !== box) five.after(box); marks(); return; }
+    if (!box) { box = D.createElement("div"); box.id = "x99Short"; box.className = "x99-short"; }
+    box.dataset.sig = sig; box.textContent = "";
+    var h = D.createElement("h2"); h.className = "x99-sh"; h.id = "x99ShortH"; h.textContent = T("Your tools"); box.appendChild(h);
+    var g = D.createElement("div"); g.className = "x99-grp"; g.setAttribute("role", "group"); g.setAttribute("aria-labelledby", "x99ShortH");
+    tools.forEach(function (t) { var b = row(iconOf(t.key, t.name), t.name, function () { count(t.key); t.go(); }); b.dataset.key = t.key; b.dataset.screen = t.screen; g.appendChild(b); });
+    var all = row(IC.all, "All tools", function () { go("tools"); }, "x99-all"); all.dataset.screen = "tools-all"; g.appendChild(all);
+    box.appendChild(g);
+    var g2 = D.createElement("div"); g2.className = "x99-grp x99-grp2";
+    var yf = row(IC.files, "Your files", function () { try { openActivityPage(); } catch (e) {} }); yf.dataset.screen = "activity"; g2.appendChild(yf);
+    g2.appendChild(row(IC.account, "Your account", function () { try { toggleProfile(); } catch (e) {} }));
+    g2.appendChild(row(IC.look, "Look and feel", function () { try { openLookAndFeel(); } catch (e) {} }));
+    g2.appendChild(row(IC.help, "Help", function () { try { openGuides(); } catch (e) {} }));
+    box.appendChild(g2);
+    five.after(box);
+    marks();
+    if (!sc.classList.contains("x99-on")) sc.classList.add("x99-on");
+  }
+
+  // the page you are on is marked in the list (the five at the top mark themselves)
+  function marks() {
+    var box = $("x99Short"); if (!box) return;
+    var act = D.querySelector(".screen.active"), id = act ? act.id.replace(/^screen-/, "") : "", five = !!D.querySelector("#drawer70 .x96-fr.on");
+    box.querySelectorAll(".x99-row").forEach(function (b) {
+      var on = !five && !!id && b.dataset.screen === id;
+      if (b.classList.contains("on") !== on) b.classList.toggle("on", on);
+      if (on) { if (b.getAttribute("aria-current") !== "page") b.setAttribute("aria-current", "page"); } else if (b.hasAttribute("aria-current")) b.removeAttribute("aria-current");
+    });
+  }
+
+  /* ================================================================ 4. a preview that doesn't take over, and shrinks to a file card */
+  var SHRINK = svg('<path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/>', 18);
+  var FILEIC = svg('<path d="M6 3.5h8l4 4V20a.5.5 0 0 1-.5.5h-11A.5.5 0 0 1 6 20z"/><path d="M14 3.5V8h4"/>', 22);
+  var mini = null;   // { bd, title }
+  function previews() {
+    D.querySelectorAll(PREVIEWS).forEach(function (bd) {
+      var sh = bd.querySelector(".modal-sheet"), head = sh && sh.querySelector(".modal-head"); if (!head) return;
+      if (!bd.classList.contains("x99-pv")) bd.classList.add("x99-pv");
+      if (sh.classList.contains("x99-page")) sh.classList.remove("x99-page");
+      var x = head.querySelector(".modal-close");
+      if (!head.querySelector(".x99-shrink")) {
+        var b = D.createElement("button"); b.type = "button"; b.className = "x99-shrink"; b.innerHTML = SHRINK;
+        b.setAttribute("aria-label", T("Make it small")); b.title = T("Make it small");
+        b.addEventListener("click", function () { shrink(bd); });
+        var acts = head.querySelector(".x98-acts"); if (acts) acts.appendChild(b); else if (x && x.parentNode === head) head.insertBefore(b, x); else head.appendChild(b);
+      }
+      // the shrink button stays last in the bar, after Go to and the file's own buttons
+      var acts2 = head.querySelector(".x98-acts"), sb = head.querySelector(".x99-shrink"); if (acts2 && sb && sb.parentNode !== acts2) acts2.appendChild(sb);
+      if (acts2 && sb && acts2.lastElementChild !== sb) acts2.appendChild(sb);
+    });
+    // someone opened the preview again (or a new one): the card goes
+    if (mini && mini.bd.style.display !== "none" && !mini.bd.classList.contains("x99-hid")) dropMini(false);
+  }
+  function shrink(bd) {
+    var tt = bd.querySelector(".modal-title"), name = (tt && tt.textContent.trim()) || T("Preview");
+    bd.classList.add("x99-hid");
+    mini = { bd: bd, title: name };
+    var c = $("x99Mini");
+    if (!c) {
+      c = D.createElement("div"); c.id = "x99Mini"; c.className = "x99-mini";
+      c.innerHTML = '<button type="button" class="x99-mini-open"><span class="x99-mini-ic" aria-hidden="true">' + FILEIC + '</span><span class="x99-mini-t"><strong></strong><small></small></span></button><button type="button" class="x99-mini-x"></button>';
+      c.querySelector(".x99-mini-x").innerHTML = svg('<path d="M6 6l12 12M18 6 6 18"/>', 16);
+      c.querySelector(".x99-mini-open").addEventListener("click", function () { if (mini) { var b = mini.bd; dropMini(false); b.classList.remove("x99-hid"); var f = b.querySelector(".x99-shrink"); if (f) f.focus(); } });
+      c.querySelector(".x99-mini-x").addEventListener("click", function () { if (!mini) return; var id = mini.bd.id; dropMini(false); mini = null; try { (id === "docPreviewBackdrop" ? closeDocPreview : closeFilePreview)(); } catch (e) {} });
+      D.body.appendChild(c);
+    }
+    c.querySelector("strong").textContent = name; c.querySelector("small").textContent = T("Tap to open it again");
+    c.querySelector(".x99-mini-open").setAttribute("aria-label", T("Open again:") + " " + name);
+    c.querySelector(".x99-mini-x").setAttribute("aria-label", T("Close") + " " + name);
+    c.classList.add("on");
+    setTimeout(function () { var o = c.querySelector(".x99-mini-open"); if (o) o.focus({ preventScroll: true }); }, 60);
+  }
+  function dropMini(keepHidden) {
+    var c = $("x99Mini"); if (c) c.classList.remove("on");
+    if (mini && !keepHidden) { mini.bd.classList.remove("x99-hid"); }
+    if (!keepHidden) mini = null;
+  }
+  // closing a preview while it is small takes the card away; the X on the preview itself closes it as before
+  ["closeDocPreview", "closeFilePreview"].forEach(function (n) {
+    var f = window[n]; if (typeof f !== "function" || f.x99) return;
+    var w = function () { var r = f.apply(this, arguments); var id = n === "closeDocPreview" ? "docPreviewBackdrop" : "filePreviewBackdrop"; var bd = $(id); if (bd) bd.classList.remove("x99-hid"); if (mini && mini.bd.id === id) { var c = $("x99Mini"); if (c) c.classList.remove("on"); mini = null; } return r; };
+    w.x99 = true; window[n] = w;
+  });
+
+  /* ================================================================ 6. the long press menu */
+  var I = {
+    copy: '<rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/>',
+    select: '<path d="M5 4.5h2M5 19.5h2M5 4.5v15"/><path d="M10 8h9M10 12h9M10 16h6"/>',
+    edit: '<path d="m4 20 4-1 10.5-10.5a2.1 2.1 0 0 0-3-3L5 16z"/>',
+    plain: '<path d="M4 7h16M4 12h10M4 17h7"/><path d="m16 15 2 2 3-3.5"/>',
+    ask: IC.ramz, search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+    human: IC.natural, aid: IC.aid, eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
+    down: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>', word: IC.word, listen: '<path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+    open: '<path d="M14 4.5h5.5V10M19.5 4.5 11 13"/><path d="M18 14v4.5a1 1 0 0 1-1 1H5.5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1H10"/>', bin: '<path d="M4.5 7h15M9.5 7V5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2M6.5 7l1 12.5a1 1 0 0 0 1 .9h7a1 1 0 0 0 1-.9l1-12.5"/>',
+    share: '<path d="M12 15V4M8 7.5 12 3.5l4 4"/><path d="M6 11v8.5h12V11"/>', more: '<circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/>'
+  };
+  var M = { el: null, dim: null, lift: null, back: null, item: null };
+  function closeMenu(focusBack) {
+    if (!M.el) return;
+    M.el.remove(); if (M.dim) M.dim.remove(); if (M.lift) M.lift.remove();
+    if (M.item) M.item.classList.remove("x99-lifted");
+    var b = M.back; M.el = M.dim = M.lift = null; M.item = null;
+    H.classList.remove("x99-menu-open");
+    if (focusBack && b && b.focus) { try { b.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function textOf(el) {
+    var c = el.cloneNode(true);
+    c.querySelectorAll(".chat-action-bar, .remy-followups, button, .x96-src, .cite-refs, .x93-amore, .x93-grow, [aria-hidden=true]").forEach(function (x) { x.remove(); });
+    return (c.innerText || c.textContent || "").replace(/\n{3,}/g, "\n\n").trim();
+  }
+  function copy(t) {
+    var done = function () { toast(T("Copied")); };
+    try { navigator.clipboard.writeText(t).then(done, function () { fallbackCopy(t); done(); }); } catch (e) { fallbackCopy(t); done(); }
+  }
+  function fallbackCopy(t) { var a = D.createElement("textarea"); a.value = t; a.setAttribute("readonly", ""); a.style.position = "fixed"; a.style.opacity = "0"; D.body.appendChild(a); a.select(); try { D.execCommand("copy"); } catch (e) {} a.remove(); }
+  function askRamz(t) {
+    go("ramzai"); try { setAIMode("remy"); } catch (e) {}
+    setTimeout(function () { var i = $("remyInput"); if (!i) return; i.value = T("Explain this in plain words:") + " \u201c" + t.slice(0, 1500) + "\u201d"; try { autoGrowRemyInput(i); } catch (e) {} i.focus(); }, 350);
+  }
+  function searchFor(t) { try { openSearch(); var q = $("searchInput"); q.value = t.slice(0, 80); renderSearch(); } catch (e) {} }
+  function selectAll(el) {
+    el.classList.add("x99-selectable");
+    var r = D.createRange(); r.selectNodeContents(el); var s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    var off = function (e) { if (!el.contains(e.target)) { el.classList.remove("x99-selectable"); D.removeEventListener("pointerdown", off, true); } };
+    setTimeout(function () { D.addEventListener("pointerdown", off, true); }, 300);
+  }
+  function textActions(t, opts) {
+    opts = opts || {}; var a = [];
+    a.push({ ic: I.copy, label: "Copy", go: function () { copy(t); } });
+    if (opts.el) a.push({ ic: I.select, label: "Select text", go: function () { selectAll(opts.el); } });
+    if (opts.plain) a.push({ ic: I.plain, label: "Plainer words", go: opts.plain });
+    var on = (D.querySelector(".screen.active") || {}).id || "";
+    if (on !== "screen-ai") a.push({ ic: I.ask, label: "Ask Ramz", sub: "1 point", go: function () { askRamz(t); } });
+    a.push({ ic: I.search, label: "Search", go: function () { searchFor(t); } });
+    if (on !== "screen-natural") a.push({ ic: I.human, label: "Humanizer", go: function () { try { openHumanizer(t); } catch (e) {} } });
+    if (on !== "screen-aid") a.push({ ic: I.aid, label: "AI detector", go: function () { try { openAidDetector(t); } catch (e) {} } });
+    return a;
+  }
+  // what each kind of thing offers when it is pressed
+  function actionsFor(el) {
+    var sel = getSelection(), st = sel && !sel.isCollapsed && el.contains(sel.anchorNode) ? sel.toString().trim() : "";
+    if (el.matches(".chat-bubble")) {
+      var t = st || textOf(el), a = [], bar = el.querySelector(".chat-action-bar");
+      var pick = function (re) { return bar ? [].slice.call(bar.querySelectorAll("button")).filter(function (b) { return re.test(b.getAttribute("aria-label") || b.textContent.trim()); })[0] : null; };
+      var edit = pick(/^Edit/), cp = pick(/^Copy/), pv = pick(/^Preview$/), wd = pick(/^Word$/), ow = pick(/^Open in Word$/), ls = pick(/^Listen$/);
+      a.push({ ic: I.copy, label: "Copy", go: function () { if (cp && !st) cp.click(); else copy(t); } });
+      a.push({ ic: I.select, label: "Select text", go: function () { var body = el.querySelector(".chat-bubble-content, .rp54-body, .md, p") ? el : el; selectAll(body); } });
+      if (edit) a.push({ ic: I.edit, label: "Edit", go: function () { edit.click(); } });
+      if (pv) a.push({ ic: I.eye, label: "Preview", go: function () { pv.click(); } });
+      if (wd) a.push({ ic: I.down, label: "Download as Word", go: function () { wd.click(); } });
+      if (ow) a.push({ ic: I.word, label: "Open in Word", go: function () { ow.click(); } });
+      if (ls) a.push({ ic: I.listen, label: "Listen", go: function () { ls.click(); } });
+      if (el.matches(".chat-bubble-assistant")) {
+        a.push({ ic: I.human, label: "Humanizer", go: function () { try { openHumanizer(t); } catch (e) {} } });
+        a.push({ ic: I.aid, label: "AI detector", go: function () { try { openAidDetector(t); } catch (e) {} } });
+      }
+      return a;
+    }
+    if (el.matches(".act-row")) {
+      // a saved file finds its choices after a moment: ask, and the menu opens beside the row when they come
+      var main = el.querySelector(".act-main");
+      if (el.getAttribute("data-type") === "file" && main) { main.click(); LASTTAP = { el: main, at: Date.now() + 2300 }; return []; }
+      var more = [].slice.call(el.querySelectorAll(".act-btn")).filter(function (b) { return /Sheet\(/.test(b.getAttribute("onclick") || ""); })[0] || main;
+      if (!more) return [];
+      var rows = capture(function () { more.click(); });
+      if (rows) return rows.map(function (r) { return { ic: r.ic ? null : I.open, raw: r.ic || "", label: r.label, danger: !!r.danger, go: r.go }; });
+      return [];
+    }
+    return textActions(st || (el.innerText || el.textContent || "").trim(), { el: el });
+  }
+  // the app's own small sheets of choices (a file's More) show as this menu instead, beside what was pressed
+  var CAP = null;
+  function capture(fn) { CAP = []; var got = null; try { fn(); got = CAP; } finally { CAP = null; } return got && got.length ? got : null; }
+  (function () {
+    var f = window._actSheet; if (typeof f !== "function" || f.x99) return;
+    var w = function (title, sub, rows) {
+      if (CAP) { (rows || []).forEach(function (r) { CAP.push(r); }); return; }
+      var a = LASTTAP && Date.now() - LASTTAP.at < 700 ? LASTTAP.el : null;
+      var item = a && a.closest(".act-row, li, .x96-row, [role=listitem]");
+      if (a && item && item.getClientRects().length) {
+        openMenu(item, (rows || []).map(function (r) { return { raw: r.ic || "", label: r.label, danger: !!r.danger, go: r.go }; }), { anchor: a, title: title });
+        return;
+      }
+      return f.apply(this, arguments);
+    };
+    w.x99 = true; window._actSheet = w;
+  })();
+  var LASTTAP = null;
+  D.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button"); if (b) LASTTAP = { el: b, at: Date.now() }; }, true);
+
+  function openMenu(item, acts, opts) {
+    opts = opts || {}; closeMenu(false); if (!acts || !acts.length) return;
+    M.back = D.activeElement; M.item = item;
+    var r = item.getBoundingClientRect(), vh = innerHeight, vw = innerWidth;
+    var dim = D.createElement("div"); dim.className = "x99-dim"; dim.addEventListener("pointerdown", function (e) { e.preventDefault(); closeMenu(true); });
+    D.body.appendChild(dim); M.dim = dim;
+    // the pressed thing stays lit and lifts a little; everything else dims around it
+    var top = Math.max(r.top, 6), bot = Math.min(r.bottom, vh - 6);
+    if (bot - top > 20 && !opts.noLift) {
+      var lift = D.createElement("div"); lift.className = "x99-lift"; lift.setAttribute("aria-hidden", "true");
+      lift.style.left = (r.left - 2) + "px"; lift.style.top = (top - 2) + "px"; lift.style.width = (r.width + 4) + "px"; lift.style.height = (bot - top + 4) + "px";
+      var rad = parseFloat(getComputedStyle(item).borderTopLeftRadius) || 12; lift.style.borderRadius = (rad + 2) + "px";
+      D.body.appendChild(lift); M.lift = lift;
+      item.classList.add("x99-lifted");
+    } else { dim.classList.add("x99-dim-plain"); }
+    var m = D.createElement("div"); m.className = "x99-menu"; m.setAttribute("role", "menu"); m.setAttribute("aria-label", T(opts.title || "Choices"));
+    acts.forEach(function (a) {
+      var b = D.createElement("button"); b.type = "button"; b.className = "x99-mi" + (a.danger ? " x99-danger" : ""); b.setAttribute("role", "menuitem"); b.tabIndex = -1;
+      var ic = a.ic ? svg(a.ic, 20) : (a.raw && /<svg/.test(a.raw) ? a.raw : svg(a.raw || I.open, 20));
+      b.innerHTML = '<span class="x99-mi-ic">' + ic + '</span><span class="x99-mi-t"></span>' + (a.sub ? '<small class="x99-mi-s"></small>' : "");
+      b.querySelector(".x99-mi-t").textContent = T(a.label); if (a.sub) b.querySelector(".x99-mi-s").textContent = T(a.sub);
+      b.addEventListener("click", function () { closeMenu(false); setTimeout(function () { try { a.go(); } catch (e) {} }, 10); });
+      m.appendChild(b);
+    });
+    D.body.appendChild(m); M.el = m; H.classList.add("x99-menu-open");
+    // where it drops: under the thing if there is room, else above, else beside the finger
+    var mw = m.offsetWidth, mh = m.offsetHeight, at = opts.anchor ? opts.anchor.getBoundingClientRect() : null, pt = opts.point;
+    var y = (at ? at.bottom : bot) + 8;
+    if (y + mh > vh - 10) y = (at ? at.top : top) - mh - 8;
+    if (y < 10) y = pt ? Math.min(Math.max(10, pt.y - mh / 2), vh - mh - 10) : Math.max(10, (vh - mh) / 2);
+    var rtl = H.getAttribute("dir") === "rtl", right = item.matches(".chat-bubble-user") !== rtl;
+    var x = at ? (rtl ? at.left : at.right - mw) : (right ? r.right - mw : r.left);
+    var big = r.height > vh * 0.4;
+    if (pt && !at && big) { y = Math.min(Math.max(10, pt.y + 6), vh - mh - 10); x = (rtl ? pt.x - mw : pt.x); }
+    else if (pt && !at && (r.width > vw * 0.7)) x = pt.x - mw / 2;
+    x = Math.max(10, Math.min(vw - mw - 10, x));
+    m.style.left = Math.round(x) + "px"; m.style.top = Math.round(y) + "px";
+    m.style.transformOrigin = (y < r.top ? "bottom " : "top ") + (right ? "right" : "left");
+    var first = m.querySelector(".x99-mi"); if (first) { first.tabIndex = 0; first.focus({ preventScroll: true }); }
+    m.addEventListener("keydown", function (e) {
+      var bs = [].slice.call(m.querySelectorAll(".x99-mi")), i = bs.indexOf(D.activeElement);
+      if (e.key === "Escape") { e.preventDefault(); closeMenu(true); }
+      else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); var n = bs[(i + (e.key === "ArrowDown" ? 1 : -1) + bs.length) % bs.length]; n.focus(); }
+      else if (e.key === "Home" || e.key === "End") { e.preventDefault(); bs[e.key === "Home" ? 0 : bs.length - 1].focus(); }
+      else if (e.key === "Tab") { e.preventDefault(); closeMenu(true); }
+    });
+  }
+  // what can be pressed: messages and answers, your files, and text you read
+  var READ = "#docPreviewBody p, #docPreviewBody li, #docPreviewBody h1, #docPreviewBody h2, #docPreviewBody h3, #docPreviewBody td, " +
+    ".x90-read p, .x90-read li, .x93-book p, .x93-book li, .x93-book h2, .x93-book h3, #filePreviewBody p, .rs-p, .r70-card p, .nat-out, #natOut, .aid-out p";
+  var ITEM = ".chat-bubble, .act-row, " + READ;
+  function itemAt(t) {
+    if (!t || !t.closest) return null;
+    if (t.closest("input, textarea, select, [contenteditable=''], [contenteditable=true], .x99-menu, .x99-mini, #drawer70, header.topbar, .chat-action-bar, .remy-followups")) return null;
+    var el = t.closest(ITEM); if (!el) return null;
+    if (el.closest(".chat-bubble") && !el.matches(".chat-bubble")) el = el.closest(".chat-bubble");
+    if (el.matches(".chat-bubble") && (el.querySelector(".typing-indicator, .ai-spin") || el.classList.contains("pending"))) return null;
+    return el;
+  }
+  // touch: hold still for a moment
+  var LP = { t: 0, x: 0, y: 0, el: null, fired: false };
+  D.addEventListener("touchstart", function (e) {
+    if (e.touches.length !== 1) return; var el = itemAt(e.target); if (!el) return;
+    if (el.classList.contains("x99-selectable")) return;            // choosing text: the phone's own handles
+    var p = e.touches[0]; LP.x = p.clientX; LP.y = p.clientY; LP.el = el; LP.fired = false;
+    clearTimeout(LP.t); LP.t = setTimeout(function () {
+      LP.fired = true; try { if (navigator.vibrate && H.getAttribute("data-vibrate") !== "off") navigator.vibrate(8); } catch (e2) {}
+      try { getSelection().removeAllRanges(); } catch (e3) {}
+      openMenu(el, actionsFor(el), { point: { x: LP.x, y: LP.y } });
+    }, 460);
+  }, { passive: true });
+  D.addEventListener("touchmove", function (e) { if (!LP.el) return; var p = e.touches[0]; if (Math.abs(p.clientX - LP.x) > 9 || Math.abs(p.clientY - LP.y) > 9) { clearTimeout(LP.t); LP.el = null; } }, { passive: true });
+  D.addEventListener("touchend", function (e) { clearTimeout(LP.t); if (LP.fired) { e.preventDefault(); LP.fired = false; } LP.el = null; }, { passive: false });
+  D.addEventListener("touchcancel", function () { clearTimeout(LP.t); LP.el = null; }, { passive: true });
+  // a right click on a laptop does the same
+  D.addEventListener("contextmenu", function (e) {
+    if (LP.fired) { e.preventDefault(); return; }
+    var el = itemAt(e.target); if (!el) return;
+    e.preventDefault(); openMenu(el, actionsFor(el), { point: { x: e.clientX, y: e.clientY } });
+  });
+  // the keyboard way: the menu key or Shift+F10 on something you can press
+  D.addEventListener("keydown", function (e) {
+    if (!((e.key === "F10" && e.shiftKey) || e.key === "ContextMenu")) return;
+    var a = D.activeElement, el = a && (itemAt(a) || (a.closest && a.closest(".act-row")));
+    var s = getSelection(); if (!el && s && !s.isCollapsed) el = itemAt(s.anchorNode && (s.anchorNode.nodeType === 1 ? s.anchorNode : s.anchorNode.parentElement));
+    if (!el) return; e.preventDefault(); openMenu(el, actionsFor(el), {});
+  }, true);
+  D.addEventListener("keydown", function (e) { if (e.key === "Escape" && M.el) { e.preventDefault(); closeMenu(true); } }, true);
+  addEventListener("resize", function () { closeMenu(false); });
+  D.addEventListener("scroll", function (e) { if (M.el && !(M.el.contains(e.target))) closeMenu(false); }, true);
+  // what you press can be reached with the keyboard: answers and messages take focus, and say how
+  function focusables() {
+    D.querySelectorAll(".chat-bubble:not([tabindex]), .act-row:not([tabindex])").forEach(function (b) { b.tabIndex = 0; b.setAttribute("aria-keyshortcuts", "Shift+F10"); });
+  }
+
+  // chosen text in a box you're typing in: a small More button under it opens the same menu
+  var CH = { el: null, t: 0 };
+  function chipHide() { if (CH.el) CH.el.hidden = true; }
+  function chipShow() {
+    var a = D.activeElement;
+    var inField = a && (a.tagName === "TEXTAREA" || (a.tagName === "INPUT" && /^(text|search|)$/.test(a.type))) && a.selectionStart !== a.selectionEnd && a.type !== "password";
+    var s = getSelection(), ed = null;
+    if (!inField && s && !s.isCollapsed && s.rangeCount) { var n = s.anchorNode; n = n && (n.nodeType === 1 ? n : n.parentElement); ed = n && n.closest && n.closest('[contenteditable=""], [contenteditable=true]'); }
+    if (!inField && !ed) { chipHide(); return; }
+    var text = inField ? a.value.slice(a.selectionStart, a.selectionEnd) : s.toString();
+    if (text.replace(/\s+/g, "").length < 2) { chipHide(); return; }
+    if (!CH.el) {
+      CH.el = D.createElement("button"); CH.el.type = "button"; CH.el.className = "x99-chip"; CH.el.hidden = true;
+      CH.el.innerHTML = svg(I.more, 18) + "<span></span>";
+      CH.el.addEventListener("mousedown", function (e) { e.preventDefault(); });
+      CH.el.addEventListener("click", function () { var sv = CH.save; chipHide(); if (sv) openMenu(CH.el, textActions(sv.text, { plain: sv.plain }), { anchor: CH.el, noLift: true }); });
+      D.body.appendChild(CH.el);
+    }
+    CH.el.lastChild.textContent = T("More");
+    var rect, field = inField ? a : null, range = !inField ? s.getRangeAt(0).cloneRange() : null;
+    if (field) rect = field.getBoundingClientRect(); else { var rs = range.getClientRects(); rect = rs[rs.length - 1] || range.getBoundingClientRect(); }
+    CH.save = { text: text.trim(), plain: function () {
+      var nw = window.NW88, out = nw && nw.fixSimple ? nw.fixSimple(text) : null;
+      if (!out || !out.changed || out.text.trim() === text.trim()) { toast(T("Nothing to change here: it already reads plainly.")); return; }
+      if (field) { field.focus(); field.setRangeText(out.text, field.selectionStart, field.selectionEnd, "select"); field.dispatchEvent(new Event("input", { bubbles: true })); }
+      else { var ss = getSelection(); ss.removeAllRanges(); ss.addRange(range); if (!D.execCommand("insertText", false, out.text)) { range.deleteContents(); range.insertNode(D.createTextNode(out.text)); } }
+      toast(T("Changed to plainer words. Undo puts it back."));
+    } };
+    CH.el.hidden = false;
+    var w = CH.el.offsetWidth, h = CH.el.offsetHeight, vv = window.visualViewport, vh = vv ? vv.height + vv.offsetTop : innerHeight;
+    var top = (field ? Math.min(rect.bottom, vh - h - 12) : rect.bottom) + 10; if (top + h > vh - 8) top = Math.max(8, rect.top - h - 54);
+    var left = Math.max(8, Math.min(innerWidth - w - 8, field ? rect.left + 12 : rect.left + rect.width / 2 - w / 2));
+    CH.el.style.top = Math.round(top) + "px"; CH.el.style.left = Math.round(left) + "px";
+  }
+  D.addEventListener("selectionchange", function () { clearTimeout(CH.t); CH.t = setTimeout(chipShow, 260); });
+  D.addEventListener("pointerdown", function (e) { if (CH.el && !CH.el.hidden && e.target !== CH.el && !CH.el.contains(e.target)) setTimeout(chipShow, 300); }, true);
+
+  /* ================================================================ 7. loading shapes */
+  function sk(cls) { return '<span class="x99-sk ' + (cls || "") + '"></span>'; }
+  var PAGE = sk("x99-sk-h") + sk() + sk() + sk("x99-sk-m") + sk("x99-sk-box") + sk() + sk() + sk("x99-sk-s");
+  function loaders() {
+    var fl = $("filePreviewLoading");
+    if (fl && !fl.dataset.x99) { fl.dataset.x99 = "1"; var t0 = fl.textContent.trim(); fl.classList.add("x99-skel"); fl.setAttribute("aria-busy", "true"); fl.innerHTML = '<span class="x99-sr">' + esc(t0) + "</span>" + PAGE; }
+    D.querySelectorAll("p, div, span, li").forEach(function (el) {
+      if (el.children.length || el.dataset.x99sk || el.closest(".chat-bubble, textarea, .x99-sr, .x92-sr")) return;
+      var t = (el.textContent || "").trim();
+      if (!/^(Loading[^.…]*|Getting the (handout|Research Book) ready|Opening[^.…]*|Making the preview)…$/.test(t)) return;
+      el.dataset.x99sk = "1"; el.classList.add("x99-skel"); el.setAttribute("aria-busy", "true");
+      el.innerHTML = '<span class="x99-sr">' + esc(t) + "</span>" + (/handout|Book|preview/i.test(t) ? PAGE : sk() + sk() + sk("x99-sk-s"));
+    });
+  }
+  // the app's first screen, drawn in index.html, stays until the app is ready
+  function bootDone() { var b = $("bootLoading"); if (b && b.style.display === "none" && !H.classList.contains("x99-booted")) H.classList.add("x99-booted"); }
+
+  /* ================================================================ wiring */
+  var pend = false, MO = null;
+  // an account that is free for good: the Scholar page says so, and nothing offers to sell it time or points
+  function freeGood() {
+    var u = null; try { u = typeof currentUser !== "undefined" ? currentUser : null; } catch (e) {} if (!u || !u.free_for_good) { D.documentElement.classList.remove("x99-ffg"); return; }
+    if (!D.documentElement.classList.contains("x99-ffg")) D.documentElement.classList.add("x99-ffg");
+    var now = D.getElementById("planNow"); if (!now) return;
+    var st = now.querySelector(":scope > strong"), want = T("Free for good");
+    if (st && st.textContent !== want) st.textContent = want;
+    var g = now.querySelector(".a81-gift"); if (g) g.remove();
+    var lab = now.querySelector(".sch-meter-row > span"); if (lab && lab.textContent !== T("Today’s points left")) lab.textContent = T("Today’s points left");
+    if (!now.querySelector(".x99-ffg-line")) {
+      var p = D.createElement("p"); p.className = "x99-ffg-line";
+      p.textContent = T("Everything in Academic-Home is open for this account, with no end date. Up to 150 points a day.");
+      now.appendChild(p);
+    }
+  }
+  function tick() {
+    pend = false;
+    try { notes(); pages(); shortList(); previews(); loaders(); focusables(); bootDone(); barColour(); freeGood(); } finally { if (MO) MO.takeRecords(); }
+  }
+  function soon() { if (!pend) { pend = true; requestAnimationFrame(tick); } }
+  MO = new MutationObserver(soon);
+  MO.observe(D.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "hidden", "open"] });
+  // the previews open by their style: watch just those two
+  var PMO = new MutationObserver(soon), watched = {};
+  setInterval(function () { ["docPreviewBackdrop", "filePreviewBackdrop", "bootLoading"].forEach(function (id) { var e = $(id); if (e && watched[id] !== e) { watched[id] = e; PMO.observe(e, { attributes: true, attributeFilter: ["style"] }); } }); }, 700);
+  addEventListener("resize", soon);
+  if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", tick); else tick();
+  window.x99 = { openMenu: openMenu, closeMenu: closeMenu, actionsFor: actionsFor, shrink: shrink, notice: notice, warnings: warnings };
+})();
