@@ -321,3 +321,29 @@ html.x96-rail:is(.x99-sub, .mini-full) body header.topbar .w-brand { display: in
 @media (min-width: 900px) {
   html body :is(dialog.x96-full .x88-sheet-head, dialog.x99-page .x88-sheet-head, .modal-sheet.x96-full > .modal-head, .modal-sheet.x99-page > .modal-head):has(.x99-home) { background: var(--charcoal, #fff) !important; border-radius: var(--x94-r2, 18px) !important; padding: 10px 14px !important; margin: 12px 0 10px !important; box-shadow: 0 1px 0 rgba(10, 16, 32, .04), 0 8px 24px -18px rgba(10, 16, 32, .35) !important; }
 }
+
+/* ---------------------------------------------------------------- 11.4: previews are full pages, Ramz keeps the app bar on a laptop,
+   lists show loading shapes until they know they are empty */
+/* a preview fills the page: the whole screen on a phone; on a laptop the area beside the side list, under the app bar */
+html body :is(#docPreviewBackdrop, #filePreviewBackdrop).x99-pv { background: var(--d-base, var(--obsidian, #f3f1ec)) !important; padding: 0 !important; align-items: stretch !important; justify-content: stretch !important; }
+html body :is(#docPreviewBackdrop, #filePreviewBackdrop).x99-pv > .modal-sheet { width: 100% !important; height: 100% !important; max-height: none !important; border-radius: 0 !important; box-shadow: none !important; animation: none; }
+@media (max-width: 699px) {
+  html body :is(#docPreviewBackdrop, #filePreviewBackdrop).x99-pv { inset: 0 !important; }
+  html body :is(#docPreviewBackdrop, #filePreviewBackdrop).x99-pv > .modal-sheet > .modal-head { padding-top: calc(env(safe-area-inset-top, 0px) + 10px) !important; }
+}
+@media (min-width: 700px) {
+  html body :is(#docPreviewBackdrop, #filePreviewBackdrop).x99-pv { top: var(--x99-top, 0px) !important; left: var(--x99-left, 0px) !important; right: 0 !important; bottom: 0 !important; padding: 0 12px 12px !important; }
+  html body :is(#docPreviewBackdrop, #filePreviewBackdrop).x99-pv > .modal-sheet { border-radius: 20px !important; background: var(--charcoal, #fff) !important; }
+}
+/* the preview's bar reads like every page's: Back, the name, then shrink and Home */
+html body .x99-pv .modal-head { display: flex !important; align-items: center !important; gap: 10px !important; flex-direction: row !important; }
+html body .x99-pv .modal-head > .modal-close { display: none !important; }
+html body .x99-pv .modal-head > .x99-pvback { order: 0; }
+html body .x99-pv .modal-head > .modal-title { order: 1; flex: 1 1 auto; }
+html body .x99-pv .modal-head > .x98-acts { order: 2; }
+html body .x99-pv .modal-head > .x99-shrink { order: 3; }
+html body .x99-pv .modal-head > .x99-home { order: 4; margin-inline-start: 0 !important; }
+html body .x99-pv .modal-head > :is(.x99-pvback, .x99-shrink) { flex: 0 0 auto; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--charcoal, #fff); color: var(--bone, inherit); cursor: pointer; }
+html body .x99-pv .modal-head > .x99-pvback { color: var(--d-brass, #a67b22); }
+/* Ramz on a laptop: the app bar and the side list stay where they are on every other page */
+html.x96-rail.x96-ramz body header.topbar, html.x96-rail.rz-tab body header.topbar { display: flex !important; }

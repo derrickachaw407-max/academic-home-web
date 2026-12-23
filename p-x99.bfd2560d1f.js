@@ -173,6 +173,19 @@
         b.addEventListener("click", function () { shrink(bd); });
         var acts = head.querySelector(".x98-acts"); if (acts) acts.appendChild(b); else if (x && x.parentNode === head) head.insertBefore(b, x); else head.appendChild(b);
       }
+      // Back first and Home last, as on every page (11.4)
+      if (!head.querySelector(".x99-pvback")) {
+        var bk = D.createElement("button"); bk.type = "button"; bk.className = "x99-pvback"; bk.setAttribute("aria-label", T("Back"));
+        bk.innerHTML = svg('<path d="m15 5-7 7 7 7"/>', 20);
+        bk.addEventListener("click", function () { var c = head.querySelector(".modal-close"); if (c) c.click(); });
+        head.insertBefore(bk, head.firstChild);
+      }
+      if (!head.querySelector(".x99-home, .x98-home")) {
+        var hm = D.createElement("button"); hm.type = "button"; hm.className = "x99-home"; hm.setAttribute("aria-label", T("Home"));
+        hm.innerHTML = svg('<path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v10.5h13V9"/><path d="M10 19.5v-5h4v5"/>', 20);
+        hm.addEventListener("click", function () { var c = head.querySelector(".modal-close"); if (c) c.click(); try { switchTab("home"); } catch (e) {} });
+        head.appendChild(hm);
+      }
       // the shrink button stays last in the bar, after Go to and the file's own buttons
       var acts2 = head.querySelector(".x98-acts"), sb = head.querySelector(".x99-shrink"); if (acts2 && sb && sb.parentNode !== acts2) acts2.appendChild(sb);
       if (acts2 && sb && acts2.lastElementChild !== sb) acts2.appendChild(sb);
@@ -597,4 +610,19 @@
   }
   setInterval(tick, 600);
   if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", tick); else tick();
+})();
+
+/* 11.4: where the app bar ends, so a laptop preview starts under it; and Your files shows loading shapes until its list is read */
+(function () {
+  var D = document, H = D.documentElement;
+  function top() { var t = D.querySelector("header.topbar"); if (!t) return; var r = t.getBoundingClientRect(); var v = (getComputedStyle(t).display === "none" ? 0 : Math.round(r.bottom + 8)) + "px"; if (H.style.getPropertyValue("--x99-top") !== v) H.style.setProperty("--x99-top", v); }
+  setInterval(top, 700); addEventListener("resize", top);
+  var SK = '<div class="x99-skel x99-listload" aria-busy="true"><span class="x99-sk"></span><span class="x99-sk"></span><span class="x99-sk x99-sk-s"></span><span class="x99-sk"></span><span class="x99-sk x99-sk-m"></span></div>';
+  function wrap() {
+    if (typeof window.actRender !== "function" || window.actRender.x99) return;
+    var a0 = window.actRender;
+    window.actRender = function () { var e = D.getElementById("activityList"); if (e && !e.querySelector(".act-row")) e.innerHTML = SK; return a0.apply(this, arguments); };
+    window.actRender.x99 = true;
+  }
+  wrap(); setTimeout(wrap, 1500); setTimeout(wrap, 4000);
 })();
