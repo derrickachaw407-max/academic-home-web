@@ -2,19 +2,6 @@
 
 /* ---------------------------------------------------------------- 1. References: the list alone, with no notes */
 .cite-refs .ref-note, .cite-refs-h small, .r70-note, .rs-tip, #citeChatMessages > .chat-bubble > .ref-note { display: none !important; }
-.x99-notice { position: fixed; z-index: 2147482500; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); width: min(560px, calc(100vw - 24px));
-  transform: translate(-50%, 140%); opacity: 0; pointer-events: none; transition: transform .32s var(--x94-ease, cubic-bezier(.2, .8, .2, 1)), opacity .2s ease; }
-.x99-notice.on { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
-.x99-notice-in { display: flex; align-items: flex-start; gap: 12px; padding: 14px 10px 14px 16px; border-radius: 18px; background: var(--d-surface, #fff); color: var(--d-text, #16181f);
-  border: 1px solid color-mix(in srgb, #d0533f 45%, transparent); box-shadow: 0 18px 40px -18px rgba(16, 24, 40, .45); }
-.x99-notice-ic { color: #d0533f; flex: 0 0 auto; margin-top: 1px; }
-.x99-notice-t { flex: 1 1 auto; min-width: 0; }
-.x99-notice-t p { margin: 0; font: 600 14.5px/1.45 var(--sans, system-ui); }
-.x99-notice-t p + p { margin-top: 6px; }
-.x99-notice-x { flex: 0 0 auto; width: 34px; height: 34px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; }
-.x99-notice-x:hover { background: var(--d-line, rgba(0, 0, 0, .08)); }
-@media (prefers-reduced-motion: reduce) { .x99-notice { transition: none; } }
-html[data-motion=calm] .x99-notice { transition: none; }
 
 /* ---------------------------------------------------------------- 2. modern scroll bars, everywhere */
 html, body, * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--d-text, #16181f) 22%, transparent) transparent; }
@@ -83,7 +70,7 @@ html body :is(#docPreviewBackdrop, #filePreviewBackdrop).x99-pv > .modal-sheet >
 .x99-shrink:hover { filter: brightness(1.06); }
 @keyframes x99Sheet { from { opacity: 0; transform: translateY(18px) scale(.985); } to { opacity: 1; transform: none; } }
 /* the small file card that opens it again */
-.x99-mini { position: fixed; z-index: 2147482400; right: 16px; bottom: calc(16px + var(--x99-note-h, 0px) + env(safe-area-inset-bottom, 0px)); display: none; align-items: center; gap: 4px; max-width: min(360px, calc(100vw - 32px));
+.x99-mini { position: fixed; z-index: 2147482400; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); display: none; align-items: center; gap: 4px; max-width: min(360px, calc(100vw - 32px));
   padding: 6px; border-radius: 18px; background: var(--d-surface, #fff); color: var(--d-text, #16181f); border: 1px solid var(--d-line); box-shadow: 0 16px 36px -16px rgba(16, 24, 40, .45); }
 html[dir=rtl] .x99-mini { right: auto; left: 16px; }
 .x99-mini.on { display: flex; animation: x99Mini .26s var(--x94-ease, cubic-bezier(.2, .8, .2, 1)); }
@@ -226,14 +213,11 @@ html.x99-ffg #schCard, html.x99-ffg #p70Pack, html.x99-ffg #proCta, html.x99-ffg
 html[data-theme=light] .x99-menu { background: #ffffff; color: #16181f; border-color: rgba(22, 24, 31, .1); }
 .x99-menu .x99-mi { color: inherit; }
 
-/* 11.3 after the look: the message and the small card sit above the writing box, in the middle of the page beside the list */
-.x99-notice { left: calc(var(--x99-left, 0px) + (100vw - var(--x99-left, 0px)) / 2) !important; bottom: calc(var(--x99-dock, 18px) + env(safe-area-inset-bottom, 0px)) !important; width: min(560px, calc(100vw - var(--x99-left, 0px) - 24px)) !important; }
-html.x99-pvopen .x99-notice.on { opacity: 0; pointer-events: none; transform: translate(-50%, 30%); }
-.x99-mini { bottom: calc(var(--x99-dock, 16px) + var(--x99-note-h, 0px) + env(safe-area-inset-bottom, 0px)) !important; }
-.x99-notice-in, .x99-mini { background: #1e2845 !important; color: #f4f1e8 !important; }
+/* 11.3 after the look: the small file card sits above the writing box */
+.x99-mini { bottom: calc(var(--x99-dock, 16px) + env(safe-area-inset-bottom, 0px)) !important; }
 .x99-mini { border-color: rgba(255, 255, 255, .1) !important; }
 .x99-mini-t small { color: rgba(244, 241, 232, .7) !important; }
-html[data-theme=light] .x99-notice-in, html[data-theme=light] .x99-mini { background: #ffffff !important; color: #16181f !important; }
+html[data-theme=light] .x99-mini { background: #ffffff !important; color: #16181f !important; }
 html[data-theme=light] .x99-mini { border-color: rgba(22, 24, 31, .1) !important; }
 html[data-theme=light] .x99-mini-t small { color: #6b6f7a !important; }
 /* on a laptop or tablet an open preview fills the page beside the list, and the list stays in reach */

@@ -592,14 +592,37 @@ const VISIBLE_TEXT = () => {
     const { browser, page, errors } = await open({ ls: { mc_theme: 'dark' }, viewport: { width: 1280, height: 800 } });
     await page.evaluate(START); await page.waitForTimeout(1200);
     ok(await page.evaluate(() => !!document.getElementById('x99Boot') || /x99Boot/.test(document.documentElement.innerHTML)), '11.3: the first screen is drawn as grey shapes of Home, not a spinner');
-    await page.evaluate(() => { switchTab('ramzai'); try { setAIMode('cite'); } catch (e) {}
+    await page.evaluate(() => { switchTab('ramzai'); try { setAIMode('cite'); } catch (e) {} }); await page.waitForTimeout(500);
+    await page.click('#citeInput');   // 11.3.1: the message is for writing asked for on this page
+    await page.evaluate(() => {
       citeChatHistory.push({ role: 'user', content: 'Write chapter one' });
       citeChatHistory.push({ content: '## 1.1 Background\n\nSocial media is common (Ali, 2025).', references: [{ text: 'Ali, A. (2025). Social media. *J*, 2(1), 4.' }], refTitle: 'References', sourceNote: 'Ramz checked every sentence twice against its papers’ own words. No paper found here supports “Sleep Hygiene”, so that section was left out.', evidence: [{}] });
       renderCiteChatMessages(); });
     await page.waitForTimeout(1200);
-    const rf = await page.evaluate(() => { const r = document.querySelector('#citeChatMessages .cite-refs'); return { notes: [...r.querySelectorAll('.ref-note, .cite-refs-h small')].filter((e) => e.getClientRects().length).length, list: r.querySelectorAll('.ref-list li, li').length, msg: (document.querySelector('#x99Notice.on') || {}).textContent || '' }; });
-    ok(rf.notes === 0 && rf.list >= 1 && /Left out, because no paper found supports it: Sleep Hygiene/.test(rf.msg), '11.3: References show the list alone, and a left-out section is said in one short message ' + JSON.stringify(rf));
-    await page.evaluate(() => document.querySelector('#x99Notice .x99-notice-x').click());
+    const rf = await page.evaluate(() => { const r = document.querySelector('#citeChatMessages .cite-refs'); return { notes: [...r.querySelectorAll('.ref-note, .cite-refs-h small')].filter((e) => e.getClientRects().length).length, list: r.querySelectorAll('.ref-list li, li').length, msg: !!document.getElementById('x99Notice') || /Left out, because/.test(document.body.innerText) }; });
+    ok(rf.notes === 0 && rf.list >= 1 && !rf.msg, '11.3.1: References show the list alone, and no message about a left-out section shows (the owner: "Take it out completely") ' + JSON.stringify(rf));
+    // 11.3.1 (the owner, 23 Dec: "Why am I seeing this", the message over Home): a piece read back from before never shows it,
+    // not on Home, Tools or Ramz, not after the app is opened again; a new piece shows it once in Ramz, and leaving Ramz takes it away
+    {
+      const on = () => page.evaluate(() => !!document.getElementById('x99Notice') || /Left out, because|couldn’t be checked\. Check their|have no source\. Check them/.test(document.body.innerText));
+      try { saveChats(); } catch (e) {}
+      const seen = [];
+      for (let r = 0; r < 2; r++) {
+        await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(4500); await page.evaluate(START); await page.waitForTimeout(800);
+        const saved = await page.evaluate(() => citeChatHistory.length);
+        await page.evaluate(() => switchTab('home')); await page.waitForTimeout(500); const h = await on();
+        await page.evaluate(() => switchTab('tools')); await page.waitForTimeout(500); const t = await on();
+        await page.evaluate(() => { switchTab('ramzai'); try { setAIMode('cite'); } catch (e) {} }); await page.waitForTimeout(900); const z = await on();
+        seen.push({ saved, home: h, tools: t, ramz: z });
+      }
+      ok(seen.every((x) => x.saved >= 2 && !x.home && !x.tools && !x.ramz), '11.3.1: opening the app with an old left-out piece in the saved chat shows no message on Home, Tools or Ramz (laptop), also when opened again ' + JSON.stringify(seen));
+      await page.click('#citeInput');
+      await page.evaluate(() => { citeChatHistory.push({ role: 'user', content: 'Write chapter two' }); citeChatHistory.push({ content: '## 2.1 Method\n\nA new piece.', references: [{ text: 'Boateng, K. (2024). Sleep.' }], refTitle: 'References', sourceNote: 'No paper found here supports “Screen Time at Night”, so that section was left out.' }); renderCiteChatMessages(); });
+      await page.waitForTimeout(1200);
+      const inRamz = await on();
+      await page.evaluate(() => switchTab('home')); await page.waitForTimeout(600); const home = await on();
+      ok(!inRamz && !home, '11.3.1: a newly finished piece with a left-out section shows no message either, in Ramz or on Home ' + JSON.stringify({ inRamz, home }));
+    }
     await page.evaluate(() => openLookAndFeel()); await page.waitForTimeout(800);
     const lf = await page.evaluate(() => { const d = document.querySelector('dialog.x88-sheet[open]'), r = d.getBoundingClientRect(), tb = document.querySelector('header.topbar').getBoundingClientRect(); return { page: d.classList.contains('x99-page'), left: Math.round(r.left), right: Math.round(innerWidth - r.right), top: Math.round(r.top), tb: Math.round(tb.bottom), same: [...d.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Same as this device'), phone: [...d.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Same as phone') }; });
     ok(lf.page && lf.left === 248 && lf.right === 0 && lf.top >= lf.tb && lf.same && !lf.phone, '11.3: Look and feel opens as a whole page beside the list on a laptop, and says Same as this device ' + JSON.stringify(lf));
