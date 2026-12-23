@@ -113,3 +113,10 @@ html body :is(.modal-close, .d70-x, #rzPanelX).x96-back:hover svg, html body .x9
 #wordEd .we58-tbar { box-shadow: none !important; }
 #wgListSub.x98-sub { font-size: .95em; }
 #wgItems .x98-added { margin: 10px 0 0; padding: 8px 12px; border-radius: 12px; background: rgba(26, 83, 172, .12); color: inherit; font-weight: 600; font-size: .92em; line-height: 1.4; }
+
+/* See it at work: the films of the whole app are tall (a phone with its captions under it) */
+#f70Player.x98-tall .f85-frame { aspect-ratio: 720 / 1510; width: min(100%, calc(74vh * 720 / 1510)); }
+.x98-films .x98-thumb img { object-fit: cover; object-position: top; }
+#filmsPage .f70-ct strong { overflow-wrap: normal; word-break: normal; hyphens: manual; }
+#filmsPage .f70-grid.f85-wide .f85-thumb { width: 112px; }
+#filmsPage .f70-grid.f85-wide .f70-ct strong { font-size: 15.5px; line-height: 1.3; }
