@@ -626,3 +626,13 @@
   }
   wrap(); setTimeout(wrap, 1500); setTimeout(wrap, 4000);
 })();
+
+
+/* 11.4: Your tools on Home names its icons too, so they take the same line icons as every list */
+(function () {
+  var D = document;
+  function tag() { D.querySelectorAll(".x96-tic:not([data-ic]) use, .x96-tic[data-ic] use").forEach(function (u) { var h = u.getAttribute("href") || u.getAttribute("xlink:href") || ""; var m = h.match(/#ic59-([\w-]+)/); var t = u.closest(".x96-tic"); if (m && t && t.getAttribute("data-ic") !== m[1]) { t.setAttribute("data-ic", m[1]); t.classList.add("x99-ic"); } }); }
+  var k = 0, MO = new MutationObserver(function () { clearTimeout(k); k = setTimeout(tag, 80); });
+  function go() { tag(); MO.observe(D.body, { childList: true, subtree: true }); }
+  if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", go); else go();
+})();
