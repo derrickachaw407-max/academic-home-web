@@ -126,20 +126,20 @@
   }
   function shortList() {
     var dr = $("drawer70"); if (!dr) return; var sc = dr.querySelector(".d70-scroll"), five = sc && sc.querySelector(".x96-five"); if (!five) return;
-    var tools = topTools(), sig = tools.map(function (t) { return t.key; }).join(",") + "|" + (H.getAttribute("lang") || "");
+    var tools = topTools(), sig = tools.map(function (t) { return t.key; }).join(",") + "|" + (H.getAttribute("lang") || "") + "|ic2";
     var box = $("x99Short"); if (box && box.dataset.sig === sig) { if (five.nextElementSibling !== box) five.after(box); marks(); return; }
     if (!box) { box = D.createElement("div"); box.id = "x99Short"; box.className = "x99-short"; }
-    box.dataset.sig = sig; box.textContent = "";
+    box.dataset.sig = sig + "|ic2"; box.textContent = "";
     var h = D.createElement("h2"); h.className = "x99-sh"; h.id = "x99ShortH"; h.textContent = T("Your tools"); box.appendChild(h);
     var g = D.createElement("div"); g.className = "x99-grp"; g.setAttribute("role", "group"); g.setAttribute("aria-labelledby", "x99ShortH");
-    tools.forEach(function (t) { var b = row(iconOf(t.key, t.name), t.name, function () { count(t.key); t.go(); }); b.dataset.key = t.key; b.dataset.screen = t.screen; g.appendChild(b); });
-    var all = row(IC.all, "All tools", function () { go("tools"); }, "x99-all"); all.dataset.screen = "tools-all"; g.appendChild(all);
+    tools.forEach(function (t) { var b = row(iconOf(t.key, t.name), t.name, function () { count(t.key); t.go(); }); b.dataset.key = t.key; b.dataset.screen = t.screen; b.firstChild.setAttribute("data-ic", t.key); g.appendChild(b); });
+    var all = row(IC.all, "All tools", function () { go("tools"); }, "x99-all"); all.dataset.screen = "tools-all"; all.firstChild.setAttribute("data-ic", "all"); g.appendChild(all);
     box.appendChild(g);
     var g2 = D.createElement("div"); g2.className = "x99-grp x99-grp2";
-    var yf = row(IC.files, "Your files", function () { try { openActivityPage(); } catch (e) {} }); yf.dataset.screen = "activity"; g2.appendChild(yf);
-    g2.appendChild(row(IC.account, "Your account", function () { try { toggleProfile(); } catch (e) {} }));
-    g2.appendChild(row(IC.look, "Look and feel", function () { try { openLookAndFeel(); } catch (e) {} }));
-    g2.appendChild(row(IC.help, "Help", function () { try { openGuides(); } catch (e) {} }));
+    var yf = row(IC.files, "Your files", function () { try { openActivityPage(); } catch (e) {} }); yf.dataset.screen = "activity"; yf.firstChild.setAttribute("data-ic", "files"); g2.appendChild(yf);
+    var ya = row(IC.account, "Your account", function () { try { toggleProfile(); } catch (e) {} }); ya.firstChild.setAttribute("data-ic", "account"); g2.appendChild(ya);
+    var yl = row(IC.look, "Look and feel", function () { try { openLookAndFeel(); } catch (e) {} }); yl.firstChild.setAttribute("data-ic", "theme"); g2.appendChild(yl);
+    var yh = row(IC.help, "Help", function () { try { openGuides(); } catch (e) {} }); yh.firstChild.setAttribute("data-ic", "help"); g2.appendChild(yh);
     box.appendChild(g2);
     five.after(box);
     marks();
@@ -631,7 +631,12 @@
 /* 11.4: Your tools on Home names its icons too, so they take the same line icons as every list */
 (function () {
   var D = document;
-  function tag() { D.querySelectorAll(".x96-tic:not([data-ic]) use, .x96-tic[data-ic] use").forEach(function (u) { var h = u.getAttribute("href") || u.getAttribute("xlink:href") || ""; var m = h.match(/#ic59-([\w-]+)/); var t = u.closest(".x96-tic"); if (m && t && t.getAttribute("data-ic") !== m[1]) { t.setAttribute("data-ic", m[1]); t.classList.add("x99-ic"); } }); }
+  /* Tools names each row's icon by the tool it opens, so it matches the side list, Home, New and Ramz's panel */
+  var TOOLS = [["tool-projects", "board"], ["'convert'", "convert"], ["openPdfToolsPage", "pdf"], ["openScan", "scan"], ["openActivityPage", "files"], ["openWrite", "word"], ["openSlides", "slides"],
+    ["tool-natural", "clearer"], ["tool-aid", "shield"], ["openMeetings", "meet"], ["tool-handout", "paper"], ["rpOpen", "path"], ["v75Open", "survey"], ["ivOpen", "interviews"], ["azOpen", "analyse"],
+    ["ssOpen", "sample"], ["tool-words", "book"], ["openExamDates", "exam"], ["openMusic", "focus"]];
+  function tools() { D.querySelectorAll("#screen-tools .x96-tl").forEach(function (r) { var g = r.querySelector(".x96-tgi"); if (!g) return; var sig = (r.getAttribute("onclick") || "") + " " + r.className; var k = null; TOOLS.some(function (p) { if (sig.indexOf(p[0]) >= 0) { k = p[1]; return true; } }); if (k && g.getAttribute("data-ic") !== k) { g.setAttribute("data-ic", k); g.classList.add("x99-ic"); } }); }
+  function tag() { tools(); D.querySelectorAll(".x96-tic:not([data-ic]) use, .x96-tic[data-ic] use").forEach(function (u) { var h = u.getAttribute("href") || u.getAttribute("xlink:href") || ""; var m = h.match(/#ic59-([\w-]+)/); var t = u.closest(".x96-tic"); if (m && t && t.getAttribute("data-ic") !== m[1]) { t.setAttribute("data-ic", m[1]); t.classList.add("x99-ic"); } }); }
   var k = 0, MO = new MutationObserver(function () { clearTimeout(k); k = setTimeout(tag, 80); });
   function go() { tag(); MO.observe(D.body, { childList: true, subtree: true }); }
   if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", go); else go();
