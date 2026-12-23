@@ -627,6 +627,19 @@
   var D = document, H = D.documentElement;
   function top() { var t = D.querySelector("header.topbar"); if (!t) return; var r = t.getBoundingClientRect(); var v = (getComputedStyle(t).display === "none" ? 0 : Math.round(r.bottom + 8)) + "px"; if (H.style.getPropertyValue("--x99-pvtop") !== v) H.style.setProperty("--x99-pvtop", v); }
   setInterval(top, 700); addEventListener("resize", top);
+  // day letters (Exam dates' example, Today's study) in the app's language, Monday first
+  var DL = {}, DLlang = "";
+  function days() {
+    var lang = H.lang || "en";
+    if (!DL[lang]) { try { var f = new Intl.DateTimeFormat(lang, { weekday: "narrow" }); DL[lang] = [1, 2, 3, 4, 5, 6, 7].map(function (d) { return f.format(new Date(2024, 0, d)); }); } catch (e) { return; } }
+    var L = DL[lang];
+    var boxes = []; D.querySelectorAll("#todayWeek .td-day, .x96-days > i").forEach(function (d) { if (boxes.indexOf(d.parentNode) < 0) boxes.push(d.parentNode); });
+    boxes.forEach(function (box) {
+      [].filter.call(box.children, function (c) { return c.matches(".td-day, .x96-days > i"); }).forEach(function (c, i) { if (i > 6) return; var t = c.lastChild; if (t && t.nodeType === 3) { if (t.nodeValue !== L[i]) t.nodeValue = L[i]; } else if (!c.children.length && c.textContent !== L[i]) c.textContent = L[i]; });
+    });
+  }
+  setInterval(days, 800); D.addEventListener("click", function () { setTimeout(days, 0); setTimeout(days, 90); }, true);
+  if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", days); else days();
   var SK = '<div class="x99-skel x99-listload" aria-busy="true"><span class="x99-sk"></span><span class="x99-sk"></span><span class="x99-sk x99-sk-s"></span><span class="x99-sk"></span><span class="x99-sk x99-sk-m"></span></div>';
   function wrap() {
     if (typeof window.actRender !== "function" || window.actRender.x99) return;
@@ -644,10 +657,21 @@
   /* Tools names each row's icon by the tool it opens, so it matches the side list, Home, New and Ramz's panel */
   var TOOLS = [["tool-projects", "board"], ["'convert'", "convert"], ["openPdfToolsPage", "pdf"], ["openScan", "scan"], ["openActivityPage", "files"], ["openWrite", "word"], ["openSlides", "slides"],
     ["tool-natural", "clearer"], ["tool-aid", "shield"], ["openMeetings", "meet"], ["tool-handout", "paper"], ["rpOpen", "path"], ["v75Open", "survey"], ["ivOpen", "interviews"], ["azOpen", "analyse"],
-    ["ssOpen", "sample"], ["tool-words", "book"], ["openExamDates", "exam"], ["openMusic", "focus"]];
-  function tools() { D.querySelectorAll("#screen-tools .x96-tl").forEach(function (r) { var g = r.querySelector(".x96-tgi"); if (!g) return; var sig = (r.getAttribute("onclick") || "") + " " + r.className; var k = null; TOOLS.some(function (p) { if (sig.indexOf(p[0]) >= 0) { k = p[1]; return true; } }); if (k && g.getAttribute("data-ic") !== k) { g.setAttribute("data-ic", k); g.classList.add("x99-ic"); } }); }
-  function tag() { tools(); D.querySelectorAll(".x96-tic:not([data-ic]) use, .x96-tic[data-ic] use").forEach(function (u) { var h = u.getAttribute("href") || u.getAttribute("xlink:href") || ""; var m = h.match(/#ic59-([\w-]+)/); var t = u.closest(".x96-tic"); if (m && t && t.getAttribute("data-ic") !== m[1]) { t.setAttribute("data-ic", m[1]); t.classList.add("x99-ic"); } }); }
+    ["ssOpen", "sample"], ["tool-words", "book"], ["openExamDates", "exam"], ["openMusic", "focus"],
+    ["x89PjRow", "board"], ["x88NwRow", "clearer"], ["x97AidRow", "shield"], ["x90HoRow", "paper"], ["x88RwRow", "book"]];
+  // every other list picks its icon from what the row does, never from its words, so it is the same in every language
+  var ACT = [["openAutoResearch", "autowrite"], ["openManualResearch", "manualwrite"], ["resOpen", "results"], ["proofOpen", "grammar"], ["ccOpen", "footnotes"], ["cwOpen", "tidy"],
+    ["setAIMode('quiz')", "quiz"], ["openQuizzes", "quizzes"], ["studyMistakes", "mistakes"], ["rzChats", "chats"], ["k57Research", "research"], ["openLibrary", "library"],
+    ["newGo('file')", "askfile"], ["newGo('word')", "word"], ["newGo('slides')", "slides"], ["newGo('scan')", "scan"], ["newGo('auto')", "autowrite"], ["newGo('manual')", "manualwrite"]];
+  function acts() { D.querySelectorAll("#rzPanel [onclick], #newPop [onclick], .home-row[onclick]:not(.x96-tl)").forEach(function (r) { var oc = r.getAttribute("onclick") || "", k = null; ACT.some(function (p) { if (oc.indexOf(p[0]) >= 0) { k = p[1]; return true; } }); if (!k) return; var g = r.querySelector(".hr-ic, .ic59, .x99-ic, [data-ic]"); if (!g || g.closest(".x89-tile")) return; if (g.getAttribute("data-ic") !== k) { g.setAttribute("data-ic", k); g.classList.add("x99-ic"); var u = g.querySelector("use"); if (u) u.setAttribute("href", "#ic59-" + k); } }); }
+  function tools() { D.querySelectorAll("#screen-tools .x96-tl").forEach(function (r) { var g = r.querySelector(".x96-tgi") || r.querySelector(".hr-ic"); if (!g) return; var sig = (r.getAttribute("onclick") || "") + " " + r.className + " " + r.id; var k = null; TOOLS.some(function (p) { if (sig.indexOf(p[0]) >= 0) { k = p[1]; return true; } }); if (k && g.getAttribute("data-ic") !== k) { g.setAttribute("data-ic", k); g.classList.add("x99-ic"); var u = g.querySelector("use"); if (u) u.setAttribute("href", "#ic59-" + k); } }); }
+  // each Tools group keeps its coloured dot in every language (a translation can rewrite the heading without it)
+  var DOT = { toolsFilesH: "rgb(210, 148, 51)", toolsWriteH: "rgb(18, 137, 106)", toolsResearchH: "rgb(47, 86, 201)", toolsPlanH: "rgb(138, 70, 163)" };
+  function dots() { Object.keys(DOT).forEach(function (id) { var h = D.getElementById(id); if (!h || (h.firstElementChild && h.firstElementChild.tagName === "I")) return; var i = D.createElement("i"); i.setAttribute("aria-hidden", "true"); i.style.cssText = "width: 10px; height: 10px; border-radius: 3px; background: " + DOT[id] + ";"; h.insertBefore(i, h.firstChild); }); }
+  function tag() { tools(); acts(); dots(); D.querySelectorAll(".x96-tic:not([data-ic]) use, .x96-tic[data-ic] use").forEach(function (u) { var h = u.getAttribute("href") || u.getAttribute("xlink:href") || ""; var m = h.match(/#ic59-([\w-]+)/); var t = u.closest(".x96-tic"); if (m && t && t.getAttribute("data-ic") !== m[1]) { t.setAttribute("data-ic", m[1]); t.classList.add("x99-ic"); } }); }
   var k = 0, MO = new MutationObserver(function () { clearTimeout(k); k = setTimeout(tag, 80); });
-  function go() { tag(); MO.observe(D.body, { childList: true, subtree: true }); }
+  // the panel and the New menu show their own icons the moment they open, with no flash of a stand-in
+  function hook(name) { var f = window[name]; if (typeof f !== "function" || f.x99t) return; window[name] = function () { var r = f.apply(this, arguments); try { tag(); } catch (e) {} setTimeout(tag, 30); setTimeout(tag, 250); return r; }; window[name].x99t = 1; }
+  function go() { tag(); MO.observe(D.body, { childList: true, subtree: true }); setInterval(tag, 1500); ["rzPanel", "switchTab"].forEach(hook); setTimeout(function () { ["rzPanel", "switchTab"].forEach(hook); }, 2000); D.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("#tabNew, #aiPanelBtn")) { setTimeout(tag, 0); setTimeout(tag, 60); } }, true); }
   if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", go); else go();
 })();

@@ -684,6 +684,26 @@ const VISIBLE_TEXT = () => {
     await browser.close();
   }
 
+  // 11.4: in French, each tool keeps its own icon (picked from what it does, not its English name), the day letters are French,
+  // Tools' groups keep their coloured dots, and a long whole-page panel (Look and feel) scrolls to its end
+  {
+    const { browser, page } = await open({ ls: { ah95_lang: 'fr', mc_theme: 'light' }, viewport: { width: 390, height: 844 } });
+    await page.evaluate(START); await page.evaluate(() => { try { closeWhatsNew(); } catch (e) {} switchTab('ramzai'); rzPanel(true); }); await page.waitForTimeout(600);
+    const ics = await page.evaluate(() => ['openAutoResearch()', 'openManualResearch()', 'resOpen()', 'ccOpen()', 'cwOpen()', 'rzChats()', 'openLibrary()'].map((o) => { const r = document.querySelector('#rzPanel [onclick="' + o + '"]'); const g = r && r.querySelector('[data-ic]'); return g ? g.dataset.ic : '-'; }).join(','));
+    ok(ics === 'autowrite,manualwrite,results,footnotes,tidy,chats,library', '11.4: in French, Ramz\'s panel shows each tool\'s own icon: ' + ics);
+    await page.evaluate(() => { rzPanel(false); switchTab('tools'); }); await page.waitForTimeout(900);
+    const dots = await page.evaluate(() => ['toolsFilesH', 'toolsWriteH', 'toolsResearchH', 'toolsPlanH'].filter((id) => { const h = document.getElementById(id); return h && h.firstElementChild && h.firstElementChild.tagName === 'I'; }).length);
+    ok(dots === 4, '11.4: in French, every Tools group keeps its coloured dot (' + dots + ' of 4)');
+    await page.evaluate(() => openExamDates()); await page.waitForTimeout(900);
+    const days = await page.evaluate(() => [...document.querySelectorAll('.x96-days > i')].filter((e) => e.getClientRects().length).map((e) => e.textContent).join(''));
+    ok(days === 'LMMJVSD', '11.4: in French, the Exam dates example has French day letters: ' + days);
+    await page.evaluate(() => { try { miniClose(); } catch (e) {} document.querySelectorAll('.modal-backdrop').forEach((b) => b.classList.remove('show', 'open')); openLookAndFeel(); }); await page.waitForTimeout(900);
+    await page.mouse.move(195, 600); await page.mouse.wheel(0, 3000); await page.waitForTimeout(700);
+    const lf = await page.evaluate(() => { const d = document.getElementById('x88Look'); const last = [...d.querySelectorAll('.x88-sheet-body > *')].filter((e) => e.getClientRects().length).pop(); return [d.scrollTop, last ? Math.round(last.getBoundingClientRect().bottom) : -1, Math.round(d.querySelector('.x88-sheet-head').getBoundingClientRect().top)]; });
+    ok(lf[0] > 100 && lf[1] <= 844 && lf[2] <= 1, '11.4: Look and feel scrolls to its end on a phone, with its title bar still at the top ' + JSON.stringify(lf));
+    await browser.close();
+  }
+
   console.log(fails ? fails + ' FAILED' : 'ALL PASS');
   process.exit(fails ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });
