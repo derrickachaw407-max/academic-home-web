@@ -236,3 +236,23 @@ html body .x93-book .x90-cover { background: radial-gradient(120% 90% at 50% 0%,
 #hoPage .x90-found .x90-hits { padding: 0 16px; margin: 6px 0 10px; }
 /* a document in the preview looks like a whole page, even when it holds only a few lines */
 html body #docPreviewBackdrop.x99-pv #docPreviewBody .word-page { aspect-ratio: 210 / 297; height: auto; }
+
+/* ---------------------------------------------------------------- 11.3.2: list icons as in the side list (the owner, 23 Dec: "make their
+   icon look like the new icons without background, but make them smaller"): no tile behind them anywhere, and smaller. The Research
+   Book's cover badge on Home keeps its gold. */
+html body .hr-ic:not(#x90HoCard .hr-ic), html body #screen-tools .x96-tl .hr-ic, html body .x89-tile .hr-ic {
+  background: transparent !important; background-color: transparent !important; background-image: none !important; box-shadow: none !important;
+  border: 0 !important; border-radius: 0 !important; flex: 0 0 26px !important; width: 26px !important; height: 26px !important; }
+html body .hr-ic:not(#x90HoCard .hr-ic)::before, html body .hr-ic:not(#x90HoCard .hr-ic)::after { display: none !important; }
+html body .hr-ic.ic59 > .ic59-svg { width: 100% !important; height: 100% !important; transform: scale(1.12) !important; }
+html body .hr-ic:not(.ic59) svg { width: 22px !important; height: 22px !important; }
+html body .home-row:has(> .hr-ic), html body .x96-tl:has(> .hr-ic) { gap: 14px; }
+/* the line between two rows starts where the row's words start */
+html body .home-row + .home-row:has(> .hr-ic:not(#x90HoCard .hr-ic))::before { left: 54px !important; }
+html[dir=rtl] body .home-row + .home-row:has(> .hr-ic)::before { left: 14px !important; right: 54px !important; }
+/* the Tools page and Your tools on Home: the same small icons with no tile (the group's colour is in the icon itself) */
+html body #screen-tools .x96-tl .x96-tgi { background: none !important; border-radius: 0 !important; width: 30px !important; height: 30px !important; box-shadow: none !important; color: var(--grp, var(--d-brass)) !important; }
+html body #screen-tools .x96-tl .x96-tgi svg { width: 26px !important; height: 26px !important; color: var(--grp, var(--d-brass)) !important; stroke: currentColor; }
+html:not([data-theme=light]) body #screen-tools .x96-tl .x96-tgi, html:not([data-theme=light]) body #screen-tools .x96-tl .x96-tgi svg { color: color-mix(in srgb, var(--grp, var(--d-brass)) 70%, #fff) !important; }
+html body .x96-tic { background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; width: 32px !important; height: 32px !important; }
+html body .x96-tic svg, html body .x96-tic img { width: 28px !important; height: 28px !important; }
