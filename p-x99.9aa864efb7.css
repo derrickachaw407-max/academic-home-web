@@ -256,3 +256,34 @@ html body #screen-tools .x96-tl .x96-tgi svg { width: 26px !important; height: 2
 html:not([data-theme=light]) body #screen-tools .x96-tl .x96-tgi, html:not([data-theme=light]) body #screen-tools .x96-tl .x96-tgi svg { color: color-mix(in srgb, var(--grp, var(--d-brass)) 70%, #fff) !important; }
 html body .x96-tic { background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; width: 32px !important; height: 32px !important; }
 html body .x96-tic svg, html body .x96-tic img { width: 28px !important; height: 28px !important; }
+
+/* ---------------------------------------------------------------- 11.3.3: the full check of every ask
+   notes nobody needs: the captions under the example cards (Exam dates, Projects, Survey links), the Survey links
+   lead (its privacy note at the foot stays), and the "As it downloads" line in the Word preview */
+html body .x96-empty figcaption { display: none !important; }
+html body #surveysPage .s70-head .s70-sub { display: none !important; }
+html body #docPreviewBody .word-tools > span:first-child, html body #docPreviewBody .rd59-tools > span:first-child:not(.rd59-acts) { display: none !important; }
+/* laptop Home: the page ends where its last card ends (empty grid rows used to add 800px of nothing) */
+html body #screen-home.x96-desk.active { row-gap: 0 !important; }
+html body #screen-home.x96-desk.active > *:not(.x96-side):not(:last-child) { margin-bottom: 22px; }
+/* one page header everywhere: back, title, home in the top bar. The big pages (Research path, Survey links,
+   Interviews, Analyse my data, Sample size) had an empty bar and a second, larger title under it */
+html body .screen.x76-big .mini-top .mini-title { display: block !important; visibility: visible !important; opacity: 1 !important; position: static !important; clip: auto !important; width: auto !important; height: auto !important; }
+html body .screen.x76-big .s70-head .s70-title, html body .screen.x76-big .s70-head .s70-pill { display: none !important; }
+html body .screen.x76-big .s70-head:not(:has(> :not(.s70-title):not(.s70-pill):not(.s70-sub))) { display: none !important; }
+/* Your files, Scholar and the rest with a "Home" pill: a round back button beside the title, like every other page */
+html body .screen:not(.mini) > .page-back { width: 40px !important; height: 40px !important; min-width: 40px; padding: 0 !important; border-radius: 50% !important; display: inline-flex !important; align-items: center; justify-content: center; font-size: 0 !important; vertical-align: middle; margin: 0 12px 0 0 !important; }
+html body .screen:not(.mini) > .page-back svg { width: 18px !important; height: 18px !important; margin: 0 !important; }
+html body .screen:not(.mini) > .page-back + .page-title { display: inline-block !important; vertical-align: middle; margin-top: 0 !important; margin-bottom: 0 !important; }
+html body .screen:not(.mini) > .page-back + .page-title + * { margin-top: 14px; }
+html body .screen > .page-title .page-chip { display: none !important; }
+/* the lock beside Research in Ramz's panel sits in the line, not floating above it */
+html body .rz-modes .rz-mode { display: inline-flex !important; align-items: center; justify-content: center; gap: 3px; min-width: 0; padding-left: 6px !important; padding-right: 6px !important; }
+html body .rz-modes .rz-mode > span:not(.sch-lock) { overflow: visible !important; text-overflow: clip !important; max-width: none !important; white-space: nowrap; }
+html body .rz-modes .rz-mode .sch-lock { position: static !important; top: auto !important; right: auto !important; transform: none !important; display: inline-flex !important; margin: 0 !important; }
+html body .rz-modes .rz-mode .sch-lock svg { width: 13px !important; height: 13px !important; }
+/* Meetings is out of the lists while it isn't switched on, so no row leads to a page that can't be used */
+html.x99-nomeet body :is(.tool-meet, .meet-entry, [onclick*="openMeetings"]), html.x99-nomeet body #screen-tools .x96-tl.meet-entry,
+html.x99-nomeet body #screen-tools .home-row.meet-entry, html.x99-nomeet body #appShell .home-row.meet-entry, html.x99-nomeet body #appShell .d70-row.meet-entry { display: none !important; }
+/* Survey links: "No survey yet" and its button are enough */
+html body #surveysPage .v75-empty > p { display: none !important; }

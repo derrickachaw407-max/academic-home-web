@@ -529,3 +529,20 @@
   if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", tick); else tick();
   window.x99 = { openMenu: openMenu, closeMenu: closeMenu, actionsFor: actionsFor, shrink: shrink };
 })();
+
+/* 11.3.3: Meetings leaves the lists while it isn't switched on, and each list's count says what it shows */
+(function () {
+  var D = document;
+  function counts() {
+    D.querySelectorAll("#screen-tools .x96-tg").forEach(function (g) {
+      var n = [].filter.call(g.querySelectorAll(".home-row"), function (r) { return getComputedStyle(r).display !== "none"; }).length;
+      var c = [].find.call(g.querySelectorAll("small, span, em"), function (e) { return /^\s*\d+\s/.test(e.textContent) && e.children.length === 0; });
+      if (c && n) c.textContent = c.textContent.replace(/\d+/, String(n));
+    });
+  }
+  function go() {
+    if (typeof meetConfig !== "function") return;
+    meetConfig().then(function (c) { var off = !(c && c.enabled); D.documentElement.classList.toggle("x99-nomeet", off); if (off) { counts(); setTimeout(counts, 1500); } }).catch(function () {});
+  }
+  if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", function () { setTimeout(go, 1200); }); else setTimeout(go, 1200);
+})();

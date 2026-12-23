@@ -141,7 +141,7 @@
       g.classList.add("x96-tg"); var h = g.querySelector("h2"); if (h) { var c = D.createElement("span"); c.className = "x96-tgn"; h.appendChild(c); }
     });
     D.querySelectorAll("#screen-tools .x96-tgn").forEach(function (c) {
-      var n = c.closest(".home-group").querySelectorAll(".home-row").length, t = n + (n === 1 ? " tool" : " tools"); if (c.textContent !== t) c.textContent = t; });
+      var n = [].filter.call(c.closest(".home-group").querySelectorAll(".home-row"), function (r) { return getComputedStyle(r).display !== "none"; }).length, t = n + (n === 1 ? " tool" : " tools"); if (c.textContent !== t) c.textContent = t; });
     D.querySelectorAll("#screen-tools h2").forEach(function (h) {
       if (h.dataset.x96) return; h.dataset.x96 = "1";
       for (var i = 0; i < GROUP.length; i++) if (GROUP[i][0].test(h.textContent)) {

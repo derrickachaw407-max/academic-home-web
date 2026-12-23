@@ -537,7 +537,7 @@ const VISIBLE_TEXT = () => {
     await page.evaluate(() => closeDocPreview());
     const gone = await page.evaluate(() => { const sel = ['#todayLine', '.pt64-foot', '#ptRamzLine', '#weRamzLine', '#aiHelloSub', '#chatsNote', '#actNote', '#pfNote', '.x88-note', '.h70-how']; return sel.filter((q) => [...document.querySelectorAll(q)].some((e) => e.getClientRects().length)); });
     ok(gone.length === 0, '11.1: notes and tips nobody asked for are gone ' + JSON.stringify(gone));
-    ok(await page.evaluate(() => { try { SEARCH_ACTIONS.find((a) => a[0] === 'Survey links')[3](); } catch (e) {} return new Promise((r) => setTimeout(() => r(!!document.querySelector('#surveysPage .s70-sub') && !!document.querySelector('#surveysPage .s70-sub').getClientRects().length), 700)); }), '11.1: the Survey links privacy note stays, as Achaw asked');
+    ok(await page.evaluate(() => { try { SEARCH_ACTIONS.find((a) => a[0] === 'Survey links')[3](); } catch (e) {} return new Promise((r) => setTimeout(() => r([...document.querySelectorAll('#surveysPage *')].some((e) => e.children.length < 3 && /kept in your account until you delete them/.test(e.textContent) && /Privacy notice/.test(e.textContent) && e.getClientRects().length)), 700)); }), '11.1: the Survey links privacy note stays, as Achaw asked');
     ok(quiet(errors).length === 0, '11.1: no errors with notes taken out ' + quiet(errors).join(' | '));
     await browser.close();
   }
@@ -658,6 +658,22 @@ const VISIBLE_TEXT = () => {
     await page.evaluate(START); await page.waitForTimeout(1200);
     const ends = await page.evaluate(async () => { const out = {}; for (const [k, c] of [['ramz', () => switchTab('ramzai')], ['files', () => openActivityPage()]]) { c(); await new Promise((r) => setTimeout(r, 900)); out[k] = document.scrollingElement.scrollHeight - innerHeight; } return out; });
     ok(ends.ramz <= 0 && ends.files <= 0, '11.3: a short page doesn’t scroll past its end ' + JSON.stringify(ends));
+    await browser.close();
+  }
+
+  {
+    // 11.3.3: the full check. Laptop Home ends with its content; one page header; no leftover notes; no Meetings row while it is off
+    const { browser, page } = await open({ ls: { mc_theme: 'light' }, viewport: { width: 1280, height: 800 } });
+    await page.evaluate(START); await page.waitForTimeout(2600);
+    const home = await page.evaluate(() => { switchTab('home'); const last = [...document.querySelectorAll('#screen-home > *')].filter((e) => e.offsetParent).pop(); return document.scrollingElement.scrollHeight - Math.round(last.getBoundingClientRect().bottom + scrollY); });
+    ok(home < 120, '11.3.3: Home on a laptop ends where its last card ends (' + home + 'px under it)');
+    const off = await page.evaluate(() => meetConfig().then((c) => !(c && c.enabled)));
+    const meet = await page.evaluate(() => { switchTab('tools'); return [...document.querySelectorAll('.meet-entry')].filter((e) => e.getClientRects().length).length; });
+    ok(!off || meet === 0, '11.3.3: no Meetings row leads to a page that is switched off (' + meet + ' shown)');
+    const path = await page.evaluate(() => new Promise((r) => { openPath ? openPath() : switchTab('path'); setTimeout(() => { const t = document.querySelector('#screen-path .mini-top .mini-title'), big = document.querySelector('#screen-path .s70-title'); r([t && t.getClientRects().length && t.textContent.trim(), big ? big.getClientRects().length : 0]); }, 900); })).catch(() => page.evaluate(() => { switchTab('path'); const t = document.querySelector('#screen-path .mini-top .mini-title'); return [t && t.getClientRects().length && t.textContent.trim(), 0]; }));
+    ok(path[0] && !path[1], '11.3.3: Research path has one title, in the top bar ' + JSON.stringify(path));
+    const notes = await page.evaluate(() => [...document.querySelectorAll('.x96-empty figcaption, #surveysPage .s70-head .s70-sub, #surveysPage .v75-empty > p, #docPreviewBody .word-tools > span:first-child')].filter((e) => e.getClientRects().length).length);
+    ok(notes === 0, '11.3.3: no leftover notes under examples, on Survey links or in the Word preview (' + notes + ')');
     await browser.close();
   }
 
