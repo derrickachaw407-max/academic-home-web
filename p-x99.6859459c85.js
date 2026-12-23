@@ -27,6 +27,7 @@
       if (!titled && sh.scrollHeight < innerHeight * 0.45) return;      // a short question stays a small card
       if (sh.closest("[role=alertdialog]") || /confirm|alert/i.test(sh.className) || sh.closest("#actSheetBackdrop")) return;
       sh.classList.add("x99-page");
+      if (window.x99SheetHome) { try { window.x99SheetHome(); } catch (e) {} }   // its Home button arrives with it, not a beat later
       var x = sh.querySelector(".x88-sheet-head button, .modal-head .modal-close, .modal-head button[aria-label=Close]");
       if (x && !x.dataset.x96 && !x.dataset.x99) { x.dataset.x99 = x.innerHTML; x.innerHTML = BACK; x.setAttribute("aria-label", T("Back")); x.classList.add("x96-back"); }
     });
@@ -129,7 +130,7 @@
     var tools = topTools(), sig = tools.map(function (t) { return t.key; }).join(",") + "|" + (H.getAttribute("lang") || "") + "|ic2";
     var box = $("x99Short"); if (box && box.dataset.sig === sig) { if (five.nextElementSibling !== box) five.after(box); marks(); return; }
     if (!box) { box = D.createElement("div"); box.id = "x99Short"; box.className = "x99-short"; }
-    box.dataset.sig = sig + "|ic2"; box.textContent = "";
+    box.dataset.sig = sig; box.textContent = "";
     var h = D.createElement("h2"); h.className = "x99-sh"; h.id = "x99ShortH"; h.textContent = T("Your tools"); box.appendChild(h);
     var g = D.createElement("div"); g.className = "x99-grp"; g.setAttribute("role", "group"); g.setAttribute("aria-labelledby", "x99ShortH");
     tools.forEach(function (t) { var b = row(iconOf(t.key, t.name), t.name, function () { count(t.key); t.go(); }); b.dataset.key = t.key; b.dataset.screen = t.screen; b.firstChild.setAttribute("data-ic", t.key); g.appendChild(b); });
@@ -603,6 +604,15 @@
       if (e.matches(".page-sub") && !e.textContent.trim()) e.hidden = true;
     });
   }
+  window.x99SheetHome = sheets;
+  // the page bar takes over the moment a page opens: switching pages sets the mark at once, not at the next tick
+  function wrapTab() {
+    if (typeof window.switchTab !== "function" || window.switchTab.x99s) return;
+    var s0 = window.switchTab;
+    window.switchTab = function (id) { var r = s0.apply(this, arguments); SUB.forEach(bar); var on = SUB.indexOf(id) >= 0; if (H.classList.contains("x99-sub") !== on) H.classList.toggle("x99-sub", on); return r; };
+    window.switchTab.x99s = true;
+  }
+  wrapTab(); setTimeout(wrapTab, 1500);
   function tick() {
     SUB.forEach(bar); sheets(); notes();
     var a = D.querySelector(".screen.active"); var on = !!(a && a.classList.contains("x99-haspt"));

@@ -346,8 +346,8 @@ html body .x99-pv .modal-head > .x99-pvback { color: var(--d-brass, #a67b22); }
 /* Ramz on a laptop: the app bar and the side list stay where they are on every other page */
 html.x96-rail.x96-ramz body header.topbar, html.x96-rail.rz-tab body header.topbar { display: flex !important; }
 /* the page bar takes over from the app bar the moment the page opens, not a beat later */
-html:not(.x96-rail) body:has(.screen.x99-haspt.active) header.topbar { display: none !important; }
-html:not(.x96-rail) body:has(.screen.x99-haspt.active) #x94Main { padding-top: 0 !important; }
+html.x99-sub:not(.x96-rail) body header.topbar { display: none !important; }
+html.x99-sub:not(.x96-rail) body #x94Main { padding-top: 0 !important; }
 /* tile names break between words (with a hyphen where the language allows), never in the middle of a word */
 html body .w57-tpl strong, html body .w57-tpl span { overflow-wrap: normal !important; word-break: normal !important; -webkit-hyphens: auto; hyphens: auto; }
 /* an open gold lock marked a tool the person can already use (Scholar is on): it says nothing they need, so it goes.
