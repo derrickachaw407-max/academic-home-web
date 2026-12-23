@@ -268,22 +268,51 @@ html body #screen-home.x96-desk.active { row-gap: 0 !important; }
 html body #screen-home.x96-desk.active > *:not(.x96-side):not(:last-child) { margin-bottom: 22px; }
 /* one page header everywhere: back, title, home in the top bar. The big pages (Research path, Survey links,
    Interviews, Analyse my data, Sample size) had an empty bar and a second, larger title under it */
-html body .screen.x76-big .mini-top .mini-title { display: block !important; visibility: visible !important; opacity: 1 !important; position: static !important; clip: auto !important; width: auto !important; height: auto !important; }
-html body .screen.x76-big .s70-head .s70-title, html body .screen.x76-big .s70-head .s70-pill { display: none !important; }
-html body .screen.x76-big .s70-head:not(:has(> :not(.s70-title):not(.s70-pill):not(.s70-sub))) { display: none !important; }
+html body .screen.mini .mini-top .mini-title { display: block !important; visibility: visible !important; opacity: 1 !important; transform: none !important; position: static !important; clip: auto !important; width: auto !important; height: auto !important; }
+html body .screen.mini .mini-list > .s70-head .s70-title, html body .screen.mini .mini-list > .s70-head .s70-pill { display: none !important; }
+html body .screen.mini .mini-list > .s70-head:not(:has(> :not(.s70-title):not(.s70-pill):not(.s70-sub))) { display: none !important; }
 /* Your files, Scholar and the rest with a "Home" pill: a round back button beside the title, like every other page */
 html body .screen:not(.mini) > .page-back { width: 40px !important; height: 40px !important; min-width: 40px; padding: 0 !important; border-radius: 50% !important; display: inline-flex !important; align-items: center; justify-content: center; font-size: 0 !important; vertical-align: middle; margin: 0 12px 0 0 !important; }
 html body .screen:not(.mini) > .page-back svg { width: 18px !important; height: 18px !important; margin: 0 !important; }
 html body .screen:not(.mini) > .page-back + .page-title { display: inline-block !important; vertical-align: middle; margin-top: 0 !important; margin-bottom: 0 !important; }
 html body .screen:not(.mini) > .page-back + .page-title + * { margin-top: 14px; }
 html body .screen > .page-title .page-chip { display: none !important; }
-/* the lock beside Research in Ramz's panel sits in the line, not floating above it */
-html body .rz-modes .rz-mode { display: inline-flex !important; align-items: center; justify-content: center; gap: 3px; min-width: 0; padding-left: 6px !important; padding-right: 6px !important; }
-html body .rz-modes .rz-mode > span:not(.sch-lock) { overflow: visible !important; text-overflow: clip !important; max-width: none !important; white-space: nowrap; }
-html body .rz-modes .rz-mode .sch-lock { position: static !important; top: auto !important; right: auto !important; transform: none !important; display: inline-flex !important; margin: 0 !important; }
+/* the lock beside Research in Ramz's panel: the whole word shows, the lock right after it, on any width, text size or language */
+html body .rz-modes { display: flex !important; flex-wrap: nowrap; gap: 4px; }
+html body .rz-modes .rz-mode { flex: 1 1 auto !important; width: auto !important; min-width: max-content !important; display: inline-flex !important; align-items: center; justify-content: center; gap: 4px; padding-left: 10px !important; padding-right: 10px !important; }
+html body .rz-modes .rz-mode > span:not(.sch-lock) { overflow: visible !important; text-overflow: clip !important; max-width: none !important; white-space: nowrap; flex: 0 0 auto !important; min-width: max-content !important; }
+html body .rz-modes .rz-mode .sch-lock { position: static !important; top: auto !important; right: auto !important; transform: none !important; display: inline-flex !important; margin: 0 !important; flex: 0 0 auto; }
 html body .rz-modes .rz-mode .sch-lock svg { width: 13px !important; height: 13px !important; }
+html body .rz-modes:has(.rz-mode:nth-child(3)) { overflow-x: auto; scrollbar-width: none; }
+/* the Research Book row on Home: its book icon without the gold tile, like every other list icon */
+html body #x90HoCard .x96-glyph { background: none !important; background-color: transparent !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important; width: 26px !important; height: 26px !important; flex: 0 0 26px !important; display: grid !important; place-items: center; }
+html body #x90HoCard .x96-glyph svg { width: 24px !important; height: 24px !important; stroke: var(--d-brass, #a67b22) !important; }
+html:not([data-theme=light]) body #x90HoCard .x96-glyph svg { stroke: color-mix(in srgb, var(--d-brass, #a67b22) 70%, #fff) !important; }
+/* one arrangement for every page that isn't Home, Tools, Ramz or You. On a phone: the page's own bar (Back, its name, Home)
+   at the top and nothing above it. On a laptop: the app bar and the side list stay where they are on every page, and the
+   page's own bar sits under the app bar */
+html.x96-rail.mini-full body header.topbar { display: flex !important; }
+html.x99-sub:not(.x96-rail) body header.topbar { display: none !important; }
+html body .screen.x99-haspt > .page-back, html body .screen.x99-haspt > .page-title { display: none !important; }
+html body .x99-home { order: 99; }
+html body .x88-sheet-head .x99-home, html body .modal-head .x99-home { margin-inline-start: auto; flex: 0 0 auto; width: 42px; height: 42px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--charcoal, #fff); color: var(--bone, inherit); cursor: pointer; }
+html body .x88-sheet-head:has(.x99-home), html body .modal-head:has(.x99-home) { display: flex !important; align-items: center; gap: 10px; }
+html body .x88-sheet-head:has(.x99-home) .x88-sheet-title, html body .modal-head:has(.x99-home) .modal-title { flex: 1 1 auto; order: 2; }
+html body :is(.x88-sheet-head, .modal-head):has(.x99-home) :is(.x88-close, .x96-back, .modal-close, .mc-back) { order: 1; }
+html body .screen.x99-haspt { padding-top: 0 !important; }
+html.x99-sub:not(.x96-rail) body #x94Main { padding-top: 0 !important; }
+html body :is(.x88-sheet-head, .modal-head):has(.x99-home) { flex-direction: row !important; }
+html body .screen.x99-haspt > .x99-pt { margin-top: 0 !important; }
 /* Meetings is out of the lists while it isn't switched on, so no row leads to a page that can't be used */
 html.x99-nomeet body :is(.tool-meet, .meet-entry, [onclick*="openMeetings"]), html.x99-nomeet body #screen-tools .x96-tl.meet-entry,
 html.x99-nomeet body #screen-tools .home-row.meet-entry, html.x99-nomeet body #appShell .home-row.meet-entry, html.x99-nomeet body #appShell .d70-row.meet-entry { display: none !important; }
 /* Survey links: "No survey yet" and its button are enough */
 html body #surveysPage .v75-empty > p { display: none !important; }
+/* on a laptop the app bar reads the same on every page: the app's name, no second Back (the page's own bar has it) */
+html.x96-rail body header.topbar .x98-back { display: none !important; }
+html.x96-rail:is(.x99-sub, .mini-full) body header.topbar .w-page { display: none !important; }
+html.x96-rail:is(.x99-sub, .mini-full) body header.topbar .w-brand { display: block !important; }
+/* an open preview sits on its own solid sheet, with room around plain text (it used to show the page through it) */
+html body :is(#docPreviewBackdrop, #filePreviewBackdrop).x99-pv > .modal-sheet { background: var(--d-base, var(--obsidian, #f3f1ec)) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html body #docPreviewBody:not(:has(.word-page)) { padding: 18px 22px 28px !important; }
+html body #docPreviewBody:not(:has(.word-page)) > p { margin: 0 0 12px !important; line-height: 1.65 !important; }

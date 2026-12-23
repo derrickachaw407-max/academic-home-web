@@ -674,6 +674,13 @@ const VISIBLE_TEXT = () => {
     ok(path[0] && !path[1], '11.3.3: Research path has one title, in the top bar ' + JSON.stringify(path));
     const notes = await page.evaluate(() => [...document.querySelectorAll('.x96-empty figcaption, #surveysPage .s70-head .s70-sub, #surveysPage .v75-empty > p, #docPreviewBody .word-tools > span:first-child')].filter((e) => e.getClientRects().length).length);
     ok(notes === 0, '11.3.3: no leftover notes under examples, on Survey links or in the Word preview (' + notes + ')');
+    const bars = await page.evaluate(() => new Promise((r) => { switchTab('activity'); setTimeout(() => { const b = document.querySelector('#screen-activity > .x99-pt'); r(!!(b && b.getClientRects().length && b.querySelector('.mini-x') && b.querySelector('.x98-home') && b.querySelector('.mini-title').textContent.trim())); }, 1400); }));
+    ok(bars, '11.3.3: Your files has the same page bar as every page: Back, its name, Home');
+    const book = await page.evaluate(() => { switchTab('home'); const g = document.querySelector('#x90HoCard .x96-glyph'); if (!g) return 'none'; const c = getComputedStyle(g).backgroundColor; return c === 'rgba(0, 0, 0, 0)' || c === 'transparent' ? 'clear' : c; });
+    ok(book === 'clear' || book === 'none', '11.3.3: the Research Book row has no gold tile behind its icon (' + book + ')');
+    await page.setViewportSize({ width: 360, height: 760 });
+    const word = await page.evaluate(() => new Promise((r) => { switchTab('ramzai'); rzPanel(true); setTimeout(() => { const m = document.querySelector('.rz-mode[data-mode=research]'); const s = m && [...m.querySelectorAll('span')].find((e) => !e.classList.contains('sch-lock')); r(s ? [s.scrollWidth <= s.clientWidth + 1, s.textContent.trim()] : [false, 'none']); }, 900); }));
+    ok(word[0], '11.3.3: the whole word Research shows in Ramz’s panel on a narrow phone ' + JSON.stringify(word));
     await browser.close();
   }
 

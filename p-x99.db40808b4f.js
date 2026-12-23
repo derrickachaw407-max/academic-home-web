@@ -187,9 +187,10 @@
     if (!t && bd.id === "docPreviewBackdrop") {
       var body = $("docPreviewBody"), h = body && body.querySelector(".word-page h1, .word-page h2, .word-page h3, h1, h2, h3");
       t = h ? h.textContent.trim() : "";
-      if (!t && body) { var p0 = body.querySelector(".word-page p, p"); t = p0 ? p0.textContent.trim() : ""; }
+      if (!t && dt && !/^(preview|document preview|word document preview|file preview|aperçu|vista previa|prévia|معاينة|预览|प्रीव्यू)$/i.test(dt.textContent.trim())) t = dt.textContent.trim();
+      if (!t && body) { var p0 = body.querySelector(".word-page p, p"); t = p0 ? p0.textContent.trim().split(/\n/)[0].trim() : ""; }
     }
-    var generic = /^(preview|document preview|file preview|aperçu|vista previa|prévia|معاينة|预览|प्रीव्यू)$/i;
+    var generic = /^(preview|document preview|word document preview|file preview|aperçu|vista previa|prévia|معاينة|预览|प्रीव्यू)$/i;
     if (!t && dt && !generic.test(dt.textContent.trim())) t = dt.textContent.trim();
     t = t.replace(/\s+/g, " ");
     if (t.length > 60) t = t.slice(0, 57).replace(/\s+\S*$/, "") + "…";
@@ -545,4 +546,55 @@
     meetConfig().then(function (c) { var off = !(c && c.enabled); D.documentElement.classList.toggle("x99-nomeet", off); if (off) { counts(); setTimeout(counts, 1500); } }).catch(function () {});
   }
   if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", function () { setTimeout(go, 1200); }); else setTimeout(go, 1200);
+})();
+
+/* 11.3.3: one page bar everywhere. Your files, Scholar and Convert get the same bar as every other page (Back, the page's
+   name, Home); the pages that open over the app (Exam dates, Research words, Focus timer, Look and feel, account pages) get
+   their Home button */
+(function () {
+  var D = document, H = D.documentElement;
+  var HOUSE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v10.5h13V9"/><path d="M10 19.5v-5h4v5"/></svg>';
+  var BACK = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>';
+  var SUB = ["activity", "pricing", "convert"];
+  function home() { try { switchTab("home"); } catch (e) {} }
+  function bar(id) {
+    var s = D.getElementById("screen-" + id); if (!s) return;
+    var t = s.querySelector(":scope > .page-title"); if (!t) return;
+    var b = s.querySelector(":scope > .x99-pt");
+    if (!b) {
+      b = D.createElement("div"); b.className = "mini-top x99-pt";
+      var bk = D.createElement("button"); bk.type = "button"; bk.className = "ai-round mini-x"; bk.setAttribute("aria-label", "Back"); bk.innerHTML = BACK;
+      bk.addEventListener("click", function () { var pb = s.querySelector(":scope > .page-back"); if (pb) pb.click(); else home(); });
+      var h = D.createElement("h1"); h.className = "mini-title";
+      var g = D.createElement("span"); g.className = "mini-gap";
+      var hm = D.createElement("button"); hm.type = "button"; hm.className = "x98-home"; hm.setAttribute("aria-label", "Home"); hm.innerHTML = HOUSE; hm.addEventListener("click", home);
+      b.appendChild(bk); b.appendChild(h); b.appendChild(g); b.appendChild(hm);
+      s.insertBefore(b, s.firstChild); s.classList.add("mini", "x99-haspt");
+    }
+    var txt = (t.cloneNode(true)); txt.querySelectorAll(".page-chip, .sr-only").forEach(function (e) { e.remove(); });
+    var w = txt.textContent.trim(); var h1 = b.querySelector(".mini-title"); if (h1.textContent !== w) h1.textContent = w;
+  }
+  function sheets() {
+    D.querySelectorAll("dialog.x99-page .x88-sheet-head, dialog.x96-full .x88-sheet-head, .modal-sheet.x96-full > .modal-head, .modal-sheet.x99-page > .modal-head").forEach(function (hd) {
+      if (hd.querySelector(".x99-home, .x98-home")) return;
+      var hm = D.createElement("button"); hm.type = "button"; hm.className = "x99-home"; hm.setAttribute("aria-label", "Home"); hm.innerHTML = HOUSE;
+      hm.addEventListener("click", function () { var c = hd.querySelector(".x88-close, .modal-close, .x96-back"); if (c) c.click(); var d = hd.closest("dialog"); if (d && d.open) { try { d.close(); } catch (e) {} } var b = hd.closest(".modal-backdrop"); if (b && getComputedStyle(b).display !== "none") { try { b.click(); } catch (e) {} } home(); });
+      hd.appendChild(hm);
+    });
+  }
+  /* "Your original file isn't changed" goes: a note nobody needs under Open a Word file, Open a PowerPoint and on the PDF editor */
+  var ORIG = /\s*Your original file isn[\u2019']t changed\.?/;
+  function notes() {
+    D.querySelectorAll("#weRow-open small, #slRow-pptx small, #screen-pdf-editor > .page-sub").forEach(function (e) {
+      [].forEach.call(e.childNodes, function (n) { if (n.nodeType === 3 && ORIG.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(ORIG, ""); });
+      if (e.matches(".page-sub") && !e.textContent.trim()) e.hidden = true;
+    });
+  }
+  function tick() {
+    SUB.forEach(bar); sheets(); notes();
+    var a = D.querySelector(".screen.active"); var on = !!(a && a.classList.contains("x99-haspt"));
+    if (H.classList.contains("x99-sub") !== on) H.classList.toggle("x99-sub", on);
+  }
+  setInterval(tick, 600);
+  if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", tick); else tick();
 })();
