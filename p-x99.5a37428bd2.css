@@ -504,3 +504,10 @@ html body .x99-pv .modal-head > .modal-head-actions { order: 2; display: flex; g
 @media (max-width: 699px) {
   html body :is(#docPreviewBackdrop, #filePreviewBackdrop).x99-pv .modal-head > :is(.modal-head-actions, .x98-acts) { display: flex !important; gap: 8px; align-items: center; flex: 0 1 auto !important; }
 }
+
+/* 11.5: open locks on designs you can already use are gone (closed locks stay); the Undo pop-up is navy like every other, never near-black */
+html body .tpl-pcard[data-sch=open]::after, html.sch-on body .tr-opt[data-tr=morph]::after { display: none !important; }
+html body .snackbar { background: rgb(31, 45, 85) !important; color: #fff !important; }
+
+/* 11.5: a file's whole name shows in Your files, on as many lines as it needs */
+html body #activityList .act-txt strong, html body #activityList .act-txt small { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; overflow-wrap: anywhere; line-height: 1.3; }

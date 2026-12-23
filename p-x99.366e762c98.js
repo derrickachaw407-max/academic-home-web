@@ -708,7 +708,7 @@
 
 /* 11.5: the Humanizer's short message after a rewrite, in plain words and in the app's language */
 (function () {
-  var W = { en: ["1 fewer thing to fix", "{n} fewer things to fix"], es: ["1 cosa menos que corregir", "{n} cosas menos que corregir"], fr: ["1 point de moins à corriger", "{n} points de moins à corriger"],
+  var W = { en: ["1 fewer thing to fix", "{n} fewer things to fix"], es: ["1 cosa menos que corregir", "{n} cosas menos que corregir"], fr: ["1 chose de moins à corriger", "{n} choses de moins à corriger"],
     pt: ["1 coisa a menos para corrigir", "{n} coisas a menos para corrigir"], ar: ["شيء واحد أقل لإصلاحه", "{n} أشياء أقل لإصلاحها"], zh: ["需要修改的地方少了 1 处", "需要修改的地方少了 {n} 处"], hi: ["ठीक करने को 1 चीज़ कम", "ठीक करने को {n} चीज़ें कम"] };
   function wrap() {
     var f = window.showToast; if (typeof f !== "function" || f.x99f) return;
@@ -760,4 +760,16 @@
   }
   setInterval(wrap, 800); wrap();
   D.addEventListener("keydown", function (e) { if (e.key === "Escape" && D.getElementById("x99Ask")) close(); });
+})();
+
+/* 11.5: Slide Studio. A new deck is named after its title slide, not "Presentation", before it is downloaded */
+(function () {
+  var D = document;
+  function name() {
+    var n = D.getElementById("studioName"), t = D.getElementById("sp_ts_main"); if (!n || !t) return;
+    var v = (t.value || "").trim(); if (!v || !/^(Presentation|Untitled( deck| presentation)?)(\.pptx)?$/i.test((n.value || "").trim())) return;
+    v = v.replace(/[\\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80).trim(); if (!v) return;
+    n.value = v + ".pptx"; n.dispatchEvent(new Event("input", { bubbles: true })); n.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+  D.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("#studioExportDownload, #studioExportPpt, #studioExportPdf, #studioExportPreview")) name(); }, true);
 })();
