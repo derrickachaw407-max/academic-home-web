@@ -135,7 +135,7 @@
       var o = D.createElement("span"); o.className = "x96-open x96-tlo"; o.setAttribute("aria-hidden", "true"); o.textContent = "Open"; r.appendChild(o);
     });
     D.querySelectorAll("#screen-tools .home-row.x96-tl").forEach(toolGlyph);
-    /* the Research handout belongs with Research */
+    /* the Research Book belongs with Research */
     var ho = $("x90HoRow"), rl = D.querySelector("#toolsResearchH + .home-list"); if (ho && rl && ho.parentNode !== rl) rl.insertBefore(ho, rl.firstChild);
     D.querySelectorAll("#screen-tools .home-group:not(.x96-tg)").forEach(function (g) {
       g.classList.add("x96-tg"); var h = g.querySelector("h2"); if (h) { var c = D.createElement("span"); c.className = "x96-tgn"; h.appendChild(c); }
@@ -386,7 +386,7 @@
   function findAll() {
     if (typeof SEARCH_ACTIONS === "undefined" || SEARCH_ACTIONS.x96) return; SEARCH_ACTIONS.x96 = 1;
     var have = {}; SEARCH_ACTIONS.forEach(function (a) { have[a[0]] = 1; });
-    [["Research handout", "Tools", "handout book how to write research chapters parts guide manual", toolRow("Research handout")],
+    [["Research Book", "Tools", "research book guide handout how to write research chapters parts manual", toolRow("Research Book")],
      ["Natural writing", "Ramz", "natural writing humanize humanise human sound rewrite ai checker detector", toolRow("Natural writing")],
      ["Projects", "Study", "projects project folders folder keep work together", toolRow("Projects")],
      ["Research words", "Tools", "research words glossary terms meanings definitions vocabulary", toolRow("Research words")],
@@ -397,7 +397,7 @@
      ["Flashcards", "Study", "flashcards flash cards exam mode review quizzes", function () { try { openQuizzes(); } catch (e) {} }]
     ].forEach(function (a) { if (!have[a[0]]) SEARCH_ACTIONS.push(a); });
   }
-  /* the side list holds every page: Natural writing, Projects, Research words and the handout were only on the Tools page */
+  /* the side list holds every page: Natural writing, Projects, Research words and the Research Book were only on the Tools page */
   function menuAll() {
     if (typeof D70_GROUPS === "undefined" || D70_GROUPS.x96) return; D70_GROUPS.x96 = 1;
     var g = {}; D70_GROUPS.forEach(function (x) { g[x[0]] = x[1]; });
@@ -406,7 +406,7 @@
     after(g.Make, "Write", ["clearer", "Natural writing", toolRow("Natural writing"), "natural"]);
     if (g.Study && !has(g.Study, "Projects")) g.Study.splice(1, 0, ["board", "Projects", toolRow("Projects"), "projects"]);
     after(g.Study, "Results and discussion", ["book", "Research words", function () { try { openWords(""); } catch (e) {} }, ""]);
-    after(g.Study, "Research words", ["paper", "Research handout", toolRow("Research handout"), "handout"]);
+    after(g.Study, "Research words", ["paper", "Research Book", toolRow("Research Book"), "handout"]);
     after(g.You, "Your account", ["theme", "Look and feel", function () { try { openLookAndFeel(); } catch (e) {} }, ""]);
     var dr = $("drawer70"); if (dr && !dr.classList.contains("in")) dr.remove();
   }
@@ -414,7 +414,7 @@
   function guidesAll() {
     if (typeof GUIDES === "undefined" || GUIDES.x96) return; GUIDES.x96 = 1;
     var have = {}; GUIDES.forEach(function (g) { have[g.id] = g; });
-    var a = have.around; if (a) { a.line = "The side list, Back and Search"; a.steps = ["On a laptop or tablet, everything in the app is listed down the left side. On a phone, the button at the top left opens the same list.", "Home: what you are working on, and your tools.", "Tools: everything you do yourself, in groups.", "Ramz: your helper for study and research.", "New starts something. Search finds any tool, file or setting."]; }
+    var a = have.around; if (a) { a.line = "The side list, Back and Search"; a.steps = ["On a laptop or tablet, the list down the left side holds the main pages, the tools you use most and All tools. On a phone, the button at the top left opens the same list.", "Home: what you are working on, and your tools.", "Tools: everything you do yourself, in groups.", "Ramz: your helper for study and research.", "New starts something. Search finds any tool, file or setting."]; }
     // 11.2: the bottom bar is gone, so no guide sends anyone to it
     GUIDES.forEach(function (g) { if (Array.isArray(g.steps)) g.steps = g.steps.map(function (x) { return x === "Tap Ramz in the bar, or use the Ask box on Home." ? "Open Ramz from the list at the top left, or use the Ask box on Home." : x; }); });
     var add = [
@@ -426,7 +426,7 @@
       { id: "interviews", group: "Research, step by step", icon: "research", tint: "hi-cite", title: "Interviews", line: "Write each interview down, then find the themes", steps: ["Keep your interview guide: its title and questions, one to a line.", "Write each interview down as it happens, question by question.", "Everything stays on this device until you ask for the themes."], try: ["Open Interviews", function () { try { ivOpen(); } catch (e) {} }] },
       { id: "analyse", group: "Research, step by step", icon: "research", tint: "hi-cite", title: "Analyse my data", line: "The right test, worked out and written up", steps: ["Choose your spreadsheet: one row for each person, one column for each question.", "Say what you want to find out. The right test is chosen with you.", "You get the result written up in APA style, with charts and the answers left empty counted. It is free."], try: ["Open Analyse my data", function () { try { azOpen(); } catch (e) {} }] },
       { id: "words", group: "Research, step by step", icon: "library", tint: "hi-files", title: "Research words", line: "What research words mean, with examples", steps: ["Type a word in the box, or scroll the list.", "Each word has a plain meaning and an example."], try: ["Open Research words", toolRow("Research words")] },
-      { id: "handout", group: "Research, step by step", icon: "library", tint: "hi-files", title: "Research handout", line: "A plain book from topic to defence", steps: ["See what is inside: twelve parts, templates, a glossary and a 12-week plan.", "It costs GH₵98.90 once, by card or mobile money, and it is yours to keep."], try: ["Open Research handout", toolRow("Research handout")] },
+      { id: "handout", group: "Research, step by step", icon: "library", tint: "hi-files", title: "Research Book", line: "A practical guide, from first idea to finished study", steps: ["See what is inside: 22 Parts, templates, practice data with answers and a glossary.", "It costs GH₵98.90 once, by card or mobile money, and it is yours to keep."], try: ["Open Research Book", toolRow("Research Book")] },
       { id: "cites", group: "Write and present", icon: "cite", tint: "hi-cite", title: "Check my citations", line: "Each reference and each cited sentence checked", steps: ["Paste your writing with its reference list.", "Ramz finds each paper, checks its details and checks each cited sentence against it.", "It uses 3 points."], try: ["Open Check my citations", function () { try { ccOpen(); } catch (e) {} }] },
       { id: "correct", group: "Write and present", icon: "word", tint: "hi-word", title: "Correct my work", line: "Your Word file, corrected and marked", steps: ["Choose your Word file and say what it is.", "Choose how the changes come back: marked for you to accept, or already made.", "Choose what to correct: spelling, grammar, punctuation and more."], try: ["Open Correct my work", function () { var f = (typeof SEARCH_ACTIONS !== "undefined") && SEARCH_ACTIONS.filter(function (x) { return x[0] === "Correct my work"; })[0]; if (f) f[3](); }] },
       { id: "proof", group: "Write and present", icon: "word", tint: "hi-word", title: "Proofread, rewrite and translate", line: "Quick checks as you type, free", steps: ["Paste your writing.", "Quick checks run on this device as you type, for free.", "Rewrite or Translate it, or ask Ramz to check it deeper for 1 point."], try: ["Open Proofread", function () { try { proofOpen({}); } catch (e) {} }] },

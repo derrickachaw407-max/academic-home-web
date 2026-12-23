@@ -73,7 +73,7 @@ const VISIBLE_TEXT = () => {
     await page.click('[data-x92-preset="cover"]'); await page.waitForTimeout(300);
     // the page colour is the --obsidian setting (the body itself is see-through over the photo layer, which Midnight turns off)
     const mid = await page.evaluate(() => { const cs = getComputedStyle(document.documentElement); return { p: document.documentElement.getAttribute('data-preset'), bg: cs.getPropertyValue('--obsidian').trim(), photo: cs.getPropertyValue('--w-photo').trim(), on: document.querySelector('[data-x92-preset="cover"]').getAttribute('aria-checked') }; });
-    ok(mid.p === 'cover' && mid.bg.toLowerCase() === '#1a2440' && mid.on === 'true', '10.0: Handout Navy turns the page a clear navy (no black) and shows as chosen ' + JSON.stringify(mid));
+    ok(mid.p === 'cover' && mid.bg.toLowerCase() === '#1a2440' && mid.on === 'true', '10.0: Book Navy turns the page a clear navy (no black) and shows as chosen ' + JSON.stringify(mid));
     await page.click('[data-bg="plain"]'); await page.waitForTimeout(300);
     const plain = await page.evaluate(() => ({ bg: document.documentElement.getAttribute('data-x94-bg'), on: document.querySelector('[data-bg="plain"]').getAttribute('aria-checked'), img: getComputedStyle(document.body, '::before').backgroundImage }));
     ok(plain.bg === 'plain' && plain.on === 'true' && !/url\(/.test(plain.img), '9.4: the Plain background takes the photo away ' + JSON.stringify(plain).slice(0, 160));
@@ -304,8 +304,11 @@ const VISIBLE_TEXT = () => {
     await page.evaluate(START);
     await page.evaluate(() => openHandout()); await page.waitForTimeout(2500);
     await page.click('#hoPage [data-part="1"]'); await page.waitForTimeout(900);
-    const figs = await page.evaluate(() => [...document.querySelectorAll('#hoPage .x93-fig')].map((f) => f.querySelector('img').naturalWidth > 0 && f.querySelector('figcaption').textContent.length > 5));
-    ok(figs.length === 5 && figs.every(Boolean), 'the handout shows 5 pictures of the app, each with its caption');
+    // 11.3: the Research Book's drawings come locked from the server and show, with their captions, once they are in view
+    await page.evaluate(() => { const f = document.querySelector('#hoPage .x90-fig'); if (f) f.scrollIntoView(); }); await page.waitForTimeout(2500);
+    const figs = await page.evaluate(() => [...document.querySelectorAll('#hoPage .x90-fig')].map((f) => f.querySelector('img').naturalWidth > 0 && f.querySelector('figcaption').textContent.length > 5));
+    ok(figs.length >= 1 && figs.every(Boolean), '11.3: the Research Book shows its drawings, each with its caption ' + figs.length);
+    await page.evaluate(() => window.scrollTo(0, 0));
     const font = await page.evaluate(() => { const p = document.querySelector('#hoPage .x90-read p'), c = getComputedStyle(p); return c.fontFamily.split(',')[0] + ' ' + c.fontSize + ' ' + c.color; });
     ok(font === '"Times New Roman" 16px rgb(0, 0, 0)', 'the handout text is black Times New Roman 12 (' + font + ')');
     // 9.3.2 (the owner: "remove the short dashes"): no short line above the headings
@@ -361,10 +364,12 @@ const VISIBLE_TEXT = () => {
     const { browser, page } = await open({ email: 'ama.test@example.com', viewport: { width: W, height: H }, ls: { mc_theme: S } });
     await page.evaluate(START); await page.waitForTimeout(900);
     const rail = await page.evaluate(() => { const p = document.querySelector('#drawer70 .d70-panel'), r = p && p.getBoundingClientRect();
-      return { on: document.documentElement.classList.contains('x96-rail'), x: r && Math.round(r.left), w: r && Math.round(r.width), five: [...document.querySelectorAll('#drawer70 .x96-fr')].map((b) => b.textContent.trim()).join(' '), groups: [...document.querySelectorAll('#drawer70 .x96-gh span')].map((g) => g.textContent).join(' '), homes: [...document.querySelectorAll('#drawer70 .d70-row')].filter((b) => b.getClientRects().length && b.textContent.trim() === 'Home').length, role: p && p.getAttribute('role') }; });
-    ok(rail.on && rail.x === 0 && rail.w === 248 && rail.five === 'Home Tools Ramz New Search' && /Start Make Study Plan You/.test(rail.groups) && rail.homes === 1 && rail.role === 'navigation', '10.0 (' + W + '): everything in the menu is listed on the left, Home once ' + JSON.stringify(rail));
-    await page.click('#drawer70 .d70-row[onclick*="library"]'); await page.waitForTimeout(1200);
-    ok(await page.evaluate(() => document.querySelector('.screen.active').id === 'screen-library' && document.querySelector('#drawer70 .d70-row.on').textContent.trim() === 'Your library'), '10.0 (' + W + '): a row in the side list opens its page, and the page is marked');
+      return { on: document.documentElement.classList.contains('x96-rail'), x: r && Math.round(r.left), w: r && Math.round(r.width), five: [...document.querySelectorAll('#drawer70 .x96-fr')].map((b) => b.textContent.trim()).join(' '), groups: [...document.querySelectorAll('#drawer70 .x96-gh span')].map((g) => g.textContent).join(' '), homes: [...document.querySelectorAll('#drawer70 .d70-row')].filter((b) => b.getClientRects().length && b.textContent.trim() === 'Home').length, role: p && p.getAttribute('role'), short: [...document.querySelectorAll('#x99Short .x99-row')].filter((b) => b.getClientRects().length).map((b) => b.textContent.trim()), shown: [...document.querySelectorAll('#drawer70 .d70-group')].filter((g) => g.getClientRects().length).length }; });
+    ok(rail.on && rail.x === 0 && rail.w === 248 && rail.five === 'Home Tools Ramz New Search' && rail.short.length >= 9 && rail.short.length <= 10 && rail.short.includes('All tools') && rail.shown === 0 && rail.homes === 1 && rail.role === 'navigation', '11.3 (' + W + '): the list on the left is short: the five, your tools, All tools and four more, Home once ' + JSON.stringify(rail));
+    await page.click('#x99Short .x99-row[data-screen="convert"]'); await page.waitForTimeout(1200);
+    ok(await page.evaluate(() => document.querySelector('.screen.active').id === 'screen-convert' && document.querySelector('#x99Short .x99-row.on').textContent.trim() === 'Convert a file'), '10.0 (' + W + '): a row in the side list opens its page, and the page is marked');
+    await page.click('#x99Short .x99-all'); await page.waitForTimeout(900);
+    ok(await page.evaluate(() => document.querySelector('.screen.active').id === 'screen-tools'), '11.3 (' + W + '): All tools opens Tools, where every tool is');
     await page.evaluate(() => switchTab('home')); await page.waitForTimeout(600);
     await page.click('#menuBtn'); await page.waitForTimeout(500);
     const off = await page.evaluate(() => [document.documentElement.classList.contains('x96-rail'), getComputedStyle(document.querySelector('#drawer70 .d70-panel')).transform]);
@@ -401,10 +406,13 @@ const VISIBLE_TEXT = () => {
     // 10.1: every feature can be found: the side list, search and the guides reach the four that were missing
     const { browser, page } = await open({ email: 'ama.test@example.com', viewport: { width: 1366, height: 860 } });
     await page.evaluate(START); await page.waitForTimeout(900);
-    const rows = await page.evaluate(() => [...document.querySelectorAll('#drawer70 .d70-row')].map((b) => b.textContent.trim()));
-    ok(['Projects', 'Humanizer', 'AI detector', 'Research words', 'Research handout', 'Look and feel'].every((n) => rows.includes(n)), '10.1, 11.1: the side list holds Projects, the Humanizer, the AI detector, Research words, Research handout and Look and feel');
+    const rows = await page.evaluate(() => [...document.querySelectorAll('#x99Short .x99-row')].map((b) => b.textContent.trim()));
+    await page.evaluate(() => switchTab('tools')); await page.waitForTimeout(900);
+    const tl = await page.evaluate(() => document.getElementById('screen-tools').innerText);
+    ok(['Projects', 'Humanizer', 'AI detector', 'Research words', 'Research Book'].every((n) => tl.includes(n)) && ['All tools', 'Your files', 'Your account', 'Look and feel', 'Help'].every((n) => rows.includes(n)), '11.3: Tools holds Projects, the Humanizer, the AI detector, Research words and the Research Book, and the side list reaches Tools, Your files, Your account, Look and feel and Help');
+    await page.evaluate(() => switchTab('home')); await page.waitForTimeout(500);
     const labs = await page.evaluate(() => SEARCH_ACTIONS.map((a) => a[0]));
-    ok(['Research handout', 'Humanizer', 'AI detector', 'Projects', 'Research words', 'Look and feel', 'Your payments', "What's new", 'Flashcards'].every((n) => labs.includes(n)) && labs.filter((n) => /^Delete (my )?account$/.test(n)).length === 1, '10.1: search finds every feature, with no entry twice');
+    ok(['Research Book', 'Humanizer', 'AI detector', 'Projects', 'Research words', 'Look and feel', 'Your payments', "What's new", 'Flashcards'].every((n) => labs.includes(n)) && labs.filter((n) => /^Delete (my )?account$/.test(n)).length === 1, '10.1: search finds every feature, with no entry twice');
     await page.evaluate(() => SEARCH_ACTIONS.find((a) => a[0] === 'Projects')[3]()); await page.waitForTimeout(1200);
     ok(await page.evaluate(() => document.querySelector('.screen.active').id === 'screen-projects'), '10.1: searching Projects opens Projects');
     const g = await page.evaluate(() => GUIDES.map((x) => x.id));
@@ -525,7 +533,7 @@ const VISIBLE_TEXT = () => {
     ok(busy < 30, '11.1: with nobody touching it, the app stops changing the page (it used to rework Home on every frame): ' + busy + ' changes in 3 seconds');
     await page.evaluate(() => { citeChatHistory.push({ content: '# Chapter\n\n## Part\n\n' + 'A line of the chapter. '.repeat(40), references: [] }); previewCiteChatMessage(citeChatHistory.length - 1); }); await page.waitForTimeout(800);
     const pv = await page.evaluate(() => { const p = document.querySelector('#docPreviewBody .word-page').getBoundingClientRect(), s = document.querySelector('#docPreviewBackdrop .modal-sheet').getBoundingClientRect(); const note = [...document.querySelectorAll('#docPreviewBody .rd59-tools > span')].filter((e) => e.getClientRects().length && !e.classList.contains('rd59-acts')).length; return { pageL: Math.round(p.left), pageW: Math.round(p.width), sheet: [Math.round(s.top), Math.round(s.width)], note, acts: [...document.querySelectorAll('#docPreviewBackdrop .modal-head .x98-act')].filter((b) => b.getClientRects().length).length === 2 }; });
-    ok(pv.pageL === 0 && pv.pageW === 390 && pv.sheet[0] === 0 && pv.sheet[1] === 390 && pv.note === 0 && pv.acts, '11.1: an open Word preview fills the screen edge to edge, with its actions and without the font and zoom note ' + JSON.stringify(pv));
+    ok(pv.pageL === 0 && pv.pageW === 390 && pv.sheet[0] >= 48 && pv.sheet[1] === 390 && pv.note === 0 && pv.acts, '11.3: an open Word preview is a sheet over the page on a phone (the page full width, the app showing above it), with its actions and without the font and zoom note ' + JSON.stringify(pv));
     await page.evaluate(() => closeDocPreview());
     const gone = await page.evaluate(() => { const sel = ['#todayLine', '.pt64-foot', '#ptRamzLine', '#weRamzLine', '#aiHelloSub', '#chatsNote', '#actNote', '#pfNote', '.x88-note', '.h70-how']; return sel.filter((q) => [...document.querySelectorAll(q)].some((e) => e.getClientRects().length)); });
     ok(gone.length === 0, '11.1: notes and tips nobody asked for are gone ' + JSON.stringify(gone));
@@ -542,14 +550,18 @@ const VISIBLE_TEXT = () => {
     await page.waitForTimeout(900);
     const bar = await page.evaluate(() => { const h = document.querySelector('#docPreviewBackdrop .modal-head'), r = h.getBoundingClientRect(); return { rows: [...document.querySelectorAll('#docPreviewBody .ap84-bar, #docPreviewBody .rd59-tools')].filter((e) => e.getClientRects().length).length, goto: !!h.querySelector('.x98-goto select'), acts: h.querySelectorAll('.x98-act').length, h: Math.round(r.height) }; });
     ok(bar.rows === 0 && bar.goto && bar.acts === 2 && bar.h < 120, '11.2: the Word preview keeps Go to, Open in Word and Download in its one slim bar ' + JSON.stringify(bar));
-    await page.evaluate(() => { const p = [...document.querySelectorAll('#docPreviewBody p')].find((x) => /fast-paced/.test(x.textContent)); const r = document.createRange(); r.selectNodeContents(p); const s = getSelection(); s.removeAllRanges(); s.addRange(r); });
-    await page.waitForTimeout(700);
-    const sb = await page.evaluate(() => { const b = document.getElementById('x98Sel'); return b && !b.hidden ? [...b.querySelectorAll('button')].filter((x) => !x.hidden).map((x) => x.textContent).join(', ') : ''; });
-    ok(/Copy/.test(sb) && /Ask Ramz · 1 point/.test(sb) && /AI detector/.test(sb) && !/Plainer/.test(sb), '11.2: choosing words in a preview shows actions, with the cost on the one that uses points (' + sb + ')');
+    const pb = await page.evaluate(() => { const p = [...document.querySelectorAll('#docPreviewBody p')].find((x) => /fast-paced/.test(x.textContent)); const r = p.getBoundingClientRect(); return { x: r.x + 30, y: r.y + r.height / 2 }; });
+    await page.mouse.click(pb.x, pb.y, { button: 'right' }); await page.waitForTimeout(500);
+    const sb = await page.evaluate(() => [...document.querySelectorAll('.x99-menu .x99-mi')].map((x) => x.textContent).join(', '));
+    ok(/Copy/.test(sb) && /Select text/.test(sb) && /Ask Ramz1 point/.test(sb) && /AI detector/.test(sb) && !/Plainer/.test(sb), '11.3: pressing a paragraph in a preview opens the menu, with the cost on the one that uses points (' + sb + ')');
+    const lit = await page.evaluate(() => !!document.querySelector('.x99-lift') && !!document.querySelector('.x99-lifted'));
+    await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+    ok(lit && await page.evaluate(() => !document.querySelector('.x99-menu') && !document.querySelector('.x99-lifted')), '11.3: the pressed paragraph lifts while the menu is open, and Escape closes it');
     await page.evaluate(() => { getSelection().removeAllRanges(); closeDocPreview(); }); await page.waitForTimeout(400);
     await page.evaluate(() => openHumanizer('In today’s fast-paced world, social media plays a crucial role in the lives of students.')); await page.waitForTimeout(700);
     await page.evaluate(() => { const t = document.querySelector('#screen-natural textarea'); t.focus(); t.setSelectionRange(0, t.value.length); }); await page.waitForTimeout(700);
-    await page.click('#x98Sel [data-act=plain]'); await page.waitForTimeout(500);
+    await page.click('.x99-chip'); await page.waitForTimeout(400);
+    await page.evaluate(() => [...document.querySelectorAll('.x99-menu .x99-mi')].find((b) => /Plainer words/.test(b.textContent)).click()); await page.waitForTimeout(500);
     const plain = await page.evaluate(() => document.querySelector('#screen-natural textarea').value);
     ok(!/fast-paced|crucial role/.test(plain) && /social media/i.test(plain), '11.2: Plainer words changes chosen words in a box you write in, on the phone (' + plain + ')');
     await page.evaluate(() => { switchTab('home'); switchTab('activity'); }); await page.waitForTimeout(1200);
@@ -571,6 +583,58 @@ const VISIBLE_TEXT = () => {
     const gl = await page.evaluate(() => GUIDES.filter((g) => /the bar\b|in the bar|Text size/.test([g.line].concat(g.steps || []).join(' '))).map((g) => g.id));
     ok(gl.length === 0 || (gl.length === 1 && gl[0] === 'word'), '11.2.1: no guide mentions the bottom bar or Text size (the Word guide’s own bar is fine) ' + gl.join(','));
     ok(quiet(errors).length === 0, '11.2: no errors ' + quiet(errors).join(' | '));
+    await browser.close();
+  }
+
+  {
+    // 11.3: no notes under References (a left-out section is said once), every panel a whole page, a preview that shrinks to a card,
+    // pages that end where they end, the long press menu on files, loading shapes, and the Research Book name
+    const { browser, page, errors } = await open({ ls: { mc_theme: 'dark' }, viewport: { width: 1280, height: 800 } });
+    await page.evaluate(START); await page.waitForTimeout(1200);
+    ok(await page.evaluate(() => !!document.getElementById('x99Boot') || /x99Boot/.test(document.documentElement.innerHTML)), '11.3: the first screen is drawn as grey shapes of Home, not a spinner');
+    await page.evaluate(() => { switchTab('ramzai'); try { setAIMode('cite'); } catch (e) {}
+      citeChatHistory.push({ role: 'user', content: 'Write chapter one' });
+      citeChatHistory.push({ content: '## 1.1 Background\n\nSocial media is common (Ali, 2025).', references: [{ text: 'Ali, A. (2025). Social media. *J*, 2(1), 4.' }], refTitle: 'References', sourceNote: 'Ramz checked every sentence twice against its papers’ own words. No paper found here supports “Sleep Hygiene”, so that section was left out.', evidence: [{}] });
+      renderCiteChatMessages(); });
+    await page.waitForTimeout(1200);
+    const rf = await page.evaluate(() => { const r = document.querySelector('#citeChatMessages .cite-refs'); return { notes: [...r.querySelectorAll('.ref-note, .cite-refs-h small')].filter((e) => e.getClientRects().length).length, list: r.querySelectorAll('.ref-list li, li').length, msg: (document.querySelector('#x99Notice.on') || {}).textContent || '' }; });
+    ok(rf.notes === 0 && rf.list >= 1 && /Left out, because no paper found supports it: Sleep Hygiene/.test(rf.msg), '11.3: References show the list alone, and a left-out section is said in one short message ' + JSON.stringify(rf));
+    await page.evaluate(() => document.querySelector('#x99Notice .x99-notice-x').click());
+    await page.evaluate(() => openLookAndFeel()); await page.waitForTimeout(800);
+    const lf = await page.evaluate(() => { const d = document.querySelector('dialog.x88-sheet[open]'), r = d.getBoundingClientRect(), tb = document.querySelector('header.topbar').getBoundingClientRect(); return { page: d.classList.contains('x99-page'), left: Math.round(r.left), right: Math.round(innerWidth - r.right), top: Math.round(r.top), tb: Math.round(tb.bottom), same: [...d.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Same as this device'), phone: [...d.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Same as phone') }; });
+    ok(lf.page && lf.left === 248 && lf.right === 0 && lf.top >= lf.tb && lf.same && !lf.phone, '11.3: Look and feel opens as a whole page beside the list on a laptop, and says Same as this device ' + JSON.stringify(lf));
+    const sbw = await page.evaluate(() => getComputedStyle(document.querySelector('dialog.x88-sheet[open]')).scrollbarWidth);
+    ok(sbw === 'thin', '11.3: scroll bars are slim (' + sbw + ')');
+    await page.evaluate(() => document.querySelector('dialog.x88-sheet[open]').close());
+    await page.evaluate(() => { citeChatHistory.push({ content: '# Chapter\n\n' + 'A line of the chapter. '.repeat(40), references: [] }); previewCiteChatMessage(citeChatHistory.length - 1); });
+    await page.waitForTimeout(1200);
+    const pv = await page.evaluate(() => { const r = document.querySelector('#docPreviewBackdrop .modal-sheet').getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), shrink: !!document.querySelector('#docPreviewBackdrop .x99-shrink') }; });
+    ok(pv.w < 1280 && pv.h < 800 && pv.shrink, '11.3: a preview opens over the page, not over the whole screen, with a button to make it small ' + JSON.stringify(pv));
+    await page.click('#docPreviewBackdrop .x99-shrink'); await page.waitForTimeout(500);
+    const mn = await page.evaluate(() => ({ card: !!document.querySelector('#x99Mini.on'), hid: getComputedStyle(document.getElementById('docPreviewBackdrop')).display }));
+    await page.click('#x99Mini .x99-mini-open'); await page.waitForTimeout(500);
+    const back = await page.evaluate(() => ({ open: getComputedStyle(document.getElementById('docPreviewBackdrop')).display, card: !!document.querySelector('#x99Mini.on') }));
+    ok(mn.card && mn.hid === 'none' && back.open === 'flex' && !back.card, '11.3: the preview shrinks to a small file card, and the card opens it again ' + JSON.stringify([mn, back]));
+    await page.evaluate(() => closeDocPreview());
+    await page.evaluate(() => Promise.resolve(keepFile(new Blob(['Made-up notes for a test.'], { type: 'text/plain' }), 'Test notes.txt', 'Notes')).catch(() => {}));
+    await page.evaluate(() => { const t = document.getElementById('x94Tour'); if (t && !t.hidden) document.getElementById('x94Skip').click(); switchTab('home'); switchTab('activity'); actRender(); }); await page.waitForTimeout(1500);
+    await page.waitForSelector('.act-row', { timeout: 6000 }).catch(() => {});
+    const row = await page.$('.act-row');
+    if (row) { const rb = await row.boundingBox(); await page.mouse.click(rb.x + 80, rb.y + rb.height / 2, { button: 'right' }); await page.waitForTimeout(1200); }
+    const fm = await page.evaluate(() => [...document.querySelectorAll('.x99-menu .x99-mi')].map((b) => b.textContent));
+    ok(fm.some((t) => /^Download/.test(t)) && fm.some((t) => /^Remove/.test(t)), '11.3: pressing a saved file opens its menu beside it, with Download and Remove ' + fm.join(', '));
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => switchTab('home')); await page.waitForTimeout(700);
+    const hn = await page.evaluate(() => ({ old: document.body.innerText.indexOf('Research handout'), book: document.body.innerText.indexOf('Research Book') }));
+    ok(hn.old === -1 && hn.book >= 0, '11.3: the app says Research Book, never Research handout ' + JSON.stringify(hn));
+    ok(quiet(errors).length === 0, '11.3: no errors ' + quiet(errors).join(' | '));
+    await browser.close();
+  }
+  {
+    const { browser, page } = await open({ ls: { mc_theme: 'light' }, viewport: { width: 390, height: 844 } });
+    await page.evaluate(START); await page.waitForTimeout(1200);
+    const ends = await page.evaluate(async () => { const out = {}; for (const [k, c] of [['ramz', () => switchTab('ramzai')], ['files', () => openActivityPage()]]) { c(); await new Promise((r) => setTimeout(r, 900)); out[k] = document.scrollingElement.scrollHeight - innerHeight; } return out; });
+    ok(ends.ramz <= 0 && ends.files <= 0, '11.3: a short page doesn’t scroll past its end ' + JSON.stringify(ends));
     await browser.close();
   }
 

@@ -21,13 +21,17 @@
 
   /* ------------------------------------------------------------------ a small, safe Markdown reader (the handout's own text) */
   function inline(s) {
-    return esc(s).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\*([^*]+)\*/g, "<em>$1</em>");
+    // 11.3: a web address in the book (its sources) opens in a new tab
+    return esc(s).replace(/https?:\/\/[^\s<]+[^\s<.,;:)]/g, function (u) { return '<a href="' + u + '" target="_blank" rel="noopener noreferrer" class="x90-url">' + u + "</a>"; })
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*\w])\*([^*\s][^*]*)\*/g, "$1<em>$2</em>");
   }
   function md(text) {
     var lines = String(text || "").split("\n"), out = [], i = 0;
     while (i < lines.length) {
       var l = lines[i];
       if (!l.trim()) { i++; continue; }
+      var fg = /^!\[([^\]]*)\]\(fig\/([a-z0-9-]+)\.png\)\s*$/.exec(l);
+      if (fg) { out.push('<figure class="x90-fig"><div class="x90-fig-box"><img alt="' + esc(fg[1]) + '" data-fig="' + fg[2] + '" width="1512" height="1000" title="Tap to see it large"></div><figcaption>' + inline(fg[1]) + "</figcaption></figure>"); i++; continue; }
       if (/^## /.test(l)) { out.push("<h3>" + inline(l.slice(3)) + "</h3>"); i++; continue; }
       if (/^### /.test(l)) { out.push("<h4>" + inline(l.slice(4)) + "</h4>"); i++; continue; }
       if (/^\|/.test(l)) {
@@ -53,22 +57,67 @@
         continue;
       }
       var para = [];
-      while (i < lines.length && lines[i].trim() && !/^(## |### |\||- |\d+\. )/.test(lines[i])) { para.push(lines[i]); i++; }
+      while (i < lines.length && lines[i].trim() && !/^(## |### |\||- |\d+\. |!\[)/.test(lines[i])) { para.push(lines[i]); i++; }
       out.push("<p>" + inline(para.join(" ")) + "</p>");
     }
     return out.join("");
   }
   window.AH90md = md;
 
+  // 11.3: the book's drawings are sent only to people who own it, so each is fetched with the account and kept for the visit
+  var FIGS = {};
+  function figUrl(name) {
+    if (!FIGS[name]) FIGS[name] = authFetch("/api/handout/fig/" + name + ".png", { method: "GET" }, 30000).then(function (r) {
+      if (!r.ok) throw new Error("drawing " + r.status);
+      return r.blob();
+    }).then(function (b) { return URL.createObjectURL(b); }).catch(function (e) { delete FIGS[name]; throw e; });
+    return FIGS[name];
+  }
+  function showFig(img) {
+    if (img.dataset.on) return; img.dataset.on = "1";
+    var box = img.parentNode; box.classList.add("x90-fig-wait");
+    figUrl(img.dataset.fig).then(function (u) {
+      img.onload = function () { box.classList.remove("x90-fig-wait"); img.removeAttribute("height"); };
+      img.src = u;
+    }).catch(function () { box.classList.remove("x90-fig-wait"); box.classList.add("x90-fig-off"); img.dataset.on = ""; box.setAttribute("data-msg", "This drawing couldn’t load. Check your connection and open the part again."); });
+  }
+  var figSeen = "IntersectionObserver" in window ? new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { figSeen.unobserve(e.target); showFig(e.target); } });
+  }, { rootMargin: "600px 0px" }) : null;
+  // a drawing opens large on its own: tap it to see it at full size and move around it, tap again to fit
+  function zoomFig(img) {
+    var o = document.createElement("div"); o.className = "x90-zoom"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", img.alt);
+    o.innerHTML = '<button type="button" class="x90-zoom-x" aria-label="Close the drawing">' + X + '</button><div class="x90-zoom-in"><img alt="' + esc(img.alt) + '" src="' + img.src + '"></div><p class="x90-zoom-cap">' + esc(img.alt) + "</p>";
+    var back = document.activeElement;
+    var close = function () { o.remove(); document.removeEventListener("keydown", key, true); try { back && back.focus(); } catch (e) {} };
+    var key = function (e) { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); } };
+    o.addEventListener("click", function (e) {
+      if (e.target.closest(".x90-zoom-x") || e.target === o) return close();
+      if (e.target.tagName === "IMG") o.classList.toggle("big");
+    });
+    document.addEventListener("keydown", key, true);
+    document.body.appendChild(o); o.querySelector(".x90-zoom-x").focus();
+  }
+  document.addEventListener("click", function (e) { var im = e.target.closest && e.target.closest("#hoPage .x90-fig img[src]"); if (im) zoomFig(im); });
+  function figs(root) { (root || document).querySelectorAll("img[data-fig]:not([src])").forEach(function (im) { if (figSeen) figSeen.observe(im); else showFig(im); }); }
+  // for printing: every drawing, as a picture the print page can use
+  window.AH90figs = function (html) {
+    var names = []; html.replace(/data-fig="([a-z0-9-]+)"/g, function (_, n) { if (names.indexOf(n) < 0) names.push(n); });
+    return Promise.all(names.map(function (n) { return figUrl(n).then(function (u) { return [n, u]; }, function () { return [n, ""]; }); })).then(function (pairs) {
+      var m = {}; pairs.forEach(function (p) { m[p[0]] = p[1]; });
+      return html.replace(/data-fig="([a-z0-9-]+)"/g, function (_, n) { return 'data-fig="' + n + '" src="' + (m[n] || "") + '"'; });
+    });
+  };
+
   /* ------------------------------------------------------------------ the research handout */
-  var HO = { data: null, part: -1, busy: false };
+  var HO = { data: null, part: -1, busy: false, q: "" };
   function hoScreen() {
     if ($("screen-handout")) return;
     var near = $("screen-proof"); if (!near) return;
     var s = document.createElement("section");
-    s.className = "screen mini"; s.id = "screen-handout"; s.setAttribute("aria-label", "Research handout"); s.dataset.mini = "handout";
-    s.innerHTML = '<div class="mini-top"><button type="button" class="ai-round mini-x" id="hoX" aria-label="Close the handout">' + X +
-      '</button><h1 class="mini-title" id="hoTitle">Research handout</h1><span class="mini-gap" aria-hidden="true"></span></div><div class="mini-list x90-ho" id="hoPage"></div>';
+    s.className = "screen mini"; s.id = "screen-handout"; s.setAttribute("aria-label", "Research Book"); s.dataset.mini = "handout";
+    s.innerHTML = '<div class="mini-top"><button type="button" class="ai-round mini-x" id="hoX" aria-label="Close the Research Book">' + X +
+      '</button><h1 class="mini-title" id="hoTitle">Research Book</h1><span class="mini-gap" aria-hidden="true"></span></div><div class="mini-list x90-ho" id="hoPage"></div>';
     near.parentNode.insertBefore(s, near.nextSibling);
     $("hoX").addEventListener("click", function () {
       if (HO.part >= 0) { HO.part = -1; return hoDraw(); }
@@ -82,48 +131,169 @@
     HO.part = typeof part === "number" ? part : -1;
     if (HO.data && HO.data.owned) return hoDraw();
     $("hoPage").innerHTML = '<p class="x88-lead">Opening…</p>';
-    if (!navigator.onLine) { $("hoPage").innerHTML = '<p class="x88-lead">You’re offline. Connect to open the handout.</p>'; return; }
+    if (!navigator.onLine) { $("hoPage").innerHTML = '<p class="x88-lead">You’re offline. Connect to open the Research Book.</p>'; return; }
     authFetch("/api/handout", { method: "GET" }, 30000).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (d) {
-        if (r.ok || r.status === 402) { HO.data = d; hoDraw(); }
-        else $("hoPage").innerHTML = '<p class="x88-lead">' + esc(d.error || "The handout couldn’t be opened just now. Try again in a moment.") + "</p>";
+        if (r.ok || r.status === 402) { HO.data = d; IDX = null; hoDraw(); }
+        else $("hoPage").innerHTML = '<p class="x88-lead">' + esc(d.error || "The Research Book couldn’t be opened just now. Try again in a moment.") + "</p>";
       });
     }).catch(function () { $("hoPage").innerHTML = '<p class="x88-lead">That didn’t get through. Check your connection and try again.</p>'; });
   }
   window.openHandout = openHandout;
 
   function price(d) { return "GH₵" + Number(d.price_ghs || 98.9).toFixed(2); }
+  // 11.3: the Research Book is a guide that can run to many parts: the contents can be searched, it opens where you
+  // stopped, every part says where it sits in the book, and a part with many headings lists them at its top
+  var LAST_KEY = "ah_book_last";
+  function lastPart() { try { var v = localStorage.getItem(LAST_KEY); return v === null ? -1 : +v; } catch (e) { return -1; } }
+  function short(t) { return String(t || "").replace(/^(?:Chapter|Part \d+|Appendix [A-Z]): /, ""); }
+  // what a part is called beside its number: Part 3, Appendix B, or the opening pages
+  function tag(t) { var m = /^Part (\d+)/.exec(t || ""); if (m) return { n: m[1], k: "part" }; m = /^Appendix ([A-Z])/.exec(t || ""); if (m) return { n: m[1], k: "app" }; return { n: "", k: "intro" }; }
+  function counts(titles) {
+    var p = 0, a = 0; (titles || []).forEach(function (t) { var g = tag(t); if (g.k === "part") p++; else if (g.k === "app") a++; });
+    return { parts: p, apps: a };
+  }
+  function countLine(titles) {
+    var c = counts(titles); if (!c.parts) return (titles || []).length + " parts";
+    return c.parts + " Parts" + (c.apps ? (c.apps === 1 ? " and 1 appendix" : " and " + c.apps + " appendices") : "");
+  }
+  // what the book holds, read from its own contents
+  function holds(titles) {
+    var t = (titles || []).join(" | "), bits = [];
+    if (/Template/i.test(t)) bits.push("templates");
+    if (/Practice data/i.test(t)) bits.push("practice data with answers");
+    if (/Glossary/i.test(t)) bits.push("a glossary");
+    var c = counts(titles);
+    if (!c.parts) return "";
+    return c.parts + " Parts" + (bits.length ? ", with " + (bits.length > 1 ? bits.slice(0, -1).join(", ") + " and " + bits[bits.length - 1] : bits[0]) : "") + ".";
+  }
+  function where(d, i) {
+    var g = tag(d.parts[i].title), c = counts(d.parts.map(function (p) { return p.title; }));
+    if (g.k === "part") return "Part " + g.n + " of " + c.parts;
+    if (g.k === "app") return "Appendix " + g.n;
+    return "Before you start";
+  }
+  function pn(t, i) { var g = tag(t); return g.k === "intro" ? "·" : g.n; }
+  // where you were in a part, so Carry on opens the same place
+  var POS_KEY = "ah_book_pos";
+  function savePos() {
+    if (HO.part < 0) return;
+    var y = window.scrollY || document.documentElement.scrollTop || 0, pg = $("hoPage"), h = Math.max(1, (pg ? pg.scrollHeight : document.body.scrollHeight) - innerHeight);
+    try { localStorage.setItem(POS_KEY, HO.part + ":" + Math.min(1, y / h).toFixed(4)); } catch (e) {}
+  }
+  var posT = 0;
+  addEventListener("scroll", function () { var s0 = $("screen-handout"); if (!s0 || !s0.classList.contains("active") || HO.part < 0) return; clearTimeout(posT); posT = setTimeout(savePos, 250); }, { passive: true });
+  function goPos(part) {
+    var v = ""; try { v = localStorage.getItem(POS_KEY) || ""; } catch (e) {}
+    var m = /^(\d+):([\d.]+)$/.exec(v); if (!m || +m[1] !== part) return;
+    var pg = $("hoPage"), h = Math.max(1, (pg ? pg.scrollHeight : document.body.scrollHeight) - innerHeight);
+    setTimeout(function () { window.scrollTo(0, +m[2] * h); }, 60);
+  }
+  // searching the whole book: each part with how often your words appear in it, and a line around the first one
+  var IDX = null;
+  function plain(mdText) { return String(mdText || "").replace(/!\[[^\]]*\]\([^)]*\)/g, " ").replace(/^\s*(?:-|\d+\.)\s+/gm, "").replace(/^[\s|:-]+$/gm, "").replace(/[*#|]/g, " ").replace(/\s+/g, " "); }
+  function find(q) {
+    var d = HO.data; if (!d || !d.parts) return [];
+    if (!IDX) IDX = d.parts.map(function (p) { var t = plain(p.title + ". " + p.md); return { t: t, low: t.toLowerCase() }; });
+    q = q.toLowerCase(); var res = [];
+    IDX.forEach(function (x, i) {
+      var at = x.low.indexOf(q); if (at < 0) return;
+      var n = 0, k = at; while (k >= 0 && n < 999) { n++; k = x.low.indexOf(q, k + q.length); }
+      var a = Math.max(0, at - 50), b = Math.min(x.t.length, at + q.length + 70);
+      res.push({ i: i, n: n, snip: (a ? "…" : "") + x.t.slice(a, at), hit: x.t.slice(at, at + q.length), after: x.t.slice(at + q.length, b) + (b < x.t.length ? "…" : "") });
+    });
+    return res;
+  }
+  // after opening a part from a search, its words are marked and the first one is in view
+  function mark(q) {
+    var art = document.querySelector("#hoPage .x90-read"); if (!art || !q) return;
+    var low = q.toLowerCase(), first = null, made = 0;
+    var walk = document.createTreeWalker(art, NodeFilter.SHOW_TEXT, null), nodes = [];
+    while (walk.nextNode()) nodes.push(walk.currentNode);
+    nodes.forEach(function (tn) {
+      if (made > 300 || !tn.nodeValue || tn.parentNode.closest(".x90-in")) return;
+      var v = tn.nodeValue, at = v.toLowerCase().indexOf(low); if (at < 0) return;
+      var frag = document.createDocumentFragment(), from = 0;
+      while (at >= 0 && made <= 300) {
+        frag.appendChild(document.createTextNode(v.slice(from, at)));
+        var mk = document.createElement("mark"); mk.className = "x90-hit"; mk.textContent = v.slice(at, at + q.length); frag.appendChild(mk);
+        if (!first) first = mk; made++; from = at + q.length; at = v.toLowerCase().indexOf(low, from);
+      }
+      frag.appendChild(document.createTextNode(v.slice(from))); tn.parentNode.replaceChild(frag, tn);
+    });
+    if (first) setTimeout(function () { first.scrollIntoView({ block: "center" }); }, 60);
+  }
   function hoDraw() {
     var d = HO.data || {}, page = $("hoPage");
-    $("hoX").setAttribute("aria-label", HO.part >= 0 ? "Back to the contents" : "Close the handout");
+    $("hoX").setAttribute("aria-label", HO.part >= 0 ? "Back to the contents" : "Close the Research Book");
     if (!d.owned) {
-      $("hoTitle").textContent = "Research handout";
-      page.innerHTML = '<div class="x90-cover"><p class="x90-kicker">Research handout</p><h2>' + esc(d.title || "How to Write Your Research") + "</h2><p>" + esc(d.subtitle || "") +
-        '</p><p class="x90-price">' + price(d) + ' <small>once, yours to keep</small></p>' +
+      $("hoTitle").textContent = "Research Book";
+      var all = d.contents || [], few = all.length > 10 ? all.slice(0, 8) : all;
+      page.innerHTML = '<div class="x90-cover"><h2>' + esc(d.title || "Research Book") + "</h2><p>" + esc(d.subtitle || "") +
+        "</p>" + (holds(all) ? '<p class="x90-holds">' + esc(holds(all)) + "</p>" : "") + '<p class="x90-price">' + price(d) + ' <small>once, yours to keep</small></p>' +
         (d.pay ? '<button type="button" class="btn btn-gold btn-block" data-ho="buy">Buy for ' + price(d) + "</button>"
                : '<p class="x88-lead">Buy it at acadhome.vercel.app in a web browser.</p>') +
         '<p class="x90-note">Card or mobile money, through Paystack.</p></div>' +
-        '<h3 class="home-h">What’s inside</h3><ol class="x90-toc">' + (d.contents || []).map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ol>";
+        '<h3 class="home-h">What’s inside' + (all.length ? ' <small class="x90-count">' + esc(countLine(all)) + "</small>" : "") + '</h3><ul class="x90-toc">' + few.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" +
+        (few.length < all.length ? '<button type="button" class="btn btn-secondary x90-more" data-ho="all">Show the whole contents</button>' : "");
       return;
     }
+    var n = d.parts.length;
     if (HO.part < 0) {
-      $("hoTitle").textContent = "Research handout";
-      page.innerHTML = '<div class="x90-cover x90-owned"><h2>' + esc(d.title) + "</h2><p>" + esc(d.subtitle) + '</p><button type="button" class="btn btn-secondary" data-ho="print">Print or save as PDF</button></div>' +
-        '<div class="home-list">' + d.parts.map(function (p, i) {
-          return '<button type="button" class="home-row" data-part="' + i + '"><span class="hr-txt"><strong>' + esc(p.title) + "</strong></span>" + GO + "</button>";
-        }).join("") + "</div>";
+      $("hoTitle").textContent = "Research Book";
+      var lp = lastPart(), carry = lp >= 0 && lp < n ? '<button type="button" class="x90-carry" data-part="' + lp + '" data-carry="1"><small>Carry on where you stopped</small><strong>' + esc(d.parts[lp].title) + "</strong></button>" : "";
+      page.innerHTML = '<div class="x90-cover x90-owned"><h2>' + esc(d.title) + "</h2><p>" + esc(d.subtitle) + '</p><p class="x90-holds">' + esc(countLine(d.parts.map(function (p) { return p.title; }))) + '</p><button type="button" class="btn btn-secondary" data-ho="print">Print or save as PDF</button></div>' + carry +
+        '<label class="x90-find"><span class="x90-sr">Search the book</span><input type="search" id="hoFind" placeholder="Search the book" autocomplete="off" enterkeyhint="search"></label>' +
+        '<div class="home-list x90-found" id="hoFound" hidden></div>' +
+        '<div class="home-list" id="hoList">' + d.parts.map(function (p, i) {
+          return '<button type="button" class="home-row" data-part="' + i + '"><span class="x90-pn" aria-hidden="true">' + esc(pn(p.title, i)) + '</span><span class="hr-txt"><strong>' + esc(p.title) + "</strong></span>" + GO + "</button>";
+        }).join("") + '</div><p class="x88-lead x90-none" id="hoNone" hidden>Nothing in the book matches that.</p>';
+      var f = $("hoFind"), ft = 0;
+      if (HO.q) f.value = HO.q;
+      var run = function () {
+        var q = f.value.trim(); HO.q = q;
+        var list = $("hoList"), found = $("hoFound");
+        if (q.length < 2) { list.hidden = false; found.hidden = true; $("hoNone").hidden = true; return; }
+        var res = find(q);
+        list.hidden = true; found.hidden = !res.length; $("hoNone").hidden = !!res.length;
+        found.innerHTML = '<p class="x90-hits" role="status">' + res.reduce(function (a, r) { return a + r.n; }, 0) + (res.length === 1 ? " matches in 1 part" : " matches in " + res.length + " parts") + "</p>" + res.map(function (r) {
+          var p = d.parts[r.i];
+          return '<button type="button" class="home-row x90-res" data-part="' + r.i + '" data-q="1"><span class="x90-pn" aria-hidden="true">' + esc(pn(p.title, r.i)) + '</span><span class="hr-txt"><strong>' + esc(p.title) + '</strong><small>' + esc(r.snip) + "<mark>" + esc(r.hit) + "</mark>" + esc(r.after) + '</small><small class="x90-n">' + (r.n === 1 ? "1 match" : r.n + " matches") + "</small></span>" + GO + "</button>";
+        }).join("");
+      };
+      f.addEventListener("input", function () { clearTimeout(ft); ft = setTimeout(run, 160); });
+      if (HO.q) run();
       return;
     }
     var p = d.parts[HO.part];
-    $("hoTitle").textContent = p.title.replace(/^(?:Chapter|Part) \d+: /, "");
-    page.innerHTML = '<article class="x90-read"><h2>' + esc(p.title) + "</h2>" + md(p.md) + "</article>" +
+    try { localStorage.setItem(LAST_KEY, String(HO.part)); } catch (e) {}
+    $("hoTitle").textContent = short(p.title);
+    var heads = (p.md.match(/^## .+$/gm) || []).map(function (h) { return h.slice(3).trim(); });
+    var inPart = heads.length > 3 ? '<nav class="x90-in" aria-label="In this part"><p>In this part</p><ol>' + heads.map(function (h, i) { return '<li><button type="button" data-sec="' + i + '">' + esc(h) + "</button></li>"; }).join("") + "</ol></nav>" : "";
+    page.innerHTML = '<div class="x90-where"><span>' + esc(where(d, HO.part)) + '</span><button type="button" data-ho="toc">Contents</button></div>' +
+      '<article class="x90-read"><h2>' + esc(p.title) + "</h2>" + inPart + md(p.md) + "</article>" +
       '<div class="x90-nav">' + (HO.part > 0 ? '<button type="button" class="btn btn-secondary" data-part="' + (HO.part - 1) + '">Back</button>' : "<span></span>") +
-      (HO.part < d.parts.length - 1 ? '<button type="button" class="btn btn-primary" data-part="' + (HO.part + 1) + '">Next: ' + esc(d.parts[HO.part + 1].title.replace(/^(?:Chapter|Part) \d+: /, "")) + "</button>" : "") + "</div>";
+      (HO.part < n - 1 ? '<button type="button" class="btn btn-primary" data-part="' + (HO.part + 1) + '">Next: ' + esc(short(d.parts[HO.part + 1].title)) + "</button>" : "") + "</div>";
     try { window.scrollTo(0, 0); page.scrollTop = 0; } catch (e) {}
+    figs(page);
   }
+  // the arrow keys turn the pages
+  document.addEventListener("keydown", function (e) {
+    var s = $("screen-handout"); if (!s || !s.classList.contains("active") || HO.part < 0 || !HO.data || !HO.data.owned) return;
+    if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    var rtl = document.documentElement.getAttribute("dir") === "rtl", nx = rtl ? "ArrowLeft" : "ArrowRight", pv = rtl ? "ArrowRight" : "ArrowLeft";
+    if (e.key === nx && HO.part < HO.data.parts.length - 1) { HO.part++; hoDraw(); }
+    else if (e.key === pv && HO.part > 0) { HO.part--; hoDraw(); }
+  });
   function hoClick(e) {
-    var p = e.target.closest("[data-part]"); if (p) { HO.part = +p.dataset.part; return hoDraw(); }
+    var p = e.target.closest("[data-part]");
+    if (p) { HO.part = +p.dataset.part; hoDraw(); if (p.dataset.carry) goPos(HO.part); else if (p.dataset.q && HO.q) mark(HO.q); return; }
+    var sec = e.target.closest("[data-sec]");
+    if (sec) { var hs = [].slice.call(document.querySelectorAll("#hoPage .x90-read h2, #hoPage .x90-read h3")).filter(function (h) { return !h.closest(".x90-in"); }).slice(1);
+      var t = hs[+sec.dataset.sec]; if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
     var b = e.target.closest("[data-ho]"); if (!b) return;
+    if (b.dataset.ho === "toc") { HO.part = -1; return hoDraw(); }
+    if (b.dataset.ho === "all") { var d0 = HO.data || {}; var ol = document.querySelector("#hoPage .x90-toc"); if (ol) ol.innerHTML = (d0.contents || []).map(function (t) { return "<li>" + esc(t) + "</li>"; }).join(""); b.remove(); return; }
     if (b.dataset.ho === "buy") return hoBuy(b);
     if (b.dataset.ho === "print") return hoPrint();
   }
@@ -145,13 +315,13 @@
   function hoPrint() {
     var d = HO.data; if (!d || !d.owned) return;
     var w = window.open("", "_blank");
-    if (!w) return toast("Allow pop-ups to print the handout.");
+    if (!w) return toast("Allow pop-ups to print the Research Book.");
     w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>' + esc(d.title) + "</title><style>body{font:12pt/1.6 'Times New Roman',Times,serif;margin:2.54cm;color:#000}h1,h2,h3,h4{font-size:12pt;font-weight:700;color:#000;margin:14pt 0 6pt}h1{text-align:center;margin-top:0}h2{page-break-before:always}table{border-collapse:collapse;width:100%;font-size:12pt}td,th{border:1px solid #000;padding:4px 6px;text-align:left;color:#000}a{color:#000}</style></head><body><h1>" +
       esc(d.title) + "</h1><p>" + esc(d.subtitle) + "</p>" + d.parts.map(function (p) { return "<h2>" + esc(p.title) + "</h2>" + md(p.md); }).join("") + "</body></html>");
     w.document.close();
     setTimeout(function () { try { w.focus(); w.print(); } catch (e) {} }, 400);
   }
-  // after Paystack: the app's own "payment received" sheet speaks of points; for the handout it opens the handout
+  // after Paystack: the app's own "payment received" sheet speaks of points; for the Research Book it opens the handout
   function wrapPaySheet() {
     if (typeof window._paySheet !== "function" || window._paySheet.x90) return;
     var orig = window._paySheet;
@@ -162,8 +332,8 @@
         if (state === "success" && t && mine && t.ref === mine) {
           localStorage.removeItem(REF_KEY);
           var body = $("payBody");
-          if (body) body.innerHTML = '<div class="pay-ok" aria-hidden="true">✓</div><h3>Payment received</h3><p>Your research handout is ready. It’s yours to keep.</p><p class="pay-ref">Reference: <code>' + esc(t.ref) +
-            '</code></p><button type="button" class="btn btn-primary btn-block" id="x90OpenHo">Open the handout</button>';
+          if (body) body.innerHTML = '<div class="pay-ok" aria-hidden="true">✓</div><h3>Payment received</h3><p>Your Research Book is ready. It’s yours to keep.</p><p class="pay-ref">Reference: <code>' + esc(t.ref) +
+            '</code></p><button type="button" class="btn btn-primary btn-block" id="x90OpenHo">Open the Research Book</button>';
           var b = $("x90OpenHo");
           if (b) b.addEventListener("click", function () { try { closePaySheet(); } catch (e) {} HO.data = null; openHandout(); });
         }
@@ -171,7 +341,7 @@
       return r;
     };
     w.x90 = true; window._paySheet = w;
-    try { if (typeof PAY_PLAN !== "undefined") PAY_PLAN.handout = "Research handout"; } catch (e) {}
+    try { if (typeof PAY_PLAN !== "undefined") PAY_PLAN.handout = "Research Book"; } catch (e) {}
   }
 
   /* ------------------------------------------------------------------ Analyse my data: six more analyses */
@@ -347,8 +517,8 @@
     }
   }, true);
 
-  /* ------------------------------------------------------------------ where people find the handout */
-  // shown only once the server says the handout can be opened and sold (currentUser.handout_ready)
+  /* ------------------------------------------------------------------ where people find the Research Book */
+  // shown only once the server says the Research Book can be opened and sold (currentUser.handout_ready)
   function hoShow() {
     var off = false;
     try { off = !!(typeof currentUser !== "undefined" && currentUser && currentUser.handout_ready === false); } catch (e) {}
@@ -364,20 +534,20 @@
     var t = document.querySelector("#screen-tools .home-group .home-list");
     if (t && !$("x90HoRow")) {
       t.insertAdjacentHTML("afterbegin", '<button type="button" class="home-row tool-handout" id="x90HoRow">' + icon("book") +
-        '<span class="hr-txt"><strong>Research handout</strong><small>Topic to defence, in plain words</small></span>' + GO + "</button>");
+        '<span class="hr-txt"><strong>Research Book</strong><small>A practical guide, from first idea to finished study</small></span>' + GO + "</button>");
       $("x90HoRow").addEventListener("click", function () { openHandout(); });
     }
     var home = $("x89Home");
     if (home && !$("x90HoCard")) {
       home.insertAdjacentHTML("afterend", '<button type="button" class="x90-hocard" id="x90HoCard">' + icon("book") +
-        '<span class="hr-txt"><strong>Research handout</strong><small>Write your research step by step, in plain words</small></span>' + GO + "</button>");
+        '<span class="hr-txt"><strong>Research Book</strong><small>A practical guide, from first idea to finished study</small></span>' + GO + "</button>");
       $("x90HoCard").addEventListener("click", function () { openHandout(); });
     }
     hoShow();
   }
 
   function start() {
-    try { if (typeof MINI !== "undefined") MINI.handout = "Research handout"; if (typeof BAR_OF !== "undefined") BAR_OF.handout = "home"; } catch (e) {}
+    try { if (typeof MINI !== "undefined") MINI.handout = "Research Book"; if (typeof BAR_OF !== "undefined") BAR_OF.handout = "home"; } catch (e) {}
     hoScreen(); wrapPaySheet(); addAims(); codeLink(); addRows();
     // pieces that load later (the Write screen, Home's workspace): looked for as the page changes
     var tries = 0;
