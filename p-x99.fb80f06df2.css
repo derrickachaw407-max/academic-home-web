@@ -330,7 +330,7 @@ html body :is(#docPreviewBackdrop, #filePreviewBackdrop).x99-pv > .modal-sheet {
   html body :is(#docPreviewBackdrop, #filePreviewBackdrop).x99-pv > .modal-sheet > .modal-head { padding-top: calc(env(safe-area-inset-top, 0px) + 10px) !important; }
 }
 @media (min-width: 700px) {
-  html body :is(#docPreviewBackdrop, #filePreviewBackdrop).x99-pv { top: var(--x99-top, 0px) !important; left: var(--x99-left, 0px) !important; right: 0 !important; bottom: 0 !important; padding: 0 12px 12px !important; }
+  html body :is(#docPreviewBackdrop, #filePreviewBackdrop).x99-pv { top: var(--x99-pvtop, 0px) !important; left: var(--x99-left, 0px) !important; right: 0 !important; bottom: 0 !important; padding: 0 12px 12px !important; }
   html body :is(#docPreviewBackdrop, #filePreviewBackdrop).x99-pv > .modal-sheet { border-radius: 20px !important; background: var(--charcoal, #fff) !important; }
 }
 /* the preview's bar reads like every page's: Back, the name, then shrink and Home */

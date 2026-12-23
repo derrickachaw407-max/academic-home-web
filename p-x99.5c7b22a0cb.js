@@ -625,7 +625,7 @@
 /* 11.4: where the app bar ends, so a laptop preview starts under it; and Your files shows loading shapes until its list is read */
 (function () {
   var D = document, H = D.documentElement;
-  function top() { var t = D.querySelector("header.topbar"); if (!t) return; var r = t.getBoundingClientRect(); var v = (getComputedStyle(t).display === "none" ? 0 : Math.round(r.bottom + 8)) + "px"; if (H.style.getPropertyValue("--x99-top") !== v) H.style.setProperty("--x99-top", v); }
+  function top() { var t = D.querySelector("header.topbar"); if (!t) return; var r = t.getBoundingClientRect(); var v = (getComputedStyle(t).display === "none" ? 0 : Math.round(r.bottom + 8)) + "px"; if (H.style.getPropertyValue("--x99-pvtop") !== v) H.style.setProperty("--x99-pvtop", v); }
   setInterval(top, 700); addEventListener("resize", top);
   var SK = '<div class="x99-skel x99-listload" aria-busy="true"><span class="x99-sk"></span><span class="x99-sk"></span><span class="x99-sk x99-sk-s"></span><span class="x99-sk"></span><span class="x99-sk x99-sk-m"></span></div>';
   function wrap() {
