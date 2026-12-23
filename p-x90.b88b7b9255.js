@@ -135,7 +135,7 @@
     authFetch("/api/handout", { method: "GET" }, 30000).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (d) {
         if (r.ok || r.status === 402) { HO.data = d; IDX = null; hoDraw(); }
-        else $("hoPage").innerHTML = '<p class="x88-lead">' + esc(d.error || "The handout couldn’t be opened just now. Try again in a moment.") + "</p>";
+        else $("hoPage").innerHTML = '<p class="x88-lead">' + esc(d.error || "The Research Book couldn’t be opened just now. Try again in a moment.") + "</p>";
       });
     }).catch(function () { $("hoPage").innerHTML = '<p class="x88-lead">That didn’t get through. Check your connection and try again.</p>'; });
   }
@@ -229,12 +229,12 @@
     if (!d.owned) {
       $("hoTitle").textContent = "Research Book";
       var all = d.contents || [], few = all.length > 10 ? all.slice(0, 8) : all;
-      page.innerHTML = '<div class="x90-cover"><p class="x90-kicker">Research Book · a guide</p><h2>' + esc(d.title || "Research Book") + "</h2><p>" + esc(d.subtitle || "") +
+      page.innerHTML = '<div class="x90-cover"><h2>' + esc(d.title || "Research Book") + "</h2><p>" + esc(d.subtitle || "") +
         "</p>" + (holds(all) ? '<p class="x90-holds">' + esc(holds(all)) + "</p>" : "") + '<p class="x90-price">' + price(d) + ' <small>once, yours to keep</small></p>' +
         (d.pay ? '<button type="button" class="btn btn-gold btn-block" data-ho="buy">Buy for ' + price(d) + "</button>"
                : '<p class="x88-lead">Buy it at acadhome.vercel.app in a web browser.</p>') +
         '<p class="x90-note">Card or mobile money, through Paystack.</p></div>' +
-        '<h3 class="home-h">What’s inside' + (all.length ? ' <small class="x90-count">' + esc(countLine(all)) + "</small>" : "") + '</h3><ol class="x90-toc">' + few.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ol>" +
+        '<h3 class="home-h">What’s inside' + (all.length ? ' <small class="x90-count">' + esc(countLine(all)) + "</small>" : "") + '</h3><ul class="x90-toc">' + few.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" +
         (few.length < all.length ? '<button type="button" class="btn btn-secondary x90-more" data-ho="all">Show the whole contents</button>' : "");
       return;
     }

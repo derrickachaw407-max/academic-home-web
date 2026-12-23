@@ -35,7 +35,7 @@
     }
     n.querySelector(".x99-notice-t").innerHTML = lines.map(function (l) { return "<p>" + esc(l) + "</p>"; }).join("");
     n.classList.add("on");
-    H.style.setProperty("--x99-note-h", (n.offsetHeight + 12) + "px");
+    H.style.setProperty("--x99-note-h", (n.offsetHeight + 10) + "px");
   }
   function notes() {
     var seen = said(), add = [];
@@ -212,8 +212,44 @@
     // someone opened the preview again (or a new one): the card goes
     if (mini && mini.bd.style.display !== "none" && !mini.bd.classList.contains("x99-hid")) dropMini(false);
   }
+  // the name of what is open: the file's own name, or the document's first heading
+  function docName(bd) {
+    var t = "", ft = $("filePreviewTitle"), dt = $("docPreviewTitle");
+    if (bd.id === "filePreviewBackdrop" && ft) t = ft.textContent.trim();
+    if (!t && bd.id === "docPreviewBackdrop") {
+      var body = $("docPreviewBody"), h = body && body.querySelector(".word-page h1, .word-page h2, .word-page h3, h1, h2, h3");
+      t = h ? h.textContent.trim() : "";
+      if (!t && body) { var p0 = body.querySelector(".word-page p, p"); t = p0 ? p0.textContent.trim() : ""; }
+    }
+    var generic = /^(preview|document preview|file preview|aperçu|vista previa|prévia|معاينة|预览|प्रीव्यू)$/i;
+    if (!t && dt && !generic.test(dt.textContent.trim())) t = dt.textContent.trim();
+    t = t.replace(/\s+/g, " ");
+    if (t.length > 60) t = t.slice(0, 57).replace(/\s+\S*$/, "") + "…";
+    return t || T("Your document");
+  }
+  // what the message and the small card sit above: the writing box at the bottom of the page, or the screen's edge
+  function dock() {
+    var scr = D.querySelector(".screen.active"), gap = 12, bottom = 18;
+    if (scr) {
+      var boxes = [].slice.call(scr.querySelectorAll("textarea, [contenteditable=true], input[type=text]")).filter(function (b) {
+        if (!b.getClientRects().length) return false; var r = b.getBoundingClientRect(); return r.bottom > innerHeight - 260 && r.top < innerHeight;
+      });
+      if (boxes.length) {
+        var el = boxes[boxes.length - 1], top = el.getBoundingClientRect().top, up = el.parentElement;
+        // the whole box the person types in, with its buttons
+        for (var i = 0; up && i < 5; i++, up = up.parentElement) { var r2 = up.getBoundingClientRect(); if (r2.height > 220 || up === scr) break; top = Math.min(top, r2.top); }
+        bottom = Math.max(bottom, Math.round(innerHeight - top + gap));
+      }
+    }
+    var v = bottom + "px"; if (H.style.getPropertyValue("--x99-dock") !== v) H.style.setProperty("--x99-dock", v);
+    // while a preview is open the message waits behind it, so it never covers the page
+    var open = [$("docPreviewBackdrop"), $("filePreviewBackdrop")].some(function (b) { return b && b.classList.contains("x99-pv") && !b.classList.contains("x99-hid") && getComputedStyle(b).display !== "none"; });
+    if (H.classList.contains("x99-pvopen") !== open) H.classList.toggle("x99-pvopen", open);
+    var n = $("x99Notice"); if (n && n.classList.contains("on")) { var hv = (open ? 0 : n.offsetHeight + 10) + "px"; if (H.style.getPropertyValue("--x99-note-h") !== hv) H.style.setProperty("--x99-note-h", hv); }
+  }
+  addEventListener("resize", function () { try { dock(); } catch (e) {} });
   function shrink(bd) {
-    var tt = bd.querySelector(".modal-title"), name = (tt && tt.textContent.trim()) || T("Preview");
+    var name = docName(bd);
     bd.classList.add("x99-hid");
     mini = { bd: bd, title: name };
     var c = $("x99Mini");
@@ -517,7 +553,7 @@
   }
   function tick() {
     pend = false;
-    try { notes(); pages(); shortList(); previews(); loaders(); focusables(); bootDone(); barColour(); freeGood(); } finally { if (MO) MO.takeRecords(); }
+    try { notes(); pages(); shortList(); previews(); loaders(); focusables(); bootDone(); barColour(); freeGood(); dock(); } finally { if (MO) MO.takeRecords(); }
   }
   function soon() { if (!pend) { pend = true; requestAnimationFrame(tick); } }
   MO = new MutationObserver(soon);
