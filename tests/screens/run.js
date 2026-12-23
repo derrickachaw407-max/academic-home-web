@@ -533,11 +533,11 @@ const VISIBLE_TEXT = () => {
     ok(busy < 30, '11.1: with nobody touching it, the app stops changing the page (it used to rework Home on every frame): ' + busy + ' changes in 3 seconds');
     await page.evaluate(() => { citeChatHistory.push({ content: '# Chapter\n\n## Part\n\n' + 'A line of the chapter. '.repeat(40), references: [] }); previewCiteChatMessage(citeChatHistory.length - 1); }); await page.waitForTimeout(800);
     const pv = await page.evaluate(() => { const p = document.querySelector('#docPreviewBody .word-page').getBoundingClientRect(), s = document.querySelector('#docPreviewBackdrop .modal-sheet').getBoundingClientRect(); const note = [...document.querySelectorAll('#docPreviewBody .rd59-tools > span')].filter((e) => e.getClientRects().length && !e.classList.contains('rd59-acts')).length; return { pageL: Math.round(p.left), pageW: Math.round(p.width), sheet: [Math.round(s.top), Math.round(s.width)], note, acts: [...document.querySelectorAll('#docPreviewBackdrop .modal-head .x98-act')].filter((b) => b.getClientRects().length).length === 2 }; });
-    ok(pv.pageL === 0 && pv.pageW === 390 && pv.sheet[0] >= 48 && pv.sheet[1] === 390 && pv.note === 0 && pv.acts, '11.3: an open Word preview is a sheet over the page on a phone (the page full width, the app showing above it), with its actions and without the font and zoom note ' + JSON.stringify(pv));
+    ok(pv.pageL === 0 && pv.pageW === 390 && pv.sheet[0] === 0 && pv.sheet[1] === 390 && pv.note === 0 && pv.acts, '11.4: an open Word preview is a full page on a phone (the page full width, from the top of the screen), with its actions and without the font and zoom note ' + JSON.stringify(pv));
     await page.evaluate(() => closeDocPreview());
     const gone = await page.evaluate(() => { const sel = ['#todayLine', '.pt64-foot', '#ptRamzLine', '#weRamzLine', '#aiHelloSub', '#chatsNote', '#actNote', '#pfNote', '.x88-note', '.h70-how']; return sel.filter((q) => [...document.querySelectorAll(q)].some((e) => e.getClientRects().length)); });
     ok(gone.length === 0, '11.1: notes and tips nobody asked for are gone ' + JSON.stringify(gone));
-    ok(await page.evaluate(() => { try { SEARCH_ACTIONS.find((a) => a[0] === 'Survey links')[3](); } catch (e) {} return new Promise((r) => setTimeout(() => r(!!document.querySelector('#surveysPage .s70-sub') && !!document.querySelector('#surveysPage .s70-sub').getClientRects().length), 700)); }), '11.1: the Survey links privacy note stays, as Achaw asked');
+    ok(await page.evaluate(() => { try { SEARCH_ACTIONS.find((a) => a[0] === 'Survey links')[3](); } catch (e) {} return new Promise((r) => setTimeout(() => r([...document.querySelectorAll('#surveysPage *')].some((e) => e.children.length < 3 && /kept in your account until you delete them/.test(e.textContent) && /Privacy notice/.test(e.textContent) && e.getClientRects().length)), 700)); }), '11.1: the Survey links privacy note stays, as Achaw asked');
     ok(quiet(errors).length === 0, '11.1: no errors with notes taken out ' + quiet(errors).join(' | '));
     await browser.close();
   }
@@ -658,6 +658,49 @@ const VISIBLE_TEXT = () => {
     await page.evaluate(START); await page.waitForTimeout(1200);
     const ends = await page.evaluate(async () => { const out = {}; for (const [k, c] of [['ramz', () => switchTab('ramzai')], ['files', () => openActivityPage()]]) { c(); await new Promise((r) => setTimeout(r, 900)); out[k] = document.scrollingElement.scrollHeight - innerHeight; } return out; });
     ok(ends.ramz <= 0 && ends.files <= 0, '11.3: a short page doesn’t scroll past its end ' + JSON.stringify(ends));
+    await browser.close();
+  }
+
+  {
+    // 11.3.3: the full check. Laptop Home ends with its content; one page header; no leftover notes; no Meetings row while it is off
+    const { browser, page } = await open({ ls: { mc_theme: 'light' }, viewport: { width: 1280, height: 800 } });
+    await page.evaluate(START); await page.waitForTimeout(2600);
+    const home = await page.evaluate(() => { switchTab('home'); const last = [...document.querySelectorAll('#screen-home > *')].filter((e) => e.offsetParent).pop(); return document.scrollingElement.scrollHeight - Math.round(last.getBoundingClientRect().bottom + scrollY); });
+    ok(home < 120, '11.3.3: Home on a laptop ends where its last card ends (' + home + 'px under it)');
+    const off = await page.evaluate(() => meetConfig().then((c) => !(c && c.enabled)));
+    const meet = await page.evaluate(() => { switchTab('tools'); return [...document.querySelectorAll('.meet-entry')].filter((e) => e.getClientRects().length).length; });
+    ok(!off || meet === 0, '11.3.3: no Meetings row leads to a page that is switched off (' + meet + ' shown)');
+    const path = await page.evaluate(() => new Promise((r) => { openPath ? openPath() : switchTab('path'); setTimeout(() => { const t = document.querySelector('#screen-path .mini-top .mini-title'), big = document.querySelector('#screen-path .s70-title'); r([t && t.getClientRects().length && t.textContent.trim(), big ? big.getClientRects().length : 0]); }, 900); })).catch(() => page.evaluate(() => { switchTab('path'); const t = document.querySelector('#screen-path .mini-top .mini-title'); return [t && t.getClientRects().length && t.textContent.trim(), 0]; }));
+    ok(path[0] && !path[1], '11.3.3: Research path has one title, in the top bar ' + JSON.stringify(path));
+    const notes = await page.evaluate(() => [...document.querySelectorAll('.x96-empty figcaption, #surveysPage .s70-head .s70-sub, #surveysPage .v75-empty > p, #docPreviewBody .word-tools > span:first-child')].filter((e) => e.getClientRects().length).length);
+    ok(notes === 0, '11.3.3: no leftover notes under examples, on Survey links or in the Word preview (' + notes + ')');
+    const bars = await page.evaluate(() => new Promise((r) => { switchTab('activity'); setTimeout(() => { const b = document.querySelector('#screen-activity > .x99-pt'); r(!!(b && b.getClientRects().length && b.querySelector('.mini-x') && b.querySelector('.x98-home') && b.querySelector('.mini-title').textContent.trim())); }, 1400); }));
+    ok(bars, '11.3.3: Your files has the same page bar as every page: Back, its name, Home');
+    const book = await page.evaluate(() => { switchTab('home'); const g = document.querySelector('#x90HoCard .x96-glyph'); if (!g) return 'none'; const c = getComputedStyle(g).backgroundColor; return c === 'rgba(0, 0, 0, 0)' || c === 'transparent' ? 'clear' : c; });
+    ok(book === 'clear' || book === 'none', '11.3.3: the Research Book row has no gold tile behind its icon (' + book + ')');
+    await page.setViewportSize({ width: 360, height: 760 });
+    const word = await page.evaluate(() => new Promise((r) => { switchTab('ramzai'); rzPanel(true); setTimeout(() => { const m = document.querySelector('.rz-mode[data-mode=research]'); const s = m && [...m.querySelectorAll('span')].find((e) => !e.classList.contains('sch-lock')); r(s ? [s.scrollWidth <= s.clientWidth + 1, s.textContent.trim()] : [false, 'none']); }, 900); }));
+    ok(word[0], '11.3.3: the whole word Research shows in Ramz’s panel on a narrow phone ' + JSON.stringify(word));
+    await browser.close();
+  }
+
+  // 11.4: in French, each tool keeps its own icon (picked from what it does, not its English name), the day letters are French,
+  // Tools' groups keep their coloured dots, and a long whole-page panel (Look and feel) scrolls to its end
+  {
+    const { browser, page } = await open({ ls: { ah95_lang: 'fr', mc_theme: 'light' }, viewport: { width: 390, height: 844 } });
+    await page.evaluate(START); await page.evaluate(() => { try { closeWhatsNew(); } catch (e) {} switchTab('ramzai'); rzPanel(true); }); await page.waitForTimeout(600);
+    const ics = await page.evaluate(() => ['openAutoResearch()', 'openManualResearch()', 'resOpen()', 'ccOpen()', 'cwOpen()', 'rzChats()', 'openLibrary()'].map((o) => { const r = document.querySelector('#rzPanel [onclick="' + o + '"]'); const g = r && r.querySelector('[data-ic]'); return g ? g.dataset.ic : '-'; }).join(','));
+    ok(ics === 'autowrite,manualwrite,results,footnotes,tidy,chats,library', '11.4: in French, Ramz\'s panel shows each tool\'s own icon: ' + ics);
+    await page.evaluate(() => { rzPanel(false); switchTab('tools'); }); await page.waitForTimeout(900);
+    const dots = await page.evaluate(() => ['toolsFilesH', 'toolsWriteH', 'toolsResearchH', 'toolsPlanH'].filter((id) => { const h = document.getElementById(id); return h && h.firstElementChild && h.firstElementChild.tagName === 'I'; }).length);
+    ok(dots === 4, '11.4: in French, every Tools group keeps its coloured dot (' + dots + ' of 4)');
+    await page.evaluate(() => openExamDates()); await page.waitForTimeout(900);
+    const days = await page.evaluate(() => [...document.querySelectorAll('.x96-days > i')].filter((e) => e.getClientRects().length).map((e) => e.textContent).join(''));
+    ok(days === 'LMMJVSD', '11.4: in French, the Exam dates example has French day letters: ' + days);
+    await page.evaluate(() => { try { miniClose(); } catch (e) {} document.querySelectorAll('.modal-backdrop').forEach((b) => b.classList.remove('show', 'open')); openLookAndFeel(); }); await page.waitForTimeout(900);
+    await page.mouse.move(195, 600); await page.mouse.wheel(0, 3000); await page.waitForTimeout(700);
+    const lf = await page.evaluate(() => { const d = document.getElementById('x88Look'); const last = [...d.querySelectorAll('.x88-sheet-body > *')].filter((e) => e.getClientRects().length).pop(); return [d.scrollTop, last ? Math.round(last.getBoundingClientRect().bottom) : -1, Math.round(d.querySelector('.x88-sheet-head').getBoundingClientRect().top)]; });
+    ok(lf[0] > 100 && lf[1] <= 844 && lf[2] <= 1, '11.4: Look and feel scrolls to its end on a phone, with its title bar still at the top ' + JSON.stringify(lf));
     await browser.close();
   }
 

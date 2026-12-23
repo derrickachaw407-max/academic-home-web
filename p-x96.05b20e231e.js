@@ -140,11 +140,13 @@
     D.querySelectorAll("#screen-tools .home-group:not(.x96-tg)").forEach(function (g) {
       g.classList.add("x96-tg"); var h = g.querySelector("h2"); if (h) { var c = D.createElement("span"); c.className = "x96-tgn"; h.appendChild(c); }
     });
+    function toolsWord(n) { var l = (D.documentElement.lang || "en").slice(0, 2), W = { es: ["herramienta", "herramientas"], fr: ["outil", "outils"], pt: ["ferramenta", "ferramentas"], ar: ["أداة", "أدوات"], hi: ["टूल", "टूल"] };
+      if (l === "zh") return n + " 个工具"; var w = W[l] || ["tool", "tools"]; return n + " " + (n === 1 ? w[0] : w[1]); }
     D.querySelectorAll("#screen-tools .x96-tgn").forEach(function (c) {
-      var n = c.closest(".home-group").querySelectorAll(".home-row").length, t = n + (n === 1 ? " tool" : " tools"); if (c.textContent !== t) c.textContent = t; });
+      var n = [].filter.call(c.closest(".home-group").querySelectorAll(".home-row"), function (r) { return getComputedStyle(r).display !== "none"; }).length, t = toolsWord(n); if (c.textContent !== t) c.textContent = t; });
     D.querySelectorAll("#screen-tools h2").forEach(function (h) {
       if (h.dataset.x96) return; h.dataset.x96 = "1";
-      for (var i = 0; i < GROUP.length; i++) if (GROUP[i][0].test(h.textContent)) {
+      for (var i = 0; i < GROUP.length; i++) if (GROUP[i][0].test(h.id || h.textContent)) {   // by the heading itself, so it holds in every language
         var box = h.nextElementSibling; if (box) box.style.setProperty("--grp", GROUP[i][1]);
         var dot = D.createElement("i"); dot.setAttribute("aria-hidden", "true"); dot.style.cssText = "width:10px;height:10px;border-radius:3px;background:" + GROUP[i][1]; h.insertBefore(dot, h.firstChild); break;
       }

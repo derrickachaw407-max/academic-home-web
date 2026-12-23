@@ -27,6 +27,7 @@
       if (!titled && sh.scrollHeight < innerHeight * 0.45) return;      // a short question stays a small card
       if (sh.closest("[role=alertdialog]") || /confirm|alert/i.test(sh.className) || sh.closest("#actSheetBackdrop")) return;
       sh.classList.add("x99-page");
+      if (window.x99SheetHome) { try { window.x99SheetHome(); } catch (e) {} }   // its Home button arrives with it, not a beat later
       var x = sh.querySelector(".x88-sheet-head button, .modal-head .modal-close, .modal-head button[aria-label=Close]");
       if (x && !x.dataset.x96 && !x.dataset.x99) { x.dataset.x99 = x.innerHTML; x.innerHTML = BACK; x.setAttribute("aria-label", T("Back")); x.classList.add("x96-back"); }
     });
@@ -126,20 +127,20 @@
   }
   function shortList() {
     var dr = $("drawer70"); if (!dr) return; var sc = dr.querySelector(".d70-scroll"), five = sc && sc.querySelector(".x96-five"); if (!five) return;
-    var tools = topTools(), sig = tools.map(function (t) { return t.key; }).join(",") + "|" + (H.getAttribute("lang") || "");
+    var tools = topTools(), sig = tools.map(function (t) { return t.key; }).join(",") + "|" + (H.getAttribute("lang") || "") + "|ic2";
     var box = $("x99Short"); if (box && box.dataset.sig === sig) { if (five.nextElementSibling !== box) five.after(box); marks(); return; }
     if (!box) { box = D.createElement("div"); box.id = "x99Short"; box.className = "x99-short"; }
     box.dataset.sig = sig; box.textContent = "";
     var h = D.createElement("h2"); h.className = "x99-sh"; h.id = "x99ShortH"; h.textContent = T("Your tools"); box.appendChild(h);
     var g = D.createElement("div"); g.className = "x99-grp"; g.setAttribute("role", "group"); g.setAttribute("aria-labelledby", "x99ShortH");
-    tools.forEach(function (t) { var b = row(iconOf(t.key, t.name), t.name, function () { count(t.key); t.go(); }); b.dataset.key = t.key; b.dataset.screen = t.screen; g.appendChild(b); });
-    var all = row(IC.all, "All tools", function () { go("tools"); }, "x99-all"); all.dataset.screen = "tools-all"; g.appendChild(all);
+    tools.forEach(function (t) { var b = row(iconOf(t.key, t.name), t.name, function () { count(t.key); t.go(); }); b.dataset.key = t.key; b.dataset.screen = t.screen; b.firstChild.setAttribute("data-ic", t.key); g.appendChild(b); });
+    var all = row(IC.all, "All tools", function () { go("tools"); }, "x99-all"); all.dataset.screen = "tools-all"; all.firstChild.setAttribute("data-ic", "all"); g.appendChild(all);
     box.appendChild(g);
     var g2 = D.createElement("div"); g2.className = "x99-grp x99-grp2";
-    var yf = row(IC.files, "Your files", function () { try { openActivityPage(); } catch (e) {} }); yf.dataset.screen = "activity"; g2.appendChild(yf);
-    g2.appendChild(row(IC.account, "Your account", function () { try { toggleProfile(); } catch (e) {} }));
-    g2.appendChild(row(IC.look, "Look and feel", function () { try { openLookAndFeel(); } catch (e) {} }));
-    g2.appendChild(row(IC.help, "Help", function () { try { openGuides(); } catch (e) {} }));
+    var yf = row(IC.files, "Your files", function () { try { openActivityPage(); } catch (e) {} }); yf.dataset.screen = "activity"; yf.firstChild.setAttribute("data-ic", "files"); g2.appendChild(yf);
+    var ya = row(IC.account, "Your account", function () { try { toggleProfile(); } catch (e) {} }); ya.firstChild.setAttribute("data-ic", "account"); g2.appendChild(ya);
+    var yl = row(IC.look, "Look and feel", function () { try { openLookAndFeel(); } catch (e) {} }); yl.firstChild.setAttribute("data-ic", "theme"); g2.appendChild(yl);
+    var yh = row(IC.help, "Help", function () { try { openGuides(); } catch (e) {} }); yh.firstChild.setAttribute("data-ic", "help"); g2.appendChild(yh);
     box.appendChild(g2);
     five.after(box);
     marks();
@@ -173,6 +174,19 @@
         b.addEventListener("click", function () { shrink(bd); });
         var acts = head.querySelector(".x98-acts"); if (acts) acts.appendChild(b); else if (x && x.parentNode === head) head.insertBefore(b, x); else head.appendChild(b);
       }
+      // Back first and Home last, as on every page (11.4)
+      if (!head.querySelector(".x99-pvback")) {
+        var bk = D.createElement("button"); bk.type = "button"; bk.className = "x99-pvback"; bk.setAttribute("aria-label", T("Back"));
+        bk.innerHTML = svg('<path d="m15 5-7 7 7 7"/>', 20);
+        bk.addEventListener("click", function () { var c = head.querySelector(".modal-close"); if (c) c.click(); });
+        head.insertBefore(bk, head.firstChild);
+      }
+      if (!head.querySelector(".x99-home, .x98-home")) {
+        var hm = D.createElement("button"); hm.type = "button"; hm.className = "x99-home"; hm.setAttribute("aria-label", T("Home"));
+        hm.innerHTML = svg('<path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v10.5h13V9"/><path d="M10 19.5v-5h4v5"/>', 20);
+        hm.addEventListener("click", function () { var c = head.querySelector(".modal-close"); if (c) c.click(); try { switchTab("home"); } catch (e) {} });
+        head.appendChild(hm);
+      }
       // the shrink button stays last in the bar, after Go to and the file's own buttons
       var acts2 = head.querySelector(".x98-acts"), sb = head.querySelector(".x99-shrink"); if (acts2 && sb && sb.parentNode !== acts2) acts2.appendChild(sb);
       if (acts2 && sb && acts2.lastElementChild !== sb) acts2.appendChild(sb);
@@ -187,9 +201,10 @@
     if (!t && bd.id === "docPreviewBackdrop") {
       var body = $("docPreviewBody"), h = body && body.querySelector(".word-page h1, .word-page h2, .word-page h3, h1, h2, h3");
       t = h ? h.textContent.trim() : "";
-      if (!t && body) { var p0 = body.querySelector(".word-page p, p"); t = p0 ? p0.textContent.trim() : ""; }
+      if (!t && dt && !/^(preview|document preview|word document preview|file preview|aperçu|vista previa|prévia|معاينة|预览|प्रीव्यू)$/i.test(dt.textContent.trim())) t = dt.textContent.trim();
+      if (!t && body) { var p0 = body.querySelector(".word-page p, p"); t = p0 ? p0.textContent.trim().split(/\n/)[0].trim() : ""; }
     }
-    var generic = /^(preview|document preview|file preview|aperçu|vista previa|prévia|معاينة|预览|प्रीव्यू)$/i;
+    var generic = /^(preview|document preview|word document preview|file preview|aperçu|vista previa|prévia|معاينة|预览|प्रीव्यू)$/i;
     if (!t && dt && !generic.test(dt.textContent.trim())) t = dt.textContent.trim();
     t = t.replace(/\s+/g, " ");
     if (t.length > 60) t = t.slice(0, 57).replace(/\s+\S*$/, "") + "…";
@@ -528,4 +543,135 @@
   addEventListener("resize", soon);
   if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", tick); else tick();
   window.x99 = { openMenu: openMenu, closeMenu: closeMenu, actionsFor: actionsFor, shrink: shrink };
+})();
+
+/* 11.3.3: Meetings leaves the lists while it isn't switched on, and each list's count says what it shows */
+(function () {
+  var D = document;
+  function counts() {
+    D.querySelectorAll("#screen-tools .x96-tg").forEach(function (g) {
+      var n = [].filter.call(g.querySelectorAll(".home-row"), function (r) { return getComputedStyle(r).display !== "none"; }).length;
+      var c = [].find.call(g.querySelectorAll("small, span, em"), function (e) { return /^\s*\d+\s/.test(e.textContent) && e.children.length === 0; });
+      if (c && n) c.textContent = c.textContent.replace(/\d+/, String(n));
+    });
+  }
+  function go() {
+    if (typeof meetConfig !== "function") return;
+    meetConfig().then(function (c) { var off = !(c && c.enabled); D.documentElement.classList.toggle("x99-nomeet", off); if (off) { counts(); setTimeout(counts, 1500); } }).catch(function () {});
+  }
+  if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", function () { setTimeout(go, 1200); }); else setTimeout(go, 1200);
+})();
+
+/* 11.3.3: one page bar everywhere. Your files, Scholar and Convert get the same bar as every other page (Back, the page's
+   name, Home); the pages that open over the app (Exam dates, Research words, Focus timer, Look and feel, account pages) get
+   their Home button */
+(function () {
+  var D = document, H = D.documentElement;
+  var HOUSE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v10.5h13V9"/><path d="M10 19.5v-5h4v5"/></svg>';
+  var BACK = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>';
+  var SUB = ["activity", "pricing", "convert"];
+  function home() { try { switchTab("home"); } catch (e) {} }
+  function bar(id) {
+    var s = D.getElementById("screen-" + id); if (!s) return;
+    var t = s.querySelector(":scope > .page-title"); if (!t) return;
+    var b = s.querySelector(":scope > .x99-pt");
+    if (!b) {
+      b = D.createElement("div"); b.className = "mini-top x99-pt";
+      var bk = D.createElement("button"); bk.type = "button"; bk.className = "ai-round mini-x"; bk.setAttribute("aria-label", "Back"); bk.innerHTML = BACK;
+      bk.addEventListener("click", function () { var pb = s.querySelector(":scope > .page-back"); if (pb) pb.click(); else home(); });
+      var h = D.createElement("h1"); h.className = "mini-title";
+      var g = D.createElement("span"); g.className = "mini-gap";
+      var hm = D.createElement("button"); hm.type = "button"; hm.className = "x98-home"; hm.setAttribute("aria-label", "Home"); hm.innerHTML = HOUSE; hm.addEventListener("click", home);
+      b.appendChild(bk); b.appendChild(h); b.appendChild(g); b.appendChild(hm);
+      s.insertBefore(b, s.firstChild); s.classList.add("mini", "x99-haspt");
+    }
+    var txt = (t.cloneNode(true)); txt.querySelectorAll(".page-chip, .sr-only").forEach(function (e) { e.remove(); });
+    var w = txt.textContent.trim(); var h1 = b.querySelector(".mini-title"); if (h1.textContent !== w) h1.textContent = w;
+  }
+  function sheets() {
+    D.querySelectorAll("dialog.x99-page .x88-sheet-head, dialog.x96-full .x88-sheet-head, .modal-sheet.x96-full > .modal-head, .modal-sheet.x99-page > .modal-head").forEach(function (hd) {
+      if (hd.querySelector(".x99-home, .x98-home")) return;
+      var hm = D.createElement("button"); hm.type = "button"; hm.className = "x99-home"; hm.setAttribute("aria-label", "Home"); hm.innerHTML = HOUSE;
+      hm.addEventListener("click", function () { var c = hd.querySelector(".x88-close, .modal-close, .x96-back"); if (c) c.click(); var d = hd.closest("dialog"); if (d && d.open) { try { d.close(); } catch (e) {} } var b = hd.closest(".modal-backdrop"); if (b && getComputedStyle(b).display !== "none") { try { b.click(); } catch (e) {} } home(); });
+      hd.appendChild(hm);
+    });
+  }
+  /* "Your original file isn't changed" goes: a note nobody needs under Open a Word file, Open a PowerPoint and on the PDF editor */
+  var ORIG = /\s*Your original file isn[\u2019']t changed\.?/;
+  function notes() {
+    D.querySelectorAll("#weRow-open small, #slRow-pptx small, #screen-pdf-editor > .page-sub").forEach(function (e) {
+      [].forEach.call(e.childNodes, function (n) { if (n.nodeType === 3 && ORIG.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(ORIG, ""); });
+      if (e.matches(".page-sub") && !e.textContent.trim()) e.hidden = true;
+    });
+  }
+  window.x99SheetHome = sheets;
+  // the page bar takes over the moment a page opens: switching pages sets the mark at once, not at the next tick
+  function wrapTab() {
+    if (typeof window.switchTab !== "function" || window.switchTab.x99s) return;
+    var s0 = window.switchTab;
+    window.switchTab = function (id) { var r = s0.apply(this, arguments); SUB.forEach(bar); var on = SUB.indexOf(id) >= 0; if (H.classList.contains("x99-sub") !== on) H.classList.toggle("x99-sub", on); return r; };
+    window.switchTab.x99s = true;
+  }
+  wrapTab(); setTimeout(wrapTab, 1500);
+  function tick() {
+    SUB.forEach(bar); sheets(); notes();
+    var a = D.querySelector(".screen.active"); var on = !!(a && a.classList.contains("x99-haspt"));
+    if (H.classList.contains("x99-sub") !== on) H.classList.toggle("x99-sub", on);
+  }
+  setInterval(tick, 600);
+  if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", tick); else tick();
+})();
+
+/* 11.4: where the app bar ends, so a laptop preview starts under it; and Your files shows loading shapes until its list is read */
+(function () {
+  var D = document, H = D.documentElement;
+  function top() { var t = D.querySelector("header.topbar"); if (!t) return; var r = t.getBoundingClientRect(); var v = (getComputedStyle(t).display === "none" ? 0 : Math.round(r.bottom + 8)) + "px"; if (H.style.getPropertyValue("--x99-pvtop") !== v) H.style.setProperty("--x99-pvtop", v); }
+  setInterval(top, 700); addEventListener("resize", top);
+  // day letters (Exam dates' example, Today's study) in the app's language, Monday first
+  var DL = {}, DLlang = "";
+  function days() {
+    var lang = H.lang || "en";
+    if (!DL[lang]) { try { var f = new Intl.DateTimeFormat(lang, { weekday: "narrow" }); DL[lang] = [1, 2, 3, 4, 5, 6, 7].map(function (d) { return f.format(new Date(2024, 0, d)); }); } catch (e) { return; } }
+    var L = DL[lang];
+    var boxes = []; D.querySelectorAll("#todayWeek .td-day, .x96-days > i").forEach(function (d) { if (boxes.indexOf(d.parentNode) < 0) boxes.push(d.parentNode); });
+    boxes.forEach(function (box) {
+      [].filter.call(box.children, function (c) { return c.matches(".td-day, .x96-days > i"); }).forEach(function (c, i) { if (i > 6) return; var t = c.lastChild; if (t && t.nodeType === 3) { if (t.nodeValue !== L[i]) t.nodeValue = L[i]; } else if (!c.children.length && c.textContent !== L[i]) c.textContent = L[i]; });
+    });
+  }
+  setInterval(days, 800); D.addEventListener("click", function () { setTimeout(days, 0); setTimeout(days, 90); }, true);
+  if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", days); else days();
+  var SK = '<div class="x99-skel x99-listload" aria-busy="true"><span class="x99-sk"></span><span class="x99-sk"></span><span class="x99-sk x99-sk-s"></span><span class="x99-sk"></span><span class="x99-sk x99-sk-m"></span></div>';
+  function wrap() {
+    if (typeof window.actRender !== "function" || window.actRender.x99) return;
+    var a0 = window.actRender;
+    window.actRender = function () { var e = D.getElementById("activityList"); if (e && !e.querySelector(".act-row")) e.innerHTML = SK; return a0.apply(this, arguments); };
+    window.actRender.x99 = true;
+  }
+  wrap(); setTimeout(wrap, 1500); setTimeout(wrap, 4000);
+})();
+
+
+/* 11.4: Your tools on Home names its icons too, so they take the same line icons as every list */
+(function () {
+  var D = document;
+  /* Tools names each row's icon by the tool it opens, so it matches the side list, Home, New and Ramz's panel */
+  var TOOLS = [["tool-projects", "board"], ["'convert'", "convert"], ["openPdfToolsPage", "pdf"], ["openScan", "scan"], ["openActivityPage", "files"], ["openWrite", "word"], ["openSlides", "slides"],
+    ["tool-natural", "clearer"], ["tool-aid", "shield"], ["openMeetings", "meet"], ["tool-handout", "paper"], ["rpOpen", "path"], ["v75Open", "survey"], ["ivOpen", "interviews"], ["azOpen", "analyse"],
+    ["ssOpen", "sample"], ["tool-words", "book"], ["openExamDates", "exam"], ["openMusic", "focus"],
+    ["x89PjRow", "board"], ["x88NwRow", "clearer"], ["x97AidRow", "shield"], ["x90HoRow", "paper"], ["x88RwRow", "book"]];
+  // every other list picks its icon from what the row does, never from its words, so it is the same in every language
+  var ACT = [["openAutoResearch", "autowrite"], ["openManualResearch", "manualwrite"], ["resOpen", "results"], ["proofOpen", "grammar"], ["ccOpen", "footnotes"], ["cwOpen", "tidy"],
+    ["setAIMode('quiz')", "quiz"], ["openQuizzes", "quizzes"], ["studyMistakes", "mistakes"], ["rzChats", "chats"], ["k57Research", "research"], ["openLibrary", "library"],
+    ["newGo('file')", "askfile"], ["newGo('word')", "word"], ["newGo('slides')", "slides"], ["newGo('scan')", "scan"], ["newGo('auto')", "autowrite"], ["newGo('manual')", "manualwrite"]];
+  function acts() { D.querySelectorAll("#rzPanel [onclick], #newPop [onclick], .home-row[onclick]:not(.x96-tl)").forEach(function (r) { var oc = r.getAttribute("onclick") || "", k = null; ACT.some(function (p) { if (oc.indexOf(p[0]) >= 0) { k = p[1]; return true; } }); if (!k) return; var g = r.querySelector(".hr-ic, .ic59, .x99-ic, [data-ic]"); if (!g || g.closest(".x89-tile")) return; if (g.getAttribute("data-ic") !== k) { g.setAttribute("data-ic", k); g.classList.add("x99-ic"); var u = g.querySelector("use"); if (u) u.setAttribute("href", "#ic59-" + k); } }); }
+  function tools() { D.querySelectorAll("#screen-tools .x96-tl").forEach(function (r) { var g = r.querySelector(".x96-tgi") || r.querySelector(".hr-ic"); if (!g) return; var sig = (r.getAttribute("onclick") || "") + " " + r.className + " " + r.id; var k = null; TOOLS.some(function (p) { if (sig.indexOf(p[0]) >= 0) { k = p[1]; return true; } }); if (k && g.getAttribute("data-ic") !== k) { g.setAttribute("data-ic", k); g.classList.add("x99-ic"); var u = g.querySelector("use"); if (u) u.setAttribute("href", "#ic59-" + k); } }); }
+  // each Tools group keeps its coloured dot in every language (a translation can rewrite the heading without it)
+  var DOT = { toolsFilesH: "rgb(210, 148, 51)", toolsWriteH: "rgb(18, 137, 106)", toolsResearchH: "rgb(47, 86, 201)", toolsPlanH: "rgb(138, 70, 163)" };
+  function dots() { Object.keys(DOT).forEach(function (id) { var h = D.getElementById(id); if (!h || (h.firstElementChild && h.firstElementChild.tagName === "I")) return; var i = D.createElement("i"); i.setAttribute("aria-hidden", "true"); i.style.cssText = "width: 10px; height: 10px; border-radius: 3px; background: " + DOT[id] + ";"; h.insertBefore(i, h.firstChild); }); }
+  function tag() { tools(); acts(); dots(); D.querySelectorAll(".x96-tic:not([data-ic]) use, .x96-tic[data-ic] use").forEach(function (u) { var h = u.getAttribute("href") || u.getAttribute("xlink:href") || ""; var m = h.match(/#ic59-([\w-]+)/); var t = u.closest(".x96-tic"); if (m && t && t.getAttribute("data-ic") !== m[1]) { t.setAttribute("data-ic", m[1]); t.classList.add("x99-ic"); } }); }
+  var k = 0, MO = new MutationObserver(function () { clearTimeout(k); k = setTimeout(tag, 80); });
+  // the panel and the New menu show their own icons the moment they open, with no flash of a stand-in
+  function hook(name) { var f = window[name]; if (typeof f !== "function" || f.x99t) return; window[name] = function () { var r = f.apply(this, arguments); try { tag(); } catch (e) {} setTimeout(tag, 30); setTimeout(tag, 250); return r; }; window[name].x99t = 1; }
+  function go() { tag(); MO.observe(D.body, { childList: true, subtree: true }); setInterval(tag, 1500); ["rzPanel", "switchTab"].forEach(hook); setTimeout(function () { ["rzPanel", "switchTab"].forEach(hook); }, 2000); D.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("#tabNew, #aiPanelBtn")) { setTimeout(tag, 0); setTimeout(tag, 60); } }, true); }
+  if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", go); else go();
 })();
