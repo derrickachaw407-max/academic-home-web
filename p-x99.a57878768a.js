@@ -12,41 +12,9 @@
   function toast(m) { try { showToast(m); } catch (e) {} }
 
   /* ================================================================ 1. References without notes */
-  // The notes under References are gone (CSS hides .ref-note, the "each free to read" line and the report tip). What a writer
-  // must still know, a section left out or sentences that couldn't be checked, comes once, as a short message when the writing ends.
-  var SAID = "ah99_said";
-  function said() { try { return JSON.parse(sessionStorage.getItem(SAID) || "[]"); } catch (e) { return []; } }
-  function hash(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return String(h); }
-  function warnings(text) {
-    var out = [], m, re = /No paper found here supports (.+?), so (?:that section was|those sections were) left out\./g;
-    while ((m = re.exec(text))) out.push(T("Left out, because no paper found supports it:") + " " + m[1].replace(/^“|”$/g, "").replace(/”, “/g, ", "));
-    if (/Not every sentence could be checked against its paper/.test(text)) out.push(T("Some sentences couldn’t be checked. Check their citations before you use them."));
-    if (/Some sentences in this piece have no source/.test(text)) out.push(T("Some sentences have no source. Check them before you use them."));
-    return out;
-  }
-  function notice(lines) {
-    var n = $("x99Notice");
-    if (!n) {
-      n = D.createElement("div"); n.id = "x99Notice"; n.className = "x99-notice"; n.setAttribute("role", "alert");
-      n.innerHTML = '<div class="x99-notice-in"><span class="x99-notice-ic" aria-hidden="true">' + svg('<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/>', 20) + '</span><div class="x99-notice-t"></div><button type="button" class="x99-notice-x"></button></div>';
-      var x = n.querySelector(".x99-notice-x"); x.setAttribute("aria-label", T("Close")); x.innerHTML = svg('<path d="M6 6l12 12M18 6 6 18"/>', 18);
-      x.addEventListener("click", function () { n.classList.remove("on"); H.style.setProperty("--x99-note-h", "0px"); });
-      D.body.appendChild(n);
-    }
-    n.querySelector(".x99-notice-t").innerHTML = lines.map(function (l) { return "<p>" + esc(l) + "</p>"; }).join("");
-    n.classList.add("on");
-    H.style.setProperty("--x99-note-h", (n.offsetHeight + 10) + "px");
-  }
-  function notes() {
-    var seen = said(), add = [];
-    D.querySelectorAll(".cite-refs .ref-note, .r70-note, #citeChatMessages > .chat-bubble > .ref-note").forEach(function (p) {
-      if (p.dataset.x99) return; p.dataset.x99 = "1";
-      var b = p.closest(".chat-bubble"); if (b && b.querySelector(".typing, .ai-spin, .cite-pending")) { delete p.dataset.x99; return; }
-      var w = warnings(p.textContent || ""); if (!w.length) return;
-      var k = hash(p.textContent); if (seen.indexOf(k) >= 0) return; seen.push(k); add = add.concat(w);
-    });
-    if (add.length) { try { sessionStorage.setItem(SAID, JSON.stringify(seen.slice(-40))); } catch (e) {} notice(add); }
-  }
+  // The notes under References are hidden (CSS hides .ref-note, the "each free to read" line and the report tip). 11.3.1 (the
+  // owner, 23 Dec: "Take it out completely"): nothing replaces them, so no message about a left-out section or unchecked
+  // sentences is shown anywhere.
 
   /* ================================================================ 2. every panel is a whole page, on every screen */
   var BACK = svg('<path d="M15 18l-6-6 6-6"/>', 20);
@@ -227,7 +195,7 @@
     if (t.length > 60) t = t.slice(0, 57).replace(/\s+\S*$/, "") + "…";
     return t || T("Your document");
   }
-  // what the message and the small card sit above: the writing box at the bottom of the page, or the screen's edge
+  // what the small file card sits above: the writing box at the bottom of the page, or the screen's edge
   function dock() {
     var scr = D.querySelector(".screen.active"), gap = 12, bottom = 18;
     if (scr) {
@@ -242,10 +210,6 @@
       }
     }
     var v = bottom + "px"; if (H.style.getPropertyValue("--x99-dock") !== v) H.style.setProperty("--x99-dock", v);
-    // while a preview is open the message waits behind it, so it never covers the page
-    var open = [$("docPreviewBackdrop"), $("filePreviewBackdrop")].some(function (b) { return b && b.classList.contains("x99-pv") && !b.classList.contains("x99-hid") && getComputedStyle(b).display !== "none"; });
-    if (H.classList.contains("x99-pvopen") !== open) H.classList.toggle("x99-pvopen", open);
-    var n = $("x99Notice"); if (n && n.classList.contains("on")) { var hv = (open ? 0 : n.offsetHeight + 10) + "px"; if (H.style.getPropertyValue("--x99-note-h") !== hv) H.style.setProperty("--x99-note-h", hv); }
   }
   addEventListener("resize", function () { try { dock(); } catch (e) {} });
   function shrink(bd) {
@@ -553,7 +517,7 @@
   }
   function tick() {
     pend = false;
-    try { notes(); pages(); shortList(); previews(); loaders(); focusables(); bootDone(); barColour(); freeGood(); dock(); } finally { if (MO) MO.takeRecords(); }
+    try { pages(); shortList(); previews(); loaders(); focusables(); bootDone(); barColour(); freeGood(); dock(); } finally { if (MO) MO.takeRecords(); }
   }
   function soon() { if (!pend) { pend = true; requestAnimationFrame(tick); } }
   MO = new MutationObserver(soon);
@@ -563,5 +527,5 @@
   setInterval(function () { ["docPreviewBackdrop", "filePreviewBackdrop", "bootLoading"].forEach(function (id) { var e = $(id); if (e && watched[id] !== e) { watched[id] = e; PMO.observe(e, { attributes: true, attributeFilter: ["style"] }); } }); }, 700);
   addEventListener("resize", soon);
   if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", tick); else tick();
-  window.x99 = { openMenu: openMenu, closeMenu: closeMenu, actionsFor: actionsFor, shrink: shrink, notice: notice, warnings: warnings };
+  window.x99 = { openMenu: openMenu, closeMenu: closeMenu, actionsFor: actionsFor, shrink: shrink };
 })();
