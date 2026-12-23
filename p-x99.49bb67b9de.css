@@ -454,3 +454,16 @@ html body .modal-sheet:is(.x99-page, .x96-full) > .modal-head :is(.modal-close.x
 html body .modal-sheet:is(.x99-page, .x96-full) > .modal-head .modal-title { margin: 0 !important; line-height: 1.2 !important; }
 html body .modal-sheet:is(.x99-page, .x96-full)::before { display: none !important; }
 html.ios59 body .modal-sheet:is(.x99-page, .x96-full) > .modal-head { padding-top: calc(env(safe-area-inset-top, 0px) + 12px) !important; }
+
+/* 11.5: Before and after, by sentences */
+#nwDiff .x88-text .x99-chg { display: inline; }
+#nwDiff .x88-text .x99-chg del { color: var(--d-muted, #6b6f7a); text-decoration-thickness: 1.5px; background: none; }
+#nwDiff .x88-text .x99-chg ins { text-decoration: none; background: color-mix(in srgb, var(--d-brass, #a77b22) 16%, transparent); border-radius: 4px; padding: 0 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+#nwDiff .x88-text .x99-chg del + ins { margin-inline-start: 4px; }
+
+/* 11.5: no cut text in Your tools on Home: a longer line wraps, in every language */
+html body .x96-tt small { display: block !important; -webkit-line-clamp: unset !important; overflow: visible !important; }
+/* 11.5: right-to-left languages: a row's name starts beside its icon, and the app bar's Back arrow points the way back */
+html[dir=rtl] body .home-row .hr-txt, html[dir=rtl] body .home-row .hr-txt > * { text-align: right !important; }
+html[dir=rtl] body header.topbar .x98-back svg { transform: scaleX(-1); }
+html body .home-row .hr-txt small { -webkit-line-clamp: unset !important; overflow: visible !important; }

@@ -675,3 +675,33 @@
   function go() { tag(); MO.observe(D.body, { childList: true, subtree: true }); setInterval(tag, 1500); ["rzPanel", "switchTab"].forEach(hook); setTimeout(function () { ["rzPanel", "switchTab"].forEach(hook); }, 2000); D.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("#tabNew, #aiPanelBtn")) { setTimeout(tag, 0); setTimeout(tag, 60); } }, true); }
   if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", go); else go();
 })();
+
+/* 11.5: the Humanizer's Before and after reads by whole sentences: an old sentence struck through, then the new one, never words run together */
+(function () {
+  var D = document;
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function sents(t) { return t.match(/[^.!?]+(?:[.!?]+["'’”)\]]*)?\s*/g) || []; }
+  function rebuild() {
+    var box = D.querySelector("#nwDiff .x88-text"); if (!box || box.dataset.x99s === box.innerHTML.length + "") return;
+    if (!box.querySelector("del, ins")) return;
+    var before = "", after = "";
+    box.childNodes.forEach(function (n) { var t = n.textContent; if (n.nodeName === "DEL") before += t; else if (n.nodeName === "INS") after += t; else { before += t; after += t; } });
+    var A = sents(before), B = sents(after), n = A.length, m = B.length, L = [], i, j;
+    for (i = 0; i <= n; i++) { L.push([]); for (j = 0; j <= m; j++) L[i].push(0); }
+    for (i = n - 1; i >= 0; i--) for (j = m - 1; j >= 0; j--) L[i][j] = A[i].trim() === B[j].trim() ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+    var out = [], da = "", ia = "";
+    function flush() { if (da || ia) out.push('<span class="x99-chg">' + (da ? "<del>" + esc(da.trim()) + "</del> " : "") + (ia ? "<ins>" + esc(ia.trim()) + "</ins>" : "") + "</span> "); da = ia = ""; }
+    i = 0; j = 0;
+    while (i < n || j < m) {
+      if (i < n && j < m && A[i].trim() === B[j].trim()) { flush(); out.push(esc(B[j])); i++; j++; }
+      else if (j < m && (i >= n || L[i][j + 1] >= L[i + 1][j])) { ia += B[j]; j++; }
+      else { da += A[i]; i++; }
+    }
+    flush();
+    box.innerHTML = out.join("");
+    box.dataset.x99s = box.innerHTML.length + "";
+  }
+  var MO = new MutationObserver(function () { rebuild(); });
+  function go() { var d = D.getElementById("nwDiff"); if (d && !d.dataset.x99o) { d.dataset.x99o = "1"; MO.observe(d, { childList: true, subtree: true }); rebuild(); } }
+  setInterval(go, 1000); go();
+})();
