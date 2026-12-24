@@ -1825,3 +1825,17 @@
   try { new MutationObserver(soon).observe(D.documentElement, { childList: true, subtree: true }); } catch (e) {}
   window.x99GuideLines = LINES;
 })();
+
+/* 11.5: "Kept for you" belongs to leaving research writing. If research writing opens again while it shows, it goes,
+   so it never sits over the step counter and points. */
+(function () {
+  var D = document, H = D.documentElement, was = false;
+  function kept(t) { var k = "Kept for you. It will be here when you come back."; var x = window.x95; return t === k || (x && x.t && t === x.t(k)); }
+  try {
+    new MutationObserver(function () {
+      var open = H.classList.contains("b50-open");
+      if (open && !was) { var n = D.getElementById("toast"); if (n && n.classList.contains("show") && kept((n.textContent || "").trim())) { n.classList.remove("show"); clearTimeout(window._toastTimer); } }
+      was = open;
+    }).observe(H, { attributes: true, attributeFilter: ["class"] });
+  } catch (e) {}
+})();
