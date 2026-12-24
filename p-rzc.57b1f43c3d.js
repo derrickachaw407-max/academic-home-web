@@ -243,7 +243,7 @@
     for (var i = 0; i < end; i++) {
       var e = l[i]; if (!e || e.id) continue;
       if (NEXT && e.role === "user" && e.content === NEXT.text && i >= end - 2) {
-        e.id = NEXT.id; e.at = NEXT.at; if (NEXT.quote) e.quote = NEXT.quote; if (NEXT.file) e.file = NEXT.file; if (NEXT.att) e.att = NEXT.att; if (NEXT.br) e.br = NEXT.br;
+        e.id = NEXT.id; e.at = NEXT.at; if (NEXT.quote) e.quote = NEXT.quote; if (NEXT.file) e.file = NEXT.file; if (NEXT.att) e.att = NEXT.att; if (NEXT.br) e.br = NEXT.br; ["voice", "pics", "docs"].forEach(function (k) { if (NEXT[k]) e[k] = NEXT[k]; });
       } else if (NEXT && e.role === "assistant" && i === end - 1 && (e.pending || e.ask || e.plan || e.routed)) { e.id = NEXT.slot; e.at = Date.now(); }
       else e.id = newId();
     }
@@ -313,6 +313,7 @@
       }
     });
     if (o.live) return kids;
+    if (e.at && kids.length && /rzc-p/.test(kids[kids.length - 1].cls)) { var lp = kids[kids.length - 1]; lp.cls += " rzc-lastp"; lp.kids = lp.kids.concat([{ key: "tm", cls: "rzc-tm", attrs: { translate: "no" }, html: esc(clock(e.at)) }]); }
     var cards = cardsOf(e, refs);
     if (cards.length) kids.push({ key: "src", cls: "x96-src rzc-src", attrs: { role: "group", "aria-label": T("Sources") }, html: cards.map(function (c, i) {
       return '<button type="button" class="x96-tab rzc-s" data-s="' + i + '" data-f="s' + i + '"><span class="rzc-s-n">' + (c.n || i + 1) + '</span><span class="rzc-s-t">' + esc(strip(c.title)) + '</span><span class="rzc-s-by">' + esc([c.by, c.at].filter(Boolean).join(" · ")) + "</span></button>";
@@ -404,9 +405,13 @@
 
   /* ---- the rows of the chat ---- */
   function meKids(e, i, l) {
-    var k = [];
-    if (e.quote) k.push({ key: "q", tag: "button", cls: "rzc-q", attrs: { type: "button", "data-rz": "jump", "data-f": "jump", "aria-label": T("Your reply is to: {s}", { s: e.quote.text }) }, html: svg(I.reply) + "<span>" + esc(e.quote.text) + "</span>" });
-    k.push({ key: "b", cls: "chat-bubble-user rzc-u", attrs: { tabindex: "0", "aria-keyshortcuts": "Shift+F10", "data-p": "me" }, html: "<span>" + esc(e.content) + "</span>" + (e.file ? '<span class="rzc-f">' + svg(I.file) + esc(e.file.name) + "</span>" : "") });
+    var k = [], h = "";
+    if (e.quote) h += '<button type="button" class="rzc-q" data-rz="jump" data-f="jump" aria-label="' + esc(T("Your reply is to: {s}", { s: e.quote.text })) + '"><b>Ramz</b><span>' + esc(e.quote.text) + "</span></button>";
+    if (e.pics && e.pics.length) h += '<span class="rzc-pics rzc-pics-' + Math.min(4, e.pics.length) + '">' + e.pics.map(function (p, n) { return '<button type="button" class="rzc-pic" data-rz="pic:' + n + '" data-f="pic' + n + '" aria-label="' + esc(T("Open the picture")) + '"><img alt="" src="' + esc(p) + '"></button>'; }).join("") + "</span>";
+    if (e.voice) h += voiceHtml(e.voice);
+    var docs = e.file && (!e.pics || !e.pics.length || e.docs);
+    if (docs) h += '<span class="rzc-f">' + svg(I.file) + "<span>" + esc(e.docs || e.file.name) + "</span></span>";
+    k.push({ key: "b", cls: "chat-bubble-user rzc-u" + (e.quote ? " rzc-u-q" : "") + (e.pics && e.pics.length ? " rzc-u-p" : "") + (e.voice ? " rzc-u-v" : ""), attrs: { tabindex: "0", "aria-keyshortcuts": "Shift+F10", "data-p": "me" }, html: h + '<span class="rzc-ut">' + esc(e.content) + "</span>" + timeHtml(e, i, l) });
     if (e.br && e.br.v.length > 1) k.push({ key: "v", cls: "rzc-ver", attrs: { role: "group", "aria-label": T("Versions of your message") }, html: btn("ver:-1", I.prev, T("Earlier version"), "rzc-vb", e.br.i ? "" : " disabled") + "<span>" + esc(T("{a} of {b}", { a: e.br.i + 1, b: e.br.v.length })) + "</span>" + btn("ver:1", I.chev, T("Later version"), "rzc-vb", e.br.i < e.br.v.length - 1 ? "" : " disabled") });
     if (e.wait) {
       var off = navigator.onLine === false, held = !busy(l) && !off;
@@ -419,7 +424,7 @@
     l.forEach(function (e, i) {
       if (!e) return;
       var p = l[i - 1], t = kind(e), at = { "data-rk": e.id, "data-kind": t };
-      if (e.at && p && p.at && e.role === "user" && e.at - p.at > 72e5) out.push({ key: e.id + "t", cls: "rzc-time", attrs: { translate: "no" }, html: esc(when(e.at)) });
+      if (e.at && (!i || (p && p.at && dayKey(p.at) !== dayKey(e.at)))) out.push({ key: e.id + "t", cls: "rzc-time", attrs: { translate: "no" }, html: "<span>" + esc(day(e.at)) + "</span>" });
       if (t === "me") return out.push({ key: e.id, cls: "rzc-me" + (e.wait ? " rzc-waits" : "") + (ST.edit && ST.edit.id === e.id ? " rzc-edited" : ""), attrs: Object.assign({ translate: "no" }, at), kids: meKids(e, i, l) });
       if (t === "live") {
         var A = ST.A[e.id], txt = A ? A.text().slice(0, A.shown) : "";
@@ -442,9 +447,6 @@
   function wire(n, e) {
     var need = all(".x92-cite", n).filter(function (b) { return !b.x92ref; }); if (!need.length) return;
     var refs = refRows(partsOf(e.content || "").refs); need.forEach(function (b) { b.x92ref = refs[+b.dataset.ref]; });
-  }
-  function when(t) {
-    try { var d = new Date(t), today = new Date().toDateString() === d.toDateString(); return new Intl.DateTimeFormat(lang(), today ? { hour: "numeric", minute: "2-digit" } : { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(d); } catch (e) { return ""; }
   }
   /* what to do next: Ramz's own choices or next steps, which came with the answer, or the app's */
   var STEPS = [["simpler", "Explain more simply"], ["example", "Give an example"], ["quiz", "Quiz me on this"], ["steps", "Step by step"], ["shorter", "Shorter"], ["exam", "As an exam answer"], ["map", "Mind map"], ["slides", "Make slides"]];
@@ -522,18 +524,17 @@
     if (ST.follow && ST.follow.on) return function () {};
     var top = headBottom(), pick = null, c = root.children;
     for (var i = 0; i < c.length; i++) { var r = c[i].getBoundingClientRect(); if (r.bottom > top + 4) { pick = [c[i], r.top]; break; } }
-    return function () { if (pick && pick[0].isConnected) { var d = pick[0].getBoundingClientRect().top - pick[1]; if (Math.abs(d) > 1) scrollBy(0, d); } };
+    return function () { if (pick && pick[0].isConnected) { var d = pick[0].getBoundingClientRect().top - pick[1]; if (Math.abs(d) > 1) yTo(yNow() + d / (SG.on ? zoom() : 1)); } };
   }
-  function headBottom() { var h = q("#screen-ai .ai-top"); return h ? Math.max(0, h.getBoundingClientRect().bottom) : 0; }
   function paintBits() { sendBtn(); headWords(); downBtn(); bar(); }
   function sendBtn() {
     var b = $("remyChatSendBtn"), ta = $("remyInput"); if (!b || !ta) return;
-    var slot = pending(L()), stop = !!slot && !slot.planning && !ta.value.trim() && !ST.edit, lab = stop ? "Stop" : ST.edit ? "Send the new version" : "Send";
+    var slot = pending(L()), stop = !!slot && !slot.planning && !has() && !ST.edit, lab = stop ? "Stop" : ST.edit ? "Send the new version" : "Send";
     b.disabled = false;
+    var box = q("#aiComposer .ai-box"), rec = !!(REC && REC.t0); if (box) { box.classList.toggle("x93-has", stop || !!ta.value.trim()); box.classList.toggle("rzc-has", stop || has() || !!ST.edit || rec); }
     if (b._s === stop + lab + lang()) return; b._s = stop + lab + lang();
     b.classList.toggle("stop", stop); b.classList.toggle("rzc-stop", stop);
     b.setAttribute("aria-label", T(lab)); b.innerHTML = svg(stop ? I.stop : ST.edit ? I.tick : I.send);
-    var box = q("#aiComposer .ai-box"); if (box) box.classList.toggle("x93-has", stop || !!ta.value.trim());
   }
   // the header says the same thing in one word
   function headWords() {
@@ -584,14 +585,14 @@
   // the page follows the answer until the question reaches the top, then leaves the rest to the reader
   function followStart(id) { ST.follow = { on: true, id: id, mode: "q", y: null }; run(); }
   function followTarget() {
-    var max = H.scrollHeight - innerHeight, F = ST.follow; if (F.mode === "end") return max;
+    var max = yMax(), F = ST.follow; if (F.mode === "end") return max;
     var r = row(F.id); if (!r) return max;
-    return Math.max(0, Math.min(max, r.getBoundingClientRect().top + scrollY - headBottom() - 14));
+    return Math.max(0, Math.min(max, yOf(r) - headH() - 14));
   }
   function follow() {
     var F = ST.follow; if (!F || !F.on || !onScreen()) return;
-    var to = followTarget(), d = to - scrollY;
-    if (Math.abs(d) > 1) { scrollTo(0, calm() || Math.abs(d) < 3 ? to : scrollY + d * 0.24); F.still = 0; }
+    var y = yNow(), to = followTarget(), d = to - y;
+    if (Math.abs(d) > 1) { yTo(calm() || Math.abs(d) < 5 ? to : y + d * 0.24); F.still = 0; }
     else if (++F.still > 40 && !pending(L()) && !Object.keys(ST.A).length) F.on = false;
     if (F.on && !RUN.raf) run();
   }
@@ -606,11 +607,12 @@
       b.addEventListener("click", function () { ST.follow = { on: true, id: null, mode: "end", still: 0 }; run(); buzz(); });
       c.appendChild(b);
     }
-    var far = onScreen() && L().length > 0 && H.scrollHeight - innerHeight - scrollY > 180 && !(ST.follow && ST.follow.on && ST.follow.mode === "end");
+    var far = onScreen() && L().length > 0 && yMax() - yNow() > 180 && !(ST.follow && ST.follow.on && ST.follow.mode === "end");
     if (b.hidden === far) { b.hidden = !far; b.setAttribute("aria-label", T("Go to the newest")); }
     var w = !!pending(L()) || Object.keys(ST.A).length > 0; b.classList.toggle("rzc-more", w);
   }
   // the app's older button for the same thing gives way in this chat (it stays elsewhere)
+  var latest0 = _scrollChatToLatest; _scrollChatToLatest = function (id) { if (id !== "remyChatView") return latest0.apply(this, arguments); if (!onScreen() || (ST.follow && ST.follow.on)) return; yTo(yMax()); };
   var j0 = _j76Sync; _j76Sync = function () { var r = j0.apply(this, arguments); if (J76.el && J76.on) J76.el.hidden = onScreen(); return r; };
   addEventListener("scroll", function () { if (!downBtn.t) downBtn.t = setTimeout(function () { downBtn.t = 0; downBtn(); }, 90); }, { passive: true });
 
@@ -627,6 +629,7 @@
       function line(x) {
         x = x.trim(); if (!x) return; var m = null; try { m = JSON.parse(x); } catch (e) { return; }
         if (!m || typeof m !== "object") return;
+        if (v.slot && (typeof m.t === "string" || m.step)) mark(v.slot, 2);
         if (typeof m.t === "string") { v.text += m.t; _st52Show(v); }
         else if (typeof m.set === "string") { v.text = m.set; _st52Show(v); }
         else if (m.step) onStep(v, m);
@@ -693,7 +696,9 @@
   /* ================================================================ 4. sending */
   var submit0 = submitRemyMessage, ask0 = _rpAsk;
   _rpAsk = function (t, f) { if (!NEXT || NEXT.text !== t) NEXT = next(t, { att: f }); return ask0.apply(this, arguments); };
-  function next(text, o) { var a = o.att || null; return { id: o.id || newId(), slot: newId(), text: text, quote: o.quote || null, br: o.br || null, at: Date.now(), file: a ? { name: a.name } : null, att: a ? { name: a.name, text: String(a.text || "").slice(0, 60000) } : null }; }
+  function next(text, o) { var a = o.att || null; return { id: o.id || newId(), slot: newId(), text: text, quote: o.quote || null, br: o.br || null, at: Date.now(), file: a ? { name: a.name } : null, att: a ? { name: a.name, text: String(a.text || "").slice(0, 60000) } : null, voice: o.voice || null, pics: o.pics || (a && a === OWN ? pics1() : null), docs: o.docs || (a && a === OWN ? docs1() : null) }; }
+  function pics1() { var p = FILES.filter(function (f) { return f.pic && f.th && f.state === "ok"; }).map(function (f) { return f.th; }); return p.length ? p : null; }
+  function docs1() { var p = FILES.filter(function (f) { return !f.pic && f.state === "ok"; }).map(function (f) { return f.name; }); return p.length ? p.join(", ") : null; }
   function offline() { return navigator.onLine === false; }
   // sent now
   function go(text, o) {
@@ -712,7 +717,7 @@
   // kept in the chat until it can go: while Ramz is answering, or with no connection
   function hold(text, o) {
     var a = o.att !== undefined ? o.att : aiAttachedFiles.remy, l = L(), e = { role: "user", content: text, wait: true, id: newId(), at: Date.now() };
-    if (o.quote) e.quote = o.quote; if (o.direct) e.direct = 1;
+    if (o.quote) e.quote = o.quote; if (o.direct) e.direct = 1; if (o.voice) e.voice = o.voice; if (a && a === OWN) { var ps = pics1(), ds = docs1(); if (ps) e.pics = ps; if (ds) e.docs = ds; }
     if (a) { e.file = { name: a.name }; e.att = { name: a.name, text: String(a.text || "").slice(0, 60000) }; if (o.att === undefined) { aiAttachedFiles.remy = null; try { renderAttachmentChip("remy"); } catch (x) {} } }
     l.push(e); try { _chatEnsure(l); } catch (x) {}
     try { _d48Keep("remyInput", ""); } catch (x) {}
@@ -722,7 +727,7 @@
     var l = L(), i = -1; if (busy(l) || Object.keys(ST.A).length || offline()) return;
     for (var k = 0; k < l.length; k++) if (l[k] && l[k].wait) { i = k; break; }
     if (i < 0 || (force !== true && l[i - 1] && l[i - 1].error) || ST.edit) return;
-    var e = l.splice(i, 1)[0]; go(e.content, { id: e.id, quote: e.quote, att: e.att || null, direct: e.direct });
+    var e = l.splice(i, 1)[0]; go(e.content, { id: e.id, quote: e.quote, att: e.att || null, direct: e.direct, voice: e.voice, pics: e.pics, docs: e.docs });
   }
   addEventListener("online", function () { render(); setTimeout(drain, 600); });
   addEventListener("offline", function () { if (L().some(function (e) { return e && e.wait; })) render(); });
@@ -738,13 +743,18 @@
   sendRemyChatMessage = function () {
     try { if (VT.on) voiceStop(true); } catch (e) {}
     var ta = $("remyInput"), t = ta.value.trim();
-    if (!t) { if (pending(L()) && !ST.edit) stop(); return; }
+    if (REC && REC.t0) return recStop("send");
+    if (!t && !FILES.length) { if (pending(L()) && !ST.edit) stop(); return; }
     if (ST.edit) {
       if (offline()) return toast(T("You’re offline. Send it when you’re back online."));
       if (busy()) return toast(T("Ramz is still answering. Stop the answer first, or wait for it."));
       var i = find(ST.edit.id); editEnd(true); if (i >= 0) return fork(i, t);
     }
-    ta.value = ""; ta.style.height = "auto"; send(t); composerSync();
+    if (FILES.some(function (f) { return f.state === "read"; })) { SEND1 = true; return toast(T("It goes when your file has been read.")); }
+    if (!t && ST.voice) return ta.focus();
+    if (!t && !aiAttachedFiles.remy) return toast(T("Ramz can’t read any words in this. Type your question with it."));
+    if (!t) t = T(FILES.length > 1 ? "Here are my files." : "Here is my file."); var v = ST.voice; ST.voice = null; voiceBar();
+    ta.value = ""; ta.style.height = "auto"; send(t, v ? { voice: v } : undefined); filesGone(); composerSync();
   };
   function composerSync() { try { $("remyInput").dispatchEvent(new Event("change")); } catch (e) {} sendBtn(); }
   handleRemyChatKeydown = function (e) {
@@ -839,7 +849,7 @@
     try { p = fetch0.apply(this, a); } finally { KEYFOR = null; held.forEach(function (e) { l.push(e); }); }
     var v = ST52.live.get(slot); if (v) { v.t0 = Date.now(); if (me && me.file) v.file = me.file.name; }
     saveChats();
-    return p.then(function (r) { if (!r || !r.ok) return r; return r.clone().json().then(function (j) { TAPS.set(slot, j || {}); return r; }, function () { return r; }); });
+    return p.then(function (r) { if (r && r.ok) mark(slot, 1); if (!r || !r.ok) return r; return r.clone().json().then(function (j) { TAPS.set(slot, j || {}); return r; }, function () { return r; }); });
   };
   // the messages that wait are lifted off while the planner puts its own answer in (it takes the last two away first)
   var wstop0 = _aiWaitStop;
@@ -879,7 +889,7 @@
   function bar() {
     var c = $("aiComposer"), b = $("rzcBar"), on = ST.edit ? "edit" : ST.quote ? "quote" : ""; if (!c) return;
     if (!on) { if (b) { b.remove(); sendBtn(); } return; }
-    if (!b) { b = D.createElement("div"); b.id = "rzcBar"; b.className = "rzc-bar"; b.setAttribute("translate", "no"); c.insertBefore(b, q(".ai-box", c)); b.addEventListener("click", function (e) { if (e.target.closest("[data-bar]")) { if (ST.edit) editEnd(); else { ST.quote = null; bar(); $("remyInput").focus({ preventScroll: true }); } } }); }
+    if (!b) { b = D.createElement("div"); b.id = "rzcBar"; b.className = "rzc-bar"; b.setAttribute("translate", "no"); if ($("rzcField")) $("rzcField").insertBefore(b, $("rzcField").firstChild); else c.insertBefore(b, q(".ai-box", c)); b.addEventListener("click", function (e) { if (e.target.closest("[data-bar]")) { if (ST.edit) editEnd(); else { ST.quote = null; bar(); $("remyInput").focus({ preventScroll: true }); } } }); }
     var h = svg(ST.edit ? I.edit : I.reply) + '<span class="rzc-bar-t">' + esc(ST.edit ? T("Changing your message") : ST.quote.text) + '</span><button type="button" class="rzc-i" data-bar="x" aria-label="' + esc(T(ST.edit ? "Leave it as it was" : "Don’t reply to this part")) + '">' + svg(I.x) + "</button>";
     if (b._h !== h) { b._h = h; b.innerHTML = h; } sendBtn();
   }
@@ -1014,6 +1024,220 @@
     if (t === "meeting") return switchTab("meet"); if (t === "focus") return openMusic(); if (t === "cite" || t === "word") return openWordEditor();
   }
 
+  /* ================================================================ 4c. the screen: the chat fills it, over a background that stays still
+     Only the messages scroll; the page behind them has nothing to scroll. A few round buttons and Ramz's name float over
+     the messages, and so does the box to write in, which rises with the phone's keyboard. (html.rzc-stage: Ramz's chat is
+     on the screen; the app's other tools keep their own pages.) */
+  var SG = { on: false, sheet: false, h: 0 };
+  I.cam = '<path d="M4 8.500A1.500 1.500 0 0 1 5.500 7h2.300l1.400-2.200h5.600L16.200 7h2.300A1.500 1.500 0 0 1 20 8.500v9a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 17.500z"/><circle cx="12" cy="12.800" r="3.400"/>';
+  I.photo = '<rect x="3.500" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.700"/><path d="M4 17l5-4.500 3.500 3 3-2.500 4.500 4"/>';
+  I.mic = '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0"/><path d="M12 18v3"/>';
+  I.play = '<path d="M7.500 5v14l11.500-7z" fill="currentColor"/>'; I.pause = '<path d="M8 5.500v13M16 5.500v13" stroke-width="3.600"/>';
+  I.bin = '<path d="M5 7h14M10 7V4.500h4V7M7 7l.8 12.500h8.400L17 7M10.500 11v5M13.500 11v5"/>'; I.tick2 = '<path d="M2.500 12.800l4 4L14.500 8"/><path d="M11.500 15.800l1 1L20.500 8"/>'; I.bg = '<rect x="3.500" y="4" width="17" height="16" rx="3"/><path d="M4 15l4.500-4 4 3.500 2.500-2 5 4.500"/><circle cx="15.500" cy="8.500" r="1.300"/>';
+  function sc() { return SG.on ? $("aiRemyPanel") : null; }
+  function zoom() { try { return _x76Zoom(); } catch (e) { return 1; } }
+  function yNow() { var s = sc(); return s ? s.scrollTop : scrollY; }
+  function yMax() { var s = sc(); return s ? s.scrollHeight - s.clientHeight : H.scrollHeight - innerHeight; }
+  function yTo(y) { var s = sc(); if (s) s.scrollTop = y; else scrollTo(0, y); }
+  // how far a row is from the top of what scrolls, in what scrolls' own measure
+  function yOf(n) { var s = sc(), r = n.getBoundingClientRect(); return s ? (r.top - s.getBoundingClientRect().top) / zoom() + s.scrollTop : r.top + scrollY; }
+  function headH() { var h = q("#screen-ai .ai-top"); return h ? (SG.on ? h.offsetHeight + h.offsetTop : Math.max(0, h.getBoundingClientRect().bottom)) : 0; }
+  function headBottom() { var h = q("#screen-ai .ai-top"); return h ? h.getBoundingClientRect().bottom : 0; }
+  function shown1(id) { var n = $(id); return !!n && n.style.display !== "none"; }
+  function vview() { var v = window.rzcView || window.visualViewport; return v && !(v.scale > 1.05) ? { h: v.height, t: v.offsetTop } : { h: innerHeight, t: 0 }; }
+  function stage() {
+    var s = $("screen-ai"), p = $("aiRemyPanel"); if (!s || !p) return;
+    var on = s.classList.contains("active") && shown1("aiRemyPanel") && shown1("remyChatView");
+    if (on !== SG.on) {
+      SG.on = on; H.classList.toggle("rzc-stage", on);
+      if (on) { bgDraw(); field(); scrollTo(0, 0); SG.h = 0; } else { sheet(false); ["top", "left", "width", "height"].forEach(function (k) { s.style.removeProperty(k); }); }
+    }
+    if (!on) return;
+    var z = zoom(), v = vview(), bar = q("header.topbar"), br = bar && bar.getClientRects().length && getComputedStyle(bar).visibility !== "hidden" ? bar.getBoundingClientRect() : null, main = $("x94Main") || s.parentNode, over = H.classList.contains("x96-railable"), wide = H.classList.contains("x96-rail"), mr = main.getBoundingClientRect();
+    var top = v.t + (br && br.bottom > 0 && over ? br.bottom : 0), left = wide ? Math.max(0, mr.left) : 0, right = wide && rtl() ? mr.right : innerWidth, w = (wide && rtl() ? right : innerWidth) - (wide && rtl() ? 0 : left);
+    var set = function (k, x) { x = Math.round(x / z * 100) / 100 + "px"; if (s.style[k] !== x) s.style[k] = x; };
+    set("top", top); set("left", wide && rtl() ? 0 : left); set("width", w); set("height", v.h + v.t - top);
+    s.style.setProperty("--rzc-full", Math.round(Math.max(innerHeight, v.h) / z) + "px"); H.classList.toggle("rzc-kb", innerHeight - v.h > 120);
+    if (scrollY && !(D.activeElement && /^(TEXTAREA|INPUT)$/.test(D.activeElement.tagName))) scrollTo(0, 0);
+    sizes();
+  }
+  // the messages keep clear of what floats over them, and stay at the newest when the keyboard or a taller box comes up
+  function sizes() {
+    var p = sc(), c = $("aiComposer"), s = $("screen-ai"); if (!p || !c) return; var z = $("rzcSheet"), h = headH(), b = c.offsetHeight + (SG.sheet && z ? z.offsetHeight : 0), y = p.clientHeight;
+    var was = SG.h ? p.scrollHeight - p.scrollTop - SG.h < 80 : true, up = SG.h && (y < SG.h - 100 || b > SG.b + 100);
+    s.style.setProperty("--rzc-head", h + "px"); s.style.setProperty("--rzc-foot", b + "px");
+    if (y !== SG.h || b !== SG.b) { SG.h = y; SG.b = b; if (was && up && ST.follow && !pending(L())) ST.follow = null; if (was && !(ST.follow && ST.follow.on)) p.scrollTop = p.scrollHeight; }
+    downBtn();
+  }
+  function watch() {
+    var p = $("aiRemyPanel"), s = $("screen-ai"), c = $("aiComposer"); if (!p || !s || !c || p._rzc) return; p._rzc = 1;
+    p.addEventListener("scroll", function () { if (!downBtn.t) downBtn.t = setTimeout(function () { downBtn.t = 0; downBtn(); }, 90); if (SL && !SL.hidden) SL.hidden = true; if (HV && !HV.hidden) hvHide(); }, { passive: true });
+    new MutationObserver(stage).observe(s, { attributes: true, attributeFilter: ["class"] });
+    [p, $("remyChatView")].forEach(function (n) { if (n) new MutationObserver(stage).observe(n, { attributes: true, attributeFilter: ["style"] }); });
+    if (window.ResizeObserver) { var ro = new ResizeObserver(function () { if (SG.on) sizes(); }); ro.observe(c); ro.observe(p); var bar = q("header.topbar"); if (bar) new ResizeObserver(stage).observe(bar); if ($("x94Main")) new ResizeObserver(stage).observe($("x94Main")); }
+    var v = window.visualViewport; if (v) { v.addEventListener("resize", stage); v.addEventListener("scroll", stage); } addEventListener("resize", stage); addEventListener("orientationchange", function () { setTimeout(stage, 300); });
+    D.addEventListener("focusout", function () { setTimeout(function () { if (SG.on) { stage(); if (scrollY && !/^(TEXTAREA|INPUT)$/.test((D.activeElement || {}).tagName || "")) scrollTo(0, 0); } }, 120); });
+    new MutationObserver(stage).observe(H, { attributes: true, attributeFilter: ["style", "dir"] });
+    stage();
+  }
+
+  /* ---- the picture behind the messages: the background chosen in Look and feel; for "The app", one drawn for the chat ---- */
+  function bgDraw() { var s = $("screen-ai"), n = $("rzcBg"); if (!s || n) return; n = D.createElement("div"); n.id = "rzcBg"; n.setAttribute("aria-hidden", "true"); s.insertBefore(n, s.firstChild); }
+  // Ramz's own menu, at the name, leads to that choice too
+  D.addEventListener("click", function (e) {
+    if (!SG.on || !(e.target.closest && e.target.closest("#screen-ai .ai-top-title"))) return;
+    setTimeout(function () {
+      var m = all(".x93-menu").pop(); if (!m || q("[data-rzbg]", m) || typeof openLookAndFeel !== "function") return;
+      var b = D.createElement("button"); b.type = "button"; b.className = "x93-mi"; b.setAttribute("role", "menuitem"); b.setAttribute("data-rzbg", "1"); b.innerHTML = svg(I.bg) + "<span>" + esc(T("Background")) + "</span>"; m.appendChild(b);
+      b.addEventListener("click", function () { D.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); m.remove(); openLookAndFeel(); setTimeout(function () { var g = $("x94Bg"); if (g) g.scrollIntoView({ block: "start" }); }, 60); });
+    }, 0);
+  });
+
+  /* ---- the box to write in: + , the words with what is attached, camera, microphone or send ---- */
+  function field() {
+    var box = q("#aiComposer .ai-box"), ta = $("remyInput"), f = $("rzcField"); if (!box || !ta) return;
+    if (!f) {
+      f = D.createElement("div"); f.id = "rzcField"; f.className = "rzc-field"; f.innerHTML = '<div id="rzcFiles" class="rzc-files" role="group" hidden></div>'; box.insertBefore(f, ta); f.appendChild(ta);
+      f.addEventListener("click", function (e) { if (e.target === f) ta.focus(); });
+      var cam = D.createElement("button"); cam.type = "button"; cam.id = "rzcCam"; cam.className = "rzc-round"; cam.innerHTML = svg(I.cam); cam.addEventListener("click", function () { pick("cam"); }); q(".ai-row", box).insertBefore(cam, $("aiMic"));
+      $("rzcFiles").addEventListener("click", function (e) { var b = e.target.closest("[data-fx]"); if (b) return dropFile(b.dataset.fx); var o = e.target.closest("[data-fo]"); if (o) openFile(o.dataset.fo); });
+    }
+    if ($("rzcCam")) { $("rzcCam").setAttribute("aria-label", T("Take a photo")); $("rzcCam").hidden = !matchMedia("(pointer: coarse)").matches; }
+    var plus = q("#aiComposer .ai-plus"); if (plus) plus.setAttribute("aria-label", T("Add a photo or a file")); var mic = $("aiMic"); if (mic) mic.setAttribute("aria-label", T("Record a voice message"));
+  }
+  function has() { return !!($("remyInput") && $("remyInput").value.trim()) || FILES.length > 0 || !!ST.voice; }
+
+  /* ---- what is attached waits in the box as small previews ---- */
+  var FILES = [], OWN = null, INP = null;
+  function pick(kind) {
+    sheet(false); if (!INP) { INP = D.createElement("input"); INP.type = "file"; INP.hidden = true; INP.id = "rzcPick"; D.body.appendChild(INP); INP.addEventListener("change", function () { var l = [].slice.call(INP.files || []); INP.value = ""; l.slice(0, 10).forEach(addFile); }); }
+    INP.multiple = kind !== "cam"; INP.accept = kind === "file" ? ".pdf,.docx,.pptx,.ppt,.xlsx,.txt,.csv,.md,image/*" : "image/*"; if (kind === "cam") INP.setAttribute("capture", "environment"); else INP.removeAttribute("capture"); INP.click();
+  }
+  function isPic(f) { return /^image\//.test(f.type || "") || /\.(jpe?g|png|webp|heic|heif|bmp|tiff?|gif)$/i.test(f.name || ""); }
+  function cap() { return _isProPlan(userPlan) ? 60000 : 20000; }
+  function addFile(file) {
+    var n = file.name || "Photo", ext = (/\.(\w+)$/.exec(n) || [])[1] || "", f = { id: newId(), name: n, pic: isPic(file), state: "read", text: "" }, lim = cap(); if (FILES.length >= 10) return toast(T("Ten at a time."));
+    var ok = function (t, cut) { if (FILES.indexOf(f) < 0) return; t = String(t || ""); f.state = t.trim() ? "ok" : "bad"; f.text = t; f.cut = cut; if (!t.trim()) f.why = "No words found in it, so it won’t be sent"; filesSync(); }, no = function (m) { if (FILES.indexOf(f) < 0) return; f.state = "bad"; f.why = /no readable text|no text/i.test(m || "") ? "No words found in it, so it won’t be sent" : m && m.length < 60 ? m : "It couldn’t be read, so it won’t be sent"; filesSync(); };
+    FILES.push(f); if (f.pic) { f.url = URL.createObjectURL(file); thumb(file, f); } filesSync();
+    if (/^(txt|csv|md)$/i.test(ext)) { file.text().then(function (t) { ok(t.slice(0, lim), t.length > lim); }, function () { no(); }); return; }
+    if (!f.pic && !/^(docx|pdf|xlsx)$/i.test(ext) && !_isPpt(file)) return no("Ramz can’t read this kind of file");
+    if (offline()) return no("No internet connection.");
+    var d = new FormData(); d.append("file", file, f.pic && !ext ? "photo.jpg" : _pptNamed(file).name); if (lim > 20000) d.append("limit", String(lim));
+    authFetch("/api/extract-text", { method: "POST", body: d }, 60000).then(function (r) { return r.json(); }).then(function (j) { if (j.error) return no(j.error); ok(j.text, !!j.cut); }, function () { no(); });
+  }
+  // a small copy for the message itself (the picture stays on this phone; what goes to Ramz is the words read in it)
+  function thumb(file, f) { var im = new Image(); im.onload = function () { try { var k = Math.min(1, 360 / Math.max(im.width, im.height)), c = D.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); f.th = c.toDataURL("image/jpeg", 0.62); } catch (e) {} }; im.onerror = function () { f.pic = false; filesDraw(); }; im.src = f.url; }
+  function filesSync() {
+    var ok = FILES.filter(function (f) { return f.state === "ok"; }), lim = cap();
+    if (!ok.length) OWN = null; else if (ok.length === 1) OWN = ok[0].kept || { name: ok[0].name, text: ok[0].text }; else OWN = { name: ok.map(function (f) { return f.name; }).join(", ").slice(0, 160), text: ok.map(function (f) { return "[" + f.name + "]\n" + f.text; }).join("\n\n").slice(0, lim) };
+    aiAttachedFiles.remy = OWN; filesDraw();
+  }
+  function filesDraw() {
+    var b = $("rzcFiles"); if (!b) return; b.hidden = !FILES.length; b.setAttribute("aria-label", T("Attached"));
+    b.innerHTML = FILES.map(function (f) { return '<div class="rzc-fc rzc-fc-' + f.state + (f.pic ? " rzc-fc-pic" : "") + '"><button type="button" class="rzc-fo" data-fo="' + f.id + '" aria-label="' + esc(f.name + (f.state === "read" ? ", " + T("Being read") : f.why ? ", " + T(f.why) : "")) + '">' + (f.pic ? '<img alt="" src="' + f.url + '">' : svg(I.file) + "<span>" + esc(f.name) + "</span>") + "</button>" + (f.why ? '<span class="rzc-fw" role="alert">' + esc(T(f.why)) + "</span>" : "") + '<button type="button" class="rzc-fx" data-fx="' + f.id + '" aria-label="' + esc(T("Take off {f}", { f: f.name })) + '">' + svg(I.x) + "</button></div>"; }).join(""); sendBtn();
+    if (SEND1 && !FILES.some(function (f) { return f.state === "read"; })) { SEND1 = false; sendRemyChatMessage(); }
+  }
+  var SEND1 = false;
+  function dropFile(id) { FILES = FILES.filter(function (f) { return f.id !== id; }); SEND1 = false; filesSync(); buzz(); $("remyInput").focus({ preventScroll: true }); }
+  function openFile(id) { var f = FILES.filter(function (x) { return x.id === id; })[0]; if (!f) return; if (f.pic) return x93.fsOpen({ title: f.name, html: '<img class="rzc-big" alt="' + esc(f.name) + '" src="' + f.url + '">' }); if (f.text) openDocPreview(f.name, f.text); }
+  function filesGone() { FILES = []; OWN = null; filesDraw(); }
+  // files handed over by another part of the app show the same way
+  var chip0 = renderAttachmentChip, att0 = attachFileToAI;
+  renderAttachmentChip = function (k) { if (k !== "remy" || !$("rzcFiles")) return chip0.apply(this, arguments); var a = aiAttachedFiles.remy; if (a === OWN && (a || !FILES.some(function (f) { return f.state === "ok"; }))) return; FILES = a ? [{ id: newId(), name: a.name, state: "ok", text: a.text, kept: a }] : []; OWN = a || null; filesDraw(); };
+  attachFileToAI = function (f, k) { if (k !== "remy") return att0.apply(this, arguments); field(); addFile(f); };
+
+  /* ---- + : a sheet at the bottom, with the chat still in view above it ---- */
+  function sheet(on) {
+    var s = $("rzcSheet"); if (!on) { if (SG.sheet) { SG.sheet = false; H.classList.remove("rzc-sheet-on"); if (s) s.hidden = true; if (SG.on) sizes(); } return; }
+    if (!s) { s = D.createElement("div"); s.id = "rzcSheet"; s.className = "rzc-sheet"; s.setAttribute("role", "dialog"); $("screen-ai").appendChild(s); s.addEventListener("click", function (e) { var b = e.target.closest("[data-pick]"); if (b) return b.dataset.pick === "x" ? (sheet(false), q("#aiComposer .ai-plus").focus({ preventScroll: true })) : pick(b.dataset.pick); }); s.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); sheet(false); q("#aiComposer .ai-plus").focus({ preventScroll: true }); } });
+      var y0 = null; s.addEventListener("touchstart", function (e) { y0 = e.touches[0].clientY; }, { passive: true }); s.addEventListener("touchend", function (e) { if (y0 != null && e.changedTouches[0].clientY - y0 > 50) sheet(false); y0 = null; }, { passive: true }); }
+    s.setAttribute("aria-label", T("Add a photo or a file"));
+    s.innerHTML = '<div class="rzc-sh-top"><button type="button" class="rzc-round" data-pick="x" aria-label="' + esc(T("Close")) + '">' + svg(I.x) + '</button><i aria-hidden="true"></i></div><div class="rzc-sh-l">' + [["photo", I.photo, "Photos"], ["cam", I.cam, "Camera"], ["file", I.file, "Files"]].map(function (r) { return '<button type="button" data-pick="' + r[0] + '">' + svg(r[1]) + "<span>" + esc(T(r[2])) + "</span></button>"; }).join("") + "</div>";
+    if (D.activeElement === $("remyInput")) $("remyInput").blur(); s.hidden = false; SG.sheet = true; H.classList.add("rzc-sheet-on"); H.style.setProperty("--rzc-sheet", s.offsetHeight + "px"); sizes(); q('[data-pick="photo"]', s).focus({ preventScroll: true }); buzz();
+  }
+  var attach0 = aiAttach; aiAttach = function () { if (!SG.on) return attach0.apply(this, arguments); if (!matchMedia("(pointer: coarse)").matches) return pick("file"); sheet(!SG.sheet); };
+  D.addEventListener("focusin", function (e) { if (SG.sheet && e.target === $("remyInput")) sheet(false); });
+
+  /* ---- a voice message: recorded and kept on this phone, with the words the phone itself hears in it ----
+     Ramz answers the words. They come from the phone's own speech recognition, which costs nothing. Where the phone hears
+     none, the recording waits in the box and the person types what it says. */
+  var REC = null, AU = null, HOLD0 = null;
+  function vdb(mode, fn) { return new Promise(function (ok, no) { var r = indexedDB.open("academic-home-voice", 1); r.onupgradeneeded = function () { r.result.createObjectStore("v"); }; r.onerror = function () { no(r.error); }; r.onsuccess = function () { var d = r.result, t = d.transaction("v", mode), o = fn(t.objectStore("v")); t.oncomplete = function () { d.close(); ok(o && o.result); }; t.onerror = function () { d.close(); no(t.error); }; }; }); }
+  function mmss(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); }
+  function canRec() { return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder && window.indexedDB); }
+  async function recStart() {
+    if (REC) return; if (busy() && pending(L())) { /* a message can still be recorded while Ramz answers: it waits its turn */ }
+    try { if (VT.on) voiceStop(true); listenStop(); } catch (e) {} stopAudio();
+    if (!canRec()) return voiceType("remyInput", $("aiMic"));
+    var R = REC = { t0: 0, lv: [], heard: "", part: "", over: false, id: "v" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) }; sheet(false);
+    try { R.st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); } catch (e) { REC = null; recDraw(); return toast(T(e && /NotFound|Overconstrained/.test(e.name) ? "No microphone was found." : "Allow the microphone for Academic-Home to record a voice message.")); }
+    if (REC !== R) { R.st.getTracks().forEach(function (t) { t.stop(); }); return; }
+    var kinds = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg"].filter(function (m) { return MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m); });
+    try { R.mr = new MediaRecorder(R.st, kinds[0] ? { mimeType: kinds[0], audioBitsPerSecond: 32000 } : undefined); } catch (e) { R.st.getTracks().forEach(function (t) { t.stop(); }); REC = null; return voiceType("remyInput", $("aiMic")); }
+    R.data = []; R.mr.ondataavailable = function (e) { if (e.data && e.data.size) R.data.push(e.data); }; R.mr.start(1000); R.t0 = Date.now();
+    try { var C = window.AudioContext || window.webkitAudioContext; R.ac = new C(); R.an = R.ac.createAnalyser(); R.an.fftSize = 512; R.ac.createMediaStreamSource(R.st).connect(R.an); } catch (e) {}
+    hear(R); buzz(); recDraw(); R.iv = setInterval(function () { recTick(R); }, 100); say(T("Recording"));
+  }
+  function hear(R) {
+    var S = window.SpeechRecognition || window.webkitSpeechRecognition; if (!S) return; var r; try { r = new S(); } catch (e) { return; } R.sr = r;
+    r.lang = _vtLang(); r.interimResults = true; r.continuous = true; r.maxAlternatives = 1;
+    r.onresult = function (e) { var a = []; for (var i = 0; i < e.results.length; i++) { var t = String((e.results[i][0] || {}).transcript || "").trim(); if (t) a.push(t); } R.part = a.join(" "); var n = $("rzcHeard"); if (n) n.textContent = words1(R); };
+    r.onerror = function (e) { R.err = e && e.error; }; r.onend = function () { if (R.part) { R.heard = (R.heard + " " + R.part).trim(); R.part = ""; } if (R.done) return R.done(); if (REC === R && !R.over && !/not-allowed|service|audio-capture|network/.test(R.err || "")) { try { r.start(); } catch (x) {} } };
+    try { r.start(); } catch (e) {}
+  }
+  function words1(R) { var t = (R.heard + " " + R.part).replace(/\s+/g, " ").trim(); return t ? t.charAt(0).toUpperCase() + t.slice(1) : ""; }
+  function recTick(R) {
+    if (REC !== R) return clearInterval(R.iv); var v = 0; if (R.an) { var b = new Uint8Array(R.an.fftSize); R.an.getByteTimeDomainData(b); for (var i = 0; i < b.length; i++) v = Math.max(v, Math.abs(b[i] - 128)); } R.lv.push(Math.min(1, v / 90));
+    var t = $("rzcRecT"), w = $("rzcRecW"); if (t) t.textContent = mmss((Date.now() - R.t0) / 1000); if (w) { var bars = w.children, L1 = R.lv; for (var k = 0; k < bars.length; k++) { var x = L1[L1.length - bars.length + k]; bars[k].style.height = Math.round(12 + 88 * (x || 0)) + "%"; } } if (Date.now() - R.t0 > 300000) recStop("send");
+  }
+  function recDraw() {
+    var f = $("rzcField"), n = $("rzcRec"), on = !!(REC && REC.t0); H.classList.toggle("rzc-rec-on", on); if (!f) return; if (!on) { if (n) n.remove(); return sendBtn(); }
+    if (!n) { n = D.createElement("div"); n.id = "rzcRec"; n.className = "rzc-rec"; f.appendChild(n); n.addEventListener("click", function (e) { var b = e.target.closest("[data-rec]"); if (b) recStop(b.dataset.rec); }); }
+    n.innerHTML = '<div class="rzc-rec-r"><button type="button" class="rzc-i" data-rec="drop" aria-label="' + esc(T("Throw this recording away")) + '">' + svg(I.bin) + '</button><b aria-hidden="true"></b><span id="rzcRecT" role="timer">0:00</span><div id="rzcRecW" class="rzc-wave" aria-hidden="true">' + new Array(29).join("<i></i>") + '</div><button type="button" class="rzc-rec-e" data-rec="edit">' + esc(T("Edit words")) + '</button></div><p id="rzcHeard" class="rzc-heard" aria-live="polite"></p>'; sendBtn();
+  }
+  function shrinkLv(a, n) { var o = [], k = a.length / n; if (!a.length) return o; for (var i = 0; i < n; i++) { var m = 0; for (var j = Math.floor(i * k); j < Math.max(Math.floor(i * k) + 1, Math.floor((i + 1) * k)); j++) m = Math.max(m, a[j] || 0); o.push(Math.round(m * 100) / 100); } return o; }
+  async function recStop(how) {
+    var R = REC; if (!R || R.over) return; R.over = true; clearInterval(R.iv); var sec = (Date.now() - R.t0) / 1000;
+    var blob = await new Promise(function (ok) { R.mr.onstop = function () { ok(new Blob(R.data, { type: R.mr.mimeType || "audio/webm" })); }; try { R.mr.stop(); } catch (e) { ok(null); } });
+    if (R.sr && how !== "drop") await new Promise(function (ok) { var t = setTimeout(ok, 1500); R.done = function () { clearTimeout(t); ok(); }; try { R.sr.stop(); } catch (e) { R.done(); } }); else if (R.sr) try { R.sr.abort(); } catch (e) {}
+    R.st.getTracks().forEach(function (t) { t.stop(); }); try { R.ac && R.ac.close(); } catch (e) {} REC = null; recDraw();
+    if (how === "drop" || sec < 0.7) return buzz(); var said = words1(R), v = blob && blob.size > 400 ? { id: R.id, d: Math.round(sec * 10) / 10, w: shrinkLv(R.lv, 34) } : null, ta = $("remyInput");
+    if (v) { try { await vdb("readwrite", function (s) { return s.put({ b: blob, at: Date.now() }, v.id); }); } catch (e) { v = null; } }
+    if (how === "edit") { ta.value = (ta.value.trim() ? ta.value.trim() + " " : "") + said; ta.dispatchEvent(new Event("input", { bubbles: true })); ta.focus(); if (!said) toast(T("No words were heard.")); return; }
+    if (said) { send(said, { voice: v }); composerSync(); return; }
+    if (!v) return toast(T("No words were heard.")); ST.voice = v; voiceBar(); ta.focus();
+  }
+  // no words were heard: the recording waits here for them
+  function voiceBar() {
+    var f = $("rzcField"), n = $("rzcVoice"), v = ST.voice; if (!v) { if (n) { n.remove(); sendBtn(); } if (HOLD0 != null && $("remyInput")) { $("remyInput").setAttribute("placeholder", HOLD0); HOLD0 = null; } return; } if (!f) return;
+    if (!n) { n = D.createElement("div"); n.id = "rzcVoice"; n.className = "rzc-vw"; f.insertBefore(n, $("remyInput")); n.addEventListener("click", function (e) { if (e.target.closest("[data-vx]")) { vdel(ST.voice); ST.voice = null; voiceBar(); return; } var b = e.target.closest("[data-vp]"); if (b) playV(ST.voice, b.closest(".rzc-vc")); }); }
+    n.innerHTML = '<p role="alert">' + esc(T("No words were heard.")) + "</p><div>" + voiceHtml(v) + '<button type="button" class="rzc-i" data-vx="1" aria-label="' + esc(T("Throw this recording away")) + '">' + svg(I.x) + "</button></div>"; sendBtn(); if (HOLD0 == null) HOLD0 = $("remyInput").getAttribute("placeholder") || ""; $("remyInput").setAttribute("placeholder", T("Type what it says"));
+  }
+  function vdel(v) { if (v) vdb("readwrite", function (s) { return s.delete(v.id); }).catch(function () {}); }
+  function voiceHtml(v) { return '<span class="rzc-vc" data-v="' + v.id + '"><button type="button" class="rzc-vp" data-vp="1" aria-label="' + esc(T("Play the voice message, {t}", { t: mmss(v.d) })) + '">' + svg(I.play) + '</button><span class="rzc-wave" aria-hidden="true">' + (v.w && v.w.length ? v.w : new Array(34).fill(0.1)).map(function (x) { return '<i style="height:' + Math.round(12 + 88 * x) + '%"></i>'; }).join("") + '</span><span class="rzc-vt">' + mmss(v.d) + "</span></span>"; }
+  function stopAudio() { if (AU) { try { AU.a.pause(); } catch (e) {} AU.end(); } }
+  function playV(v, n) {
+    if (AU && AU.v === v.id) { if (AU.a.paused) { AU.a.play(); } else AU.a.pause(); return; } stopAudio();
+    vdb("readonly", function (s) { return s.get(v.id); }).then(function (x) {
+      if (!x || !x.b) return toast(T("This recording isn’t on this phone.")); var u = URL.createObjectURL(x.b), a = new Audio(u), me = { v: v.id, a: a }; AU = me;
+      var at = function () { return q('.rzc-vc[data-v="' + v.id + '"]'); }, paint = function () { var c = at(); if (!c) return; var on = !a.paused && !a.ended, b = q(".rzc-vp", c), bars = all(".rzc-wave i", c), k = Math.floor(bars.length * Math.min(1, a.currentTime / (v.d || 1))); if (b._on !== on) { b._on = on; b.innerHTML = svg(on ? I.pause : I.play); b.setAttribute("aria-label", on ? T("Pause") : T("Play the voice message, {t}", { t: mmss(v.d) })); } bars.forEach(function (y, i) { y.classList.toggle("on", i < k); }); q(".rzc-vt", c).textContent = mmss(a.currentTime > 0 && !a.ended ? a.currentTime : v.d); };
+      me.end = function () { if (AU === me) AU = null; cancelAnimationFrame(me.r); paint(); URL.revokeObjectURL(u); }; (function loop() { paint(); if (AU === me) me.r = requestAnimationFrame(loop); })(); a.onended = function () { a.currentTime = 0; me.end(); }; a.onerror = function () { me.end(); toast(T("This recording can’t be played here.")); }; a.play().catch(function () { me.end(); });
+    }, function () { toast(T("This recording isn’t on this phone.")); });
+  }
+  var mic0 = aiVoice; aiVoice = function (b) { if (!SG.on || b !== $("aiMic")) return mic0.apply(this, arguments); recStart(); };
+
+  /* ---- when it was said, and what became of it ---- */
+  function clock(t) { try { return new Intl.DateTimeFormat(lang(), { hour: "numeric", minute: "2-digit" }).format(new Date(t)); } catch (e) { return ""; } }
+  function dayKey(t) { return new Date(t).toDateString(); }
+  function day(t) {
+    var a = new Date(t), b = new Date(), n = Math.round((new Date(b.getFullYear(), b.getMonth(), b.getDate()) - new Date(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5);
+    try { if (n === 0 || n === 1) { var s = new Intl.RelativeTimeFormat(lang(), { numeric: "auto" }).format(-n, "day"); return s.charAt(0).toUpperCase() + s.slice(1); } return new Intl.DateTimeFormat(lang(), Object.assign({ weekday: "short", day: "numeric", month: "short" }, a.getFullYear() === b.getFullYear() ? {} : { year: "numeric" })).format(a); } catch (e) { return a.toDateString(); }
+  }
+  // one tick: the server has it. Two: Ramz has started on it (or has answered). Nothing before either is true.
+  function markOf(e, i, l) { if (e.wait) return ""; for (var k = i + 1; k < l.length && l[k].role !== "user"; k++) if (!l[k].pending && !l[k].error) return "read"; return e.mk === 2 ? "read" : e.mk === 1 ? "sent" : ""; }
+  function mark(slot, m) { var l = L(), i = l.indexOf(slot), e = i > 0 && l[i - 1]; if (!e || e.role !== "user" || (e.mk || 0) >= m) return; e.mk = m; var n = row(e.id), t = n && q(".rzc-tm", n); if (t) t.outerHTML = timeHtml(e, i - 1, l); }
+  function timeHtml(e, i, l) { var m = markOf(e, i, l), c = e.at ? clock(e.at) : ""; return c || m ? '<span class="rzc-tm" translate="no">' + esc(c) + (m ? '<span class="rzc-mk rzc-mk-' + m + '" role="img" aria-label="' + esc(T(m === "read" ? "Read" : "Sent")) + '">' + svg(m === "read" ? I.tick2 : I.tick) + "</span>" : "") + "</span>" : ""; }
+
   /* ================================================================ 5. what can be tapped */
   function entryOf(el) { var n = el.closest("[data-rk], [data-of]"); if (!n) return null; var id = n.getAttribute("data-rk") || n.getAttribute("data-of"), i = find(id); return i < 0 ? null : L()[i]; }
   function partOf(e, el) {
@@ -1057,7 +1281,7 @@
     retry: function (e) { retryRemyMessage(find(e.id)); }, "err-edit": function (e) { aiErrEdit("remy", find(e.id)); composerSync(); }, "err-copy": function (e, a, b) { aiErrCopy("remy", find(e.id), null); },
     choice: function (e, a) { send(e.choices[+a], { direct: true }); }, other: function () { $("remyInput").focus(); }, next: function (e, a) { send(e.next[+a], { direct: true }); }, step: function (e, a) { follow1(e, a); }, steps: function (e) { e.ui = e.ui || {}; e.ui.steps = !e.ui.steps; render(); },
     part: function (e, a, b) { var x = partOf(e, b); if (x) send(T("Explain this part more simply"), { direct: true, quote: { id: e.id, k: x.k, text: plainPart(x.p, e).replace(/\s+/g, " ").slice(0, 600) } }); },
-    open: function (e) { buzz(); jobOpen(e); }, "job-again": function (e) { jobAgain(e.job); }, pnext: function (e, a) { remyPlanChoose(find(e.id), e.plan.next[+a]); },
+    open: function (e) { buzz(); jobOpen(e); }, "job-again": function (e) { jobAgain(e.job); }, pic: function (e, a) { x93.fsOpen({ title: T("Picture"), html: '<img class="rzc-big" alt="" src="' + esc(e.pics[+a]) + '">' }); }, pnext: function (e, a) { remyPlanChoose(find(e.id), e.plan.next[+a]); },
     pick: function (e, a, b) { var x = partOf(e, b), g = tap(e, x.p.id), at = g.at || 0; g.a = g.a || []; if (g.a[at]) return; g.a[at] = a; buzz(a === x.p.qs[at].a ? "success" : "select"); redraw(e); },
     "quiz-next": function (e, a, b) { var x = partOf(e, b), g = tap(e, x.p.id); g.at = (g.at || 0) + 1; redraw(e, x.k); }, "quiz-prev": function (e, a, b) { var x = partOf(e, b), g = tap(e, x.p.id); g.at = Math.max(0, (g.at || 0) - 1); redraw(e, x.k); },
     "quiz-again": function (e, a, b) { var x = partOf(e, b); e.tap[x.p.id] = {}; redraw(e, x.k); }, "quiz-look": function (e, a, b) { var x = partOf(e, b), g = tap(e, x.p.id); g.at = 0; g.look = 1; redraw(e, x.k); },
@@ -1073,6 +1297,7 @@
   function redraw(e, k) { if (ST.A[e.id]) { ST.A[e.id].drew = false; run(); saveChats(); } else render(); if (k) { var n = row(e.id), c = n && q('[data-p="' + k + '"]', n); if (c) { var h = q(".rzc-cin", c); if (h && h.animate && !calm()) h.animate([{ opacity: 0, transform: "translateX(" + (rtl() ? -18 : 18) + "px)" }, { opacity: 1, transform: "none" }], { duration: 260, easing: "cubic-bezier(.2,.8,.3,1)" }); var f = q(".rzc-opt:not([aria-disabled]), .rzc-row button", c); if (f) f.focus({ preventScroll: true }); } } }
   D.addEventListener("click", function (ev) {
     var s = ev.target.closest && ev.target.closest(".rzc-s"); if (s) { var list = s.parentNode.rzcCards; if (list && list[+s.dataset.s]) openSource(list[+s.dataset.s].r); return; }
+    var vb = ev.target.closest && ev.target.closest(".rzc-u [data-vp]"); if (vb) { var ve = entryOf(vb); if (ve && ve.voice) playV(ve.voice, vb.closest(".rzc-vc")); return; }
     var b = ev.target.closest && ev.target.closest("[data-rz]"); if (!b || b.disabled) return;
     var e = entryOf(b), m = /^([^:]+)(?::(.*))?$/.exec(b.getAttribute("data-rz")); if (!e || !ACT[m[1]]) return;
     if (/^(next|choice|step|quiz-over|carry|part)$/.test(m[1])) buzz();
@@ -1146,7 +1371,7 @@
     if (!calm()) all("button", d).forEach(function (b, i) { if (b.animate) b.animate([{ transform: "scale(.3)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 240, delay: 30 + i * 28, fill: "backwards", easing: "cubic-bezier(.2,.9,.3,1.35)" }); });
   }
   function topFit(m) { var t = headSafe(), r = m.getBoundingClientRect(); if (r.bottom > innerHeight - 10) m.style.top = Math.max(t, innerHeight - 10 - r.height) + "px"; r = m.getBoundingClientRect(); if (r.height > innerHeight - t - 10) { m.style.top = t + "px"; m.style.maxHeight = innerHeight - t - 10 + "px"; m.style.overflowY = "auto"; } }
-  function headSafe() { return (parseFloat(getComputedStyle(H).getPropertyValue("--x97-top")) || 0) + 10; }
+  function headSafe() { if (SG.on) return $("screen-ai").getBoundingClientRect().top + 8 + (parseFloat(getComputedStyle(H).getPropertyValue("--x97-top")) || 0); return (parseFloat(getComputedStyle(H).getPropertyValue("--x97-top")) || 0) + 10; }
   function answerMenu(e, x, o) {
     var it = answerItems(e, x), k = x ? x.k : "p0";
     x93.menuOpen(o.at, T("This answer"), it.map(function (i) { return { label: T(i[0]), icon: svg(i[1]), go: i[2], pressed: !!i[3] }; }));
@@ -1222,12 +1447,10 @@
     });
   };
   renderRemyChatMessages = render;
-  var scroll0 = _scrollChatToLatest;
-  _scrollChatToLatest = function (id) { if (id === "remyChatView" && ST.follow && ST.follow.on) return; return scroll0.apply(this, arguments); };
   // another chat is opened: what belonged to the last one is put away, and one that was cut short is collected
   var show0 = _chatShow;
   _chatShow = function (k, l) { if (k === "remy") { if (ST.edit) editEnd(true); ST.quote = null; ST.draft = null; ST.follow = null; ST.A = {}; ST.list = null; if (HV) hvHide(); } var r = show0.apply(this, arguments); if (k === "remy") { bar(); setTimeout(wake, 60); } return r; };
-  function wake() { recover(); jobsBack(); drain(); paintBits(); }
+  function wake() { watch(); recover(); jobsBack(); drain(); paintBits(); }
   // an older version kept a long chat's first messages only in the phone's own store: they come back
   function whole() { try { var l = L(), info = _chatInfo.get(l); if (!info || !info.id || !l.length || busy(l)) return; _chatLoad("remy", info.id).then(function (c) { var m = c && c.messages; if (!m || l !== L() || busy(l) || m.length <= l.length || !l[0]) return; var at = -1; for (var i = 0; i < m.length; i++) if (l[0].id ? m[i].id === l[0].id : m[i].role === l[0].role && m[i].content === l[0].content) { at = i; break; } if (at > 0) { l.unshift.apply(l, m.slice(0, at)); render(); } }, function () {}); } catch (e) {} }
   function start() { if (L().length) { render(); _scrollChatToLatest("remyChatView", false); whole(); } setTimeout(wake, 400); var ta = $("remyInput"); if (ta && !ta._rzc) { ta._rzc = 1; ta.setAttribute("enterkeyhint", "send"); } }
@@ -1239,5 +1462,6 @@
   function speak() { ST.lang = lang(); if (ST.lang !== "en" && !window.RZCW && window.RZCF) { var s = D.createElement("script"); s.src = window.RZCF; s.onload = speak; window.RZCF = ""; D.head.appendChild(s); return; } if (L().length) render(); paintBits(); }
   new MutationObserver(function () { if (ST.lang !== lang()) speak(); }).observe(H, { attributes: true, attributeFilter: ["lang", "dir"] }); ST.lang = lang();
   window.rzc = { partsOf: partsOf, render: render, send: send, stop: stop, state: ST, tell: tell, T: T, plain: plain, react: react, edit: edit, version: version, find: find };
+  if (D.readyState !== "loading") watch(); else D.addEventListener("DOMContentLoaded", watch);
   start();
 })();

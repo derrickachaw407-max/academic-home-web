@@ -9,8 +9,8 @@ let signedIn = null;
 function login() { return signedIn || (signedIn = fetch(BE + '/api/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: EMAIL, password: PASS }) }).then((r) => r.json()).then((j) => { if (!j.token) throw new Error('no sign-in on the test copy: ' + JSON.stringify(j)); return j; })); }
 async function open(o = {}) {
   const j = await login(), touch = !['laptop'].includes(o.size || 'phone');
-  const browser = await chromium.launch({ executablePath: process.env.CHROME, args: ['--no-sandbox', '--disable-web-security'] });
-  const ctx = await browser.newContext(Object.assign({ viewport: SIZES[o.size || 'phone'], colorScheme: o.scheme || 'light', serviceWorkers: 'block', locale: o.locale || 'en-US', reducedMotion: o.calm ? 'reduce' : 'no-preference', permissions: ['clipboard-read', 'clipboard-write'], acceptDownloads: true }, touch ? { isMobile: true, hasTouch: true } : {}, o.video ? { recordVideo: { dir: o.video, size: SIZES[o.size || 'phone'] } } : {}));
+  const browser = await chromium.launch({ executablePath: process.env.CHROME, args: ['--no-sandbox', '--disable-web-security', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
+  const ctx = await browser.newContext(Object.assign({ viewport: SIZES[o.size || 'phone'], colorScheme: o.scheme || 'light', serviceWorkers: 'block', locale: o.locale || 'en-US', reducedMotion: o.calm ? 'reduce' : 'no-preference', permissions: ['microphone', 'clipboard-read', 'clipboard-write'], acceptDownloads: true }, touch ? { isMobile: true, hasTouch: true } : {}, o.video ? { recordVideo: { dir: o.video, size: SIZES[o.size || 'phone'] } } : {}));
   await ctx.addInitScript(({ API, BE }) => {
     const f = window.fetch; window.__sent = []; window.__net = {};
     window.fetch = function (u, i) {

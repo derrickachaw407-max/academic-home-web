@@ -87,7 +87,7 @@ G.talk = async (ok) => {
   await page.hover('.rzc-a [data-p="p1"]'); await page.waitForTimeout(150); ok((await page.$$('.rzc-hov:not([hidden]) > button')).length === 3, 'with a mouse, React, Reply and More show beside the part');
   await page.click('.rzc-hov [data-h="react"]'); await page.waitForTimeout(100); await page.click('.rzc-hov [data-rx="huh"]'); await page.waitForTimeout(200); ok((await c.list())[1].rx.p1 === 'huh' && /Explain this part more simply/.test((await c.text('.rzc-huh'))[0] || ''), '“Not clear” marks the part and offers to explain it', await c.text('.rzc-huh'));
   await page.hover('.rzc-a [data-p="p2"]'); await page.waitForTimeout(150); await page.click('.rzc-hov [data-h="reply"]'); await page.waitForTimeout(100); ok(/^The two stages/.test((await c.text('#rzcBar .rzc-bar-t'))[0]), 'Reply shows which part above the box', await c.text('#rzcBar'));
-  await page.keyboard.type('Which comes first?'); await page.keyboard.press('Enter'); await page.waitForTimeout(100); ok(!(await page.$('#rzcBar')) && /^The two stages/.test((await c.text('.rzc-q'))[0]), 'the sent message carries the part it answers'); await c.idle();
+  await page.keyboard.type('Which comes first?'); await page.keyboard.press('Enter'); await page.waitForTimeout(100); ok(!(await page.$('#rzcBar')) && /^The two stages/.test((await c.text('.rzc-q span'))[0]), 'the sent message carries the part it answers'); await c.idle();
   const b = (await c.sent('/api/sage')).pop().body; ok(/^About this part of your answer: “The two stages/.test(b.message) && /Which comes first\?$/.test(b.message) && /They marked “Think of a leaf[^”]*” as: not clear\./.test(b.history[1].content), 'Ramz is told the part, and what was not clear', [b.message.slice(0, 80), b.history[1].content.slice(-120)]);
   await page.click('.rzc-q'); await page.waitForTimeout(700); ok(await page.evaluate(() => { const p = document.querySelector('.rzc-a [data-p="p2"]'), r = p.getBoundingClientRect(); return p.classList.contains('rzc-lit') && r.top > 60 && r.bottom < innerHeight; }), 'a tap on it goes back to that part');
   // editing and versions
@@ -150,7 +150,7 @@ G.old = async (ok) => {
   await page.click('.rzc-err [data-rz="retry"]'); await page.waitForTimeout(100); await c.idle(); ok((await c.list()).length === 4 && !(await c.list())[3].error, 'its failed answer can be tried again');
   // more than forty messages stay after a refresh
   await page.evaluate(() => { for (let i = 0; i < 60; i++) { remyChatHistory.push({ role: 'user', content: 'Question ' + i }, { role: 'assistant', content: 'Answer ' + i + ' in a few words.' }); } renderRemyChatMessages(); }); await page.waitForTimeout(900); await c.load(); ok((await c.list()).length === 124, 'a long chat is kept whole', (await c.list()).length);
-  const near = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight - scrollY); ok(near < 40, 'it opens at the newest message', near);
+  const near = await page.evaluate(() => { const p = document.querySelector('#aiRemyPanel'); return p.scrollHeight - p.clientHeight - p.scrollTop; }); ok(near < 40, 'it opens at the newest message', near);
   // reading back while an answer arrives: the page does not move
   await c.send('long answer please'); await page.waitForSelector('.rzc-on'); await page.waitForTimeout(500); await page.mouse.move(200, 400); await page.mouse.wheel(0, -1500); await page.waitForTimeout(250); const y0 = await page.evaluate(() => { const r = [...document.querySelectorAll('#remyChatMessages > [data-rk]')].find((x) => x.getBoundingClientRect().top > 300); window.__r = r; return r.getBoundingClientRect().top; }); await page.waitForTimeout(1500); const y1 = await page.evaluate(() => __r.getBoundingClientRect().top); ok(Math.abs(y0 - y1) < 2, 'reading further up is not disturbed', [y0, y1]);
   ok(await page.evaluate(() => { const b = document.querySelector('#rzcDown'); return !b.hidden && b.getAttribute('aria-label') === 'Go to the newest'; }), 'a button leads back to the newest'); ok(await page.evaluate(() => [...document.querySelectorAll('#rzcDown, #rz76Down')].filter((b) => b.getClientRects().length).length === 1), 'one button goes to the newest, not two'); await page.click('#rzcDown'); await page.waitForTimeout(900); ok((await page.evaluate(() => document.documentElement.scrollHeight - innerHeight - scrollY)) < 60, 'and does');
@@ -218,7 +218,7 @@ G.words = async (ok) => {
   const names = { es: 'es-ES', fr: 'fr-FR', pt: 'pt-BR', ar: 'ar-EG', zh: 'zh-CN', hi: 'hi-IN' };
   const left = Object.keys(names), one = async (L) => {
     const c = await open({ locale: names[L], ls: { ah95_lang: L } }), { page } = c; await page.waitForFunction((L) => window.x95 && x95.lang() === L, L);
-    const miss = await page.evaluate(() => { const k = Object.keys(window.RZCW); return k.filter((x) => rzc.T(x) === x && !/^(Table|Sources|Question \{a\}|Stop|Wow|1 question|\{n\} questions|1 slide|\{n\} slides)$/.test(x)); }); ok(!miss.length, L + ': every word of the chat has its translation', miss.slice(0, 5));
+    const miss = await page.evaluate(() => { const k = Object.keys(window.RZCW); return k.filter((x) => rzc.T(x) === x && !/^(Table|Photos|Sources|Question \{a\}|Stop|Wow|1 question|\{n\} questions|1 slide|\{n\} slides)$/.test(x)); }); ok(!miss.length, L + ': every word of the chat has its translation', miss.slice(0, 5));
     await c.send('how does photosynthesis work'); await page.waitForTimeout(120); const now = (await c.text('.rzc-now-w'))[0]; ok(now && !/Reading|Thinking|Writing/.test(now), L + ': the live line is in the language', now); await c.idle(); await c.ask('how do I ask my lecturer for more time by email');
     const eng = await page.evaluate(() => { const own = ['.rzc-row', '.rzc-foot', '.rzc-w', '.rzc-ver', '.rzc-chip-m', '.rzc-huh']; const out = []; own.forEach((s) => document.querySelectorAll(s).forEach((n) => { [n].concat([...n.querySelectorAll('button')]).forEach((b) => { const t = (b.getAttribute && b.getAttribute('aria-label')) || (b.tagName === 'BUTTON' ? b.innerText : ''); if (/\b(Copy|Edit|Open|Reply|More|Helpful|Listen|Answer|This|the)\b/.test(t)) out.push(t); }); })); return out; }); ok(!eng.length, L + ': no English left on the buttons', eng);
     ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), L + ': nothing runs off the side'); await page.evaluate(() => rzc.edit(remyChatHistory[2].id)); await page.waitForTimeout(150); await page.screenshot({ path: path.join(SHOTS, 'lang-' + L + '.png') });
@@ -227,6 +227,8 @@ G.words = async (ok) => {
   }, lane = async () => { while (left.length) await one(left.shift()); };
   await Promise.all([lane(), lane()]);
 };
+
+Object.assign(G, require('./screen'));
 
 (async () => {
   const want = process.argv.slice(2), names = Object.keys(G).filter((g) => !want.length || want.includes(g)), t0 = Date.now(); let i = 0;
