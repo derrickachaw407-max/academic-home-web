@@ -1023,3 +1023,201 @@
     });
   }, 300);
 })();
+
+/* 11.5: the Research Book opens reliably on a phone.
+   - While it loads, the page shows the app's grey loading shapes (the old "Opening…" line was hidden by the rule that
+     hides explaining lines, so a slow or failed load showed an empty page). A failed load says so plainly, with Retry.
+   - "Print or save as PDF" no longer writes the book into a new window (that stayed on "Getting the Research Book
+     ready…" in the installed iPhone app). It downloads the finished PDF in the app, shows how far it has got, then
+     saves or shares it (Save to Files, Print, or another app). */
+(function () {
+  var D = document;
+  function tr(s) { try { return (window.x95 && window.x95.t && window.x95.t(s)) || s; } catch (e) { return s; } }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  var SKEL = '<div class="x99-bk-skel" aria-busy="true" aria-label="' + esc(tr("Loading")) + '"><i class="c"></i><i class="l"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i></div>';
+  // the book page: loading shapes, and a visible message with Retry when it can't load
+  setInterval(function () {
+    var pg = D.getElementById("hoPage"); if (!pg) return;
+    var only = pg.children.length === 1 ? pg.firstElementChild : null;
+    if (!only || !only.classList.contains("x88-lead")) return;
+    var t = only.dataset.x99t || only.textContent.trim();
+    if (/^Opening/.test(t)) { pg.innerHTML = SKEL; return; }
+    if (only.dataset.x99t) return;
+    only.dataset.x99t = t; only.classList.add("x99-bk-err");
+    only.insertAdjacentHTML("afterend", '<button type="button" class="btn btn-primary x99-bk-retry">' + esc(tr("Try again")) + "</button>");
+  }, 200);
+  D.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest(".x99-bk-retry"); if (!b) return;
+    try { openHandout(); } catch (x) {}
+  });
+
+  // the PDF, downloaded in the app
+  var BLOB = null;
+  function sheet(html) {
+    var s = D.getElementById("x99Pdf");
+    if (!s) { s = D.createElement("div"); s.id = "x99Pdf"; s.setAttribute("role", "dialog"); s.setAttribute("aria-modal", "true"); D.body.appendChild(s); }
+    s.innerHTML = '<div class="x99-pdf-in">' + html + "</div>"; s.hidden = false; return s;
+  }
+  function closeSheet() { var s = D.getElementById("x99Pdf"); if (s) s.hidden = true; }
+  function base() { try { return (typeof API_BASE !== "undefined" && API_BASE) || ""; } catch (e) { return ""; } }
+  function token() { try { return localStorage.getItem("mc_auth_token") || ""; } catch (e) { return ""; } }
+  function get() {
+    BLOB = null;
+    sheet('<h2>' + esc(tr("Research Book")) + '</h2><p class="x99-pdf-st" id="x99PdfSt">' + esc(tr("Getting the PDF…")) + '</p><div class="x99-pdf-bar"><i id="x99PdfBar"></i></div><button type="button" class="btn btn-secondary btn-block" data-pdf="close">' + esc(tr("Cancel")) + "</button>");
+    var ctl = window.AbortController ? new AbortController() : null; get.ctl = ctl;
+    fetch(base() + "/api/handout/pdf", { headers: { Authorization: "Bearer " + token() }, signal: ctl ? ctl.signal : undefined }).then(function (r) {
+      if (!r.ok) return r.json().catch(function () { return {}; }).then(function (d) { throw new Error(d.error || ""); });
+      var total = +r.headers.get("Content-Length") || 8568717;
+      if (!r.body || !r.body.getReader) return r.blob();
+      var rd = r.body.getReader(), got = 0, parts = [];
+      return (function pump() {
+        return rd.read().then(function (x) {
+          if (x.done) return new Blob(parts, { type: "application/pdf" });
+          parts.push(x.value); got += x.value.length;
+          var pct = Math.min(99, Math.round(100 * got / total)), bar = D.getElementById("x99PdfBar"), st = D.getElementById("x99PdfSt");
+          if (bar) bar.style.width = pct + "%"; if (st) st.textContent = tr("Getting the PDF…") + " " + pct + "%";
+          return pump();
+        });
+      })();
+    }).then(function (blob) {
+      BLOB = blob;
+      sheet('<h2>' + esc(tr("Research Book")) + '</h2><p class="x99-pdf-st">' + esc(tr("Research Book.pdf is ready.")) + '</p><button type="button" class="btn btn-primary btn-block" data-pdf="save">' + esc(tr("Save or print")) + '</button><button type="button" class="btn btn-secondary btn-block" data-pdf="close">' + esc(tr("Close")) + "</button>");
+    }).catch(function (err) {
+      if (err && err.name === "AbortError") return;
+      var m = (err && err.message) || tr("The PDF couldn’t be downloaded. Check your connection and try again.");
+      sheet('<h2>' + esc(tr("Research Book")) + '</h2><p class="x99-pdf-st">' + esc(m) + '</p><button type="button" class="btn btn-primary btn-block" data-pdf="retry">' + esc(tr("Try again")) + '</button><button type="button" class="btn btn-secondary btn-block" data-pdf="close">' + esc(tr("Close")) + "</button>");
+    });
+  }
+  function save() {
+    if (!BLOB) return;
+    var name = "Research Book.pdf", file = null;
+    try { file = new File([BLOB], name, { type: "application/pdf" }); } catch (e) {}
+    if (file && navigator.canShare && navigator.share && navigator.canShare({ files: [file] }) && /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+      navigator.share({ files: [file], title: name }).then(closeSheet).catch(function () {});
+      return;
+    }
+    try { saveFileAs(BLOB, name); } catch (e) { var u = URL.createObjectURL(BLOB), a = D.createElement("a"); a.href = u; a.download = name; D.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); }
+    closeSheet();
+  }
+  // before the old handler, which opened a new window
+  window.addEventListener("click", function (e) {
+    var p = e.target.closest && e.target.closest('#hoPage [data-ho="print"]');
+    if (p) { e.preventDefault(); e.stopImmediatePropagation(); get(); return; }
+    var a = e.target.closest && e.target.closest("#x99Pdf [data-pdf]"); if (!a) return;
+    var k = a.dataset.pdf;
+    if (k === "save") save(); else if (k === "retry") get(); else { try { get.ctl && get.ctl.abort(); } catch (x) {} closeSheet(); }
+  }, true);
+})();
+
+/* 11.5: nothing typed is lost. Everything typed anywhere in the app survives a refresh, the new version message, a
+   closed app and a lost connection, and research writing reopens at the same step.
+   - Research writing keeps its answers as they're typed (it used to keep them only on Next or Back), and reopens the
+     same draft at the same step after the app was closed or refreshed while it was open.
+   - Every other field (not passwords, codes or card details) keeps what's typed on this device for a week; when the
+     field comes back empty after a reload, what was typed is put back. A field the app empties itself (a message
+     sent, a form sent) is let go.
+   - Update now first saves all of this, then Write's and Slides' own drafts, and only then loads the new version. */
+(function () {
+  var D = document, KEY = "x99_typed", RES = "x99_resume", WEEK = 7 * 864e5, SID = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  var SKIP = /pass|otp|code|pin|cvv|card|iban|secret|token|login|signin|signup|auth|verify/i;
+  function load() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
+  function store(m) { try { localStorage.setItem(KEY, JSON.stringify(m)); } catch (e) {} }
+  function okField(el) {
+    if (!el || !el.id || el.disabled || el.readOnly) return false;
+    if (el.closest("[contenteditable], .x99-nokeep, #b50Page")) return false;
+    var t = (el.type || "").toLowerCase();
+    if (el.tagName === "TEXTAREA") return !SKIP.test(el.id + " " + (el.name || "") + " " + (el.autocomplete || ""));
+    if (el.tagName !== "INPUT" || !/^(text|search|url|number|date|time|month|)$/.test(t)) return false;
+    return !SKIP.test(el.id + " " + (el.name || "") + " " + (el.autocomplete || ""));
+  }
+  var map = load(), now = Date.now();
+  Object.keys(map).forEach(function (k) { if (!map[k] || now - map[k].at > WEEK) delete map[k]; }); store(map);
+  var saveT = null;
+  function remember(el) {
+    if (!okField(el)) return;
+    var v = el.value;
+    if (!v || !v.trim()) delete map[el.id]; else map[el.id] = { v: v.slice(0, 20000), at: Date.now(), s: SID };
+    clearTimeout(saveT); saveT = setTimeout(function () { store(map); }, 250);
+  }
+  D.addEventListener("input", function (e) { remember(e.target); }, true);
+  D.addEventListener("change", function (e) { remember(e.target); }, true);
+  D.addEventListener("submit", function (e) { var f = e.target; if (!f || !f.querySelectorAll) return; f.querySelectorAll("input[id], textarea[id]").forEach(function (el) { delete map[el.id]; }); store(map); }, true);
+  // put back what was typed before this page loaded; let go of what this page emptied itself
+  var putBack = {};
+  setInterval(function () {
+    var changed = false;
+    Object.keys(map).forEach(function (id) {
+      var r = map[id], el = D.getElementById(id); if (!el || !okField(el)) return;
+      if (r.s !== SID) {
+        if (!el.value && !putBack[id] && D.activeElement !== el) {
+          putBack[id] = 1; el.value = r.v;
+          try { el.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) {}
+          r.s = SID; changed = true;
+        } else if (el.value) { r.s = SID; changed = true; }
+      } else if (!el.value) { delete map[id]; changed = true; }
+    });
+    if (changed) store(map);
+  }, 700);
+
+  // research writing: kept as it's typed, reopened where it was
+  function briefOn() { var p = D.getElementById("b50Page"); return !!(p && p.getClientRects().length); }
+  function keepBrief() {
+    try {
+      if (typeof BRIEF50 === "undefined" || !BRIEF50.cur) return;
+      if (typeof _b50Read === "function") _b50Read();
+      if (typeof _b50Keep === "function") _b50Keep();
+      localStorage.setItem(RES, JSON.stringify({ id: BRIEF50.cur.id, kind: BRIEF50.kind, step: BRIEF50.step, open: briefOn(), at: Date.now() }));
+    } catch (e) {}
+  }
+  var bT = null;
+  function soon() { clearTimeout(bT); bT = setTimeout(keepBrief, 400); }
+  D.addEventListener("input", function (e) { if (e.target && e.target.closest && e.target.closest("#b50Page")) soon(); }, true);
+  D.addEventListener("change", function (e) { if (e.target && e.target.closest && e.target.closest("#b50Page")) soon(); }, true);
+  D.addEventListener("click", function () { if (briefOn()) setTimeout(keepBrief, 60); else setTimeout(function () { try { var r = JSON.parse(localStorage.getItem(RES) || "null"); if (r && r.open && !briefOn()) { r.open = false; localStorage.setItem(RES, JSON.stringify(r)); } } catch (e) {} }, 300); }, true);
+  function flush() {
+    keepBrief(); store(map);
+    var w = []; try { if (typeof we !== "undefined" && we && typeof _weStoreNow === "function") w.push(_weStoreNow()); } catch (e) {}
+    try { if (typeof studio !== "undefined" && studio && typeof _studioSaveDraftNow === "function") _studioSaveDraftNow(); } catch (e) {}
+    return Promise.all(w).catch(function () {});
+  }
+  window.x99Flush = flush;
+  addEventListener("pagehide", flush); D.addEventListener("visibilitychange", function () { if (D.visibilityState === "hidden") flush(); });
+  // reopen research writing where it was, after a reload or a closed app (within a day)
+  var tries = 0, it = setInterval(function () {
+    if (++tries > 40) return clearInterval(it);
+    if (typeof briefOpen !== "function" || typeof _b50Load !== "function" || !D.getElementById("screen-home")) return;
+    clearInterval(it);
+    try {
+      var r = JSON.parse(localStorage.getItem(RES) || "null"); if (!r || !r.open || Date.now() - r.at > 864e5) return;
+      var d = (_b50Load().d || []).filter(function (x) { return x.id === r.id; })[0]; if (!d) return;
+      setTimeout(function () { try { if (r.kind === "manual" && typeof openWrite === "function") {} briefOpen(r.kind, { draft: d, step: r.step || "topic" }); } catch (e) {} }, 600);
+    } catch (e) {}
+  }, 250);
+
+  // Update now: save everything first; with the new service worker, the new version waits until this page asks for it
+  var upd = window.applyAppUpdate;
+  function go() {
+    var bar = D.getElementById("updateBar"); if (bar && bar.querySelector("span")) bar.querySelector("span").textContent = (window.x95 && x95.t ? x95.t("Loading the new version…") : "Loading the new version…");
+    flush().then(function () {
+      try { sessionStorage.setItem("x99_updating", "1"); } catch (e) {}
+      var sw = navigator.serviceWorker;
+      if (sw && sw.getRegistration) {
+        sw.getRegistration().then(function (reg) {
+          if (reg && reg.waiting) { sw.addEventListener("controllerchange", function () { location.reload(); }); reg.waiting.postMessage({ type: "skip" }); setTimeout(function () { location.reload(); }, 4000); }
+          else location.reload();
+        }).catch(function () { location.reload(); });
+      } else location.reload();
+    });
+  }
+  window.applyAppUpdate = go;
+  // a new version that's waiting is offered with the same bar
+  try {
+    if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(function (reg) {
+      if (!reg) return;
+      var offer = function () { if (reg.waiting && navigator.serviceWorker.controller) { try { showAppUpdate(); } catch (e) {} } };
+      offer();
+      reg.addEventListener("updatefound", function () { var n = reg.installing; if (n) n.addEventListener("statechange", function () { if (n.state === "installed") offer(); }); });
+      setInterval(function () { try { reg.update(); } catch (e) {} }, 30 * 60 * 1000);
+    });
+  } catch (e) {}
+})();

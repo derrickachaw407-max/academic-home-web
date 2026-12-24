@@ -557,3 +557,26 @@ html[dir="rtl"] #b50Page .b50-h { background-position: 100% 100% !important; }
 html body #b50Page .b75-hint.x99-why { display: none !important; }
 /* while the research writing guide is open in Write, messages show at the top, clear of its list */
 html body:has(#wordEd.we-ai-open #weGuide) #toast { top: calc(env(safe-area-inset-top, 0px) + 72px) !important; bottom: auto !important; }
+
+/* 11.5: no blur at the top: page bars are solid */
+html body .screen.mini .mini-top, html body .screen.mini .mini-head { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: var(--d-base, #f4f3ef) !important; }
+
+/* 11.5: the Research Book loading shapes, its message when it can't load, and the PDF sheet */
+.x99-bk-skel { display: grid; gap: 12px; padding: 4px 0; }
+.x99-bk-skel i { display: block; border-radius: 18px; background: linear-gradient(90deg, var(--pop-surface, #fff) 25%, #e9ebf2 50%, var(--pop-surface, #fff) 75%); box-shadow: 0 0 0 1px rgba(31,45,85,.06); background-size: 200% 100%; animation: x99sk 1.3s ease-in-out infinite; }
+.x99-bk-skel .c { height: 300px; } .x99-bk-skel .l { height: 48px; border-radius: 14px; } .x99-bk-skel .r { height: 58px; border-radius: 14px; }
+@keyframes x99sk { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .x99-bk-skel i { animation: none; } }
+html body #screen-handout #hoPage > p.x88-lead.x99-bk-err.x99-bk-err.x99-bk-err { display: block !important; font-size: 16px; line-height: 1.45; color: var(--ink, #1f2d55); margin: 18px 4px 14px; }
+#hoPage .x99-bk-retry { display: block; width: 100%; }
+#x99Pdf { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: flex-end; justify-content: center; background: rgba(20,26,45,.45); }
+#x99Pdf[hidden] { display: none; }
+#x99Pdf .x99-pdf-in { width: 100%; max-width: 520px; background: var(--pop-surface, #fff); color: var(--ink, #1f2d55); border-radius: 22px 22px 0 0; padding: 22px 20px calc(20px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 12px; }
+@media (min-width: 700px) { #x99Pdf { align-items: center; } #x99Pdf .x99-pdf-in { border-radius: 22px; } }
+#x99Pdf h2 { margin: 0; font-size: 20px; }
+#x99Pdf .x99-pdf-st { margin: 0; font-size: 15px; }
+#x99Pdf .x99-pdf-bar { height: 8px; border-radius: 8px; background: rgba(120,130,160,.18); overflow: hidden; }
+#x99Pdf .x99-pdf-bar i { display: block; height: 100%; width: 2%; background: var(--gold, #b8902f); border-radius: 8px; transition: width .25s ease; }
+
+html[data-theme=dark] .x99-bk-skel i { background: linear-gradient(90deg, #1d2742 25%, #26324f 50%, #1d2742 75%); background-size: 200% 100%; }
+#screen-handout #hoPage > p.x99-bk-err { background: var(--pop-surface, #fff); border-radius: 16px; padding: 16px 18px; margin: 4px 0 14px !important; }
