@@ -10,7 +10,7 @@ function login() { return signedIn || (signedIn = fetch(BE + '/api/auth/login', 
 async function open(o = {}) {
   const j = await login(), touch = !['laptop'].includes(o.size || 'phone');
   const browser = await chromium.launch({ executablePath: process.env.CHROME, args: ['--no-sandbox', '--disable-web-security', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
-  const ctx = await browser.newContext(Object.assign({ userAgent: o.ua || undefined, viewport: SIZES[o.size || 'phone'], colorScheme: o.scheme || 'light', serviceWorkers: 'block', locale: o.locale || 'en-US', reducedMotion: o.calm ? 'reduce' : 'no-preference', permissions: ['microphone', 'clipboard-read', 'clipboard-write'], acceptDownloads: true }, touch ? { isMobile: true, hasTouch: true } : {}, o.video ? { recordVideo: { dir: o.video, size: SIZES[o.size || 'phone'] } } : {}));
+  const ctx = await browser.newContext(Object.assign({ userAgent: o.ua || undefined, deviceScaleFactor: o.dpr || 1, viewport: SIZES[o.size || 'phone'], colorScheme: o.scheme || 'light', serviceWorkers: 'block', locale: o.locale || 'en-US', reducedMotion: o.calm ? 'reduce' : 'no-preference', permissions: ['microphone', 'clipboard-read', 'clipboard-write'], acceptDownloads: true }, touch ? { isMobile: true, hasTouch: true } : {}, o.video ? { recordVideo: { dir: o.video, size: SIZES[o.size || 'phone'] } } : {}));
   await ctx.addInitScript(({ API, BE }) => {
     const f = window.fetch; window.__sent = []; window.__net = {};
     window.fetch = function (u, i) {
