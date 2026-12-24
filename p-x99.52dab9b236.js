@@ -999,3 +999,17 @@
     });
   }, 400);
 })();
+
+/* 11.5: a source whose authors came as one line of text no longer breaks its reference (Projects, Sources) */
+(function () {
+  function fixA(p) {
+    if (!p || typeof p !== "object" || p.authors == null || Array.isArray(p.authors)) return p;
+    var q = Object.assign({}, p), a = p.authors;
+    q.authors = typeof a === "string" ? a.split(/\s*(?:;|\band\b|&)\s*/).map(function (s) { return s.trim(); }).filter(Boolean) : [];
+    return q;
+  }
+  var t = setInterval(function () {
+    var A = window.AH89; if (!A || A.x99a) return; A.x99a = 1; clearInterval(t);
+    ["harvard", "harvardCite", "apaCite"].forEach(function (k) { var f = A[k]; if (typeof f === "function") A[k] = function (p) { return f.apply(this, [fixA(p)].concat([].slice.call(arguments, 1))); }; });
+  }, 300);
+})();
