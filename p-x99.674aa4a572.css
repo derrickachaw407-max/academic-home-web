@@ -593,7 +593,7 @@ html[data-theme=dark] .x99-rw-card { background: #1b2440; }
 html[data-theme=dark] .x99-rw-lab { color: #e6e9f2; }
 .x99-rw-f { margin: 0 0 16px; }
 .x99-rw-f:last-child { margin-bottom: 0; }
-.x99-rw-in { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; line-height: 1.45; padding: 11px 13px; border-radius: 12px; border: 1px solid rgba(31,45,85,.16); background: var(--d-base, #f6f6f3); color: inherit; resize: none; overflow: hidden; }
+.x99-rw-in { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; line-height: 1.45; padding: 13px 14px; border-radius: 14px; border: 1px solid rgba(22,24,31,.16); background: #f5f6f8; color: inherit; resize: none; overflow: hidden; }
 select.x99-rw-in, input.x99-rw-in { text-overflow: clip; }
 .x99-rw-in:focus { outline: none; border-color: rgba(31,45,85,.45); box-shadow: none; }
 html[data-theme=dark] .x99-rw-in { background: #121a30; border-color: rgba(255,255,255,.14); }
@@ -640,3 +640,19 @@ html[data-theme=dark] .x99-rw-note { color: #a9e2bf; }
 .x99-rw-note[hidden] { display: none; }
 /* any other message on the Research page shows at the top, clear of the choices */
 html body:has(#screen-rw.active) #toast { top: calc(env(safe-area-inset-top, 0px) + 72px) !important; bottom: auto !important; }
+
+/* 11.5: no explaining lines on the research screens (they are behind Guide) */
+html body :is(#brief50 p.rs-hint:not(.b50-note), #brief50 .b75-funnel-h, #brief50 .p54-tpl + p.b50-note, #screen-analyse .az80-p, #screen-results .r70-fine, .r11-rule, #screen-library .rs-hint, #screen-research p.rs-hint, #screen-analyse .cw75-hint, #screen-results .cw75-hint, #screen-interviews .cw75-p, #screen-sample .cw75-p, #screen-path .cw75-p) { display: none !important; }
+html body :is(#brief50, #screen-results, #screen-interviews, #screen-cites) :is(label, .field-label, .rs-label) > small { display: none !important; }
+.x99-guide-btn { font: inherit; font-size: 15px; font-weight: 700; border: 0; border-radius: 999px; padding: 8px 14px; background: transparent; color: inherit; margin-inline-start: auto; }
+.x99-guide-btn[hidden] { display: none; }
+/* 11.5: one look on every research screen: the same boxes and the same cards */
+html body :is(#brief50, #screen-research, #screen-path, #screen-analyse, #screen-results, #screen-sample, #screen-surveys, #screen-interviews, #screen-cites, #screen-library, #screen-rw) :is(input[type=text], input[type=number], input[type=email], input[type=search], input:not([type]), textarea, select) {
+  background: #f5f6f8 !important; border: 1px solid rgba(22, 24, 31, .16) !important; border-radius: 14px !important; box-shadow: none !important; color: inherit !important;
+}
+html body :is(#brief50, #screen-research, #screen-path, #screen-analyse, #screen-results, #screen-sample, #screen-surveys, #screen-interviews, #screen-cites, #screen-library, #screen-rw) :is(input[type=text], input[type=number], input[type=email], input[type=search], input:not([type]), textarea):not(.x99-rw-in) { padding: 13px 14px !important; }
+html[data-theme=dark] body :is(#brief50, #screen-research, #screen-path, #screen-analyse, #screen-results, #screen-sample, #screen-surveys, #screen-interviews, #screen-cites, #screen-library, #screen-rw) :is(input[type=text], input[type=number], input[type=email], input[type=search], input:not([type]), textarea, select) { background: #121a30 !important; border-color: rgba(255,255,255,.14) !important; }
+html body :is(#screen-research, #screen-path, #screen-analyse, #screen-results, #screen-sample, #screen-surveys, #screen-interviews, #screen-cites, #screen-library) :is(.cw75-card, .r70-card), html body #screen-rw .x99-rw-card {
+  background: #fff !important; border: 1px solid rgba(20, 22, 30, .08) !important; border-radius: 20px !important; box-shadow: none !important; padding: 18px !important;
+}
+html[data-theme=dark] body :is(#screen-research, #screen-path, #screen-analyse, #screen-results, #screen-sample, #screen-surveys, #screen-interviews, #screen-cites, #screen-library) :is(.cw75-card, .r70-card), html[data-theme=dark] body #screen-rw .x99-rw-card { background: #1b2440 !important; border-color: rgba(255,255,255,.08) !important; }

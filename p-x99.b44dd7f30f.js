@@ -907,11 +907,11 @@
       var r = b.getBoundingClientRect();
       var side = [].some.call(p.children, function (o) {
         if (o === b || !(o.classList.contains("btn") || /^(INPUT|SELECT|TEXTAREA)$/.test(o.tagName)) || !o.getClientRects().length) return false;
-        var q = o.getBoundingClientRect();
+        var q = o.getBoundingClientRect(); if (o.type === "file" || o.type === "hidden" || q.width < 8 || q.height < 8) return false;
         return (q.right <= r.left + 2 || q.left >= r.right - 2) && q.bottom > r.top && q.top < r.bottom + 12;
       });
       if (side) b.classList.add("x99-inrow");
-      var fld = side && [].filter.call(p.children, function (o) { return /^(INPUT|SELECT)$/.test(o.tagName) && o.getClientRects().length; })[0];
+      var fld = side && [].filter.call(p.children, function (o) { return /^(INPUT|SELECT)$/.test(o.tagName) && o.type !== "file" && o.type !== "hidden" && o.getClientRects().length && o.getBoundingClientRect().height >= 8; })[0];
       if (fld) {
         b.classList.add("x99-inrow-f");
         var fr = fld.getBoundingClientRect(), mt = fr.top - p.getBoundingClientRect().top - (parseFloat(getComputedStyle(p).paddingTop) || 0) - (parseFloat(getComputedStyle(p).borderTopWidth) || 0);
@@ -919,7 +919,13 @@
       }
     });
   }
-  setInterval(rows, 600); D.addEventListener("click", function () { setTimeout(rows, 80); setTimeout(rows, 400); }, true);
+  function undo() {
+    D.querySelectorAll(".x99-inrow-f").forEach(function (b) {
+      var p = b.parentElement; var ok = p && [].some.call(p.children, function (o) { return /^(INPUT|SELECT)$/.test(o.tagName) && o.type !== "file" && o.type !== "hidden" && o.getClientRects().length && o.getBoundingClientRect().height >= 8; });
+      if (!ok) { b.classList.remove("x99-inrow-f", "x99-inrow"); b.style.height = ""; b.style.alignSelf = ""; b.style.removeProperty("margin-top"); }
+    });
+  }
+  setInterval(function () { undo(); rows(); }, 600); D.addEventListener("click", function () { setTimeout(rows, 80); setTimeout(rows, 400); }, true);
 })();
 
 /* 11.5: a project's Files and Notes open by themselves when they hold something, so nothing you added looks lost */
@@ -1747,14 +1753,28 @@
     "What do you want to compare?": "Groups to compare", "Which score or rating?": "Score or rating",
     "Can you get a list of everyone in your population?": "List of everyone in the population", "Can you decide by chance who gets the programme or treatment?": "Random assignment possible",
     "What result do you want to measure?": "Outcome to measure", "What do you want to count?": "What is counted", "What should it focus on?": "Focus",
-    "What should be different?": "Changes wanted"
+    "What should be different?": "Changes wanted", "New to research?": "New to research",
+    "About how long?": "Length", "How long should it be?": "Length", "About how many of them are there in all?": "Total population",
+    "What is it for?": "Purpose", "What is it?": "Type of work", "Who will read it?": "Readers", "When does the work start?": "Start date",
+    "Your subject or field": "Field of study", "Your sector or area of work": "Sector",
+    "The title of your study": "Working title", "What the study set out to do": "Main objective", "Its specific objectives": "Specific objectives",
+    "Who answered": "Population", "Where": "Research setting", "Its title": "Title", "The questions, one to a line": "Questions",
+    "What is not known yet": "Gap in what is known", "How the study will be done": "Methods", "A design that fits": "Study design",
+    "A country, region or setting to focus on": "Research setting", "Your writing and its references": "Writing and references"
   };
   var AREAS = "#brief50, #screen-research, #screen-path, #screen-analyse, #screen-results, #screen-sample, #screen-surveys, #screen-interviews, #screen-cites, #screen-library, #screen-rw";
   var NO = "textarea, input, select, [contenteditable], .ai-msg, .chat-bubble-user, .chat-bubble-assistant, .x99-rw-chip, .b75-opt small, button.b75-opt";
   function fix(n) {
-    var v = n.nodeValue; if (!v || v.indexOf("?") < 0) return; var k = v.trim(), to = L[k]; if (!to) return;
+    var v = n.nodeValue; if (!v) return; var k = v.trim(), to = L[k] || here()[k]; if (!to || to === k) return;
     var p = n.parentElement; if (!p || !p.closest(AREAS) || p.closest(NO)) return;
     n.nodeValue = v.replace(k, to);
+  }
+  /* the same labels once the screen is in another language: the translated question becomes the translated label */
+  var TL = {}, TLang = "", TLn = 0;
+  function here() {
+    var x = window.x95, l = x && x.lang && x.lang(); if (!l || l === "en") return {};
+    if (l !== TLang || !TLn) { TLang = l; TL = {}; TLn = 0; Object.keys(L).forEach(function (q) { var a = x.t(q), b = x.t(L[q]); if (a && a !== q && b && b !== a) { TL[a] = b; TLn++; } else if (a) TLn++; }); }
+    return TL;
   }
   function walk(root) { if (!root) return; if (root.nodeType === 3) return fix(root); if (root.nodeType !== 1) return; var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n; while ((n = w.nextNode())) fix(n); }
   function start() {
@@ -1763,4 +1783,45 @@
   }
   if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
   window.x99Labels = L;
+})();
+
+
+/* 11.5: no explaining lines on the research screens. The lines that help are kept behind a Guide button in the
+   page's top bar, which shows them in a sheet when someone wants them. Prices and errors stay where they are. */
+(function () {
+  var D = document;
+  var LINES = ["#brief50 p.rs-hint:not(.b50-note)", "#brief50 .b75-funnel-h", "#brief50 .p54-tpl + p.b50-note", "#screen-analyse .az80-p", "#screen-results .r70-fine", ".r11-rule",
+    "#screen-library .rs-hint", "#screen-research p.rs-hint", "#screen-analyse .cw75-hint", "#screen-results .cw75-hint", "#screen-interviews .cw75-p", "#screen-sample .cw75-p", "#screen-path .cw75-p"];
+  var AREAS = ["#brief50", "#screen-research", "#screen-path", "#screen-analyse", "#screen-results", "#screen-sample", "#screen-surveys", "#screen-interviews", "#screen-cites", "#screen-library"];
+  function tr(s) { try { return (window.x95 && window.x95.t && window.x95.t(s)) || s; } catch (e) { return s; } }
+  function lines(root) {
+    var seen = {}, out = [];
+    LINES.forEach(function (sel) { D.querySelectorAll(sel).forEach(function (e) { if (!root.contains(e)) return; var t = (e.textContent || "").replace(/\s+/g, " ").trim(); if (t && !seen[t]) { seen[t] = 1; out.push(t); } }); });
+    return out;
+  }
+  function show(root) {
+    var l = lines(root); var s = D.getElementById("x99RwSheet");
+    if (!s) { s = D.createElement("div"); s.id = "x99RwSheet"; s.setAttribute("role", "dialog"); s.setAttribute("aria-modal", "true"); D.body.appendChild(s); }
+    var esc = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+    s.innerHTML = '<div class="x99-rws-in"><h2>' + esc(tr("Guide")) + '</h2><ul class="x99-rw-guide">' + l.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + '</ul><button type="button" class="btn btn-primary btn-block" data-g="book">' + esc(tr("Read this in the Research Book")) + '</button><button type="button" class="btn btn-secondary btn-block" data-g="x">' + esc(tr("Close")) + "</button></div>";
+    s.hidden = false;
+    s.onclick = function (e) { var b = e.target.closest("[data-g]"); if (!b) { if (e.target === s) s.hidden = true; return; } s.hidden = true; if (b.dataset.g === "book") { try { openHandout(); } catch (x) {} } };
+  }
+  function place() {
+    AREAS.forEach(function (sel) {
+      var root = D.querySelector(sel); if (!root || !root.getClientRects().length) return;
+      var bar = sel === "#brief50" ? root.querySelector(".b50-top, .b50-head, header") : root.querySelector(".mini-top"); if (!bar) return;
+      var has = lines(root).length > 0, b = bar.querySelector(".x99-guide-btn");
+      if (!has) { if (b) b.hidden = true; return; }
+      if (!b) {
+        b = D.createElement("button"); b.type = "button"; b.className = "x99-guide-btn"; b.textContent = tr("Guide");
+        b.addEventListener("click", function () { show(root); });
+        var home = bar.querySelector(".x98-home, .mini-gap"); if (home) bar.insertBefore(b, home); else bar.appendChild(b);
+      }
+      b.hidden = false;
+    });
+  }
+  var t = 0; function soon() { clearTimeout(t); t = setTimeout(place, 250); }
+  try { new MutationObserver(soon).observe(D.documentElement, { childList: true, subtree: true }); } catch (e) {}
+  window.x99GuideLines = LINES;
 })();
