@@ -490,6 +490,12 @@
     CH.el.hidden = false;
     var w = CH.el.offsetWidth, h = CH.el.offsetHeight, vv = window.visualViewport, vh = vv ? vv.height + vv.offsetTop : innerHeight;
     var top = (field ? Math.min(rect.bottom, vh - h - 12) : rect.bottom) + 10; if (top + h > vh - 8) top = Math.max(8, rect.top - h - 54);
+    if (!field) {
+      // in a document, the button sits just above the bottom toolbar, so it never covers the line under the chosen text
+      var low = vh, hit = D.elementFromPoint(innerWidth / 2, vh - 4);
+      for (var x = hit; x && x !== D.body; x = x.parentElement) { var xr = x.getBoundingClientRect(); if (xr.height > 0 && xr.height < 200 && xr.bottom >= vh - 8 && xr.width > innerWidth * 0.6) low = Math.min(low, xr.top); }
+      top = low - h - 12; if (rect.bottom > top - 6) top = Math.max(8, rect.top - h - 12);
+    }
     var left = Math.max(8, Math.min(innerWidth - w - 8, field ? rect.left + 12 : rect.left + rect.width / 2 - w / 2));
     CH.el.style.top = Math.round(top) + "px"; CH.el.style.left = Math.round(left) + "px";
   }
@@ -674,4 +680,544 @@
   function hook(name) { var f = window[name]; if (typeof f !== "function" || f.x99t) return; window[name] = function () { var r = f.apply(this, arguments); try { tag(); } catch (e) {} setTimeout(tag, 30); setTimeout(tag, 250); return r; }; window[name].x99t = 1; }
   function go() { tag(); MO.observe(D.body, { childList: true, subtree: true }); setInterval(tag, 1500); ["rzPanel", "switchTab"].forEach(hook); setTimeout(function () { ["rzPanel", "switchTab"].forEach(hook); }, 2000); D.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("#tabNew, #aiPanelBtn")) { setTimeout(tag, 0); setTimeout(tag, 60); } }, true); }
   if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", go); else go();
+})();
+
+/* 11.5: the Humanizer's Before and after reads by whole sentences: an old sentence struck through, then the new one, never words run together */
+(function () {
+  var D = document;
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function sents(t) { return t.match(/[^.!?]+(?:[.!?]+["'’”)\]]*)?\s*/g) || []; }
+  function rebuild() {
+    var box = D.querySelector("#nwDiff .x88-text"); if (!box || box.dataset.x99s === box.innerHTML.length + "") return;
+    if (!box.querySelector("del, ins")) return;
+    var before = "", after = "";
+    box.childNodes.forEach(function (n) { var t = n.textContent; if (n.nodeName === "DEL") before += t; else if (n.nodeName === "INS") after += t; else { before += t; after += t; } });
+    var A = sents(before), B = sents(after), n = A.length, m = B.length, L = [], i, j;
+    for (i = 0; i <= n; i++) { L.push([]); for (j = 0; j <= m; j++) L[i].push(0); }
+    for (i = n - 1; i >= 0; i--) for (j = m - 1; j >= 0; j--) L[i][j] = A[i].trim() === B[j].trim() ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+    var out = [], da = "", ia = "";
+    function flush() { if (da || ia) out.push('<span class="x99-chg">' + (da ? "<del>" + esc(da.trim()) + "</del> " : "") + (ia ? "<ins>" + esc(ia.trim()) + "</ins>" : "") + "</span> "); da = ia = ""; }
+    i = 0; j = 0;
+    while (i < n || j < m) {
+      if (i < n && j < m && A[i].trim() === B[j].trim()) { flush(); out.push(esc(B[j])); i++; j++; }
+      else if (j < m && (i >= n || L[i][j + 1] >= L[i + 1][j])) { ia += B[j]; j++; }
+      else { da += A[i]; i++; }
+    }
+    flush();
+    box.innerHTML = out.join("");
+    box.dataset.x99s = box.innerHTML.length + "";
+  }
+  var MO = new MutationObserver(function () { rebuild(); });
+  function go() { var d = D.getElementById("nwDiff"); if (d && !d.dataset.x99o) { d.dataset.x99o = "1"; MO.observe(d, { childList: true, subtree: true }); rebuild(); } }
+  setInterval(go, 1000); go();
+})();
+
+/* 11.5: the Humanizer's short message after a rewrite, in plain words and in the app's language */
+(function () {
+  var W = { en: ["1 fewer thing to fix", "{n} fewer things to fix"], es: ["1 cosa menos que corregir", "{n} cosas menos que corregir"], fr: ["1 chose de moins à corriger", "{n} choses de moins à corriger"],
+    pt: ["1 coisa a menos para corrigir", "{n} coisas a menos para corrigir"], ar: ["شيء واحد أقل لإصلاحه", "{n} أشياء أقل لإصلاحها"], zh: ["需要修改的地方少了 1 处", "需要修改的地方少了 {n} 处"], hi: ["ठीक करने को 1 चीज़ कम", "ठीक करने को {n} चीज़ें कम"] };
+  function wrap() {
+    var f = window.showToast; if (typeof f !== "function" || f.x99f) return;
+    window.showToast = function (m) {
+      var k = typeof m === "string" && m.match(/^(\d+) things? fewer to look at now$/);
+      if (k) { var l = (document.documentElement.lang || "en").slice(0, 2), w = W[l] || W.en, n = +k[1]; m = (n === 1 ? w[0] : w[1]).replace("{n}", n); arguments[0] = m; }
+      return f.apply(this, arguments);
+    };
+    window.showToast.x99f = 1;
+  }
+  wrap(); setTimeout(wrap, 1500); setTimeout(wrap, 4000);
+})();
+
+/* 11.5: Write. Before a download, guide text still in [brackets] is pointed out, so it never goes into the file by mistake;
+   and a new document is named after its title line rather than "Essay" or "Untitled document" */
+(function () {
+  var D = document, NAMES = ["Untitled document", "Document", "Essay", "Report", "Letter", "CV", "Minutes", "Research proposal", "Assignment", "Lab report"];
+  function T(s) { try { return (window.x95T || window.T95 || function (x) { return x; })(s); } catch (e) { return s; } }
+  function left() { var d = D.getElementById("weDoc"); return d ? [].filter.call(d.querySelectorAll("p[data-ph]"), function (p) { return p.textContent.trim() === String(p.dataset.ph).trim(); }) : []; }
+  function name() {
+    try {
+      if (typeof we === "undefined" || !we || we.file) return;
+      var d = D.getElementById("weDoc"), tp = d && d.querySelector('p[data-style="Title"]'), t = tp && tp.textContent.trim();
+      if (!t || (tp.dataset.ph && t === String(tp.dataset.ph).trim()) || NAMES.indexOf(we.name) < 0) return;
+      t = t.replace(/[\\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80).trim();
+      if (t) we.name = t;
+    } catch (e) {}
+  }
+  function close() { var b = D.getElementById("x99Ask"); if (b) b.remove(); }
+  function ask(go, ps) {
+    close();
+    var b = D.createElement("div"); b.id = "x99Ask"; b.className = "x99-ask-bg"; b.setAttribute("role", "alertdialog"); b.setAttribute("aria-modal", "true"); b.setAttribute("aria-labelledby", "x99AskH");
+    b.innerHTML = '<div class="x99-ask"><h2 id="x99AskH"></h2><p></p><div class="x99-ask-acts"><button type="button" class="btn btn-primary btn-block" data-a="out"></button><button type="button" class="btn btn-secondary btn-block" data-a="fill"></button></div></div>';
+    b.querySelector("h2").textContent = "Some parts still show the guide text";
+    b.querySelector("p").textContent = "The parts in [brackets] say what to write there. They would go into your file as they are.";
+    b.querySelector('[data-a="out"]').textContent = "Leave them out and download";
+    b.querySelector('[data-a="fill"]').textContent = "Fill them in first";
+    b.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest("[data-a]"); if (!a && e.target !== b) return; close();
+      if (a && a.dataset.a === "out") { ps.forEach(function (p) { p.remove(); }); go(); return; }
+      var p = ps[0]; if (p) { try { p.scrollIntoView({ block: "center" }); var r = D.createRange(); r.selectNodeContents(p); var s = getSelection(); s.removeAllRanges(); s.addRange(r); } catch (er) {} }
+    });
+    D.body.appendChild(b); try { b.querySelector('[data-a="out"]').focus(); } catch (e) {}
+  }
+  function wrap() {
+    var o = window.weSave; if (typeof o !== "function" || o.x99w) return;
+    window.weSave = function () { var self = this, args = arguments; name(); var ps = left(); if (!ps.length) return o.apply(self, args); ask(function () { o.apply(self, args); }, ps); };
+    window.weSave.x99w = 1;
+  }
+  setInterval(wrap, 800); wrap();
+  D.addEventListener("keydown", function (e) { if (e.key === "Escape" && D.getElementById("x99Ask")) close(); });
+})();
+
+/* 11.5: Slide Studio. A new deck is named after its title slide, not "Presentation", before it is downloaded */
+(function () {
+  var D = document;
+  function name() {
+    var n = D.getElementById("studioName"), t = D.getElementById("sp_ts_main"); if (!n || !t) return;
+    var v = (t.value || "").trim(); if (!v || !/^(Presentation|Untitled( deck| presentation)?)(\.pptx)?$/i.test((n.value || "").trim())) return;
+    v = v.replace(/[\\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80).trim(); if (!v) return;
+    n.value = v + ".pptx"; n.dispatchEvent(new Event("input", { bubbles: true })); n.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+  D.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("#studioExportDownload, #studioExportPpt, #studioExportPdf, #studioExportPreview")) name(); }, true);
+})();
+
+
+/* 11.5: a document's or deck's whole name shows in its top bar on a phone, on two lines if it needs them; tap it to rename.
+   A new document or deck takes its title as its name as soon as you type one. */
+(function () {
+  var D = document, DEF = /^(Untitled( document| deck| presentation)?|Document|Essay|Report|Letter|CV|Minutes|Research proposal|Assignment|Lab report|Presentation)(\.(docx|pptx))?$/i;
+  function clean(v) { return (v || "").replace(/[\\\/:*?"<>|\[\]]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80).trim(); }
+  function wrap(inp, cls) {
+    if (!inp || inp.dataset.x99nm) return; inp.dataset.x99nm = "1";
+    var sp = D.createElement("button"); sp.type = "button"; sp.className = "x99-nm " + cls; sp.setAttribute("aria-label", "Rename: " + inp.value);
+    inp.parentNode.insertBefore(sp, inp); inp.classList.add("x99-nmin");
+    sp.addEventListener("click", function () { sp.hidden = true; inp.classList.add("x99-nmedit"); inp.focus(); try { inp.select(); } catch (e) {} });
+    inp.addEventListener("blur", function () { inp.classList.remove("x99-nmedit"); sp.hidden = false; sync(); });
+  }
+  function title(kind) {
+    // a file that was opened keeps its own name: only a new document or deck is named after its title
+    try { if (kind === "we" && typeof we !== "undefined" && we && we.file && !we.isNew) return ""; if (kind === "st" && typeof studio !== "undefined" && studio && studio.deck && studio.deck.original) return ""; } catch (e) {}
+    if (kind === "we") { var t = D.querySelector("#weDoc p"); if (!t) return ""; if (t.hasAttribute("data-ph") && t.textContent.trim() === (t.getAttribute("data-ph") || "").trim()) return ""; var v = t.textContent.trim(); return /^\[.*\]$/.test(v) ? "" : v; }
+    var m = D.getElementById("sp_ts_main"); return m ? m.value.trim() : "";
+  }
+  function one(id, kind, ext) {
+    var inp = D.getElementById(id); if (!inp || !inp.getClientRects().length && !inp.classList.contains("x99-nmin")) return;
+    wrap(inp, "x99-nm-" + kind);
+    if (D.activeElement !== inp) {
+      var cur = (inp.value || "").trim(), t = clean(title(kind));
+      if (t && (DEF.test(cur) || (inp.dataset.x99auto && cur === inp.dataset.x99auto)) && cur !== t && cur !== t + ext) {
+        inp.value = ext && /\.\w+$/.test(cur) ? t + ext : t; inp.dataset.x99auto = inp.value;
+        if (kind === "we" && typeof window.weRename === "function") { try { window.weRename(inp.value); } catch (e) {} }
+        else { inp.dispatchEvent(new Event("input", { bubbles: true })); inp.dispatchEvent(new Event("change", { bubbles: true })); }
+      }
+      var sp = inp.previousElementSibling; if (sp && sp.classList.contains("x99-nm")) { sp.textContent = (inp.value || inp.placeholder || "").replace(/\.(docx|pptx)$/i, ""); sp.setAttribute("aria-label", "Rename: " + sp.textContent); }
+    }
+  }
+  function sync() { one("weName", "we", ""); one("studioName", "st", ".pptx"); }
+  setInterval(sync, 700); D.addEventListener("input", function () { setTimeout(sync, 50); }, true);
+})();
+
+/* 11.5: an Undo pop-up goes away by itself after a few seconds, and at once when you start typing, so it never covers a field */
+(function () {
+  var D = document, since = 0;
+  function sb() { return D.querySelector(".snackbar.show"); }
+  setInterval(function () { var s = sb(); if (!s) { since = 0; return; } if (!since) since = Date.now(); else if (Date.now() - since > 5000) { s.classList.remove("show"); since = 0; } }, 400);
+  D.addEventListener("focusin", function (e) { var t = e.target; if (t && (t.tagName === "TEXTAREA" || t.tagName === "INPUT" || t.isContentEditable)) { var s = sb(); if (s) s.classList.remove("show"); } }, true);
+})();
+
+
+/* 11.5: Write's word count leaves out the guide text in [brackets] that a template starts with */
+(function () {
+  var D = document, busy = false;
+  function fix() {
+    var sv = D.getElementById("weSaved"), doc = D.getElementById("weDoc"); if (!sv || !doc || busy) return;
+    var m = sv.textContent.match(/^(.*?)(\d[\d,]*)( words?)$/); if (!m) return;
+    var n = 0; doc.querySelectorAll("p, li, h1, h2, h3, h4, td, th").forEach(function (el) {
+      if (el.querySelector("p, li, td")) return;
+      var t = (el.textContent || "").trim(); if (!t) return;
+      if (el.hasAttribute("data-ph") && t === (el.getAttribute("data-ph") || "").trim()) return;
+      n += (t.match(/\S+/g) || []).length;
+    });
+    var txt = m[1] + n + (n === 1 ? " word" : " words"); if (txt === sv.textContent) return;
+    busy = true; sv.textContent = txt; busy = false;
+  }
+  var mo = new MutationObserver(function () { if (!busy) fix(); });
+  setInterval(function () { var sv = D.getElementById("weSaved"); if (sv && !sv.dataset.x99wc) { sv.dataset.x99wc = "1"; mo.observe(sv, { childList: true, characterData: true, subtree: true }); fix(); } }, 800);
+})();
+
+/* 11.5: on Slide Studio's Design page, a group whose every design is already under "Picked for you" is left out, so no design shows twice in a row */
+(function () {
+  var D = document;
+  setInterval(function () {
+    var b = D.getElementById("studioSettingsBody"); if (!b || !b.getClientRects().length) return;
+    var pk = b.querySelector(".tpl-picks"); if (!pk) return;
+    var have = {}; pk.querySelectorAll(".tpl-pcard").forEach(function (c) { have[c.getAttribute("onclick")] = 1; });
+    b.querySelectorAll(".tpl-rail:not(.tpl-picks)").forEach(function (r) {
+      var cs = r.querySelectorAll(".tpl-pcard"), dup = cs.length > 0;
+      cs.forEach(function (c) { if (!have[c.getAttribute("onclick")]) dup = false; });
+      var h = r.previousElementSibling, lab = h && h.classList.contains("tpl-row-h") ? h : null;
+      r.classList.toggle("x99-dup", dup); if (lab) lab.classList.toggle("x99-dup", dup);
+    });
+  }, 500);
+})();
+
+/* 11.5: a merged PDF is named in words: "Week 1 and Week 2.pdf", or "Week 1 and 3 more.pdf" */
+(function () {
+  var tries = 0, t = setInterval(function () {
+    if (++tries > 120) clearInterval(t);
+    if (typeof window._ptDone !== "function" || window._ptDone.x99) return; clearInterval(t);
+    var orig = window._ptDone;
+    window._ptDone = function (blob, name, label) {
+      try {
+        if (/ \+ \d+ more\.pdf$/.test(name || "") && typeof PDT !== "undefined" && PDT.files && PDT.files.length > 1) {
+          var b = function (f) { return String(f.name || "document").replace(/\.pdf$/i, ""); };
+          name = (PDT.files.length === 2 ? b(PDT.files[0]) + " and " + b(PDT.files[1]) : b(PDT.files[0]) + " and " + (PDT.files.length - 1) + " more").slice(0, 80).trim() + ".pdf";
+        }
+      } catch (e) {}
+      return orig.call(this, blob, name, label);
+    };
+    window._ptDone.x99 = 1;
+  }, 500);
+})();
+
+/* 11.5: Slide Studio shows a newly added picture whole ("Show all of it"), so a chart or diagram is never cut at
+   its edges; "Fill the space" is still one tap away. Pictures already in a deck stay as they were. */
+(function () {
+  var seen = null, deckRef = null;
+  setInterval(function () {
+    var st; try { st = typeof studio !== "undefined" ? studio : null; } catch (e) { st = null; }
+    if (!st || !st.deck || !st.deck.slides) { seen = null; deckRef = null; return; }
+    if (deckRef !== st.deck) { deckRef = st.deck; seen = {}; st.deck.slides.forEach(function (s) { if (s.media && s.media.type === "image") seen[s.media.ref] = 1; }); return; }
+    var changed = false;
+    st.deck.slides.forEach(function (s) {
+      var m = s.media; if (!m || m.type !== "image" || !m.ref || seen[m.ref]) return;
+      seen[m.ref] = 1; if (!m.fit) { m.fit = "whole"; changed = true; }
+    });
+    if (changed) { try { studioRenderAll(); } catch (e) {} try { _studioSaveDraftSoon(); } catch (e) {} }
+  }, 400);
+})();
+
+/* 11.5: buttons side by side are the same height: the gap a second button gets when buttons are stacked is
+   left out when it sits in a row beside another (it made "Save it again" shorter than "Done") */
+(function () {
+  var D = document;
+  function rows() {
+    D.querySelectorAll(".btn-secondary:not(.x99-inrow), .btn-primary:not(.x99-inrow)").forEach(function (b) {
+      if (!b.getClientRects().length) return;
+      var p = b.parentElement; if (!p) return;
+      var r = b.getBoundingClientRect();
+      var side = [].some.call(p.children, function (o) {
+        if (o === b || !(o.classList.contains("btn") || /^(INPUT|SELECT|TEXTAREA)$/.test(o.tagName)) || !o.getClientRects().length) return false;
+        var q = o.getBoundingClientRect();
+        return (q.right <= r.left + 2 || q.left >= r.right - 2) && q.bottom > r.top && q.top < r.bottom + 12;
+      });
+      if (side) b.classList.add("x99-inrow");
+      var fld = side && [].filter.call(p.children, function (o) { return /^(INPUT|SELECT)$/.test(o.tagName) && o.getClientRects().length; })[0];
+      if (fld) {
+        b.classList.add("x99-inrow-f");
+        var fr = fld.getBoundingClientRect(), mt = fr.top - p.getBoundingClientRect().top - (parseFloat(getComputedStyle(p).paddingTop) || 0) - (parseFloat(getComputedStyle(p).borderTopWidth) || 0);
+        b.style.height = Math.round(fr.height) + "px"; b.style.alignSelf = "flex-start"; b.style.setProperty("margin-top", Math.max(0, Math.round(mt)) + "px", "important");
+      }
+    });
+  }
+  setInterval(rows, 600); D.addEventListener("click", function () { setTimeout(rows, 80); setTimeout(rows, 400); }, true);
+})();
+
+/* 11.5: a project's Files and Notes open by themselves when they hold something, so nothing you added looks lost */
+(function () {
+  var D = document;
+  setInterval(function () {
+    var pg = D.getElementById("pjPage"); if (!pg || !pg.getClientRects().length) return;
+    pg.querySelectorAll("details.x89-sec:not([data-x99o])").forEach(function (d) {
+      var h = (d.querySelector("summary") || {}).textContent || ""; if (!/^(Files|Notes)$/.test(h.trim())) { d.dataset.x99o = "1"; return; }
+      var has = false, ta = d.querySelector("textarea");
+      if (ta) has = !!ta.value.trim();
+      else { var t = d.textContent.replace(h, "").replace(/Add files/g, "").trim(); has = t.length > 0; }
+      d.dataset.x99o = "1"; if (has) d.open = true;
+    });
+  }, 500);
+})();
+
+/* 11.5: research writing's step counter agrees with itself. The words, the percentage and the bars all count the
+   same questions, and the total never drops part way: questions that a kind of writing doesn't need are passed over
+   but still counted, so "Step 4 of 8" goes on to "Step 5 of 8", never to "Step 5 of 6". */
+(function () {
+  var D = document;
+  function plan() {
+    var B; try { B = BRIEF50; } catch (e) { return null; }
+    if (!B || !B.cur) return null; try { if (typeof _b75On === "function" && !_b75On()) return null; } catch (e) { return null; }
+    var c = B.cur, k = B.kind, l = c.w75 ? ["who75"] : [];
+    if (k === "question") return l.concat(["topic", "years75"]);
+    var pr = false; try { pr = typeof _p54Is === "function" && _p54Is(c); } catch (e) {}
+    return l.concat(["topic"], k === "auto" ? ["where75", "kind75", "length75", "format75"] : ["where75", "kind75", "format75"], pr ? ["study", "plan"] : []);
+  }
+  function fix() {
+    var pg = D.getElementById("b50Page"); if (!pg || !pg.getClientRects().length) return;
+    var list = plan(); if (!list) return;
+    var st; try { st = BRIEF50.step; } catch (e) { return; }
+    if (st === "kept") return;
+    var n = list.length, i = st === "confirm" ? n : list.indexOf(st === "help" ? "topic" : st);
+    if (i < 0) return;
+    var cnt = pg.querySelector(".b75-count");
+    if (cnt && st !== "confirm") { var sN = "Step {n} of {t}", sP = "{p}% done";
+      try { if (window.x95 && window.x95.t) { sN = window.x95.t(sN) || sN; sP = window.x95.t(sP) || sP; } } catch (e) {}
+      var want = sN.replace("{n}", i + 1).replace("{t}", n) + " · " + sP.replace("{p}", Math.round(100 * i / n)); if (cnt.textContent !== want) cnt.textContent = want; }
+    var dots = D.getElementById("b50Dots");
+    if (dots) {
+      var html = ""; for (var j = 0; j < n; j++) html += '<i class="' + (j < i ? "done" : j === i ? "now" : "") + '"></i>';
+      if (dots.innerHTML !== html) dots.innerHTML = html;
+    }
+  }
+  setInterval(fix, 250); D.addEventListener("click", function () { setTimeout(fix, 30); setTimeout(fix, 200); }, true);
+})();
+
+/* 11.5: research writing's red message goes as soon as you type or choose something */
+(function () {
+  var D = document;
+  function clear(e) { var b = D.getElementById("b50Err"); if (!b || b.hidden) return; var pg = D.getElementById("b50Page"); if (pg && e.target && pg.contains(e.target)) { b.hidden = true; b.textContent = ""; } }
+  D.addEventListener("input", clear, true); D.addEventListener("change", clear, true);
+})();
+
+/* 11.5: explaining lines go (the Dec 22 rule); Make smaller keeps only its privacy line */
+(function () {
+  var D = document, SH = "The PDF is sent to Academic-Home to do this, and isn’t kept there.";
+  setInterval(function () {
+    var h = D.querySelector("#shrinkBackdrop p.hint");
+    if (h && !h.dataset.x99s && /made smaller|writing stays sharp/.test(h.textContent)) { h.dataset.x99s = "1"; var tx = SH; try { if (window.x95 && window.x95.t) tx = window.x95.t(SH) || SH; } catch (e) {} h.textContent = tx; }
+  }, 500);
+})();
+
+/* 11.5: research writing's check page says where the study is once: "One university in a large city", not
+   "One university in a large city (the world → One university in a large city)" */
+(function () {
+  var D = document;
+  setInterval(function () {
+    var pg = D.getElementById("b50Page"); if (!pg || !pg.getClientRects().length) return;
+    pg.querySelectorAll("dd, strong, span, p, div").forEach(function (el) {
+      if (el.children.length || el.dataset.x99w) return;
+      var t = el.textContent, m = t.match(/^([\s\S]+?)\s*\(([^()→]+?)\s*→\s*([\s\S]+?)\)$/);
+      if (m && m[3].trim() === m[1].trim()) { el.dataset.x99w = "1"; el.textContent = m[1].trim(); }
+    });
+  }, 400);
+})();
+
+/* 11.5: a source whose authors came as one line of text no longer breaks its reference (Projects, Sources) */
+(function () {
+  function fixA(p) {
+    if (!p || typeof p !== "object" || p.authors == null || Array.isArray(p.authors)) return p;
+    var q = Object.assign({}, p), a = p.authors;
+    q.authors = typeof a === "string" ? a.split(/\s*(?:;|\band\b|&)\s*/).map(function (s) { return s.trim(); }).filter(Boolean) : [];
+    return q;
+  }
+  var t = setInterval(function () {
+    var A = window.AH89; if (!A || A.x99a) return; A.x99a = 1; clearInterval(t);
+    ["harvard", "harvardCite", "apaCite"].forEach(function (k) { var f = A[k]; if (typeof f === "function") A[k] = function (p) { return f.apply(this, [fixA(p)].concat([].slice.call(arguments, 1))); }; });
+  }, 300);
+})();
+
+/* 11.5: research writing's explaining lines go ("Asked once, so Ramz writes at the right level.", "Only you know this…") */
+(function () {
+  setInterval(function () {
+    document.querySelectorAll("#b50Page .b75-hint:not(.x99-why):not(.x99-keep)").forEach(function (h) {
+      var t = (h.dataset.x99t = h.dataset.x99t || h.textContent);
+      h.classList.add(/^(Asked once|Only you know this)/.test(t) ? "x99-why" : "x99-keep");
+    });
+  }, 300);
+})();
+
+/* 11.5: the Research Book opens reliably on a phone.
+   - While it loads, the page shows the app's grey loading shapes (the old "Opening…" line was hidden by the rule that
+     hides explaining lines, so a slow or failed load showed an empty page). A failed load says so plainly, with Retry.
+   - "Print or save as PDF" no longer writes the book into a new window (that stayed on "Getting the Research Book
+     ready…" in the installed iPhone app). It downloads the finished PDF in the app, shows how far it has got, then
+     saves or shares it (Save to Files, Print, or another app). */
+(function () {
+  var D = document;
+  function tr(s) { try { return (window.x95 && window.x95.t && window.x95.t(s)) || s; } catch (e) { return s; } }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  var SKEL = '<div class="x99-bk-skel" aria-busy="true" aria-label="' + esc(tr("Loading")) + '"><i class="c"></i><i class="l"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i></div>';
+  // the book page: loading shapes, and a visible message with Retry when it can't load
+  setInterval(function () {
+    var pg = D.getElementById("hoPage"); if (!pg) return;
+    var only = pg.children.length === 1 ? pg.firstElementChild : null;
+    if (!only || !only.classList.contains("x88-lead")) return;
+    var t = only.dataset.x99t || only.textContent.trim();
+    if (/^Opening/.test(t)) { pg.innerHTML = SKEL; return; }
+    if (only.dataset.x99t) return;
+    only.dataset.x99t = t; only.classList.add("x99-bk-err");
+    only.insertAdjacentHTML("afterend", '<button type="button" class="btn btn-primary x99-bk-retry">' + esc(tr("Try again")) + "</button>");
+  }, 200);
+  D.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest(".x99-bk-retry"); if (!b) return;
+    try { openHandout(); } catch (x) {}
+  });
+
+  // the PDF, downloaded in the app
+  var BLOB = null;
+  function sheet(html) {
+    var s = D.getElementById("x99Pdf");
+    if (!s) { s = D.createElement("div"); s.id = "x99Pdf"; s.setAttribute("role", "dialog"); s.setAttribute("aria-modal", "true"); D.body.appendChild(s); }
+    s.innerHTML = '<div class="x99-pdf-in">' + html + "</div>"; s.hidden = false; return s;
+  }
+  function closeSheet() { var s = D.getElementById("x99Pdf"); if (s) s.hidden = true; }
+  function base() { try { return (typeof API_BASE !== "undefined" && API_BASE) || ""; } catch (e) { return ""; } }
+  function token() { try { return localStorage.getItem("mc_auth_token") || ""; } catch (e) { return ""; } }
+  function get() {
+    BLOB = null;
+    sheet('<h2>' + esc(tr("Research Book")) + '</h2><p class="x99-pdf-st" id="x99PdfSt">' + esc(tr("Getting the PDF…")) + '</p><div class="x99-pdf-bar"><i id="x99PdfBar"></i></div><button type="button" class="btn btn-secondary btn-block" data-pdf="close">' + esc(tr("Cancel")) + "</button>");
+    var ctl = window.AbortController ? new AbortController() : null; get.ctl = ctl;
+    fetch(base() + "/api/handout/pdf", { headers: { Authorization: "Bearer " + token() }, signal: ctl ? ctl.signal : undefined }).then(function (r) {
+      if (!r.ok) return r.json().catch(function () { return {}; }).then(function (d) { throw new Error(d.error || ""); });
+      var total = +r.headers.get("Content-Length") || 8568717;
+      if (!r.body || !r.body.getReader) return r.blob();
+      var rd = r.body.getReader(), got = 0, parts = [];
+      return (function pump() {
+        return rd.read().then(function (x) {
+          if (x.done) return new Blob(parts, { type: "application/pdf" });
+          parts.push(x.value); got += x.value.length;
+          var pct = Math.min(99, Math.round(100 * got / total)), bar = D.getElementById("x99PdfBar"), st = D.getElementById("x99PdfSt");
+          if (bar) bar.style.width = pct + "%"; if (st) st.textContent = tr("Getting the PDF…") + " " + pct + "%";
+          return pump();
+        });
+      })();
+    }).then(function (blob) {
+      BLOB = blob;
+      sheet('<h2>' + esc(tr("Research Book")) + '</h2><p class="x99-pdf-st">' + esc(tr("Research Book.pdf is ready.")) + '</p><button type="button" class="btn btn-primary btn-block" data-pdf="save">' + esc(tr("Save or print")) + '</button><button type="button" class="btn btn-secondary btn-block" data-pdf="close">' + esc(tr("Close")) + "</button>");
+    }).catch(function (err) {
+      if (err && err.name === "AbortError") return;
+      var m = (err && err.message) || tr("The PDF couldn’t be downloaded. Check your connection and try again.");
+      sheet('<h2>' + esc(tr("Research Book")) + '</h2><p class="x99-pdf-st">' + esc(m) + '</p><button type="button" class="btn btn-primary btn-block" data-pdf="retry">' + esc(tr("Try again")) + '</button><button type="button" class="btn btn-secondary btn-block" data-pdf="close">' + esc(tr("Close")) + "</button>");
+    });
+  }
+  function save() {
+    if (!BLOB) return;
+    var name = "Research Book.pdf", file = null;
+    try { file = new File([BLOB], name, { type: "application/pdf" }); } catch (e) {}
+    if (file && navigator.canShare && navigator.share && navigator.canShare({ files: [file] }) && /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+      navigator.share({ files: [file], title: name }).then(closeSheet).catch(function () {});
+      return;
+    }
+    try { saveFileAs(BLOB, name); } catch (e) { var u = URL.createObjectURL(BLOB), a = D.createElement("a"); a.href = u; a.download = name; D.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); }
+    closeSheet();
+  }
+  // before the old handler, which opened a new window
+  window.addEventListener("click", function (e) {
+    var p = e.target.closest && e.target.closest('#hoPage [data-ho="print"]');
+    if (p) { e.preventDefault(); e.stopImmediatePropagation(); get(); return; }
+    var a = e.target.closest && e.target.closest("#x99Pdf [data-pdf]"); if (!a) return;
+    var k = a.dataset.pdf;
+    if (k === "save") save(); else if (k === "retry") get(); else { try { get.ctl && get.ctl.abort(); } catch (x) {} closeSheet(); }
+  }, true);
+})();
+
+/* 11.5: nothing typed is lost. Everything typed anywhere in the app survives a refresh, the new version message, a
+   closed app and a lost connection, and research writing reopens at the same step.
+   - Research writing keeps its answers as they're typed (it used to keep them only on Next or Back), and reopens the
+     same draft at the same step after the app was closed or refreshed while it was open.
+   - Every other field (not passwords, codes or card details) keeps what's typed on this device for a week; when the
+     field comes back empty after a reload, what was typed is put back. A field the app empties itself (a message
+     sent, a form sent) is let go.
+   - Update now first saves all of this, then Write's and Slides' own drafts, and only then loads the new version. */
+(function () {
+  var D = document, KEY = "x99_typed", RES = "x99_resume", WEEK = 7 * 864e5, SID = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  var SKIP = /pass|otp|code|pin|cvv|card|iban|secret|token|login|signin|signup|auth|verify/i;
+  function load() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
+  function store(m) { try { localStorage.setItem(KEY, JSON.stringify(m)); } catch (e) {} }
+  function okField(el) {
+    if (!el || !el.id || el.disabled || el.readOnly) return false;
+    if (el.closest("[contenteditable], .x99-nokeep, #b50Page")) return false;
+    var t = (el.type || "").toLowerCase();
+    if (el.tagName === "TEXTAREA") return !SKIP.test(el.id + " " + (el.name || "") + " " + (el.autocomplete || ""));
+    if (el.tagName !== "INPUT" || !/^(text|search|url|number|date|time|month|)$/.test(t)) return false;
+    return !SKIP.test(el.id + " " + (el.name || "") + " " + (el.autocomplete || ""));
+  }
+  var map = load(), now = Date.now();
+  Object.keys(map).forEach(function (k) { if (!map[k] || now - map[k].at > WEEK) delete map[k]; }); store(map);
+  var saveT = null;
+  function remember(el) {
+    if (!okField(el)) return;
+    var v = el.value;
+    if (!v || !v.trim()) delete map[el.id]; else map[el.id] = { v: v.slice(0, 20000), at: Date.now(), s: SID };
+    clearTimeout(saveT); saveT = setTimeout(function () { store(map); }, 250);
+  }
+  D.addEventListener("input", function (e) { remember(e.target); }, true);
+  D.addEventListener("change", function (e) { remember(e.target); }, true);
+  D.addEventListener("submit", function (e) { var f = e.target; if (!f || !f.querySelectorAll) return; f.querySelectorAll("input[id], textarea[id]").forEach(function (el) { delete map[el.id]; }); store(map); }, true);
+  // put back what was typed before this page loaded; let go of what this page emptied itself
+  var putBack = {};
+  setInterval(function () {
+    var changed = false;
+    Object.keys(map).forEach(function (id) {
+      var r = map[id], el = D.getElementById(id); if (!el || !okField(el)) return;
+      if (r.s !== SID) {
+        if (!el.value && !putBack[id] && D.activeElement !== el) {
+          putBack[id] = 1; el.value = r.v;
+          try { el.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) {}
+          r.s = SID; changed = true;
+        } else if (el.value) { r.s = SID; changed = true; }
+      } else if (!el.value) { delete map[id]; changed = true; }
+    });
+    if (changed) store(map);
+  }, 700);
+
+  // research writing: kept as it's typed, reopened where it was
+  function briefOn() { var p = D.getElementById("b50Page"); return !!(p && p.getClientRects().length); }
+  function keepBrief() {
+    try {
+      if (typeof BRIEF50 === "undefined" || !BRIEF50.cur) return;
+      if (typeof _b50Read === "function") _b50Read();
+      if (typeof _b50Keep === "function") _b50Keep();
+      localStorage.setItem(RES, JSON.stringify({ id: BRIEF50.cur.id, kind: BRIEF50.kind, step: BRIEF50.step, open: briefOn(), at: Date.now() }));
+    } catch (e) {}
+  }
+  var bT = null;
+  function soon() { clearTimeout(bT); bT = setTimeout(keepBrief, 400); }
+  D.addEventListener("input", function (e) { if (e.target && e.target.closest && e.target.closest("#b50Page")) soon(); }, true);
+  D.addEventListener("change", function (e) { if (e.target && e.target.closest && e.target.closest("#b50Page")) soon(); }, true);
+  D.addEventListener("click", function () { if (briefOn()) setTimeout(keepBrief, 60); else setTimeout(function () { try { var r = JSON.parse(localStorage.getItem(RES) || "null"); if (r && r.open && !briefOn()) { r.open = false; localStorage.setItem(RES, JSON.stringify(r)); } } catch (e) {} }, 300); }, true);
+  function flush() {
+    keepBrief(); store(map);
+    var w = []; try { if (typeof we !== "undefined" && we && typeof _weStoreNow === "function") w.push(_weStoreNow()); } catch (e) {}
+    try { if (typeof studio !== "undefined" && studio && typeof _studioSaveDraftNow === "function") _studioSaveDraftNow(); } catch (e) {}
+    return Promise.all(w).catch(function () {});
+  }
+  window.x99Flush = flush;
+  addEventListener("pagehide", flush); D.addEventListener("visibilitychange", function () { if (D.visibilityState === "hidden") flush(); });
+  // reopen research writing where it was, after a reload or a closed app (within a day)
+  var tries = 0, it = setInterval(function () {
+    if (++tries > 40) return clearInterval(it);
+    if (typeof briefOpen !== "function" || typeof _b50Load !== "function" || !D.getElementById("screen-home")) return;
+    clearInterval(it);
+    try {
+      var r = JSON.parse(localStorage.getItem(RES) || "null"); if (!r || !r.open || Date.now() - r.at > 864e5) return;
+      var d = (_b50Load().d || []).filter(function (x) { return x.id === r.id; })[0]; if (!d) return;
+      setTimeout(function () { try { if (r.kind === "manual" && typeof openWrite === "function") {} briefOpen(r.kind, { draft: d, step: r.step || "topic" }); } catch (e) {} }, 600);
+    } catch (e) {}
+  }, 250);
+
+  // Update now: save everything first; with the new service worker, the new version waits until this page asks for it
+  var upd = window.applyAppUpdate;
+  function go() {
+    var bar = D.getElementById("updateBar"); if (bar && bar.querySelector("span")) bar.querySelector("span").textContent = (window.x95 && x95.t ? x95.t("Loading the new version…") : "Loading the new version…");
+    flush().then(function () {
+      try { sessionStorage.setItem("x99_updating", "1"); } catch (e) {}
+      var sw = navigator.serviceWorker;
+      if (sw && sw.getRegistration) {
+        sw.getRegistration().then(function (reg) {
+          if (reg && reg.waiting) { sw.addEventListener("controllerchange", function () { location.reload(); }); reg.waiting.postMessage({ type: "skip" }); setTimeout(function () { location.reload(); }, 4000); }
+          else location.reload();
+        }).catch(function () { location.reload(); });
+      } else location.reload();
+    });
+  }
+  window.applyAppUpdate = go;
+  // a new version that's waiting is offered with the same bar
+  try {
+    if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(function (reg) {
+      if (!reg) return;
+      var offer = function () { if (reg.waiting && navigator.serviceWorker.controller) { try { showAppUpdate(); } catch (e) {} } };
+      offer();
+      reg.addEventListener("updatefound", function () { var n = reg.installing; if (n) n.addEventListener("statechange", function () { if (n.state === "installed") offer(); }); });
+      setInterval(function () { try { reg.update(); } catch (e) {} }, 30 * 60 * 1000);
+    });
+  } catch (e) {}
 })();

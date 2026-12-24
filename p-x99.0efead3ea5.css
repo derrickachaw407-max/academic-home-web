@@ -454,3 +454,129 @@ html body .modal-sheet:is(.x99-page, .x96-full) > .modal-head :is(.modal-close.x
 html body .modal-sheet:is(.x99-page, .x96-full) > .modal-head .modal-title { margin: 0 !important; line-height: 1.2 !important; }
 html body .modal-sheet:is(.x99-page, .x96-full)::before { display: none !important; }
 html.ios59 body .modal-sheet:is(.x99-page, .x96-full) > .modal-head { padding-top: calc(env(safe-area-inset-top, 0px) + 12px) !important; }
+
+/* 11.5: Before and after, by sentences */
+#nwDiff .x88-text .x99-chg { display: inline; }
+#nwDiff .x88-text .x99-chg del { color: var(--d-muted, #6b6f7a); text-decoration-thickness: 1.5px; background: none; }
+#nwDiff .x88-text .x99-chg ins { text-decoration: none; background: color-mix(in srgb, var(--d-brass, #a77b22) 16%, transparent); border-radius: 4px; padding: 0 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+#nwDiff .x88-text .x99-chg del + ins { margin-inline-start: 4px; }
+
+/* 11.5: no cut text in Your tools on Home: a longer line wraps, in every language */
+html body .x96-tt small { display: block !important; -webkit-line-clamp: unset !important; overflow: visible !important; }
+/* 11.5: right-to-left languages: a row's name starts beside its icon, and the app bar's Back arrow points the way back */
+html[dir=rtl] body .home-row .hr-txt, html[dir=rtl] body .home-row .hr-txt > * { text-align: right !important; }
+html[dir=rtl] body header.topbar .x98-back svg { transform: scaleX(-1); }
+html body .home-row .hr-txt small { -webkit-line-clamp: unset !important; overflow: visible !important; }
+/* 11.5: the new sentences keep the normal text colour on their highlight, in light and dark; the two labels above read clearly */
+#nwDiff .x88-text .x99-chg ins { color: var(--d-text, #16181f) !important; background: color-mix(in srgb, var(--d-brass, #a77b22) 22%, transparent) !important; }
+#nwDiff .x88-text .x99-chg del { color: var(--d-text, #16181f) !important; opacity: .62; }
+#nwDiff .x88-legend del, #nwDiff .x88-legend ins { color: var(--d-text, #16181f) !important; font-weight: 600; padding: 1px 6px; border-radius: 6px; }
+#nwDiff .x88-legend del { opacity: .7; }
+#nwDiff .x88-legend ins { text-decoration: none; background: color-mix(in srgb, var(--d-brass, #a77b22) 22%, transparent); }
+/* 11.5: a short question over Write */
+.x99-ask-bg { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: end center; background: color-mix(in srgb, #0b1020 45%, transparent); padding: 16px; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+.x99-ask { width: min(520px, 100%); background: var(--d-surface, #fff); color: var(--d-text, #16181f); border: 1px solid var(--d-line, rgba(20,22,30,.1)); border-radius: 22px; padding: 22px 20px 18px; box-shadow: 0 18px 48px rgba(10,14,30,.28); }
+.x99-ask h2 { margin: 0 0 6px; font: 750 19px/1.25 var(--sans); }
+.x99-ask p { margin: 0 0 16px; font: 500 15px/1.45 var(--sans); color: color-mix(in srgb, var(--d-text, #16181f) 80%, transparent); }
+.x99-ask-acts { display: grid; gap: 8px; }
+@media (min-width: 700px) { .x99-ask-bg { place-items: center; } }
+
+/* 11.5: a saved file's preview: one Back, the whole name, and its actions on a second line on a phone; no stuck "Sending" line */
+html body .x99-pv .modal-head .modal-close { display: none !important; }
+html body .x99-skel[style*="display: none"], html body .x99-skel[style*="display:none"] { display: none !important; }
+html body :is(#docPreviewBackdrop, #filePreviewBackdrop).x99-pv .modal-head > .modal-title { min-width: 0; white-space: normal !important; overflow: visible !important; text-overflow: clip !important; overflow-wrap: anywhere; -webkit-line-clamp: unset !important; line-height: 1.25 !important; }
+html body .x99-pv .modal-head > .modal-head-actions { order: 2; display: flex; gap: 8px; align-items: center; }
+@media (max-width: 699px) {
+  html body :is(#docPreviewBackdrop, #filePreviewBackdrop).x99-pv .modal-head { flex-wrap: wrap !important; row-gap: 10px !important; }
+  html body :is(#docPreviewBackdrop, #filePreviewBackdrop).x99-pv .modal-head > .modal-title { order: 1; flex: 1 1 calc(100% - 120px) !important; font-size: 19px !important; white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
+  html body .x99-pv .modal-head > .x99-home { order: 2; }
+  html body .x99-pv .modal-head > :is(.modal-head-actions, .x98-acts) { order: 3; flex: 1 1 auto; justify-content: flex-start; padding-inline-start: 50px; }
+  html body .x99-pv .modal-head > .x99-shrink { order: 4; }
+}
+@media (max-width: 699px) {
+  html body :is(#docPreviewBackdrop, #filePreviewBackdrop).x99-pv .modal-head > * { order: 3 !important; }
+  html body :is(#docPreviewBackdrop, #filePreviewBackdrop).x99-pv .modal-head > .x99-pvback { order: 0 !important; }
+  html body :is(#docPreviewBackdrop, #filePreviewBackdrop).x99-pv .modal-head > .modal-title { order: 1 !important; flex-basis: calc(100% - 112px) !important; }
+  html body :is(#docPreviewBackdrop, #filePreviewBackdrop).x99-pv .modal-head > .x99-home { order: 2 !important; }
+  html body :is(#docPreviewBackdrop, #filePreviewBackdrop).x99-pv .modal-head > .x99-shrink { order: 4 !important; }
+  html body :is(#docPreviewBackdrop, #filePreviewBackdrop).x99-pv .modal-head > :is(.modal-head-actions, .x98-acts) { padding-inline-start: 50px; }
+}
+@media (max-width: 699px) {
+  html body :is(#docPreviewBackdrop, #filePreviewBackdrop).x99-pv .modal-head > :is(.modal-head-actions, .x98-acts) { display: flex !important; gap: 8px; align-items: center; flex: 0 1 auto !important; }
+}
+
+/* 11.5: open locks on designs you can already use are gone (closed locks stay); the Undo pop-up is navy like every other, never near-black */
+html body .tpl-pcard[data-sch=open]::after, html.sch-on body .tr-opt[data-tr=morph]::after { display: none !important; }
+html body .snackbar { background: rgb(31, 45, 85) !important; color: #fff !important; }
+
+/* 11.5: a file's whole name shows in Your files, on as many lines as it needs */
+html body #activityList .act-txt strong, html body #activityList .act-txt small { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; overflow-wrap: anywhere; line-height: 1.3; }
+
+/* 11.5: the name in a document's or deck's top bar shows whole */
+.x99-nm { display: block; width: 100%; min-width: 0; margin: 0; padding: 3px 8px; border: 1px solid rgba(255,255,255,.28); border-radius: 8px; background: rgba(255,255,255,.12); color: inherit; font: 800 15px/1.25 var(--sans); text-align: start; white-space: normal; overflow-wrap: anywhere; cursor: text; }
+.x99-nm[hidden] { display: none !important; }
+.x99-nm-st { font-size: 16px; color: var(--bone); background: transparent; border-color: transparent; padding: 4px 10px; flex: 1; }
+html body .x99-nmin:not(.x99-nmedit) { display: none !important; }
+#wordEd:not(.we-phone) .x99-nm-we { display: none !important; }
+#wordEd:not(.we-phone) #weName.x99-nmin { display: none !important; }
+/* on a phone, the document's name gets its own full-width row under Write's buttons */
+html body #wordEd.we-phone .we58-tbar { flex-wrap: wrap; row-gap: 4px; }
+html body #wordEd.we-phone .we58-tbar > .we58-tleft { display: contents; }
+html body #wordEd.we-phone .we58-tbar .we58-qat { order: 1; margin-inline-end: auto; }
+html body #wordEd.we-phone .we58-tbar > #weSaveBtn { order: 2; }
+html body #wordEd.we-phone .we58-tbar .pe-title { order: 9; flex: 1 0 100%; min-width: 0; padding: 0 4px 2px; }
+html body #studioSettingsBody .x99-dup { display: none !important; }
+/* the name shows once: the editor's own cut title line is left out on a phone */
+html body #wordEd.we-phone .pe-title:has(.x99-nm-we) #we58TitleBtn { display: none !important; }
+
+/* 11.5: Scan's save sheet is solid, so the page and its tools don't show through it */
+html body #sc64Save .sc64-save-in { background: var(--pop-surface, #fff) !important; }
+/* 11.5: in Arrange pages a chosen page keeps its own size, with no grey column under it */
+html body #pt64Grid { align-content: start; align-items: start; }
+html body .btn-secondary.x99-inrow { margin-top: 0 !important; }
+
+/* 11.5: the points chips wrap onto a second line instead of running off the edge, and Ramz's mode line
+   ("Writing · APA") shows whole */
+html body .c87-strip { flex-wrap: wrap !important; overflow-x: visible !important; row-gap: 6px; }
+html body .c87-strip > .c87-chip { flex: 0 0 auto; }
+html body #rz77Way { white-space: nowrap !important; overflow: visible !important; text-overflow: clip !important; max-width: none !important; }
+html body .ai-top-title .rz77-lock { max-width: none !important; min-width: 0; overflow: visible !important; }
+/* a button beside a field takes the field's height, top and bottom lined up */
+html body .x99-inrow-f { min-height: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; margin-bottom: 0 !important; }
+
+/* 11.5: explaining lines taken out: why a choice is suggested in research writing, "A few words are enough…"
+   under the topic, and "They go into one file in this order…" above the PDFs to merge */
+html body .b75-g80, html body .g80-why { display: none !important; }
+html body #b50Page #b50Topic + .rs-hint { display: none !important; }
+html body #ptBody > p.pt-help:has(+ #ptList) { display: none !important; }
+
+/* 11.5: Arabic: research writing's Back arrow points the same way as every other Back, and the gold line sits under the heading's start */
+html[dir="rtl"] #b50Back svg { transform: scaleX(-1); }
+html[dir="rtl"] #b50Page .b50-h { background-position: 100% 100% !important; }
+/* explaining lines under research writing's questions */
+html body #b50Page .b75-hint.x99-why { display: none !important; }
+/* while the research writing guide is open in Write, messages show at the top, clear of its list */
+html body:has(#wordEd.we-ai-open #weGuide) #toast { top: calc(env(safe-area-inset-top, 0px) + 72px) !important; bottom: auto !important; }
+
+/* 11.5: no blur at the top: page bars are solid */
+html body .screen.mini .mini-top, html body .screen.mini .mini-head { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: var(--d-base, #f4f3ef) !important; }
+
+/* 11.5: the Research Book loading shapes, its message when it can't load, and the PDF sheet */
+.x99-bk-skel { display: grid; gap: 12px; padding: 4px 0; }
+.x99-bk-skel i { display: block; border-radius: 18px; background: linear-gradient(90deg, var(--pop-surface, #fff) 25%, #e9ebf2 50%, var(--pop-surface, #fff) 75%); box-shadow: 0 0 0 1px rgba(31,45,85,.06); background-size: 200% 100%; animation: x99sk 1.3s ease-in-out infinite; }
+.x99-bk-skel .c { height: 300px; } .x99-bk-skel .l { height: 48px; border-radius: 14px; } .x99-bk-skel .r { height: 58px; border-radius: 14px; }
+@keyframes x99sk { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .x99-bk-skel i { animation: none; } }
+html body #screen-handout #hoPage > p.x88-lead.x99-bk-err.x99-bk-err.x99-bk-err { display: block !important; font-size: 16px; line-height: 1.45; color: var(--ink, #1f2d55); margin: 18px 4px 14px; }
+#hoPage .x99-bk-retry { display: block; width: 100%; }
+#x99Pdf { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: flex-end; justify-content: center; background: rgba(20,26,45,.45); }
+#x99Pdf[hidden] { display: none; }
+#x99Pdf .x99-pdf-in { width: 100%; max-width: 520px; background: var(--pop-surface, #fff); color: var(--ink, #1f2d55); border-radius: 22px 22px 0 0; padding: 22px 20px calc(20px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 12px; }
+@media (min-width: 700px) { #x99Pdf { align-items: center; } #x99Pdf .x99-pdf-in { border-radius: 22px; } }
+#x99Pdf h2 { margin: 0; font-size: 20px; }
+#x99Pdf .x99-pdf-st { margin: 0; font-size: 15px; }
+#x99Pdf .x99-pdf-bar { height: 8px; border-radius: 8px; background: rgba(120,130,160,.18); overflow: hidden; }
+#x99Pdf .x99-pdf-bar i { display: block; height: 100%; width: 2%; background: var(--gold, #b8902f); border-radius: 8px; transition: width .25s ease; }
+
+html[data-theme=dark] .x99-bk-skel i { background: linear-gradient(90deg, #1d2742 25%, #26324f 50%, #1d2742 75%); background-size: 200% 100%; }
+#screen-handout #hoPage > p.x99-bk-err { background: var(--pop-surface, #fff); border-radius: 16px; padding: 16px 18px; margin: 4px 0 14px !important; }
