@@ -511,3 +511,20 @@ html body .snackbar { background: rgb(31, 45, 85) !important; color: #fff !impor
 
 /* 11.5: a file's whole name shows in Your files, on as many lines as it needs */
 html body #activityList .act-txt strong, html body #activityList .act-txt small { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; overflow-wrap: anywhere; line-height: 1.3; }
+
+/* 11.5: the name in a document's or deck's top bar shows whole */
+.x99-nm { display: block; width: 100%; min-width: 0; margin: 0; padding: 3px 8px; border: 1px solid rgba(255,255,255,.28); border-radius: 8px; background: rgba(255,255,255,.12); color: inherit; font: 800 15px/1.25 var(--sans); text-align: start; white-space: normal; overflow-wrap: anywhere; cursor: text; }
+.x99-nm[hidden] { display: none !important; }
+.x99-nm-st { font-size: 16px; color: var(--bone); background: transparent; border-color: transparent; padding: 4px 10px; flex: 1; }
+html body .x99-nmin:not(.x99-nmedit) { display: none !important; }
+#wordEd:not(.we-phone) .x99-nm-we { display: none !important; }
+#wordEd:not(.we-phone) #weName.x99-nmin { display: none !important; }
+/* on a phone, the document's name gets its own full-width row under Write's buttons */
+html body #wordEd.we-phone .we58-tbar { flex-wrap: wrap; row-gap: 4px; }
+html body #wordEd.we-phone .we58-tbar > .we58-tleft { display: contents; }
+html body #wordEd.we-phone .we58-tbar .we58-qat { order: 1; margin-inline-end: auto; }
+html body #wordEd.we-phone .we58-tbar > #weSaveBtn { order: 2; }
+html body #wordEd.we-phone .we58-tbar .pe-title { order: 9; flex: 1 0 100%; min-width: 0; padding: 0 4px 2px; }
+html body #studioSettingsBody .x99-dup { display: none !important; }
+/* the name shows once: the editor's own cut title line is left out on a phone */
+html body #wordEd.we-phone .pe-title:has(.x99-nm-we) #we58TitleBtn { display: none !important; }

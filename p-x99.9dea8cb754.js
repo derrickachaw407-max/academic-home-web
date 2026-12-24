@@ -490,6 +490,12 @@
     CH.el.hidden = false;
     var w = CH.el.offsetWidth, h = CH.el.offsetHeight, vv = window.visualViewport, vh = vv ? vv.height + vv.offsetTop : innerHeight;
     var top = (field ? Math.min(rect.bottom, vh - h - 12) : rect.bottom) + 10; if (top + h > vh - 8) top = Math.max(8, rect.top - h - 54);
+    if (!field) {
+      // in a document, the button sits just above the bottom toolbar, so it never covers the line under the chosen text
+      var low = vh, hit = D.elementFromPoint(innerWidth / 2, vh - 4);
+      for (var x = hit; x && x !== D.body; x = x.parentElement) { var xr = x.getBoundingClientRect(); if (xr.height > 0 && xr.height < 200 && xr.bottom >= vh - 8 && xr.width > innerWidth * 0.6) low = Math.min(low, xr.top); }
+      top = low - h - 12; if (rect.bottom > top - 6) top = Math.max(8, rect.top - h - 12);
+    }
     var left = Math.max(8, Math.min(innerWidth - w - 8, field ? rect.left + 12 : rect.left + rect.width / 2 - w / 2));
     CH.el.style.top = Math.round(top) + "px"; CH.el.style.left = Math.round(left) + "px";
   }
@@ -772,4 +778,84 @@
     n.value = v + ".pptx"; n.dispatchEvent(new Event("input", { bubbles: true })); n.dispatchEvent(new Event("change", { bubbles: true }));
   }
   D.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("#studioExportDownload, #studioExportPpt, #studioExportPdf, #studioExportPreview")) name(); }, true);
+})();
+
+
+/* 11.5: a document's or deck's whole name shows in its top bar on a phone, on two lines if it needs them; tap it to rename.
+   A new document or deck takes its title as its name as soon as you type one. */
+(function () {
+  var D = document, DEF = /^(Untitled( document| deck| presentation)?|Document|Essay|Report|Letter|CV|Minutes|Research proposal|Assignment|Lab report|Presentation)(\.(docx|pptx))?$/i;
+  function clean(v) { return (v || "").replace(/[\\\/:*?"<>|\[\]]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80).trim(); }
+  function wrap(inp, cls) {
+    if (!inp || inp.dataset.x99nm) return; inp.dataset.x99nm = "1";
+    var sp = D.createElement("button"); sp.type = "button"; sp.className = "x99-nm " + cls; sp.setAttribute("aria-label", "Rename: " + inp.value);
+    inp.parentNode.insertBefore(sp, inp); inp.classList.add("x99-nmin");
+    sp.addEventListener("click", function () { sp.hidden = true; inp.classList.add("x99-nmedit"); inp.focus(); try { inp.select(); } catch (e) {} });
+    inp.addEventListener("blur", function () { inp.classList.remove("x99-nmedit"); sp.hidden = false; sync(); });
+  }
+  function title(kind) {
+    // a file that was opened keeps its own name: only a new document or deck is named after its title
+    try { if (kind === "we" && typeof we !== "undefined" && we && we.file && !we.isNew) return ""; if (kind === "st" && typeof studio !== "undefined" && studio && studio.deck && studio.deck.original) return ""; } catch (e) {}
+    if (kind === "we") { var t = D.querySelector("#weDoc p"); if (!t) return ""; if (t.hasAttribute("data-ph") && t.textContent.trim() === (t.getAttribute("data-ph") || "").trim()) return ""; var v = t.textContent.trim(); return /^\[.*\]$/.test(v) ? "" : v; }
+    var m = D.getElementById("sp_ts_main"); return m ? m.value.trim() : "";
+  }
+  function one(id, kind, ext) {
+    var inp = D.getElementById(id); if (!inp || !inp.getClientRects().length && !inp.classList.contains("x99-nmin")) return;
+    wrap(inp, "x99-nm-" + kind);
+    if (D.activeElement !== inp) {
+      var cur = (inp.value || "").trim(), t = clean(title(kind));
+      if (t && (DEF.test(cur) || (inp.dataset.x99auto && cur === inp.dataset.x99auto)) && cur !== t && cur !== t + ext) {
+        inp.value = ext && /\.\w+$/.test(cur) ? t + ext : t; inp.dataset.x99auto = inp.value;
+        if (kind === "we" && typeof window.weRename === "function") { try { window.weRename(inp.value); } catch (e) {} }
+        else { inp.dispatchEvent(new Event("input", { bubbles: true })); inp.dispatchEvent(new Event("change", { bubbles: true })); }
+      }
+      var sp = inp.previousElementSibling; if (sp && sp.classList.contains("x99-nm")) { sp.textContent = (inp.value || inp.placeholder || "").replace(/\.(docx|pptx)$/i, ""); sp.setAttribute("aria-label", "Rename: " + sp.textContent); }
+    }
+  }
+  function sync() { one("weName", "we", ""); one("studioName", "st", ".pptx"); }
+  setInterval(sync, 700); D.addEventListener("input", function () { setTimeout(sync, 50); }, true);
+})();
+
+/* 11.5: an Undo pop-up goes away by itself after a few seconds, and at once when you start typing, so it never covers a field */
+(function () {
+  var D = document, since = 0;
+  function sb() { return D.querySelector(".snackbar.show"); }
+  setInterval(function () { var s = sb(); if (!s) { since = 0; return; } if (!since) since = Date.now(); else if (Date.now() - since > 5000) { s.classList.remove("show"); since = 0; } }, 400);
+  D.addEventListener("focusin", function (e) { var t = e.target; if (t && (t.tagName === "TEXTAREA" || t.tagName === "INPUT" || t.isContentEditable)) { var s = sb(); if (s) s.classList.remove("show"); } }, true);
+})();
+
+
+/* 11.5: Write's word count leaves out the guide text in [brackets] that a template starts with */
+(function () {
+  var D = document, busy = false;
+  function fix() {
+    var sv = D.getElementById("weSaved"), doc = D.getElementById("weDoc"); if (!sv || !doc || busy) return;
+    var m = sv.textContent.match(/^(.*?)(\d[\d,]*)( words?)$/); if (!m) return;
+    var n = 0; doc.querySelectorAll("p, li, h1, h2, h3, h4, td, th").forEach(function (el) {
+      if (el.querySelector("p, li, td")) return;
+      var t = (el.textContent || "").trim(); if (!t) return;
+      if (el.hasAttribute("data-ph") && t === (el.getAttribute("data-ph") || "").trim()) return;
+      n += (t.match(/\S+/g) || []).length;
+    });
+    var txt = m[1] + n + (n === 1 ? " word" : " words"); if (txt === sv.textContent) return;
+    busy = true; sv.textContent = txt; busy = false;
+  }
+  var mo = new MutationObserver(function () { if (!busy) fix(); });
+  setInterval(function () { var sv = D.getElementById("weSaved"); if (sv && !sv.dataset.x99wc) { sv.dataset.x99wc = "1"; mo.observe(sv, { childList: true, characterData: true, subtree: true }); fix(); } }, 800);
+})();
+
+/* 11.5: on Slide Studio's Design page, a group whose every design is already under "Picked for you" is left out, so no design shows twice in a row */
+(function () {
+  var D = document;
+  setInterval(function () {
+    var b = D.getElementById("studioSettingsBody"); if (!b || !b.getClientRects().length) return;
+    var pk = b.querySelector(".tpl-picks"); if (!pk) return;
+    var have = {}; pk.querySelectorAll(".tpl-pcard").forEach(function (c) { have[c.getAttribute("onclick")] = 1; });
+    b.querySelectorAll(".tpl-rail:not(.tpl-picks)").forEach(function (r) {
+      var cs = r.querySelectorAll(".tpl-pcard"), dup = cs.length > 0;
+      cs.forEach(function (c) { if (!have[c.getAttribute("onclick")]) dup = false; });
+      var h = r.previousElementSibling, lab = h && h.classList.contains("tpl-row-h") ? h : null;
+      r.classList.toggle("x99-dup", dup); if (lab) lab.classList.toggle("x99-dup", dup);
+    });
+  }, 500);
 })();
