@@ -533,3 +533,4 @@ html body #wordEd.we-phone .pe-title:has(.x99-nm-we) #we58TitleBtn { display: no
 html body #sc64Save .sc64-save-in { background: var(--pop-surface, #fff) !important; }
 /* 11.5: in Arrange pages a chosen page keeps its own size, with no grey column under it */
 html body #pt64Grid { align-content: start; align-items: start; }
+html body .btn-secondary.x99-inrow { margin-top: 0 !important; }

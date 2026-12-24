@@ -878,3 +878,40 @@
     window._ptDone.x99 = 1;
   }, 500);
 })();
+
+/* 11.5: Slide Studio shows a newly added picture whole ("Show all of it"), so a chart or diagram is never cut at
+   its edges; "Fill the space" is still one tap away. Pictures already in a deck stay as they were. */
+(function () {
+  var seen = null, deckRef = null;
+  setInterval(function () {
+    var st; try { st = typeof studio !== "undefined" ? studio : null; } catch (e) { st = null; }
+    if (!st || !st.deck || !st.deck.slides) { seen = null; deckRef = null; return; }
+    if (deckRef !== st.deck) { deckRef = st.deck; seen = {}; st.deck.slides.forEach(function (s) { if (s.media && s.media.type === "image") seen[s.media.ref] = 1; }); return; }
+    var changed = false;
+    st.deck.slides.forEach(function (s) {
+      var m = s.media; if (!m || m.type !== "image" || !m.ref || seen[m.ref]) return;
+      seen[m.ref] = 1; if (!m.fit) { m.fit = "whole"; changed = true; }
+    });
+    if (changed) { try { studioRenderAll(); } catch (e) {} try { _studioSaveDraftSoon(); } catch (e) {} }
+  }, 400);
+})();
+
+/* 11.5: buttons side by side are the same height: the gap a second button gets when buttons are stacked is
+   left out when it sits in a row beside another (it made "Save it again" shorter than "Done") */
+(function () {
+  var D = document;
+  function rows() {
+    D.querySelectorAll(".btn-secondary:not(.x99-inrow)").forEach(function (b) {
+      if (!b.getClientRects().length) return;
+      var p = b.parentElement; if (!p) return;
+      var r = b.getBoundingClientRect();
+      var side = [].some.call(p.children, function (o) {
+        if (o === b || !o.classList.contains("btn") || !o.getClientRects().length) return false;
+        var q = o.getBoundingClientRect();
+        return (q.right <= r.left + 2 || q.left >= r.right - 2) && q.bottom > r.top && q.top < r.bottom + 12;
+      });
+      if (side) b.classList.add("x99-inrow");
+    });
+  }
+  setInterval(rows, 600); D.addEventListener("click", function () { setTimeout(rows, 80); setTimeout(rows, 400); }, true);
+})();
