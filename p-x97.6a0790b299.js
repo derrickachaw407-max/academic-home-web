@@ -285,7 +285,7 @@ window.AID97MODEL={"keys":["sl_mean","sl_cv","sl_short","sl_long","mattr","wlen"
       nat.insertAdjacentHTML("afterend", '<button type="button" class="home-row tool-aid" id="x97AidRow">' + icon("shield") + '<span class="hr-txt"><strong>AI detector</strong><small>Which lines read like AI, and why</small></span>' + GO + "</button>");
       $("x97AidRow").addEventListener("click", function () { openAid(); });
     }
-    var pj = D.querySelector('[data-a="natural"]'); if (pj && pj.textContent !== "Open in the Humanizer") pj.textContent = "Open in the Humanizer";
+    var pj = D.querySelector('[data-a="natural"]'), pjW = "Open in the Humanizer"; try { if (window.x95 && window.x95.t) pjW = window.x95.t(pjW) || pjW; } catch (e) {} if (pj && pj.textContent !== pjW) pj.textContent = pjW;
   }
   function lists() {
     if (typeof SEARCH_ACTIONS !== "undefined" && !SEARCH_ACTIONS.x97) {

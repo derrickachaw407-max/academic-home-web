@@ -454,3 +454,205 @@ html body .modal-sheet:is(.x99-page, .x96-full) > .modal-head :is(.modal-close.x
 html body .modal-sheet:is(.x99-page, .x96-full) > .modal-head .modal-title { margin: 0 !important; line-height: 1.2 !important; }
 html body .modal-sheet:is(.x99-page, .x96-full)::before { display: none !important; }
 html.ios59 body .modal-sheet:is(.x99-page, .x96-full) > .modal-head { padding-top: calc(env(safe-area-inset-top, 0px) + 12px) !important; }
+
+/* 11.5: Before and after, by sentences */
+#nwDiff .x88-text .x99-chg { display: inline; }
+#nwDiff .x88-text .x99-chg del { color: var(--d-muted, #6b6f7a); text-decoration-thickness: 1.5px; background: none; }
+#nwDiff .x88-text .x99-chg ins { text-decoration: none; background: color-mix(in srgb, var(--d-brass, #a77b22) 16%, transparent); border-radius: 4px; padding: 0 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+#nwDiff .x88-text .x99-chg del + ins { margin-inline-start: 4px; }
+
+/* 11.5: no cut text in Your tools on Home: a longer line wraps, in every language */
+html body .x96-tt small { display: block !important; -webkit-line-clamp: unset !important; overflow: visible !important; }
+/* 11.5: right-to-left languages: a row's name starts beside its icon, and the app bar's Back arrow points the way back */
+html[dir=rtl] body .home-row .hr-txt, html[dir=rtl] body .home-row .hr-txt > * { text-align: right !important; }
+html[dir=rtl] body header.topbar .x98-back svg { transform: scaleX(-1); }
+html body .home-row .hr-txt small { -webkit-line-clamp: unset !important; overflow: visible !important; }
+/* 11.5: the new sentences keep the normal text colour on their highlight, in light and dark; the two labels above read clearly */
+#nwDiff .x88-text .x99-chg ins { color: var(--d-text, #16181f) !important; background: color-mix(in srgb, var(--d-brass, #a77b22) 22%, transparent) !important; }
+#nwDiff .x88-text .x99-chg del { color: var(--d-text, #16181f) !important; opacity: .62; }
+#nwDiff .x88-legend del, #nwDiff .x88-legend ins { color: var(--d-text, #16181f) !important; font-weight: 600; padding: 1px 6px; border-radius: 6px; }
+#nwDiff .x88-legend del { opacity: .7; }
+#nwDiff .x88-legend ins { text-decoration: none; background: color-mix(in srgb, var(--d-brass, #a77b22) 22%, transparent); }
+/* 11.5: a short question over Write */
+.x99-ask-bg { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: end center; background: color-mix(in srgb, #0b1020 45%, transparent); padding: 16px; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+.x99-ask { width: min(520px, 100%); background: var(--d-surface, #fff); color: var(--d-text, #16181f); border: 1px solid var(--d-line, rgba(20,22,30,.1)); border-radius: 22px; padding: 22px 20px 18px; box-shadow: 0 18px 48px rgba(10,14,30,.28); }
+.x99-ask h2 { margin: 0 0 6px; font: 750 19px/1.25 var(--sans); }
+.x99-ask p { margin: 0 0 16px; font: 500 15px/1.45 var(--sans); color: color-mix(in srgb, var(--d-text, #16181f) 80%, transparent); }
+.x99-ask-acts { display: grid; gap: 8px; }
+@media (min-width: 700px) { .x99-ask-bg { place-items: center; } }
+
+/* 11.5: a saved file's preview: one Back, the whole name, and its actions on a second line on a phone; no stuck "Sending" line */
+html body .x99-pv .modal-head .modal-close { display: none !important; }
+html body .x99-skel[style*="display: none"], html body .x99-skel[style*="display:none"] { display: none !important; }
+html body :is(#docPreviewBackdrop, #filePreviewBackdrop).x99-pv .modal-head > .modal-title { min-width: 0; white-space: normal !important; overflow: visible !important; text-overflow: clip !important; overflow-wrap: anywhere; -webkit-line-clamp: unset !important; line-height: 1.25 !important; }
+html body .x99-pv .modal-head > .modal-head-actions { order: 2; display: flex; gap: 8px; align-items: center; }
+@media (max-width: 699px) {
+  html body :is(#docPreviewBackdrop, #filePreviewBackdrop).x99-pv .modal-head { flex-wrap: wrap !important; row-gap: 10px !important; }
+  html body :is(#docPreviewBackdrop, #filePreviewBackdrop).x99-pv .modal-head > .modal-title { order: 1; flex: 1 1 calc(100% - 120px) !important; font-size: 19px !important; white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
+  html body .x99-pv .modal-head > .x99-home { order: 2; }
+  html body .x99-pv .modal-head > :is(.modal-head-actions, .x98-acts) { order: 3; flex: 1 1 auto; justify-content: flex-start; padding-inline-start: 50px; }
+  html body .x99-pv .modal-head > .x99-shrink { order: 4; }
+}
+@media (max-width: 699px) {
+  html body :is(#docPreviewBackdrop, #filePreviewBackdrop).x99-pv .modal-head > * { order: 3 !important; }
+  html body :is(#docPreviewBackdrop, #filePreviewBackdrop).x99-pv .modal-head > .x99-pvback { order: 0 !important; }
+  html body :is(#docPreviewBackdrop, #filePreviewBackdrop).x99-pv .modal-head > .modal-title { order: 1 !important; flex-basis: calc(100% - 112px) !important; }
+  html body :is(#docPreviewBackdrop, #filePreviewBackdrop).x99-pv .modal-head > .x99-home { order: 2 !important; }
+  html body :is(#docPreviewBackdrop, #filePreviewBackdrop).x99-pv .modal-head > .x99-shrink { order: 4 !important; }
+  html body :is(#docPreviewBackdrop, #filePreviewBackdrop).x99-pv .modal-head > :is(.modal-head-actions, .x98-acts) { padding-inline-start: 50px; }
+}
+@media (max-width: 699px) {
+  html body :is(#docPreviewBackdrop, #filePreviewBackdrop).x99-pv .modal-head > :is(.modal-head-actions, .x98-acts) { display: flex !important; gap: 8px; align-items: center; flex: 0 1 auto !important; }
+}
+
+/* 11.5: open locks on designs you can already use are gone (closed locks stay); the Undo pop-up is navy like every other, never near-black */
+html body .tpl-pcard[data-sch=open]::after, html.sch-on body .tr-opt[data-tr=morph]::after { display: none !important; }
+html body .snackbar { background: rgb(31, 45, 85) !important; color: #fff !important; }
+
+/* 11.5: a file's whole name shows in Your files, on as many lines as it needs */
+html body #activityList .act-txt strong, html body #activityList .act-txt small { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; overflow-wrap: anywhere; line-height: 1.3; }
+
+/* 11.5: the name in a document's or deck's top bar shows whole */
+.x99-nm { display: block; width: 100%; min-width: 0; margin: 0; padding: 3px 8px; border: 1px solid rgba(255,255,255,.28); border-radius: 8px; background: rgba(255,255,255,.12); color: inherit; font: 800 15px/1.25 var(--sans); text-align: start; white-space: normal; overflow-wrap: anywhere; cursor: text; }
+.x99-nm[hidden] { display: none !important; }
+.x99-nm-st { font-size: 16px; color: var(--bone); background: transparent; border-color: transparent; padding: 4px 10px; flex: 1; }
+html body .x99-nmin:not(.x99-nmedit) { display: none !important; }
+#wordEd:not(.we-phone) .x99-nm-we { display: none !important; }
+#wordEd:not(.we-phone) #weName.x99-nmin { display: none !important; }
+/* on a phone, the document's name gets its own full-width row under Write's buttons */
+html body #wordEd.we-phone .we58-tbar { flex-wrap: wrap; row-gap: 4px; }
+html body #wordEd.we-phone .we58-tbar > .we58-tleft { display: contents; }
+html body #wordEd.we-phone .we58-tbar .we58-qat { order: 1; margin-inline-end: auto; }
+html body #wordEd.we-phone .we58-tbar > #weSaveBtn { order: 2; }
+html body #wordEd.we-phone .we58-tbar .pe-title { order: 9; flex: 1 0 100%; min-width: 0; padding: 0 4px 2px; }
+html body #studioSettingsBody .x99-dup { display: none !important; }
+/* the name shows once: the editor's own cut title line is left out on a phone */
+html body #wordEd.we-phone .pe-title:has(.x99-nm-we) #we58TitleBtn { display: none !important; }
+
+/* 11.5: Scan's save sheet is solid, so the page and its tools don't show through it */
+html body #sc64Save .sc64-save-in { background: var(--pop-surface, #fff) !important; }
+/* 11.5: in Arrange pages a chosen page keeps its own size, with no grey column under it */
+html body #pt64Grid { align-content: start; align-items: start; }
+html body .btn-secondary.x99-inrow { margin-top: 0 !important; }
+
+/* 11.5: the points chips wrap onto a second line instead of running off the edge, and Ramz's mode line
+   ("Writing · APA") shows whole */
+html body .c87-strip { flex-wrap: wrap !important; overflow-x: visible !important; row-gap: 6px; }
+html body .c87-strip > .c87-chip { flex: 0 0 auto; }
+html body #rz77Way { white-space: nowrap !important; overflow: visible !important; text-overflow: clip !important; max-width: none !important; }
+html body .ai-top-title .rz77-lock { max-width: none !important; min-width: 0; overflow: visible !important; }
+/* a button beside a field takes the field's height, top and bottom lined up */
+html body .x99-inrow-f { min-height: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; margin-bottom: 0 !important; }
+
+/* 11.5: explaining lines taken out: why a choice is suggested in research writing, "A few words are enough…"
+   under the topic, and "They go into one file in this order…" above the PDFs to merge */
+html body .b75-g80, html body .g80-why { display: none !important; }
+html body #b50Page #b50Topic + .rs-hint { display: none !important; }
+html body #ptBody > p.pt-help:has(+ #ptList) { display: none !important; }
+
+/* 11.5: Arabic: research writing's Back arrow points the same way as every other Back, and the gold line sits under the heading's start */
+html[dir="rtl"] #b50Back svg { transform: scaleX(-1); }
+html[dir="rtl"] #b50Page .b50-h { background-position: 100% 100% !important; }
+/* explaining lines under research writing's questions */
+html body #b50Page .b75-hint.x99-why { display: none !important; }
+/* while the research writing guide is open in Write, messages show at the top, clear of its list */
+html body:has(#wordEd.we-ai-open #weGuide) #toast { top: calc(env(safe-area-inset-top, 0px) + 72px) !important; bottom: auto !important; }
+
+/* 11.5: no blur at the top: page bars are solid */
+html body .screen.mini .mini-top, html body .screen.mini .mini-head { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: var(--d-base, #f4f3ef) !important; }
+
+/* 11.5: the Research Book loading shapes, its message when it can't load, and the PDF sheet */
+.x99-bk-skel { display: grid; gap: 12px; padding: 4px 0; }
+.x99-bk-skel i { display: block; border-radius: 18px; background: linear-gradient(90deg, var(--pop-surface, #fff) 25%, #e9ebf2 50%, var(--pop-surface, #fff) 75%); box-shadow: 0 0 0 1px rgba(31,45,85,.06); background-size: 200% 100%; animation: x99sk 1.3s ease-in-out infinite; }
+.x99-bk-skel .c { height: 300px; } .x99-bk-skel .l { height: 48px; border-radius: 14px; } .x99-bk-skel .r { height: 58px; border-radius: 14px; }
+@keyframes x99sk { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .x99-bk-skel i { animation: none; } }
+html body #screen-handout #hoPage > p.x88-lead.x99-bk-err.x99-bk-err.x99-bk-err { display: block !important; font-size: 16px; line-height: 1.45; color: var(--ink, #1f2d55); margin: 18px 4px 14px; }
+#hoPage .x99-bk-retry { display: block; width: 100%; }
+#x99Pdf { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: flex-end; justify-content: center; background: rgba(20,26,45,.45); }
+#x99Pdf[hidden] { display: none; }
+#x99Pdf .x99-pdf-in { width: 100%; max-width: 520px; background: var(--pop-surface, #fff); color: var(--ink, #1f2d55); border-radius: 22px 22px 0 0; padding: 22px 20px calc(20px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 12px; }
+@media (min-width: 700px) { #x99Pdf { align-items: center; } #x99Pdf .x99-pdf-in { border-radius: 22px; } }
+#x99Pdf h2 { margin: 0; font-size: 20px; }
+#x99Pdf .x99-pdf-st { margin: 0; font-size: 15px; }
+#x99Pdf .x99-pdf-bar { height: 8px; border-radius: 8px; background: rgba(120,130,160,.18); overflow: hidden; }
+#x99Pdf .x99-pdf-bar i { display: block; height: 100%; width: 2%; background: var(--gold, #b8902f); border-radius: 8px; transition: width .25s ease; }
+
+html[data-theme=dark] .x99-bk-skel i { background: linear-gradient(90deg, #1d2742 25%, #26324f 50%, #1d2742 75%); background-size: 200% 100%; }
+#screen-handout #hoPage > p.x99-bk-err { background: var(--pop-surface, #fff); border-radius: 16px; padding: 16px 18px; margin: 4px 0 14px !important; }
+
+/* 11.5: Research, one place */
+.x99-rw { display: grid; gap: 14px; padding-bottom: 40px; }
+@media (min-width: 900px) { #screen-rw .x99-rw { max-width: 860px; margin-inline: auto; width: 100%; } }
+.x99-rw-card { background: var(--pop-surface, #fff); border-radius: 20px; padding: 16px; box-shadow: 0 1px 0 rgba(31,45,85,.04), 0 6px 20px rgba(31,45,85,.05); }
+html[data-theme=dark] .x99-rw-card { background: #1b2440; }
+.x99-rw-h { font-size: 17px; margin: 0 0 10px; }
+.x99-rw .home-list { margin: 0; }
+.x99-rw-row .x99-rw-go { margin-inline-start: auto; font-size: 22px; opacity: .45; }
+.x99-rw-lab { display: block; font-size: 13px; font-weight: 700; letter-spacing: .01em; margin: 0 0 6px; color: var(--ink, #1f2d55); }
+html[data-theme=dark] .x99-rw-lab { color: #e6e9f2; }
+.x99-rw-f { margin: 0 0 16px; }
+.x99-rw-f:last-child { margin-bottom: 0; }
+.x99-rw-in { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; line-height: 1.45; padding: 13px 14px; border-radius: 14px; border: 1px solid rgba(22,24,31,.16); background: #f5f6f8; color: inherit; resize: none; overflow: hidden; }
+select.x99-rw-in, input.x99-rw-in { text-overflow: clip; }
+.x99-rw-in:focus { outline: none; border-color: rgba(31,45,85,.45); box-shadow: none; }
+html[data-theme=dark] .x99-rw-in { background: #121a30; border-color: rgba(255,255,255,.14); }
+select.x99-rw-in { appearance: auto; }
+.x99-rw-chips { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.x99-rw, .x99-rw-card, .x99-rw-f { min-width: 0; max-width: 100%; }
+.x99-rw-chip { max-width: 100%; white-space: normal; text-align: start; overflow-wrap: anywhere; font: inherit; font-size: 14px; padding: 8px 12px; border-radius: 999px; border: 1px solid rgba(31,45,85,.18); background: transparent; color: inherit; }
+.x99-rw-chip.on { background: var(--ink, #1f2d55); color: #fff; border-color: transparent; }
+html[data-theme=dark] .x99-rw-chip.on { background: #e6e9f2; color: #1f2d55; }
+.x99-rw-li, .x99-rw-fig, .x99-rw-var { display: grid; gap: 6px; align-items: start; margin: 0 0 8px; }
+.x99-rw-li { grid-template-columns: 22px 1fr 34px; }
+.x99-rw-li > span { padding-top: 12px; font-weight: 700; font-size: 14px; }
+.x99-rw-fig, .x99-rw-var { grid-template-columns: 1fr; padding: 10px; border-radius: 14px; background: rgba(31,45,85,.035); }
+.x99-rw-rm { justify-self: end; font: inherit; font-size: 14px; font-weight: 600; border: 0; background: transparent; color: inherit; opacity: .7; padding: 4px 2px; }
+@media (min-width: 700px) { .x99-rw-var { grid-template-columns: 1.2fr 1fr 1fr; } .x99-rw-var > textarea { grid-column: 1 / -1; } .x99-rw-var > .x99-rw-rm { grid-column: 1 / -1; } }
+.x99-rw-del { width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(31,45,85,.07); color: inherit; font-size: 20px; line-height: 1; margin-top: 6px; }
+.x99-rw-add { font: inherit; font-weight: 700; font-size: 15px; border: 0; background: transparent; color: var(--gold-ink, #8a6a1f); padding: 8px 0; }
+.x99-rw-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.x99-rw-acts .btn { flex: 1 1 auto; }
+.x99-rw-path { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.x99-rw-st { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; border: 0; background: rgba(31,45,85,.04); color: inherit; font: inherit; text-align: start; }
+.x99-rw-n { flex: 0 0 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 14px; background: rgba(31,45,85,.1); }
+.x99-st-done .x99-rw-n { background: #2f7d4f; color: #fff; }
+.x99-st-part .x99-rw-n { background: #b8902f; color: #fff; }
+.x99-rw-t { flex: 1; font-weight: 700; font-size: 15.5px; }
+.x99-rw-s { font-size: 13px; opacity: .7; }
+.x99-rw-miss { margin: 0; font-size: 15px; line-height: 1.55; }
+.x99-rw-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.x99-rw-meta { margin: 0 0 8px; font-size: 14px; opacity: .8; }
+.x99-rw-scroll { overflow-x: auto; margin: 0 0 10px; border-radius: 10px; border: 1px solid rgba(31,45,85,.1); }
+.x99-rw-table { border-collapse: collapse; font-size: 13px; min-width: 100%; }
+.x99-rw-table th, .x99-rw-table td { padding: 6px 10px; border-bottom: 1px solid rgba(31,45,85,.08); white-space: nowrap; text-align: start; }
+#x99RwBusy { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 9100; background: rgb(31,45,85); color: #fff; padding: 12px 18px; border-radius: 14px; font-size: 15px; max-width: 90vw; }
+#x99RwBusy[hidden] { display: none; }
+#x99RwSheet { position: fixed; inset: 0; z-index: 9050; display: flex; align-items: flex-end; justify-content: center; background: rgba(20,26,45,.45); }
+#x99RwSheet[hidden] { display: none; }
+#x99RwSheet .x99-rws-in { width: 100%; max-width: 560px; max-height: 86vh; overflow: auto; background: var(--pop-surface, #fff); color: var(--ink, #1f2d55); border-radius: 22px 22px 0 0; padding: 22px 18px calc(18px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 12px; }
+html[data-theme=dark] #x99RwSheet .x99-rws-in { background: #1b2440; color: #e6e9f2; }
+@media (min-width: 700px) { #x99RwSheet { align-items: center; } #x99RwSheet .x99-rws-in { border-radius: 22px; } }
+#x99RwSheet h2 { margin: 0; font-size: 20px; }
+.x99-rw-guide { margin: 0; padding-inline-start: 20px; display: grid; gap: 8px; font-size: 15.5px; line-height: 1.5; }
+.x99-rw-note { margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; background: rgba(47,125,79,.1); color: #1f5a37; font-size: 15px; font-weight: 600; }
+html[data-theme=dark] .x99-rw-note { color: #a9e2bf; }
+.x99-rw-note[hidden] { display: none; }
+/* any other message on the Research page shows at the top, clear of the choices */
+html body:has(#screen-rw.active) #toast { top: calc(env(safe-area-inset-top, 0px) + 72px) !important; bottom: auto !important; }
+
+/* 11.5: no explaining lines on the research screens (they are behind Guide) */
+html body :is(#brief50 p.rs-hint:not(.b50-note), #brief50 .b75-funnel-h, #brief50 .p54-tpl + p.b50-note, #screen-analyse .az80-p, #screen-results .r70-fine, .r11-rule, #screen-library .rs-hint, #screen-research p.rs-hint, #screen-analyse .cw75-hint, #screen-results .cw75-hint, #screen-interviews .cw75-p, #screen-sample .cw75-p, #screen-path .cw75-p) { display: none !important; }
+html body :is(#brief50, #screen-results, #screen-interviews, #screen-cites) :is(label, .field-label, .rs-label) > small { display: none !important; }
+.x99-guide-btn { font: inherit; font-size: 15px; font-weight: 700; border: 0; border-radius: 999px; padding: 8px 14px; background: transparent; color: inherit; margin-inline-start: auto; }
+.x99-guide-btn[hidden] { display: none; }
+/* 11.5: one look on every research screen: the same boxes and the same cards */
+html body :is(#brief50, #screen-research, #screen-path, #screen-analyse, #screen-results, #screen-sample, #screen-surveys, #screen-interviews, #screen-cites, #screen-library, #screen-rw) :is(input[type=text], input[type=number], input[type=email], input[type=search], input:not([type]), textarea, select) {
+  background: #f5f6f8 !important; border: 1px solid rgba(22, 24, 31, .16) !important; border-radius: 14px !important; box-shadow: none !important; color: inherit !important;
+}
+html body :is(#brief50, #screen-research, #screen-path, #screen-analyse, #screen-results, #screen-sample, #screen-surveys, #screen-interviews, #screen-cites, #screen-library, #screen-rw) :is(input[type=text], input[type=number], input[type=email], input[type=search], input:not([type]), textarea):not(.x99-rw-in) { padding: 13px 14px !important; }
+html[data-theme=dark] body :is(#brief50, #screen-research, #screen-path, #screen-analyse, #screen-results, #screen-sample, #screen-surveys, #screen-interviews, #screen-cites, #screen-library, #screen-rw) :is(input[type=text], input[type=number], input[type=email], input[type=search], input:not([type]), textarea, select) { background: #121a30 !important; border-color: rgba(255,255,255,.14) !important; }
+html body :is(#screen-research, #screen-path, #screen-analyse, #screen-results, #screen-sample, #screen-surveys, #screen-interviews, #screen-cites, #screen-library) :is(.cw75-card, .r70-card), html body #screen-rw .x99-rw-card {
+  background: #fff !important; border: 1px solid rgba(20, 22, 30, .08) !important; border-radius: 20px !important; box-shadow: none !important; padding: 18px !important;
+}
+html[data-theme=dark] body :is(#screen-research, #screen-path, #screen-analyse, #screen-results, #screen-sample, #screen-surveys, #screen-interviews, #screen-cites, #screen-library) :is(.cw75-card, .r70-card), html[data-theme=dark] body #screen-rw .x99-rw-card { background: #1b2440 !important; border-color: rgba(255,255,255,.08) !important; }

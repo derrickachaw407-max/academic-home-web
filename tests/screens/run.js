@@ -701,6 +701,18 @@ const VISIBLE_TEXT = () => {
     await page.mouse.move(195, 600); await page.mouse.wheel(0, 3000); await page.waitForTimeout(700);
     const lf = await page.evaluate(() => { const d = document.getElementById('x88Look'); const last = [...d.querySelectorAll('.x88-sheet-body > *')].filter((e) => e.getClientRects().length).pop(); return [d.scrollTop, last ? Math.round(last.getBoundingClientRect().bottom) : -1, Math.round(d.querySelector('.x88-sheet-head').getBoundingClientRect().top)]; });
     ok(lf[0] > 100 && lf[1] <= 844 && lf[2] <= 1, '11.4: Look and feel scrolls to its end on a phone, with its title bar still at the top ' + JSON.stringify(lf));
+    const v115 = await page.evaluate(() => {
+      const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:0;top:0;width:390px'; document.body.appendChild(box);
+      box.innerHTML = '<div class="snackbar">x</div><button class="tpl-pcard" data-sch="open">x</button><button class="tpl-pcard" data-sch="1">x</button>';
+      const al = document.getElementById('activityList') || box; const row = document.createElement('div'); row.className = 'act-row'; row.innerHTML = '<div class="act-txt"><strong>A very long file name that goes on and on past the edge.pptx</strong><small>Slide Studio deck</small></div>'; al.appendChild(row);
+      const sn = getComputedStyle(box.querySelector('.snackbar')).backgroundColor; const open = getComputedStyle(box.querySelector('[data-sch=open]'), '::after').display; const shut = getComputedStyle(box.querySelector('[data-sch="1"]'), '::after').display;
+      const ws = getComputedStyle(row.querySelector('strong')).whiteSpace; showToast('10 things fewer to look at now'); const t = (document.querySelector('.toast') || {}).textContent || '';
+      row.remove(); box.remove(); return { sn, open, shut, ws, t };
+    });
+    ok(v115.sn === 'rgb(31, 45, 85)', '11.5: the Undo pop-up in Slide Studio is navy like every other pop-up ' + v115.sn);
+    ok(v115.open === 'none' && v115.shut !== 'none', '11.5: designs you can already use show no lock, designs you can\'t keep theirs ' + JSON.stringify([v115.open, v115.shut]));
+    ok(v115.ws === 'normal', '11.5: Your files shows a file\'s whole name ' + v115.ws);
+    ok(!/things fewer/.test(v115.t) && /10/.test(v115.t), '11.5: the Humanizer message reads plainly in French: ' + v115.t);
     await browser.close();
   }
 
