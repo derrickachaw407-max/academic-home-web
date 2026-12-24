@@ -915,3 +915,18 @@
   }
   setInterval(rows, 600); D.addEventListener("click", function () { setTimeout(rows, 80); setTimeout(rows, 400); }, true);
 })();
+
+/* 11.5: a project's Files and Notes open by themselves when they hold something, so nothing you added looks lost */
+(function () {
+  var D = document;
+  setInterval(function () {
+    var pg = D.getElementById("pjPage"); if (!pg || !pg.getClientRects().length) return;
+    pg.querySelectorAll("details.x89-sec:not([data-x99o])").forEach(function (d) {
+      var h = (d.querySelector("summary") || {}).textContent || ""; if (!/^(Files|Notes)$/.test(h.trim())) { d.dataset.x99o = "1"; return; }
+      var has = false, ta = d.querySelector("textarea");
+      if (ta) has = !!ta.value.trim();
+      else { var t = d.textContent.replace(h, "").replace(/Add files/g, "").trim(); has = t.length > 0; }
+      d.dataset.x99o = "1"; if (has) d.open = true;
+    });
+  }, 500);
+})();
