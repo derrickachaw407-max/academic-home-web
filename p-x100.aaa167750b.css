@@ -1,0 +1,15 @@
+/* 11.6: devices */
+/* Scan fills the screen on every device: the top bar steps aside while it's open */
+html.x100-scan body header.topbar, html.x96-rail.mini-full.x100-scan body header.topbar { display: none !important; }
+/* the file preview's pages fit the screen in Safari too: Safari sized a page from its own height (8.5 by 11), so on a
+   phone each line ran far off the right edge and nothing wrapped */
+#docPreviewBody .word-page.rd59, #docPreviewBody .word-page { max-width: 100%; min-width: 0; box-sizing: border-box; }
+/* very narrow screens and very large text: a page's title bar keeps Back, the title and Home on screen */
+@media (max-width: 340px) {
+  html body .mini-top { gap: 6px !important; padding-left: 10px !important; padding-right: 10px !important; }
+  html body .mini-top > .mini-gap { display: none !important; }
+  html body .mini-top > .mini-x, html body .mini-top > .x98-home, html body .mini-top > button { flex-shrink: 0 !important; }
+  html body .mini-top > .mini-title { min-width: 0 !important; overflow-wrap: anywhere; font-size: 20px !important; line-height: 1.15 !important; }
+}
+html.x100-scan body #drawer70 { display: none !important; }
+html.x100-scan body #sc63 { z-index: 60 !important; }
