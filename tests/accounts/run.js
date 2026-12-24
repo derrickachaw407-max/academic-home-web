@@ -48,6 +48,13 @@ async function fill(page) {
   await page.evaluate(() => { const b = document.getElementById('weRow-new'); b && b.click(); }); await sleep(2200);
   await page.evaluate((m) => { const e = [...document.querySelectorAll('[contenteditable=true]')].filter((x) => x.getClientRects().length).sort((a, b) => b.clientWidth * b.clientHeight - a.clientWidth * a.clientHeight)[0]; if (e) { e.focus(); document.execCommand('insertText', false, m + ' chapter in Write'); } }, MARK); await sleep(3500);
   await page.evaluate(() => { try { switchTab('home'); } catch (e) {} }); await sleep(1500);
+  // a Slides deck (its speaker notes), after a refresh that closes the Write editor
+  await page.reload(); await sleep(4000); await page.evaluate(() => { try { closeWhatsNew(); } catch (e) {} try { schKeyClose(); } catch (e) {} }); await sleep(600);
+  await page.evaluate(() => { switchTab('home'); openSlides(); }); await sleep(2500);
+  await page.click('#slRow-studio'); await sleep(2500);
+  await page.click('#studioStartBackdrop .door-slides'); await sleep(3500);
+  await page.evaluate((m) => { const n = document.getElementById('studioNotesPane'); if (!n) return; const t = n.matches('textarea,[contenteditable=true]') ? n : n.querySelector('textarea,[contenteditable=true]'); if (!t) return; t.focus(); if (t.tagName === 'TEXTAREA') { t.value = m + ' slide notes'; t.dispatchEvent(new Event('input', { bubbles: true })); } else document.execCommand('insertText', false, m + ' slide notes'); }, MARK); await sleep(3500);
+  await page.evaluate(() => { try { switchTab('home'); } catch (e) {} }); await sleep(1500);
   // a data file kept for the analysis, and a project
   await page.evaluate((m) => Promise.all([
     new Promise((res) => { const r = indexedDB.open('ah-rw-files', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => { const t = r.result.transaction('f', 'readwrite'); t.objectStore('f').put({ name: m + '-data.csv', text: m }, 'w1'); t.oncomplete = () => { r.result.close(); res(); }; }; }),
@@ -63,7 +70,7 @@ async function round(browser, label, noList) {
   await page.goto(WEB + '/'); await sleep(2500);
   await signIn(page, A); await fill(page);
   const before = await FIND(page, MARK);
-  ok(before.length >= 5 && before.some((h) => /wordedit/.test(h)), label + ': the first person\'s work is on the device while they are signed in', before);
+  ok(before.length >= 6 && before.some((h) => /wordedit/.test(h)) && before.some((h) => /studio/.test(h)), label + ': the first person\'s work is on the device while they are signed in', before);
   // a refresh keeps it
   await page.reload(); await sleep(4000); const refreshed = await FIND(page, MARK);
   ok(refreshed.length >= before.length, label + ': a refresh keeps all of it', { before, refreshed });
