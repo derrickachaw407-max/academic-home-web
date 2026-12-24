@@ -1127,7 +1127,11 @@
   var D = document, KEY = "x99_typed", RES = "x99_resume", WEEK = 7 * 864e5, SID = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   var SKIP = /pass|otp|code|pin|cvv|card|iban|secret|token|login|signin|signup|auth|verify/i;
   function load() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
-  function store(m) { try { localStorage.setItem(KEY, JSON.stringify(m)); } catch (e) {} }
+  // nothing is written while the app is switching accounts: what's in memory belongs to the person who left, and the
+  // app is setting it aside for them (the same holds for the app's own unsent drafts)
+  function switching() { try { return typeof K78 !== "undefined" && !!K78.switching; } catch (e) { return false; } }
+  function store(m) { if (switching()) return; try { localStorage.setItem(KEY, JSON.stringify(m)); } catch (e) {} }
+  try { if (typeof _d48Write === "function") { var d48w = _d48Write; _d48Write = function () { if (switching()) return; return d48w.apply(this, arguments); }; } } catch (e) {}
   function okField(el) {
     if (!el || !el.id || el.disabled || el.readOnly) return false;
     if (el.closest("[contenteditable], .x99-nokeep, #b50Page")) return false;
@@ -1167,7 +1171,7 @@
 
   // research writing: kept as it's typed, reopened where it was
   function briefOn() { var p = D.getElementById("b50Page"); return !!(p && p.getClientRects().length); }
-  function keepBrief() {
+  function keepBrief() { if (switching()) return;
     try {
       if (typeof BRIEF50 === "undefined" || !BRIEF50.cur) return;
       if (typeof _b50Read === "function") _b50Read();
@@ -1265,7 +1269,7 @@
    it's typed. Ramz suggests where it can; every suggestion can be changed. Nothing here invents a figure or a result:
    figures are kept with their source, and results come only from the person's own data or a named source. */
 (function () {
-  var D = document, KEY = "ah_rw1";
+  var D = document, KEY = "x99_rw1", OLD = "ah_rw1";
   function $(id) { return D.getElementById(id); }
   function tr(s) { try { return (window.x95 && window.x95.t && window.x95.t(s)) || s; } catch (e) { return s; } }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -1318,9 +1322,15 @@
   var WAYS = [["scratch", "Start from scratch", "topic", "spark"], ["proposal", "I have a proposal", "data", "doc"], ["data", "I have data", "data", "chart"], ["chapters", "Finish my chapters", "", "pages"]];
 
   /* ------------------------------------------------------------------ kept on this device as it's typed */
+  // The work follows the account. The app sets each person's things aside when the next person signs in on this device
+  // and puts them back when they sign in again; names starting with "ah_" are the device's own and stay for everyone,
+  // so the work is kept under another name (the first version's name moves once), and nothing is written while the
+  // app is switching accounts (what's still open belongs to the person who left).
+  try { var was = localStorage.getItem(OLD); if (was != null) { if (!localStorage.getItem(KEY)) localStorage.setItem(KEY, was); localStorage.removeItem(OLD); } } catch (e) {}
+  function switching() { try { return typeof K78 !== "undefined" && !!K78.switching; } catch (e) { return false; } }
   function load() { try { var s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && s.works) return s; } catch (e) {} return { works: [], cur: "" }; }
   var ST = load();
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) { toast(tr("This device is full. Remove some files to keep your research.")); } }
+  function save() { if (switching()) return; try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) { toast(tr("This device is full. Remove some files to keep your research.")); } }
   function cur() { for (var i = 0; i < ST.works.length; i++) if (ST.works[i].id === ST.cur) return ST.works[i]; return null; }
   function newWork(way) { var w = { id: uid(), way: way, at: Date.now(), v: {}, stage: way === "data" || way === "proposal" ? "data" : "topic" }; ST.works.unshift(w); ST.cur = w.id; save(); return w; }
   function val(w, k) { var v = w.v[k]; return v == null ? "" : v; }
@@ -1348,6 +1358,8 @@
     try { var p = $("rwPage"); p.scrollTop = 0; window.scrollTo(0, 0); } catch (e) {}
   }
   window.rwOpen = open;
+  // the two databases kept here are set aside with each person's things by name too, for browsers that can't list them
+  try { if (typeof K78 !== "undefined" && K78.DBS) ["academic-home-projects", "ah-rw-files"].forEach(function (n) { if (K78.DBS.indexOf(n) < 0) K78.DBS.push(n); }); } catch (e) {}
   function back() {
     if (VIEW.at === "stage") { VIEW.at = "work"; return draw(); }
     if (VIEW.at === "work" && ST.works.length > 1) { VIEW.at = "home"; return draw(); }
