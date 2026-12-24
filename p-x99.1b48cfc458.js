@@ -859,3 +859,22 @@
     });
   }, 500);
 })();
+
+/* 11.5: a merged PDF is named in words: "Week 1 and Week 2.pdf", or "Week 1 and 3 more.pdf" */
+(function () {
+  var tries = 0, t = setInterval(function () {
+    if (++tries > 120) clearInterval(t);
+    if (typeof window._ptDone !== "function" || window._ptDone.x99) return; clearInterval(t);
+    var orig = window._ptDone;
+    window._ptDone = function (blob, name, label) {
+      try {
+        if (/ \+ \d+ more\.pdf$/.test(name || "") && typeof PDT !== "undefined" && PDT.files && PDT.files.length > 1) {
+          var b = function (f) { return String(f.name || "document").replace(/\.pdf$/i, ""); };
+          name = (PDT.files.length === 2 ? b(PDT.files[0]) + " and " + b(PDT.files[1]) : b(PDT.files[0]) + " and " + (PDT.files.length - 1) + " more").slice(0, 80).trim() + ".pdf";
+        }
+      } catch (e) {}
+      return orig.call(this, blob, name, label);
+    };
+    window._ptDone.x99 = 1;
+  }, 500);
+})();

@@ -528,3 +528,8 @@ html body #wordEd.we-phone .we58-tbar .pe-title { order: 9; flex: 1 0 100%; min-
 html body #studioSettingsBody .x99-dup { display: none !important; }
 /* the name shows once: the editor's own cut title line is left out on a phone */
 html body #wordEd.we-phone .pe-title:has(.x99-nm-we) #we58TitleBtn { display: none !important; }
+
+/* 11.5: Scan's save sheet is solid, so the page and its tools don't show through it */
+html body #sc64Save .sc64-save-in { background: var(--pop-surface, #fff) !important; }
+/* 11.5: in Arrange pages a chosen page keeps its own size, with no grey column under it */
+html body #pt64Grid { align-content: start; align-items: start; }
