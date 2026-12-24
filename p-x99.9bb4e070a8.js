@@ -1013,3 +1013,13 @@
     ["harvard", "harvardCite", "apaCite"].forEach(function (k) { var f = A[k]; if (typeof f === "function") A[k] = function (p) { return f.apply(this, [fixA(p)].concat([].slice.call(arguments, 1))); }; });
   }, 300);
 })();
+
+/* 11.5: research writing's explaining lines go ("Asked once, so Ramz writes at the right level.", "Only you know this…") */
+(function () {
+  setInterval(function () {
+    document.querySelectorAll("#b50Page .b75-hint:not(.x99-why):not(.x99-keep)").forEach(function (h) {
+      var t = (h.dataset.x99t = h.dataset.x99t || h.textContent);
+      h.classList.add(/^(Asked once|Only you know this)/.test(t) ? "x99-why" : "x99-keep");
+    });
+  }, 300);
+})();

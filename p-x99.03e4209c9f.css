@@ -549,3 +549,11 @@ html body .x99-inrow-f { min-height: 0 !important; padding-top: 0 !important; pa
 html body .b75-g80, html body .g80-why { display: none !important; }
 html body #b50Page #b50Topic + .rs-hint { display: none !important; }
 html body #ptBody > p.pt-help:has(+ #ptList) { display: none !important; }
+
+/* 11.5: Arabic: research writing's Back arrow points the same way as every other Back, and the gold line sits under the heading's start */
+html[dir="rtl"] #b50Back svg { transform: scaleX(-1); }
+html[dir="rtl"] #b50Page .b50-h { background-position: 100% 100% !important; }
+/* explaining lines under research writing's questions */
+html body #b50Page .b75-hint.x99-why { display: none !important; }
+/* while the research writing guide is open in Write, messages show at the top, clear of its list */
+html body:has(#wordEd.we-ai-open #weGuide) #toast { top: calc(env(safe-area-inset-top, 0px) + 72px) !important; bottom: auto !important; }
