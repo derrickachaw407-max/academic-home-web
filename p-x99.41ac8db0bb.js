@@ -1243,11 +1243,27 @@
     var h = window.innerHeight || 0; return ["aiPanelBtn", "aiComposer"].some(function (id) { var e = document.getElementById(id); if (!e || !e.getClientRects().length) return false; var r = e.getBoundingClientRect(); return r.bottom <= 1 || r.top >= h - 1; });
   }
   function nudge() { var y = window.scrollY; try { window.scrollTo(0, y + 1); window.scrollTo(0, y); } catch (e) {} }
+  // Ramz's page is never meant to be scrolled. iPhone can leave the page, and what's visible of it, a whole screen
+  // further down than the page is long (seen live: scrolled 848 on a page 848 tall), and then a scroll to the top does
+  // nothing because the page "can't" scroll. So for a moment the page is made a screen taller than that, really
+  // scrolled to the top, and given its own height back; the same then for the page's own scroller.
+  function home() {
+    var de = document.documentElement, se = document.scrollingElement || de, vv = window.visualViewport;
+    var far = Math.max(window.scrollY || 0, se.scrollTop || 0, vv ? vv.offsetTop || 0 : 0);
+    var room = document.createElement("div");
+    room.setAttribute("aria-hidden", "true"); room.style.cssText = "position:absolute;left:0;top:0;width:1px;pointer-events:none;visibility:hidden;height:" + Math.round(far + (window.innerHeight || 0) * 2 + 10) + "px";
+    try {
+      document.body.appendChild(room);
+      window.scrollTo(0, 1); window.scrollTo(0, 0); se.scrollTop = 0; de.scrollTop = 0; document.body.scrollTop = 0;
+    } catch (e) {}
+    try { room.remove(); } catch (e) {}
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
   if (typeof window._rz59Mend === "function") {
     var mend = window._rz59Mend;
     window._rz59Mend = function () {
       var r = mend.apply(this, arguments);
-      if (ios() && off()) { nudge(); if (off()) { try { window.scrollTo(0, 0); nudge(); } catch (e) {} } }
+      if (ios() && off()) { home(); if (off()) nudge(); }
       return r;
     };
   }
