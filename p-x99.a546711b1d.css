@@ -541,3 +541,11 @@ html body .c87-strip { flex-wrap: wrap !important; overflow-x: visible !importan
 html body .c87-strip > .c87-chip { flex: 0 0 auto; }
 html body #rz77Way { white-space: nowrap !important; overflow: visible !important; text-overflow: clip !important; max-width: none !important; }
 html body .ai-top-title .rz77-lock { max-width: none !important; min-width: 0; overflow: visible !important; }
+/* a button beside a field takes the field's height, top and bottom lined up */
+html body .x99-inrow-f { min-height: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; margin-bottom: 0 !important; }
+
+/* 11.5: explaining lines taken out: why a choice is suggested in research writing, "A few words are enough…"
+   under the topic, and "They go into one file in this order…" above the PDFs to merge */
+html body .b75-g80, html body .g80-why { display: none !important; }
+html body #b50Page #b50Topic + .rs-hint { display: none !important; }
+html body #ptBody > p.pt-help:has(+ #ptList) { display: none !important; }

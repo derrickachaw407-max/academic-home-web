@@ -901,16 +901,22 @@
 (function () {
   var D = document;
   function rows() {
-    D.querySelectorAll(".btn-secondary:not(.x99-inrow)").forEach(function (b) {
+    D.querySelectorAll(".btn-secondary:not(.x99-inrow), .btn-primary:not(.x99-inrow)").forEach(function (b) {
       if (!b.getClientRects().length) return;
       var p = b.parentElement; if (!p) return;
       var r = b.getBoundingClientRect();
       var side = [].some.call(p.children, function (o) {
-        if (o === b || !o.classList.contains("btn") || !o.getClientRects().length) return false;
+        if (o === b || !(o.classList.contains("btn") || /^(INPUT|SELECT|TEXTAREA)$/.test(o.tagName)) || !o.getClientRects().length) return false;
         var q = o.getBoundingClientRect();
         return (q.right <= r.left + 2 || q.left >= r.right - 2) && q.bottom > r.top && q.top < r.bottom + 12;
       });
       if (side) b.classList.add("x99-inrow");
+      var fld = side && [].filter.call(p.children, function (o) { return /^(INPUT|SELECT)$/.test(o.tagName) && o.getClientRects().length; })[0];
+      if (fld) {
+        b.classList.add("x99-inrow-f");
+        var fr = fld.getBoundingClientRect(), mt = fr.top - p.getBoundingClientRect().top - (parseFloat(getComputedStyle(p).paddingTop) || 0) - (parseFloat(getComputedStyle(p).borderTopWidth) || 0);
+        b.style.height = Math.round(fr.height) + "px"; b.style.alignSelf = "flex-start"; b.style.setProperty("margin-top", Math.max(0, Math.round(mt)) + "px", "important");
+      }
     });
   }
   setInterval(rows, 600); D.addEventListener("click", function () { setTimeout(rows, 80); setTimeout(rows, 400); }, true);
@@ -929,4 +935,67 @@
       d.dataset.x99o = "1"; if (has) d.open = true;
     });
   }, 500);
+})();
+
+/* 11.5: research writing's step counter agrees with itself. The words, the percentage and the bars all count the
+   same questions, and the total never drops part way: questions that a kind of writing doesn't need are passed over
+   but still counted, so "Step 4 of 8" goes on to "Step 5 of 8", never to "Step 5 of 6". */
+(function () {
+  var D = document;
+  function plan() {
+    var B; try { B = BRIEF50; } catch (e) { return null; }
+    if (!B || !B.cur) return null; try { if (typeof _b75On === "function" && !_b75On()) return null; } catch (e) { return null; }
+    var c = B.cur, k = B.kind, l = c.w75 ? ["who75"] : [];
+    if (k === "question") return l.concat(["topic", "years75"]);
+    var pr = false; try { pr = typeof _p54Is === "function" && _p54Is(c); } catch (e) {}
+    return l.concat(["topic"], k === "auto" ? ["where75", "kind75", "length75", "format75"] : ["where75", "kind75", "format75"], pr ? ["study", "plan"] : []);
+  }
+  function fix() {
+    var pg = D.getElementById("b50Page"); if (!pg || !pg.getClientRects().length) return;
+    var list = plan(); if (!list) return;
+    var st; try { st = BRIEF50.step; } catch (e) { return; }
+    if (st === "kept") return;
+    var n = list.length, i = st === "confirm" ? n : list.indexOf(st === "help" ? "topic" : st);
+    if (i < 0) return;
+    var cnt = pg.querySelector(".b75-count");
+    if (cnt && st !== "confirm") { var sN = "Step {n} of {t}", sP = "{p}% done";
+      try { if (window.x95 && window.x95.t) { sN = window.x95.t(sN) || sN; sP = window.x95.t(sP) || sP; } } catch (e) {}
+      var want = sN.replace("{n}", i + 1).replace("{t}", n) + " · " + sP.replace("{p}", Math.round(100 * i / n)); if (cnt.textContent !== want) cnt.textContent = want; }
+    var dots = D.getElementById("b50Dots");
+    if (dots) {
+      var html = ""; for (var j = 0; j < n; j++) html += '<i class="' + (j < i ? "done" : j === i ? "now" : "") + '"></i>';
+      if (dots.innerHTML !== html) dots.innerHTML = html;
+    }
+  }
+  setInterval(fix, 250); D.addEventListener("click", function () { setTimeout(fix, 30); setTimeout(fix, 200); }, true);
+})();
+
+/* 11.5: research writing's red message goes as soon as you type or choose something */
+(function () {
+  var D = document;
+  function clear(e) { var b = D.getElementById("b50Err"); if (!b || b.hidden) return; var pg = D.getElementById("b50Page"); if (pg && e.target && pg.contains(e.target)) { b.hidden = true; b.textContent = ""; } }
+  D.addEventListener("input", clear, true); D.addEventListener("change", clear, true);
+})();
+
+/* 11.5: explaining lines go (the Dec 22 rule); Make smaller keeps only its privacy line */
+(function () {
+  var D = document, SH = "The PDF is sent to Academic-Home to do this, and isn’t kept there.";
+  setInterval(function () {
+    var h = D.querySelector("#shrinkBackdrop p.hint");
+    if (h && !h.dataset.x99s && /made smaller|writing stays sharp/.test(h.textContent)) { h.dataset.x99s = "1"; var tx = SH; try { if (window.x95 && window.x95.t) tx = window.x95.t(SH) || SH; } catch (e) {} h.textContent = tx; }
+  }, 500);
+})();
+
+/* 11.5: research writing's check page says where the study is once: "One university in a large city", not
+   "One university in a large city (the world → One university in a large city)" */
+(function () {
+  var D = document;
+  setInterval(function () {
+    var pg = D.getElementById("b50Page"); if (!pg || !pg.getClientRects().length) return;
+    pg.querySelectorAll("dd, strong, span, p, div").forEach(function (el) {
+      if (el.children.length || el.dataset.x99w) return;
+      var t = el.textContent, m = t.match(/^([\s\S]+?)\s*\(([^()→]+?)\s*→\s*([\s\S]+?)\)$/);
+      if (m && m[3].trim() === m[1].trim()) { el.dataset.x99w = "1"; el.textContent = m[1].trim(); }
+    });
+  }, 400);
 })();
