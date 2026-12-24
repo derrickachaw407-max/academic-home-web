@@ -635,3 +635,8 @@ html[data-theme=dark] #x99RwSheet .x99-rws-in { background: #1b2440; color: #e6e
 @media (min-width: 700px) { #x99RwSheet { align-items: center; } #x99RwSheet .x99-rws-in { border-radius: 22px; } }
 #x99RwSheet h2 { margin: 0; font-size: 20px; }
 .x99-rw-guide { margin: 0; padding-inline-start: 20px; display: grid; gap: 8px; font-size: 15.5px; line-height: 1.5; }
+.x99-rw-note { margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; background: rgba(47,125,79,.1); color: #1f5a37; font-size: 15px; font-weight: 600; }
+html[data-theme=dark] .x99-rw-note { color: #a9e2bf; }
+.x99-rw-note[hidden] { display: none; }
+/* any other message on the Research page shows at the top, clear of the choices */
+html body:has(#screen-rw.active) #toast { top: calc(env(safe-area-inset-top, 0px) + 72px) !important; bottom: auto !important; }

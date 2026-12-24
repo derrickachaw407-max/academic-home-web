@@ -1302,8 +1302,8 @@
       ["size", "Sample size", "text", null, "For example: 384"], ["tools", "Data collection tools", "multi", TOOLS], ["validity", "Validity and reliability", "area"],
       ["pilot", "Pilot study", "area"], ["ethics", "Ethics and consent", "area"], ["plan", "Data analysis plan", "area"]] },
     { k: "data", t: "Data", part: 10, f: [
-      ["vars", "Variables", "vars"], ["primary", "Primary data", "multi", PRIMARY], ["secondary", "Secondary data sources", "multi", SECONDARY],
-      ["secondaryNote", "Secondary data details", "area", null, "Name, year, link and what it holds"], ["table", "Your data", "table"]] },
+      ["table", "Your data", "table"], ["vars", "Variables", "vars"], ["primary", "Primary data", "multi", PRIMARY], ["secondary", "Secondary data sources", "multi", SECONDARY],
+      ["secondaryNote", "Secondary data details", "area", null, "Name, year, link and what it holds"]] },
     { k: "results", t: "Analysis and results", part: 15, f: [["resultsNote", "Results", "area"]] },
     { k: "discussion", t: "Discussion and conclusion", part: 17, f: [
       ["discussion", "Discussion", "area"], ["conclusion", "Conclusion", "area"], ["recommend", "Recommendations", "list"], ["limits", "Limitations", "list"]] },
@@ -1399,7 +1399,7 @@
     else if (kind === "list") { var l = Array.isArray(v) && v.length ? v : [""]; h += '<div class="x99-rw-list" data-k="' + k + '">' + l.map(function (x, i) { return '<div class="x99-rw-li"><span>' + (i + 1) + '.</span><textarea class="x99-rw-in" rows="1" data-k="' + k + '" data-i="' + i + '" aria-label="' + esc(lab) + " " + (i + 1) + '">' + esc(x) + '</textarea><button type="button" class="x99-rw-del" data-rw="del" data-k="' + k + '" data-i="' + i + '" aria-label="' + esc(tr("Remove")) + '">×</button></div>'; }).join("") + '<button type="button" class="x99-rw-add" data-rw="add" data-k="' + k + '">+ ' + esc(tr("Add")) + "</button></div>"; }
     else if (kind === "figures") { var fg = Array.isArray(v) ? v : []; h += '<div class="x99-rw-figs">' + fg.map(function (x, i) { return '<div class="x99-rw-fig">' + ["n", "what", "place", "year", "src"].map(function (c) { return '<textarea class="x99-rw-in" rows="1" data-k="figures" data-i="' + i + '" data-c="' + c + '" placeholder="' + esc(tr({ n: "Figure (for example 23%)", what: "What it measures", place: "Place", year: "Year", src: "Source (author, year, title or link)" }[c])) + '">' + esc(x[c] || "") + '</textarea>'; }).join("") + '<button type="button" class="x99-rw-rm" data-rw="del" data-k="figures" data-i="' + i + '">' + esc(tr("Remove")) + '</button></div>'; }).join("") + '<button type="button" class="x99-rw-add" data-rw="addfig">+ ' + esc(tr("Add a figure with its source")) + "</button></div>"; }
     else if (kind === "vars") { var vs = Array.isArray(v) ? v : []; h += '<div class="x99-rw-vars">' + vs.map(function (x, i) { return '<div class="x99-rw-var"><input class="x99-rw-in" data-k="vars" data-i="' + i + '" data-c="name" value="' + esc(x.name || "") + '" placeholder="' + esc(tr("Variable")) + '"><select class="x99-rw-in" data-k="vars" data-i="' + i + '" data-c="role"><option value="">' + esc(tr("Role")) + "</option>" + ROLES.map(function (o) { return "<option value=\"" + esc(o) + "\"" + (o === x.role ? " selected" : "") + ">" + esc(tr(o)) + "</option>"; }).join("") + '</select><select class="x99-rw-in" data-k="vars" data-i="' + i + '" data-c="type"><option value="">' + esc(tr("Type")) + "</option>" + TYPES.map(function (o) { return "<option value=\"" + esc(o) + "\"" + (o === x.type ? " selected" : "") + ">" + esc(tr(o)) + "</option>"; }).join("") + '</select><textarea class="x99-rw-in" rows="1" data-k="vars" data-i="' + i + '" data-c="measure" placeholder="' + esc(tr("How it is measured, unit or answers")) + '">' + esc(x.measure || "") + '</textarea><button type="button" class="x99-rw-rm" data-rw="del" data-k="vars" data-i="' + i + '">' + esc(tr("Remove")) + '</button></div>'; }).join("") + '<button type="button" class="x99-rw-add" data-rw="addvar">+ ' + esc(tr("Add a variable")) + "</button></div>"; }
-    else if (kind === "table") { var t = v && v.rows ? v : null; h += '<div class="x99-rw-tbl">' + (t ? '<p class="x99-rw-meta">' + esc(tr("{r} rows and {c} columns").replace("{r}", t.rows.length).replace("{c}", t.head.length)) + "</p>" + preview(t) : "") + '<textarea id="' + id + '" class="x99-rw-in" rows="4" data-k="tablePaste" placeholder="' + esc(tr("Paste your table here, or bring in a CSV or Excel file")) + '"></textarea><div class="x99-rw-acts"><button type="button" class="btn btn-secondary" data-rw="bringdata">' + esc(tr("Bring in a data file")) + "</button>" + (t ? '<button type="button" class="btn btn-secondary" data-rw="cleardata">' + esc(tr("Remove the data")) + "</button>" : "") + "</div></div>"; }
+    else if (kind === "table") { var t = v && v.rows ? v : null; h += '<div class="x99-rw-tbl">' + (t ? '<p class="x99-rw-meta">' + esc(t.file ? t.file + " · " : "") + esc(tr("{r} rows and {c} columns").replace("{r}", t.excel ? (t.n || 0) : t.rows.length).replace("{c}", t.head.length)) + "</p>" + (t.rows.length ? preview(t) : "") : "") + '<p class="x99-rw-note" role="status" hidden></p>' + '<textarea id="' + id + '" class="x99-rw-in" rows="4" data-k="tablePaste" placeholder="' + esc(tr("Paste your table here, or bring in a CSV or Excel file")) + '"></textarea><div class="x99-rw-acts"><button type="button" class="btn btn-secondary" data-rw="bringdata">' + esc(tr("Bring in a data file")) + "</button>" + (t ? '<button type="button" class="btn btn-secondary" data-rw="cleardata">' + esc(tr("Remove the data")) + "</button>" : "") + "</div></div>"; }
     return h + "</div>";
   }
   function preview(t) { var r = t.rows.slice(0, 5); return '<div class="x99-rw-scroll"><table class="x99-rw-table"><thead><tr>' + t.head.map(function (x) { return "<th>" + esc(x) + "</th>"; }).join("") + "</tr></thead><tbody>" + r.map(function (row) { return "<tr>" + t.head.map(function (_, i) { return "<td>" + esc(row[i]) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div>"; }
@@ -1426,7 +1426,7 @@
   function input(e) {
     var el = e.target, w = cur(); grow(el); if (!w || !el.dataset || !el.dataset.k) return;
     var k = el.dataset.k, i = el.dataset.i, c = el.dataset.c;
-    if (k === "tablePaste") { if (e.type === "change" || /\n/.test(el.value)) { var t = parseTable(el.value); if (t) { w.v.table = t; el.value = ""; addVars(w, t); save(); draw(); toast(tr("Your data is in.")); } } return; }
+    if (k === "tablePaste") { if (e.type === "change" || /\n/.test(el.value)) { var t = parseTable(el.value); if (t) { w.v.table = t; el.value = ""; addVars(w, t); save(); draw(); note(tr("Your data is in.")); } } return; }
     if (i != null && c) { w.v[k] = Array.isArray(w.v[k]) ? w.v[k] : []; w.v[k][+i] = w.v[k][+i] || {}; w.v[k][+i][c] = el.value; }
     else if (i != null) { w.v[k] = Array.isArray(w.v[k]) ? w.v[k] : []; w.v[k][+i] = el.value; }
     else w.v[k] = el.value;
@@ -1445,7 +1445,7 @@
     if (a === "addfig") { w.v.figures = (w.v.figures || []).concat([{}]); save(); return draw(); }
     if (a === "addvar") { w.v.vars = (w.v.vars || []).concat([{}]); save(); return draw(); }
     if (a === "del") { var dk = b.dataset.k; if (Array.isArray(w.v[dk])) { w.v[dk].splice(+b.dataset.i, 1); save(); draw(); } return; }
-    if (a === "cleardata") { delete w.v.table; save(); return draw(); }
+    if (a === "cleardata") { delete w.v.table; dropFile(w.id); save(); return draw(); }
     if (a === "bring") return bring("doc");
     if (a === "bringdata") return bring("data");
     if (a === "tool") return tool(v);
@@ -1465,7 +1465,7 @@
   /* ------------------------------------------------------------------ bringing in a file */
   function bring(kind) {
     var inp = D.createElement("input"); inp.type = "file";
-    inp.accept = kind === "data" ? ".csv,.tsv,.txt,.xlsx,.xls" : ".docx,.doc,.pdf,.txt,.md,.odt,.rtf";
+    inp.accept = kind === "data" ? ".csv,.tsv,.txt,.xlsx,.xlsm" : ".docx,.doc,.pdf,.txt,.md,.odt,.rtf";
     inp.style.cssText = "position:fixed;left:-9999px;opacity:0"; D.body.appendChild(inp);   // iPhone drops a file box that isn't on the page
     inp.onchange = function () { var f = inp.files && inp.files[0]; if (f) (kind === "data" ? readData : readDoc)(f); setTimeout(function () { inp.remove(); }, 1000); };
     inp.click();
@@ -1516,6 +1516,7 @@
     });
     if (!filled(w.v.topic) && first) { w.v.topic = first.slice(0, 300); n++; }
     if (!filled(w.v.title) && first) w.v.title = first.slice(0, 300);
+    if (!filled(w.v.setting) && filled(w.v.area)) w.v.setting = String(w.v.area).split("\n")[0].slice(0, 300);
     if (buf.resultsNote || buf.discussion) w.chapters = true;
     return n;
   }
@@ -1532,21 +1533,73 @@
     if (u <= 2) return TYPES[2]; if (nums > 0.9) return u <= 7 && vals.every(function (x) { return /^\d$/.test(x); }) ? TYPES[5] : TYPES[4]; if (u <= 12) return TYPES[0]; return TYPES[7];
   }
   function addVars(w, t) { var have = {}; (w.v.vars || []).forEach(function (x) { have[(x.name || "").toLowerCase()] = 1; }); w.v.vars = (w.v.vars || []).concat(t.head.filter(function (h) { return h && !have[h.toLowerCase()]; }).map(function (h) { return { name: h, type: guessType(t, t.head.indexOf(h)) }; })); }
+  // a data file brought in is kept on this device with its research, so it can go on to the analysis after a refresh
+  function idb(fn) {
+    return new Promise(function (ok, no) {
+      try { var r = indexedDB.open("ah-rw-files", 1); r.onupgradeneeded = function () { r.result.createObjectStore("f"); };
+        r.onsuccess = function () { var db = r.result, t = db.transaction("f", fn.mode || "readonly"), q = fn(t.objectStore("f")); t.oncomplete = function () { db.close(); ok(q && q.result); }; t.onerror = t.onabort = function () { db.close(); no(t.error); }; };
+        r.onerror = function () { no(r.error); };
+      } catch (e) { no(e); }
+    });
+  }
+  function keepFile(id, f) { var put = function (st) { return st.put(f, id); }; put.mode = "readwrite"; return idb(put).catch(function () {}); }
+  function getFile(id) { return idb(function (st) { return st.get(id); }).catch(function () { return null; }); }
+  function dropFile(id) { var del = function (st) { return st.delete(id); }; del.mode = "readwrite"; return idb(del).catch(function () {}); }
+  var KIND = { number: "Number with a unit", scale: "Scale score (Likert)", binary: "Yes or no", category: "Category, no order" };
   function readData(f) {
     var w = cur() || newWork("data");
-    if (/\.(xlsx|xls)$/i.test(f.name)) { DATAFILE = f; toast(tr("{f} is ready for Analyse my data and Results and discussion.").replace("{f}", f.name)); w.v.table = { head: [], rows: [], file: f.name, at: Date.now() }; save(); return draw(); }
-    var rd = new FileReader(); rd.onload = function () { var t = parseTable(rd.result); if (!t) return toast(tr("That file has no table that could be read.")); t.file = f.name; w.v.table = t; addVars(w, t); save(); VIEW.at = "stage"; VIEW.stage = "data"; draw(); toast(tr("Your data is in.")); }; rd.readAsText(f);
+    if (/\.(xlsx|xlsm|xls)$/i.test(f.name)) {
+      keepFile(w.id, f);
+      w.v.table = { head: [], rows: [], file: f.name, excel: true, at: Date.now() }; save();
+      busy(true, tr("Reading {f}…").replace("{f}", f.name));
+      var fd = new FormData(); fd.append("file", f, f.name); fd.append("spec", "{}");
+      authFetch("/api/analysis/columns", { method: "POST", body: fd }, 90000).then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || ""); return d; }); }).then(function (d) {
+        busy(false); var cols = d.columns || [];
+        w.v.table.head = cols.map(function (c) { return c.label; }); w.v.table.n = d.n || 0;
+        var have = {}; (w.v.vars || []).forEach(function (x) { have[(x.name || "").toLowerCase()] = 1; });
+        w.v.vars = (w.v.vars || []).concat(cols.filter(function (c) { return c.label && !have[c.label.toLowerCase()]; }).map(function (c) { return { name: c.label, type: KIND[c.kind] || "" }; }));
+        save(); VIEW.at = "stage"; VIEW.stage = "data"; draw(); note(tr("Your data is in."));
+      }).catch(function (e) { busy(false); save(); VIEW.at = "stage"; VIEW.stage = "data"; draw(); note((e && e.message) || tr("{f} is ready for Analyse my data and Results and discussion.").replace("{f}", f.name)); });
+      return;
+    }
+    var rd = new FileReader(); rd.onload = function () { var t = parseTable(rd.result); if (!t) return note(tr("That file has no table that could be read.")); t.file = f.name; w.v.table = t; addVars(w, t); save(); VIEW.at = "stage"; VIEW.stage = "data"; draw(); note(tr("Your data is in.")); }; rd.readAsText(f);
   }
-  var DATAFILE = null;
+  // a short message that sits in the page, under the data, never over the choices
+  function note(m) { var n = D.querySelector("#rwPage .x99-rw-note"); if (!n) { toast(m); return; } n.textContent = m; n.hidden = false; clearTimeout(note.t); note.t = setTimeout(function () { n.hidden = true; }, 6000); }
   function dataFile(w) {
-    if (DATAFILE) return DATAFILE; var t = w.v.table; if (!t || !t.rows || !t.rows.length) return null;
+    var t = w.v.table; if (!t) return Promise.resolve(null);
+    if (t.excel) return getFile(w.id);
+    if (!t.rows || !t.rows.length) return Promise.resolve(null);
     var q = function (x) { x = String(x == null ? "" : x); return /[",\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
     var csv = [t.head.map(q).join(",")].concat(t.rows.map(function (r) { return t.head.map(function (_, i) { return q(r[i]); }).join(","); })).join("\n");
-    try { return new File([csv], (t.file || "my-data").replace(/\.[a-z]+$/i, "") + ".csv", { type: "text/csv" }); } catch (e) { return null; }
+    try { return Promise.resolve(new File([csv], (t.file || "my-data").replace(/\.[a-z]+$/i, "") + ".csv", { type: "text/csv" })); } catch (e) { return Promise.resolve(null); }
   }
-  function putFile(sel, f) { try { var inp = D.querySelector(sel); if (!inp || !f) return false; var dt = new DataTransfer(); dt.items.add(f); inp.files = dt.files; inp.dispatchEvent(new Event("change", { bubbles: true })); return true; } catch (e) { return false; } }
-  function toAnalysis(w) { var f = dataFile(w); try { azOpen(); } catch (e) {} if (f) setTimeout(function () { if (!putFile('#analysePage input[type=file]', f)) toast(tr("Choose your data file in Analyse my data.")); }, 700); }
-  function toResults(w) { var f = dataFile(w); try { resOpen(); } catch (e) {} setTimeout(function () { try { var ti = D.querySelector('#resPage input[type=text], #resPage textarea'); if (ti && !ti.value) { ti.value = val(w, "title") || val(w, "topic"); ti.dispatchEvent(new Event("input", { bubbles: true })); } } catch (e) {} if (f) putFile('#resPage input[type=file]', f); }, 700); }
+  function putFile(inp, f) { try { if (!inp || !f) return false; var dt = new DataTransfer(); dt.items.add(f); inp.files = dt.files; inp.dispatchEvent(new Event("change", { bubbles: true })); return true; } catch (e) { return false; } }
+  function waitFor(sel, ms) { return new Promise(function (ok) { var t0 = Date.now(); (function look() { var e = D.querySelector(sel); if (e) return ok(e); if (Date.now() - t0 > ms) return ok(null); setTimeout(look, 150); })(); }); }
+  function toAnalysis(w) {
+    dataFile(w).then(function (f) {
+      try { azOpen(); } catch (e) { return; }
+      if (!f) return;
+      waitFor("#az80File", 4000).then(function (inp) { if (!putFile(inp, f)) toast(tr("Choose your data file in Analyse my data.")); });
+    });
+  }
+  // Results and discussion: the study's details are filled in, and its data step takes the file as soon as it shows
+  var PEND = null;
+  function toResults(w) {
+    dataFile(w).then(function (f) {
+      try { resOpen(); } catch (e) { return; }
+      PEND = f;
+      setTimeout(function () {
+        try { if (typeof R70 !== "undefined" && R70.view === "home") { var b = D.querySelector("#screen-results .btn-primary"); b && b.click(); } } catch (e) {}
+        setTimeout(function () {
+          var set = function (id, v) { var e = $(id); if (e && !e.value && v) { e.value = v; e.dispatchEvent(new Event("input", { bubbles: true })); } };
+          set("r70Title", val(w, "title") || val(w, "topic")); set("r70Aim", val(w, "main"));
+          set("r70Obj", (w.v.specific || []).filter(Boolean).join("\n")); set("r70Who", val(w, "population")); set("r70Place", val(w, "setting") || val(w, "area"));
+        }, 500);
+      }, 600);
+    });
+  }
+  new MutationObserver(function () { if (!PEND) return; var inp = D.getElementById("r70File"); if (inp && inp.getClientRects) { var f = PEND; PEND = null; setTimeout(function () { putFile(inp, f); }, 200); } }).observe(D.documentElement, { childList: true, subtree: true });
 
   /* ------------------------------------------------------------------ Ramz's suggestions (the same calls research writing uses) */
   function about(w) { return [val(w, "level"), val(w, "field"), val(w, "work")].filter(Boolean).join(", "); }
@@ -1615,14 +1668,36 @@
   }
   function write(w, kind) {
     if (!val(w, "topic").trim()) { VIEW.at = "stage"; VIEW.stage = "topic"; draw(); return toast(tr("Type the research topic first.")); }
-    var seed = { topic: val(w, "topic"), place: val(w, "setting"), more: details(w), field: val(w, "field") };
+    var seed = { topic: val(w, "topic"), place: val(w, "setting") || val(w, "area"), more: "", field: val(w, "field") };
     try {
       if (kind === "manual") { openWrite(); setTimeout(function () { try { writeResearch(); } catch (e) {} }, 400); return; }
       var k = kind === "proposal" ? "auto" : "auto"; var d = Object.assign(_b50New(k), typeof _b50Me === "function" ? _b50Me() : {}, seed);
       if (kind === "proposal") d.tpl = "proposal54";
-      d.checked = d.topic; d.more = String(d.more || "").slice(0, 700);
+      // what the Research page already holds is not asked again: who it is for, the level, the kind of work, the field
+      var lv = val(w, "level"), wk = val(w, "work");
+      var L = { "Diploma": ["student", "college", "diploma"], "Undergraduate": ["student", "undergrad", "bachelor"], "Master’s": ["student", "postgrad", "master"], "Doctorate": ["student", "postgrad", "phd"], "Professional or workplace": ["professional", "", ""] }[lv];
+      if (L) { d.who = L[0]; d.levelGroup = L[1]; d.level = L[2]; }
+      var P = { "Research proposal": ["proposal", "proposal"], "Full research (thesis or dissertation)": ["thesis", "thesis"], "Research project": ["project", "project"], "Term paper": ["term", "coursework"], "Journal article": ["article", "publish"], "Report": ["report", ""] }[wk];
+      if (kind === "proposal") P = ["proposal", "proposal"];
+      if (P) { d.piece = P[0]; if (d.who === "student" && P[1]) d.purpose = P[1]; }
+      if (val(w, "field")) d.field = val(w, "field");
+      // the proposal's own steps (the study, the plan) take what the Research page holds
+      if (kind === "proposal") {
+        var tools = w.v.tools || [], appr = val(w, "approach");
+        var DZ = { "Descriptive cross-sectional survey": "quant_cross", "Analytical cross-sectional study": "quant_cross", "Correlational study": "quant_corr", "Quasi-experimental study": "quant_exp", "Randomised controlled trial": "quant_exp", "Before and after study": "quant_exp", "Phenomenology": "qual_phenom", "Case study": "qual_case", "Convergent mixed methods": "mixed", "Explanatory sequential mixed methods": "mixed", "Exploratory sequential mixed methods": "mixed", "Embedded mixed methods": "mixed" };
+        var SZ = { "Stratified random sampling": "stratified", "Simple random sampling": "simple_random", "Systematic sampling": "systematic", "Cluster sampling": "cluster", "Convenience sampling": "convenience", "Purposive sampling": "purposive", "Snowball sampling": "snowball", "Everyone in the population (census)": "census" };
+        var q = tools.indexOf("Questionnaire") >= 0, iv = tools.indexOf("Interview guide") >= 0;
+        var IZ = q && iv ? "questionnaire_interview" : q ? "questionnaire" : iv ? "interview" : tools.indexOf("Focus group guide") >= 0 ? "focus_group" : tools.indexOf("Observation checklist") >= 0 ? "observation" : tools.indexOf("Records review form") >= 0 ? "records" : "";
+        var pp = { title: val(w, "title") || val(w, "topic"), general: val(w, "main"), specific: (w.v.specific || []).filter(Boolean), questions: (w.v.questions || []).filter(Boolean),
+          setting: val(w, "setting") || val(w, "area"), population: val(w, "population"), gap: val(w, "gap"), design: DZ[val(w, "design")] || "", sampling: SZ[val(w, "sampling")] || "", instrument: IZ,
+          analysis: /Quantitative/.test(appr) ? "statistics" : /Qualitative/.test(appr) ? "thematic" : /Mixed/.test(appr) ? "both" : "" };
+        if (/^\d+$/.test(val(w, "size"))) pp.sampleGiven = val(w, "size");
+        d.p = {}; Object.keys(pp).forEach(function (k) { if (pp[k] && (!Array.isArray(pp[k]) || pp[k].length)) d.p[k] = pp[k]; });
+      }
+      d.more = "";   // the details go with the writing in full, not in the box for a school's own requirements
+      d.checked = d.topic;
       try { localStorage.setItem("x99_rw_det", JSON.stringify({ topic: d.topic, d: details(w), at: Date.now() })); } catch (e) {}
-      briefOpen(k, { draft: d, step: "topic" });
+      briefOpen(k, { draft: d, step: d.who && d.topic ? "details" : "who" });
     } catch (e) { toast(tr("Research writing didn’t open. Try again.")); }
   }
 

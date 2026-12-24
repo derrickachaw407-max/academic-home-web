@@ -131,10 +131,21 @@
       body.style.setProperty("padding-top", "0", "important");   // the page starts right under the title bar
       var box = head.querySelector(".x98-acts");
       if (!box) { box = D.createElement("div"); box.className = "x98-acts"; var close = head.querySelector(".modal-close"); head.insertBefore(box, close && close.parentNode === head ? close : null); }
+      var had = box.querySelector(".x98-goto-sel");
+      if (had && sel) {   // already set up: keep the copy's choices the same as the app's list, and leave the rest as it is
+        if (had.innerHTML !== sel.innerHTML && D.activeElement !== had) { had.innerHTML = sel.innerHTML; had.value = sel.value; }
+        var bar0 = body.querySelector(".ap84-bar"); if (bar0) bar0.hidden = true;
+        if (!acts) return;
+      }
       box.textContent = "";
       if (sel) {
+        // 11.5: a copy of the list goes in the title bar; the app's own list stays in its bar, so the app can fill it
+        // again (adding pages to a preview failed when the list had been moved away)
         var g = D.createElement("label"); g.className = "x98-goto"; g.innerHTML = LIST; g.title = "Go to";
-        sel.setAttribute("aria-label", "Go to a part"); g.appendChild(sel); box.appendChild(g);
+        var cp = D.createElement("select"); cp.className = "ap84-sel x98-goto-sel"; cp.innerHTML = sel.innerHTML; cp.value = sel.value;
+        cp.setAttribute("aria-label", "Go to a part");
+        cp.addEventListener("change", function () { sel.value = cp.value; sel.dispatchEvent(new Event("change", { bubbles: true })); sel.dispatchEvent(new Event("input", { bubbles: true })); });
+        g.appendChild(cp); box.appendChild(g);
         var bar = body.querySelector(".ap84-bar"); if (bar) bar.hidden = true;
       }
       if (acts) {
