@@ -8,6 +8,17 @@ const box = (page, sel) => page.evaluate((s) => { const n = [...document.querySe
 // the phone's keyboard: what is left of the screen above it, and how far the phone has moved the page
 const keys = async (page, h, t) => { await page.evaluate(([h, t]) => { window.rzcView = h ? { height: h, offsetTop: t || 0 } : null; dispatchEvent(new Event('resize')); }, [h, t]); await page.waitForTimeout(250); };
 
+// on an iPhone the app lays a switch over each button (its tap is felt): none may reach past its own button
+const spill = (page) => page.evaluate(() => [...document.querySelectorAll('#screen-ai label.hx')].filter((h) => h.getClientRects().length && h.parentElement.getClientRects().length).filter((h) => { const a = h.getBoundingClientRect(), b = h.parentElement.getBoundingClientRect(); return a.left < b.left - 1 || a.top < b.top - 1 || a.right > b.right + 1 || a.bottom > b.bottom + 1; }).map((h) => h.parentElement.className || h.parentElement.id));
+G.iphone = async (ok) => {
+  const c = await open(), { page } = c; const all = []; const look = async (n) => { await page.waitForTimeout(200); const x = await spill(page); if (x.length) all.push([n, x]); };
+  await look('empty'); for (const q of ['how does photosynthesis work', 'check me on the stages', 'write an email to my lecturer', 'what is the difference between mitosis and meiosis', 'plan my week']) { await c.ask(q); await look(q); }
+  ok(await page.evaluate(() => document.querySelectorAll('#remyChatMessages label.hx').length > 20), 'the switches are there', await page.evaluate(() => document.querySelectorAll('#remyChatMessages label.hx').length));
+  await page.evaluate(() => rzc.render()); await look('drawn again'); await page.click('.ai-plus'); await look('sheet'); await page.keyboard.press('Escape'); await page.evaluate(() => rzc.edit(remyChatHistory[0].id)); await look('changing a message'); await page.evaluate(() => attachFileToAI(new File(['Mitochondria release energy.'], 'week 3.txt', { type: 'text/plain' }), 'remy')); await look('a file');
+  ok(!all.length, 'no switch covers more than its own button', all); const top = await page.evaluate(() => { const b = [...document.querySelectorAll('.rzc-old .x93-amore')].map((b) => { const r = b.getBoundingClientRect(), p = b.parentElement.getBoundingClientRect(); return Math.abs(r.left - p.left) < 2 && Math.abs(r.top - p.top) < 2; }); return b.length > 1 && b.every(Boolean); }); ok(top, 'and each button is in its place');
+  ok(!c.errors.length, 'no errors', c.errors); await c.browser.close();
+};
+
 G.screen = async (ok) => {
   const c = await open(), { page } = c;
   const DAY = 864e5, now = Date.now();

@@ -29,7 +29,7 @@ async function open(o = {}) {
     const X = XMLHttpRequest.prototype.open; XMLHttpRequest.prototype.open = function (m, u) { arguments[1] = String(u).replace(API, BE); return X.apply(this, arguments); };
   }, { API, BE });
   const page = await ctx.newPage(), errors = []; page.setDefaultTimeout(9000); page.on('pageerror', (e) => errors.push(e.message + ' ' + (e.stack || '').split('\n')[1]));
-  const ls = Object.assign({ ah94_tour_done: '1', mc_orient_v2: '1', mc_theme: o.scheme === 'dark' ? 'dark' : 'light', mc_sch_locked: '0', mc_auth_token: j.token, mc_user: JSON.stringify(j.user), ['mc_tour4_' + j.user.id]: '1' }, o.ls || {});
+  const ls = Object.assign({ mc_hx: touch ? 'ios' : '', ah94_tour_done: '1', mc_orient_v2: '1', mc_theme: o.scheme === 'dark' ? 'dark' : 'light', mc_sch_locked: '0', mc_auth_token: j.token, mc_user: JSON.stringify(j.user), ['mc_tour4_' + j.user.id]: '1' }, o.ls || {});
   await page.goto(WEB + '/robots.txt'); await page.evaluate((ls) => Object.keys(ls).forEach((k) => localStorage.setItem(k, ls[k])), ls);
   const c = { browser, ctx, page, errors, user: j.user };
   c.load = async () => { await page.goto(WEB + '/', { waitUntil: 'domcontentloaded', timeout: 25000 }); await page.waitForFunction(() => typeof switchTab === 'function' && window.rzc && typeof currentUser !== 'undefined' && currentUser, null, { timeout: 25000 }); await page.waitForTimeout(o.wait || 700); await page.evaluate(() => { try { closeWhatsNew(); } catch (e) {} switchTab('ramzai'); }); await page.waitForTimeout(500); };

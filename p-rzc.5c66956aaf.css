@@ -109,10 +109,10 @@ html body .rzc-a > .rzc-foot { grid-column: 1; display: flex; align-items: cente
 .rzc-i svg { width: 19px; height: 19px; }
 .rzc-i:active { transform: scale(.88); }
 .rzc-i[aria-pressed=true], .rzc-i.on { color: var(--d-brass); }
-html body #screen-ai .rzc-a > .x93-grow.rzc-grow { position: static; grid-column: 2; justify-self: start; align-self: center; width: 40px; height: 40px; display: grid; place-items: center; background: none !important; border: 0 !important; box-shadow: none !important; opacity: 1; color: var(--d-muted) !important; }
+html body #screen-ai .rzc-a > .x93-grow.rzc-grow { position: relative; inset: auto; grid-column: 2; justify-self: start; align-self: center; width: 40px; height: 40px; display: grid; place-items: center; background: none !important; border: 0 !important; box-shadow: none !important; opacity: 1; color: var(--d-muted) !important; }
 html body #screen-ai .rzc-a > .x93-grow.rzc-grow svg { width: 18px; height: 18px; }
 html body #screen-ai .rzc-a > .x93-grow.rzc-grow[hidden] { display: none; }
-html body #screen-ai #remyChatMessages .rzc-foot .x93-amore.rzc-i { position: static; width: 40px; height: 40px; opacity: 1; background: none; color: var(--d-muted) !important; }
+html body #screen-ai #remyChatMessages .rzc-foot .x93-amore.rzc-i { position: relative; inset: auto; width: 40px; height: 40px; opacity: 1; background: none; color: var(--d-muted) !important; }
 .rzc-old > .rzc-i:not(.x93-amore) { display: none; }
 html body .rzc-a > .rzc-foot.rzc-old { min-height: 28px; } html body #screen-ai #remyChatMessages .rzc-foot.rzc-old .x93-amore.rzc-i { height: 28px; position: relative; } .rzc-old > .x93-amore::after { content: ""; position: absolute; inset: -8px 0; } html body #screen-ai .rzc-old ~ .x93-grow.rzc-grow { display: none; }
 @media (hover: hover) and (pointer: fine) { .rzc-i:hover { color: var(--d-text); } html body #screen-ai #remyChatMessages .rzc-foot .x93-amore.rzc-i:hover, html body #screen-ai .rzc-a > .x93-grow.rzc-grow:hover { color: var(--d-text) !important; transform: none; } .rzc-opt:hover:not([aria-disabled]) { border-color: #1d2f5c; } .rzc-b2:hover { text-decoration: underline; text-underline-offset: 3px; } }
@@ -324,3 +324,10 @@ html.rzc-stage body #remyChatMessages .rzc-next .rzc-chip-m { background: var(--
 html.rzc-stage body #screen-ai #remyChatMessages .rzc-foot.rzc-old .x93-amore.rzc-i { display: grid; place-items: center; width: 44px; height: 30px; margin: 0; padding: 0; }
 #x94Bg { scroll-margin-top: 84px; }
 html.rzc-stage body #screen-ai #aiComposer .ai-box { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+/* each paragraph reads in its own direction: English words in an Arabic chat, and the other way round */
+html[dir=rtl] #remyChatMessages :is(.rzc-p p, .rzc-p li, .rzc-p h3, .rzc-p h4, .rzc-ut, .rzc-q span, .rzc-chip), html[dir=ltr] #remyChatMessages :is(.rzc-p p, .rzc-ut) { unicode-bidi: plaintext; }
+/* the words that wait in the empty box stay on one line */
+#screen-ai #remyInput::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* an iPhone's taps are felt through a switch the app lays over each button, as large as the nearest thing that holds a place:
+   that must be the button itself, or one button's switch covers the whole chat and takes every press */
+:where(#remyChatView, #aiComposer, #rzcSheet, .ai-top, #rzcBar) :where(button, [role=button], [role=option], [role=tab]) { position: relative; }

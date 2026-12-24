@@ -1038,19 +1038,23 @@
   function zoom() { try { return _x76Zoom(); } catch (e) { return 1; } }
   function yNow() { var s = sc(); return s ? s.scrollTop : scrollY; }
   function yMax() { var s = sc(); return s ? s.scrollHeight - s.clientHeight : H.scrollHeight - innerHeight; }
-  function yTo(y) { var s = sc(); if (s) s.scrollTop = y; else scrollTo(0, y); }
+  function yTo(y) { var s = sc(); if (s) s.scrollTop = y; else goTo0.call(window, 0, y); }
   // how far a row is from the top of what scrolls, in what scrolls' own measure
   function yOf(n) { var s = sc(), r = n.getBoundingClientRect(); return s ? (r.top - s.getBoundingClientRect().top) / zoom() + s.scrollTop : r.top + scrollY; }
   function headH() { var h = q("#screen-ai .ai-top"); return h ? (SG.on ? h.offsetHeight + h.offsetTop : Math.max(0, h.getBoundingClientRect().bottom)) : 0; }
   function headBottom() { var h = q("#screen-ai .ai-top"); return h ? h.getBoundingClientRect().bottom : 0; }
   function shown1(id) { var n = $(id); return !!n && n.style.display !== "none"; }
   function vview() { var v = window.rzcView || window.visualViewport; return v && !(v.scale > 1.05) ? { h: v.height, t: v.offsetTop } : { h: innerHeight, t: 0 }; }
+  function pageTop() { (D.scrollingElement || H).scrollTop = 0; var s = $("screen-ai"); if (s) s.scrollTop = 0; }
+  // the app's own "scroll to the end" means the end of the messages; any other place on the page means nothing here
+  var goTo0 = window.scrollTo;
+  window.scrollTo = function (a, b) { if (!SG.on) return goTo0.apply(window, arguments); var y = a && typeof a === "object" ? a.top : b; if (y > 0 && y >= H.scrollHeight - 2) yTo(yMax()); };
   function stage() {
     var s = $("screen-ai"), p = $("aiRemyPanel"); if (!s || !p) return;
     var on = s.classList.contains("active") && shown1("aiRemyPanel") && shown1("remyChatView");
     if (on !== SG.on) {
       SG.on = on; H.classList.toggle("rzc-stage", on);
-      if (on) { bgDraw(); field(); scrollTo(0, 0); SG.h = 0; } else { sheet(false); ["top", "left", "width", "height"].forEach(function (k) { s.style.removeProperty(k); }); }
+      if (on) { bgDraw(); field(); pageTop(); SG.h = 0; SG.in = Date.now(); } else { sheet(false); ["top", "left", "width", "height"].forEach(function (k) { s.style.removeProperty(k); }); }
     }
     if (!on) return;
     var z = zoom(), v = vview(), bar = q("header.topbar"), br = bar && bar.getClientRects().length && getComputedStyle(bar).visibility !== "hidden" ? bar.getBoundingClientRect() : null, main = $("x94Main") || s.parentNode, over = H.classList.contains("x96-railable"), wide = H.classList.contains("x96-rail"), mr = main.getBoundingClientRect();
@@ -1058,7 +1062,7 @@
     var set = function (k, x) { x = Math.round(x / z * 100) / 100 + "px"; if (s.style[k] !== x) s.style[k] = x; };
     set("top", top); set("left", wide && rtl() ? 0 : left); set("width", w); set("height", v.h + v.t - top);
     s.style.setProperty("--rzc-full", Math.round(Math.max(innerHeight, v.h) / z) + "px"); H.classList.toggle("rzc-kb", innerHeight - v.h > 120);
-    if (scrollY && !(D.activeElement && /^(TEXTAREA|INPUT)$/.test(D.activeElement.tagName))) scrollTo(0, 0);
+    if (scrollY && !(D.activeElement && /^(TEXTAREA|INPUT)$/.test(D.activeElement.tagName))) pageTop();
     sizes();
   }
   // the messages keep clear of what floats over them, and stay at the newest when the keyboard or a taller box comes up
@@ -1072,11 +1076,14 @@
   function watch() {
     var p = $("aiRemyPanel"), s = $("screen-ai"), c = $("aiComposer"); if (!p || !s || !c || p._rzc) return; p._rzc = 1;
     p.addEventListener("scroll", function () { if (!downBtn.t) downBtn.t = setTimeout(function () { downBtn.t = 0; downBtn(); }, 90); if (SL && !SL.hidden) SL.hidden = true; if (HV && !HV.hidden) hvHide(); }, { passive: true });
+    s.addEventListener("scroll", function () { if (SG.on && s.scrollTop) s.scrollTop = 0; }, { passive: true });
     new MutationObserver(stage).observe(s, { attributes: true, attributeFilter: ["class"] });
     [p, $("remyChatView")].forEach(function (n) { if (n) new MutationObserver(stage).observe(n, { attributes: true, attributeFilter: ["style"] }); });
-    if (window.ResizeObserver) { var ro = new ResizeObserver(function () { if (SG.on) sizes(); }); ro.observe(c); ro.observe(p); var bar = q("header.topbar"); if (bar) new ResizeObserver(stage).observe(bar); if ($("x94Main")) new ResizeObserver(stage).observe($("x94Main")); }
+    if (window.ResizeObserver) { var ro = new ResizeObserver(function () { if (SG.on) sizes(); }); ro.observe(c); ro.observe(p);
+      // opened again, the chat settles for a moment (what floats over it is measured, pictures come in): it stays at the newest, unless a finger is on it
+      new ResizeObserver(function () { if (SG.on && Date.now() - SG.in < 1200 && !(ST.follow && ST.follow.on)) yTo(yMax()); }).observe($("remyChatMessages")); ["touchstart", "wheel", "keydown"].forEach(function (k) { s.addEventListener(k, function () { SG.in = 0; }, { passive: true, capture: true }); }); var bar = q("header.topbar"); if (bar) new ResizeObserver(stage).observe(bar); if ($("x94Main")) new ResizeObserver(stage).observe($("x94Main")); }
     var v = window.visualViewport; if (v) { v.addEventListener("resize", stage); v.addEventListener("scroll", stage); } addEventListener("resize", stage); addEventListener("orientationchange", function () { setTimeout(stage, 300); });
-    D.addEventListener("focusout", function () { setTimeout(function () { if (SG.on) { stage(); if (scrollY && !/^(TEXTAREA|INPUT)$/.test((D.activeElement || {}).tagName || "")) scrollTo(0, 0); } }, 120); });
+    D.addEventListener("focusout", function () { setTimeout(function () { if (SG.on) { stage(); if (scrollY && !/^(TEXTAREA|INPUT)$/.test((D.activeElement || {}).tagName || "")) pageTop(); } }, 120); });
     new MutationObserver(stage).observe(H, { attributes: true, attributeFilter: ["style", "dir"] });
     stage();
   }
