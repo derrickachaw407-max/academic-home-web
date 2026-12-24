@@ -268,6 +268,9 @@
     human: IC.natural, aid: IC.aid, eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
     down: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>', word: IC.word, listen: '<path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
     open: '<path d="M14 4.5h5.5V10M19.5 4.5 11 13"/><path d="M18 14v4.5a1 1 0 0 1-1 1H5.5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1H10"/>', bin: '<path d="M4.5 7h15M9.5 7V5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2M6.5 7l1 12.5a1 1 0 0 0 1 .9h7a1 1 0 0 0 1-.9l1-12.5"/>',
+    up: '<path d="M7 10.5v9H4.5v-9zM7 10.5l4-6.5a2 2 0 0 1 2.6 2.4L12.8 10H18a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 16.8 20H7"/>',
+    dn: '<path d="M7 13.5v-9H4.5v9zM7 13.5l4 6.5a2 2 0 0 0 2.6-2.4L12.8 14H18a2 2 0 0 0 2-2.3l-1.2-6A2 2 0 0 0 16.8 4H7"/>',
+    grow: '<path d="M14.5 4.5h5v5M19.5 4.5l-6 6M9.5 19.5h-5v-5M4.5 19.5l6-6"/>',
     share: '<path d="M12 15V4M8 7.5 12 3.5l4 4"/><path d="M6 11v8.5h12V11"/>', more: '<circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/>'
   };
   var M = { el: null, dim: null, lift: null, back: null, item: null };
@@ -276,7 +279,7 @@
     M.el.remove(); if (M.dim) M.dim.remove(); if (M.lift) M.lift.remove();
     if (M.item) M.item.classList.remove("x99-lifted");
     var b = M.back; M.el = M.dim = M.lift = null; M.item = null;
-    H.classList.remove("x99-menu-open");
+    H.classList.remove("x99-menu-open"); H.classList.remove("x99-press");
     if (focusBack && b && b.focus) { try { b.focus({ preventScroll: true }); } catch (e) {} }
   }
   function textOf(el) {
@@ -326,6 +329,12 @@
       if (wd) a.push({ ic: I.down, label: "Download as Word", go: function () { wd.click(); } });
       if (ow) a.push({ ic: I.word, label: "Open in Word", go: function () { ow.click(); } });
       if (ls) a.push({ ic: I.listen, label: "Listen", go: function () { ls.click(); } });
+      var up = pick(/^Helpful$/), dn = pick(/^Not helpful$/), grow = el.querySelector(":scope > .x93-grow");
+      if (up) a.push({ ic: I.up, label: up.getAttribute("aria-pressed") === "true" ? "Marked helpful" : "Helpful", go: function () { up.click(); } });
+      if (dn) a.push({ ic: I.dn, label: dn.getAttribute("aria-pressed") === "true" ? "Marked not helpful" : "Not helpful", go: function () { dn.click(); } });
+      var long = (el.textContent || "").replace(/\s+/g, " ").length >= 160 || el.querySelector("table");
+      if (grow) a.push({ ic: I.grow, label: "Full screen", go: function () { grow.click(); } });
+      else if (long && el.matches(".chat-bubble-assistant") && window.x93 && x93.fsOpen) a.push({ ic: I.grow, label: "Full screen", go: function () { try { x93.fsOpen({ title: T("Ramz\u2019s answer"), node: el, from: el }); } catch (e) {} } });
       if (el.matches(".chat-bubble-assistant")) {
         a.push({ ic: I.human, label: "Humanizer", go: function () { try { openHumanizer(t); } catch (e) {} } });
         a.push({ ic: I.aid, label: "AI detector", go: function () { try { openAidDetector(t); } catch (e) {} } });
@@ -375,7 +384,8 @@
     if (bot - top > 20 && !opts.noLift) {
       var lift = D.createElement("div"); lift.className = "x99-lift"; lift.setAttribute("aria-hidden", "true");
       lift.style.left = (r.left - 2) + "px"; lift.style.top = (top - 2) + "px"; lift.style.width = (r.width + 4) + "px"; lift.style.height = (bot - top + 4) + "px";
-      var rad = parseFloat(getComputedStyle(item).borderTopLeftRadius) || 12; lift.style.borderRadius = (rad + 2) + "px";
+      var cs = getComputedStyle(item), cr = function (k) { return ((parseFloat(cs[k]) || 0) + 2) + "px"; };
+      lift.style.borderRadius = cr("borderTopLeftRadius") + " " + cr("borderTopRightRadius") + " " + cr("borderBottomRightRadius") + " " + cr("borderBottomLeftRadius");
       D.body.appendChild(lift); M.lift = lift;
       item.classList.add("x99-lifted");
     } else { dim.classList.add("x99-dim-plain"); }
@@ -424,26 +434,35 @@
     return el;
   }
   // touch: hold still for a moment
-  var LP = { t: 0, x: 0, y: 0, el: null, fired: false };
+  var LP = { t: 0, x: 0, y: 0, el: null, fired: false, off: 0 }, W99 = window;
+  function pressOff() { clearTimeout(LP.off); LP.off = setTimeout(function () { if (!M.el) H.classList.remove("x99-press"); }, 450); }
   D.addEventListener("touchstart", function (e) {
     if (e.touches.length !== 1) return; var el = itemAt(e.target); if (!el) return;
-    if (el.classList.contains("x99-selectable")) return;            // choosing text: the phone's own handles
+    if (el.classList.contains("x99-selectable")) {                   // choosing text: the phone's own handles, and no menu
+      clearTimeout(LP.t); LP.t = setTimeout(function () { try { D.dispatchEvent(new (W99.PointerEvent || Event)("pointercancel", { bubbles: true })); } catch (e5) {} }, 440);
+      return;
+    }
+    clearTimeout(LP.off); H.classList.add("x99-press");             // the phone's own text picker doesn't start on this press
     var p = e.touches[0]; LP.x = p.clientX; LP.y = p.clientY; LP.el = el; LP.fired = false;
     clearTimeout(LP.t); LP.t = setTimeout(function () {
       LP.fired = true; try { if (navigator.vibrate && H.getAttribute("data-vibrate") !== "off") navigator.vibrate(8); } catch (e2) {}
       try { getSelection().removeAllRanges(); } catch (e3) {}
+      // the answer menu from before (Listen, Helpful, Not helpful, Full screen) has its own long press: it stands down,
+      // because its choices are in this menu now
+      try { D.dispatchEvent(new (W99.PointerEvent || Event)("pointercancel", { bubbles: true })); } catch (e4) {}
       openMenu(el, actionsFor(el), { point: { x: LP.x, y: LP.y } });
     }, 460);
   }, { passive: true });
   D.addEventListener("touchmove", function (e) { if (!LP.el) return; var p = e.touches[0]; if (Math.abs(p.clientX - LP.x) > 9 || Math.abs(p.clientY - LP.y) > 9) { clearTimeout(LP.t); LP.el = null; } }, { passive: true });
-  D.addEventListener("touchend", function (e) { clearTimeout(LP.t); if (LP.fired) { e.preventDefault(); LP.fired = false; } LP.el = null; }, { passive: false });
-  D.addEventListener("touchcancel", function () { clearTimeout(LP.t); LP.el = null; }, { passive: true });
-  // a right click on a laptop does the same
-  D.addEventListener("contextmenu", function (e) {
-    if (LP.fired) { e.preventDefault(); return; }
+  D.addEventListener("touchend", function (e) { clearTimeout(LP.t); if (LP.fired) { e.preventDefault(); LP.fired = false; } LP.el = null; pressOff(); }, { passive: false });
+  D.addEventListener("touchcancel", function () { clearTimeout(LP.t); LP.el = null; pressOff(); }, { passive: true });
+  // a right click on a laptop (or a phone's long press that sends one) does the same, and only this menu opens
+  W99.addEventListener("contextmenu", function (e) {
+    if (LP.fired || M.el) { e.preventDefault(); e.stopPropagation(); return; }
     var el = itemAt(e.target); if (!el) return;
-    e.preventDefault(); openMenu(el, actionsFor(el), { point: { x: e.clientX, y: e.clientY } });
-  });
+    if (el.classList.contains("x99-selectable")) { e.stopPropagation(); return; }   // text you chose: the phone's own Copy
+    e.preventDefault(); e.stopPropagation(); openMenu(el, actionsFor(el), { point: { x: e.clientX, y: e.clientY } });
+  }, true);
   // the keyboard way: the menu key or Shift+F10 on something you can press
   D.addEventListener("keydown", function (e) {
     if (!((e.key === "F10" && e.shiftKey) || e.key === "ContextMenu")) return;
@@ -1263,6 +1282,7 @@
     var mend = window._rz59Mend;
     window._rz59Mend = function () {
       var r = mend.apply(this, arguments);
+      if (document.documentElement.classList.contains("x99-rzfix")) { try { if (window.x99rz) window.x99rz.sync("mend"); } catch (e) {} return r; }
       if (ios() && off()) { home(); if (off()) nudge(); }
       return r;
     };
@@ -1272,9 +1292,149 @@
   if (vv && ios()) vv.addEventListener("resize", function () {
     clearTimeout(t); t = setTimeout(function () {
       var a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || (a && a.isContentEditable)) return;
-      if (vv.scale > 1.01 || Math.abs(vv.offsetTop) < 2) return; nudge();
+      if (vv.scale > 1.01 || Math.abs(vv.offsetTop) < 2 || document.documentElement.classList.contains("x99-rzfix")) return; nudge();
     }, 250);
   });
+})();
+
+
+/* 11.5.1: Ramz's page holds still.
+   Why Ramz could slide off: Ramz's page was part of the long page that the whole app scrolls, with its top bar and writing
+   box held at the edges of that page. An installed iPhone app keeps the app's scroll position across pages and after the
+   keyboard closes, sometimes further down than the page is long (seen live: scrolled 848 on a page 848 tall, 897 on 967,
+   44,754 on 44,810), and then Ramz's top bar and box sit above the screen.
+   Now, on a phone, while Ramz is open the app's page has nothing to scroll: Ramz's page is pinned to the part of the screen
+   you can see (it follows that part when the keyboard opens and closes) and only its own messages scroll. Scrolling that
+   the app asks for while Ramz is open goes to Ramz's messages. If Ramz is ever found off the screen anyway, the app tells
+   the server once (with the version), and puts it back. */
+(function () {
+  var W = window, D = document, de = D.documentElement, vv = W.visualViewport;
+  var NSCROLL = W.scrollTo, on = false, told = false, BUILD = "11.5.1", SHELL = "";
+  function scr() { return D.getElementById("screen-ai"); }
+  function wanted() { return de.classList.contains("rz-tab") && !de.classList.contains("x96-rail") && !!scr() && scr().classList.contains("active"); }
+  function px(n) { return Math.round(n * 10) / 10 + "px"; }
+  function sync(why) {
+    if (!on) return;
+    var zoomed = vv && vv.scale > 1.01;   // a page zoomed in with two fingers keeps its place; the keyboard never zooms
+    var top = vv && !zoomed ? vv.offsetTop : 0, h = vv && !zoomed ? vv.height : (W.innerHeight || 0);
+    if (h < 120) h = W.innerHeight || h;
+    de.style.setProperty("--rzv-top", px(Math.max(0, top)));
+    de.style.setProperty("--rzv-h", px(h));
+    var typing = D.activeElement && D.activeElement.closest && D.activeElement.closest("#screen-ai") && /^(INPUT|TEXTAREA)$/.test(D.activeElement.tagName);
+    if (!typing && (W.scrollY || 0) !== 0) { try { NSCROLL.call(W, 0, 0); } catch (e) {} }
+    if (why) check(why);
+  }
+  function start() {
+    if (on) return; on = true;
+    var y = W.scrollY || 0;
+    try { NSCROLL.call(W, 0, 0); } catch (e) {}
+    de.classList.add("x99-rzfix"); sync();
+    // the newest message stays in view: the place the page was scrolled to is now the place in Ramz's own messages
+    var s = scr(); if (s && y > 0) s.scrollTop = Math.min(y, s.scrollHeight);
+  }
+  function stop() { if (!on) return; on = false; de.classList.remove("x99-rzfix"); de.style.removeProperty("--rzv-top"); de.style.removeProperty("--rzv-h"); }
+  function look() { if (wanted()) start(); else stop(); }
+  try { new MutationObserver(look).observe(de, { attributes: true, attributeFilter: ["class"] }); } catch (e) {}
+  D.addEventListener("transitionend", look, true);
+  setInterval(function () { look(); if (on && D.visibilityState === "visible") check("every few seconds"); }, 2000);
+  look();
+
+  // scrolling the app asks for while Ramz is open (to the newest message, back to the top) goes to Ramz's own messages
+  W.scrollTo = function (a, b) {
+    if (!on) return NSCROLL.apply(W, arguments);
+    var s = scr(); if (!s) return NSCROLL.apply(W, arguments);
+    var o = a && typeof a === "object" ? Object.assign({}, a) : { left: +a || 0, top: +b || 0 };
+    // "to the end of the page" (the page's height) means the end of Ramz's own messages
+    if (typeof o.top === "number" && o.top >= de.scrollHeight - 2 && o.top > 0) o.top = s.scrollHeight;
+    try { s.scrollTo(o); } catch (e) { try { s.scrollTop = o.top || 0; } catch (x) {} }
+  };
+  if (vv) { vv.addEventListener("resize", function () { sync("visible part changed"); }); vv.addEventListener("scroll", function () { sync(); }); }
+  W.addEventListener("resize", function () { sync(); });
+  W.addEventListener("orientationchange", function () { setTimeout(function () { sync("turned"); }, 350); });
+  D.addEventListener("focusout", function () { setTimeout(function () { sync("keyboard closed"); }, 320); }, true);
+  D.addEventListener("focusin", function () { setTimeout(function () { sync(); }, 320); }, true);
+  D.addEventListener("visibilitychange", function () { if (D.visibilityState === "visible") setTimeout(function () { look(); sync("back to the app"); }, 300); });
+  W.addEventListener("pageshow", function () { setTimeout(function () { look(); sync("shown"); }, 300); });
+  W.addEventListener("scroll", function () { if (on && !(D.activeElement && /^(INPUT|TEXTAREA)$/.test(D.activeElement.tagName))) { try { NSCROLL.call(W, 0, 0); } catch (e) {} } }, { passive: true });
+
+  // which version this phone runs (the app's own service worker knows it)
+  try {
+    var c = navigator.serviceWorker && navigator.serviceWorker.controller;
+    if (c && W.MessageChannel) { var ch = new MessageChannel(); ch.port1.onmessage = function (e) { SHELL = (e.data && e.data.version) || ""; }; c.postMessage({ type: "version" }, [ch.port2]); }
+  } catch (e) {}
+  function ver() { return BUILD + (SHELL ? " " + SHELL.replace(/^ah-shell-/, "") : ""); }
+  // every problem report says which version sent it (they all said 8.7)
+  var NF = W.fetch;
+  if (NF) W.fetch = function (u, init) {
+    try {
+      if (typeof u === "string" && /\/api\/client-error$/.test(u) && init && typeof init.body === "string") {
+        var b = JSON.parse(init.body); if (b && (b.version === "8.7" || !b.version)) { b.version = ver(); init = Object.assign({}, init, { body: JSON.stringify(b) }); return NF.call(this, u, init); }
+      }
+    } catch (e) {}
+    return NF.apply(this, arguments);
+  };
+
+  // Ramz off the part of the screen you can see: tell the server once, then put it back
+  function offNow() {
+    var z = vv && vv.scale > 1.01, top = vv && !z ? vv.offsetTop : 0, h = vv && !z ? vv.height : (W.innerHeight || 0), bad = [];
+    [["top", "aiPanelBtn"], ["box", "aiComposer"]].forEach(function (x) {
+      var e = D.getElementById(x[1]); if (!e || !e.getClientRects().length) return;
+      var r = e.getBoundingClientRect(); if (r.bottom <= top + 1 || r.top >= top + h - 1) bad.push(x[0] + " " + Math.round(r.top) + ".." + Math.round(r.bottom));
+    });
+    return bad;
+  }
+  function busy() { try { return de.classList.contains("rzp-open") || de.classList.contains("we-open") || !!D.querySelector(".modal-backdrop[style*='flex']"); } catch (e) { return false; } }
+  function check(why) {
+    if (!on || told || D.visibilityState !== "visible" || busy()) return;
+    var bad = offNow(); if (!bad.length) return;
+    var s = scr(), r = s ? s.getBoundingClientRect() : null;
+    var state = ["view " + W.innerWidth + "x" + W.innerHeight, vv ? "vv " + Math.round(vv.height) + "@" + Math.round(vv.offsetTop) + " x" + (Math.round(vv.scale * 100) / 100) : "no vv",
+      "y " + Math.round(W.scrollY) + "/" + de.scrollHeight, "screen " + (r ? Math.round(r.top) + ".." + Math.round(r.bottom) : "-") + " scrolled " + (s ? Math.round(s.scrollTop) + "/" + s.scrollHeight : "-"),
+      "focus " + (D.activeElement ? D.activeElement.tagName + (D.activeElement.id ? "#" + D.activeElement.id : "") : "-"),
+      "app " + ((navigator.standalone || (W.matchMedia && matchMedia("(display-mode: standalone)").matches)) ? "installed" : "browser"), "tool " + (s && s.dataset.tool || "-")].join(" | ");
+    told = true; sync();
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      var still = offNow();
+      try { NF.call(W, API_BASE + "/api/client-error", { method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true,
+        body: JSON.stringify({ message: ("Ramz was off the screen (" + bad.join("; ") + ")" + (still.length ? ", still off after putting it back (" + still.join("; ") + ")" : ", put back")).slice(0, 300), where: ("rz115 " + why).slice(0, 200), stack: state.slice(0, 900), version: ver() }) }).catch(function () {}); } catch (e) {}
+    }); });
+  }
+  W.x99rz = { sync: sync, on: function () { return on; }, ver: ver };
+})();
+
+
+/* 11.5.1: a line in Ramz's chat that says another tool is making something ("Ramz is making a practice quiz.") opens that
+   tool, and says so once the thing is ready. The quiz, deck, summary or writing is made in its own tool, so it never
+   appeared in the chat and the line stayed as it was. */
+(function () {
+  var D = document;
+  var KINDS = [[/practice quiz/i, "quiz", "Your practice quiz is ready.", "Open the quiz"],
+    [/slide deck on your topic/i, "deck", "Your slides are ready.", "Open the slides"],
+    [/slides from your notes|revision sheet|mind map|likely exam questions|key terms/i, "summarize", "It's ready.", "Open it"],
+    [/piece of research writing/i, "write", "Your writing is ready.", "Open the writing"]];
+  function T(s) { try { return (window.x95 && x95.t && x95.t(s)) || s; } catch (e) { return s; } }
+  function kindOf(text) { for (var i = 0; i < KINDS.length; i++) if (KINDS[i][0].test(text)) return KINDS[i]; return null; }
+  function ready(tool) { try { return typeof _aiEmpty === "function" && !_aiEmpty(tool); } catch (e) { return false; } }
+  function paint() {
+    var list = D.querySelectorAll("#remyChatMessages .chat-bubble.routed");
+    for (var i = 0; i < list.length; i++) {
+      var b = list[i], k = b.x99k;
+      if (b.x99k === undefined) { k = b.x99k = kindOf(b.textContent || ""); b.x99t = (b.textContent || "").trim(); }
+      if (!k) continue;
+      var last = i === list.length - 1 || ![].slice.call(list, i + 1).some(function (x) { return x.x99k && x.x99k[1] === k[1]; });
+      var done = last && ready(k[1]);
+      var want = done ? "done" : "wait";
+      if (b.dataset.x99r === want) continue;
+      b.dataset.x99r = want; b.classList.add("x99-routed");
+      b.textContent = "";
+      var t = D.createElement("span"); t.className = "x99-routed-t"; t.textContent = done ? T(k[2]) : b.x99t; b.appendChild(t);
+      var go = D.createElement("button"); go.type = "button"; go.className = "x99-routed-go"; go.textContent = T(k[3]);
+      go.addEventListener("click", function (tool) { return function (e) { e.stopPropagation(); try { aiPickTool(tool); } catch (x) {} }; }(k[1]));
+      b.appendChild(go);
+    }
+  }
+  try { new MutationObserver(function () { paint(); }).observe(D.body, { childList: true, subtree: true }); } catch (e) {}
+  setInterval(paint, 1500);
 })();
 
 
