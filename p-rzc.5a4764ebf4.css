@@ -331,3 +331,9 @@ html[dir=rtl] #remyChatMessages :is(.rzc-p p, .rzc-p li, .rzc-p h3, .rzc-p h4, .
 /* an iPhone's taps are felt through a switch the app lays over each button, as large as the nearest thing that holds a place:
    that must be the button itself, or one button's switch covers the whole chat and takes every press */
 :where(#remyChatView, #aiComposer, #rzcSheet, .ai-top, #rzcBar) :where(button, [role=button], [role=option], [role=tab]) { position: relative; }
+/* the strip an iPhone paints behind its clock: here the picture itself reaches the top of the screen */
+html.rzc-stage .top59 { background: transparent !important; }
+/* words that run the other way from the app's language: the time has a line of its own, so it never sits on them */
+.rzc-u-x .rzc-tm { float: none; display: flex; justify-content: flex-end; margin: 5px 0 -1px; top: 0; }
+/* the papers run to the edge of the screen, so it shows that there are more */
+html.rzc-stage body #remyChatMessages .rzc-src { margin-inline: -12px; padding-inline: 12px !important; scroll-padding-inline: 12px; }

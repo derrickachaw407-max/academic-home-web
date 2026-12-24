@@ -197,7 +197,7 @@
       var hit = false, lead = false, out = inside.replace(/&amp;/g, "&").split(/;\s*/).map(function (p, i) {
         var k = refAt(refs, p); if (k < 0) return esc(p);
         if (!i) lead = true;                                   // the "(" is drawn with the first source, so a line never ends on it
-        hit = true; return '<button type="button" class="x92-cite' + (i ? "" : " x96-lp") + '" data-ref="' + k + '" aria-label="' + esc(T("Source: {s}", { s: p })) + '">' + esc(p) + "</button>";
+        hit = true; return '<button type="button" class="x92-cite' + (i ? "" : " x96-lp") + '" dir="' + (dirOf(p) || "ltr") + '" data-ref="' + k + '" aria-label="' + esc(T("Source: {s}", { s: p })) + '">' + esc(p) + "</button>";
       });
       return hit ? (lead ? "" : "(") + out.join("; ") + ")" : all0;
     });
@@ -411,7 +411,7 @@
     if (e.voice) h += voiceHtml(e.voice);
     var docs = e.file && (!e.pics || !e.pics.length || e.docs);
     if (docs) h += '<span class="rzc-f">' + svg(I.file) + "<span>" + esc(e.docs || e.file.name) + "</span></span>";
-    k.push({ key: "b", cls: "chat-bubble-user rzc-u" + (e.quote ? " rzc-u-q" : "") + (e.pics && e.pics.length ? " rzc-u-p" : "") + (e.voice ? " rzc-u-v" : ""), attrs: { tabindex: "0", "aria-keyshortcuts": "Shift+F10", "data-p": "me" }, html: h + '<span class="rzc-ut">' + esc(e.content) + "</span>" + timeHtml(e, i, l) });
+    k.push({ key: "b", cls: "chat-bubble-user rzc-u" + (e.quote ? " rzc-u-q" : "") + (e.pics && e.pics.length ? " rzc-u-p" : "") + (e.voice ? " rzc-u-v" : "") + (dirOf(e.content) && dirOf(e.content) !== (rtl() ? "rtl" : "ltr") ? " rzc-u-x" : ""), attrs: { tabindex: "0", "aria-keyshortcuts": "Shift+F10", "data-p": "me" }, html: h + '<span class="rzc-ut">' + esc(e.content) + "</span>" + timeHtml(e, i, l) });
     if (e.br && e.br.v.length > 1) k.push({ key: "v", cls: "rzc-ver", attrs: { role: "group", "aria-label": T("Versions of your message") }, html: btn("ver:-1", I.prev, T("Earlier version"), "rzc-vb", e.br.i ? "" : " disabled") + "<span>" + esc(T("{a} of {b}", { a: e.br.i + 1, b: e.br.v.length })) + "</span>" + btn("ver:1", I.chev, T("Later version"), "rzc-vb", e.br.i < e.br.v.length - 1 ? "" : " disabled") });
     if (e.wait) {
       var off = navigator.onLine === false, held = !busy(l) && !off;
@@ -527,6 +527,8 @@
     return function () { if (pick && pick[0].isConnected) { var d = pick[0].getBoundingClientRect().top - pick[1]; if (Math.abs(d) > 1) yTo(yNow() + d / (SG.on ? zoom() : 1)); } };
   }
   function paintBits() { sendBtn(); headWords(); downBtn(); bar(); }
+  // which way the words run, by their first letter
+  function dirOf(t) { var m = /[A-Za-z\u00C0-\u024F\u0370-\u058F\u0900-\u0DFF\u4E00-\u9FFF]|[\u0590-\u08FF\uFB1D-\uFEFC]/.exec(String(t || "")); return !m ? "" : /[\u0590-\u08FF\uFB1D-\uFEFC]/.test(m[0]) ? "rtl" : "ltr"; }
   function sendBtn() {
     var b = $("remyChatSendBtn"), ta = $("remyInput"); if (!b || !ta) return;
     var slot = pending(L()), stop = !!slot && !slot.planning && !has() && !ST.edit, lab = stop ? "Stop" : ST.edit ? "Send the new version" : "Send";
