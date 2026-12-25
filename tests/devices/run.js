@@ -41,7 +41,9 @@ function judge(engine, prof, res, errors) {
     await page.goto(WEB + '/', { waitUntil: 'load' }); await page.waitForTimeout(3000);
     for (const [n, code, wait] of SCREENS) {
       cur = n;
-      const t = await page.evaluate(async ([prep, code]) => { try { eval(prep); } catch (e) {} await new Promise((r) => setTimeout(r, 250)); try { eval(code); } catch (e) { return { err: String(e.message || e) }; } return {}; }, [prep, code]);
+      // the screen's code runs as the evaluated script itself, not through eval inside the page: the live site's security header
+      // (served by the test server too) refuses eval, as it would for the app
+      const t = await page.evaluate('(async () => { try { ' + prep + '\n } catch (e) {} await new Promise((r) => setTimeout(r, 250)); try { ' + code + '\n } catch (e) { return { err: String(e.message || e) }; } return {}; })()');
       await page.waitForTimeout(wait || 1200); res.push(Object.assign({ name: n, open: t }, await page.evaluate(CHECK)));
     }
     judge('Chrome engine', prof, res, errors);
@@ -75,8 +77,8 @@ function judge(engine, prof, res, errors) {
         await s.js('window.__errs = []; window.addEventListener("error", function (e) { window.__errs.push(String(e.message)); });');
         const res = [];
         for (const [n, code, wait] of SCREENS) {
-          await s.js('try { eval(arguments[0]); } catch (e) {} ', [prep]); await new Promise((r) => setTimeout(r, 250));
-          const t = await s.js('try { eval(arguments[0]); return {}; } catch (e) { return { err: String(e.message || e) }; }', [code]);
+          await s.js('try { ' + prep + '\n } catch (e) {} ', []); await new Promise((r) => setTimeout(r, 250));
+          const t = await s.js('try { ' + code + '\n; return {}; } catch (e) { return { err: String(e.message || e) }; }', []);
           await new Promise((r) => setTimeout(r, wait || 1400)); res.push(Object.assign({ name: n, open: t }, await s.js('return ' + CHECK)));
         }
         judge('WebKit', prof, res, await s.js('return window.__errs'));

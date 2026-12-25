@@ -320,7 +320,7 @@ const WORK = (extra) => JSON.stringify({ cur: 'w1', works: [{ id: 'w1', way: 'sc
     const page = await open({ w: 1366, h: 768 });
     for (const js of ['openSearch()', 'openExamDates()', 'openChats()', 'openResearchWords()']) {
       await page.evaluate(() => switchTab('home')); await sleep(600);
-      await page.evaluate((js) => eval(js), js); await sleep(1000);
+      await page.evaluate(js); await sleep(1000);
       const p = await page.evaluate(() => { const r = [...document.querySelectorAll('#drawer70 button')].find(x => /^\s*Tools\s*$/.test(x.textContent) && x.offsetHeight); const b = r.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; });
       await page.mouse.click(p[0], p[1]); await sleep(1200);
       const r = await page.evaluate(() => ({ layers: [...document.querySelectorAll('.modal-backdrop')].filter(b => getComputedStyle(b).display !== 'none').map(b => b.id).concat([...document.querySelectorAll('dialog')].filter(d => d.open).map(d => d.id)), tools: (() => { const s = document.getElementById('screen-tools'); return !!(s && getComputedStyle(s).display !== 'none' && s.offsetHeight); })() }));
