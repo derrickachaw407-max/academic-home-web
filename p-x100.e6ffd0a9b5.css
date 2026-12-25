@@ -72,3 +72,43 @@ html[data-theme=light] body .s72-chip:is(.chip, .s72-chip) { color: var(--d-text
 html[data-theme=light] body .c87-day { color: var(--d-text) !important; }
 html[data-theme=light] body .x88-qb-q > span { color: var(--d-text) !important; }
 .x100-lbnone { background: var(--d-surface) !important; } .x100-lbnone-t { color: var(--d-text) !important; }
+
+/* ================================================================ 11.8: the four looks on the rest of the app
+   Every colour by its name (academic-home/ramz-chat/colours-and-fonts.md): the page never has the colour of what stands in front of it,
+   one filled main button, a choice is quiet with a thin line, small marks in the look's mark colour. */
+html[data-design]:not(#x) body #snackbar, html[data-design]:not(#x) body .snackbar { background: var(--lk-ink) !important; color: var(--lk-box) !important; }
+html[data-design]:not(#x) body #snackbarUndo { color: var(--lk-box) !important; font-weight: 700 !important; text-decoration: underline; text-underline-offset: 3px; }
+html[data-design]:not(#x) body .d70-shade { background: rgba(20, 24, 36, .45) !important; }
+/* the small mark beside a group's heading on Tools */
+html[data-design]:not(#x) body #screen-tools .home-h > i { background: var(--lk-mark) !important; }
+/* text boxes: on the page a box, inside a box a quiet field */
+html[data-design]:not(#x) body :is(#rsQ, .rs-q, .x99-rw-in) { background: var(--lk-box) !important; color: var(--lk-ink) !important; border-color: var(--lk-line) !important; }
+html[data-design]:not(#x) body :is(.x88-qb, .x96-src-pick, .modal-sheet, .x88-sheet, .home-list, .profile-section-list) :is(.x88-input, input[type=text], input[type=email], input[type=number], input[type=search], input:not([type]), textarea, select) { background: var(--lk-quiet) !important; color: var(--lk-ink) !important; border-color: transparent !important; }
+html[data-design]:not(#x) body .x88-input { background: var(--lk-quiet) !important; color: var(--lk-ink) !important; }
+/* Convert a file: the step numbers, the place to drop a file and its icon */
+html[data-design]:not(#x) body .cv51-n { background: var(--lk-main) !important; color: var(--lk-main-ink) !important; }
+html[data-design]:not(#x) body .cv51-step:not(.on) .cv51-n { background: var(--lk-quiet) !important; color: var(--lk-ink) !important; }
+html[data-design]:not(#x) body #cvDrop.cv-drop { background: var(--lk-box) !important; border-color: var(--lk-line) !important; color: var(--lk-ink) !important; }
+html[data-design]:not(#x) body .cv-drop-ic { background: var(--lk-quiet) !important; color: var(--lk-ink) !important; }
+html[data-design]:not(#x) body .cv-drop-ic svg { color: var(--lk-ink) !important; stroke: currentColor; }
+/* Exam dates: the ring and the chosen days */
+html[data-design]:not(#x) body .x96-ring { background: conic-gradient(var(--lk-mark) 0deg, var(--lk-mark) var(--p, 62%), var(--lk-quiet) var(--p, 62%)) !important; }
+html[data-design]:not(#x) body #examDatesBackdrop i.on, html[data-design]:not(#x) body .x96-days i.on { background: var(--lk-quiet) !important; color: var(--lk-ink) !important; box-shadow: inset 0 0 0 1.5px var(--lk-mark) !important; }
+/* a choice: quiet with a thin line in the mark colour, never filled (Light or Dark, Month, Half year, Year ...) */
+html[data-design]:not(#x) body :is(#schPicker, .sch-picker, .mq-seg, .mq-row, .seg, .x92-seg) button:is([aria-pressed=true], [aria-checked=true], [aria-selected=true], .on, .selected, .active),
+html[data-design]:not(#x) body .chip.rs-chip.selected { background: var(--lk-quiet) !important; background-image: none !important; color: var(--lk-ink) !important; box-shadow: inset 0 0 0 1.5px var(--lk-mark) !important; border-color: transparent !important; }
+html[data-design]:not(#x) body :is(#schPicker, .sch-picker, .mq-seg, .mq-row, .seg) button:not([aria-pressed=true]):not([aria-checked=true]):not(.on):not(.selected):not(.active) { background: transparent !important; background-image: none !important; color: var(--lk-soft) !important; box-shadow: none !important; }
+html[data-design]:not(#x) body .c87-day { background: var(--lk-quiet) !important; color: var(--lk-soft) !important; }
+/* quiet buttons straight on the page are boxes */
+html[data-design]:not(#x) body #x100HelpCopy { background: var(--lk-box) !important; background-image: none !important; color: var(--lk-ink) !important; border-color: transparent !important; }
+/* the Research Book's cover: a box with a thin frame in the mark colour; in Book cover, the look's navy cover */
+html[data-design]:not(#x) body .x90-cover { background: var(--lk-box) !important; background-image: none !important; box-shadow: inset 0 0 0 1px var(--lk-mark), inset 0 0 0 7px var(--lk-box), inset 0 0 0 8px color-mix(in srgb, var(--lk-mark) 45%, transparent) !important; }
+html[data-design]:not(#x) body .x90-cover :is(h2, .x90-price) { color: var(--lk-ink) !important; }
+html[data-design]:not(#x) body .x90-cover :is(p, .x90-holds, .x90-note, .x90-price small, small) { color: var(--lk-soft) !important; }
+html[data-design]:not(#x) body .x90-cover :is(.x93-crest, .x90-kicker) { color: var(--lk-mark) !important; border-color: var(--lk-mark) !important; }
+html[data-design=cover]:not(#x) body .x90-cover { background: var(--lk-bar) !important; }
+html[data-design=cover]:not(#x) body .x90-cover :is(h2, .x90-price) { color: var(--lk-bar-ink) !important; }
+html[data-design=cover]:not(#x) body .x90-cover :is(p, .x90-holds, .x90-note, .x90-price small, small) { color: var(--lk-bar-soft, var(--lk-bar-ink)) !important; }
+html[data-design]:not(#x) body .btn.btn-gold { background: var(--lk-main) !important; background-image: none !important; color: var(--lk-main-ink) !important; border-color: transparent !important; box-shadow: none !important; }
+/* Simple: titles in the app's own plain letters */
+html[data-design=simple]:not(#x) body :is(.screen .s70-title, .screen.mini .mini-title, .mini-title, .x99-page .modal-title, .x99-page .x88-sheet-title, .modal-title, .x88-sheet-title) { font-family: var(--sans) !important; font-weight: 700 !important; letter-spacing: -.01em; }
