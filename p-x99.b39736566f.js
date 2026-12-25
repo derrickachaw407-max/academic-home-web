@@ -38,10 +38,17 @@
     });
     // pages sit beside the side list on a laptop, like every other page
     var rail = H.classList.contains("x96-rail") && $("drawer70") && $("drawer70").querySelector(".d70-panel"), left = 0;
-    if (rail) { var r = rail.getBoundingClientRect(); if (r.width && r.left < 40) left = Math.round(r.right); }
+    // 11.7: only when the side list can be seen; a full-screen tool (the PDF editor, Slide Studio) lies over it and its pages
+    // then fill the screen, with no empty strip
+    function seen(el, x, y) {
+      var hit = (D.elementsFromPoint ? D.elementsFromPoint(x, y) : []).filter(function (e) { return e !== D.documentElement && e !== D.body && !e.closest(".modal-backdrop, .x99-page, dialog[open], .x88-sheet"); })[0];
+      return !hit || el.contains(hit);   // nothing found: a modal page has made the rest of the app inert, and the list still stands beside it
+    }
+    function seenAny(el, sel) { var bs = el.querySelectorAll(sel); for (var i = 0; i < bs.length && i < 6; i++) { var q = bs[i].getBoundingClientRect(); if (q.width && q.height && q.top >= 0 && q.top < innerHeight && seen(el, q.left + q.width / 2, q.top + q.height / 2)) return true; } return false; }
+    if (rail) { var r = rail.getBoundingClientRect(); if (r.width && r.left < 40 && seenAny($("drawer70"), "button, a")) left = Math.round(r.right); }
     var lv = left + "px"; if (H.style.getPropertyValue("--x99-left") !== lv) H.style.setProperty("--x99-left", lv);
     var tb = D.querySelector("header.topbar"), tv = "0px";
-    if (innerWidth >= 700 && tb && tb.getClientRects().length) tv = Math.round(tb.getBoundingClientRect().bottom + 8) + "px";
+    if (innerWidth >= 700 && tb && tb.getClientRects().length) { var q = tb.getBoundingClientRect(); if (seenAny(tb, "button, a")) tv = Math.round(q.bottom + 8) + "px"; }
     if (H.style.getPropertyValue("--x99-top") !== tv) H.style.setProperty("--x99-top", tv);
     // "Same as phone" means the device you're on
     D.querySelectorAll("button, label, span").forEach(function (b) {
@@ -2230,8 +2237,15 @@
     e.preventDefault(); e.stopImmediatePropagation(); open();
   }, true);
   setInterval(function () {
-    var tl = D.querySelector("#screen-tools .home-list, #toolsPage .home-list"); if (!tl || D.getElementById("x99RwTool")) return;
-    tl.insertAdjacentHTML("afterbegin", '<button type="button" class="home-row x99-row" id="x99RwTool" data-rw-open="1"><span class="hr-txt"><strong>' + esc(tr("Research")) + "</strong></span></button>");
+    // 11.7: Research stands first in the Research group, with its icon and line like the other tools (it stood first
+    // in Files and PDFs, bare)
+    var old = D.getElementById("x99RwTool"), book = D.getElementById("x90HoRow");
+    var tl = (book && book.closest(".home-list")) || D.querySelector("#screen-tools .home-list, #toolsPage .home-list"); if (!tl) return;
+    if (old && old.parentNode === tl && old.querySelector(".x96-tgi")) return;
+    if (old) old.remove();
+    var IC = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/><path d="M8.5 11h5M11 8.5v5"/></svg>';
+    var GO = '<svg class="hr-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+    tl.insertAdjacentHTML("afterbegin", '<button type="button" class="home-row x99-row" id="x99RwTool" data-rw-open="1"><span class="x96-tgi x99-ic" aria-hidden="true" data-ic="research">' + IC + '</span><span class="hr-txt"><strong>' + esc(tr("Research")) + "</strong><small>" + esc(tr("Topic, plan, data and writing, in one place")) + "</small></span>" + GO + "</button>");
   }, 1500);
 })();
 

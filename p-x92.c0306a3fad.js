@@ -1,4 +1,4 @@
-window.AH_BUILD = "11.6";   // the version the app names (x99 reads it); this layer is built for 11.6 only
+window.AH_BUILD = "11.7";   // the version the app names (x99 reads it); this layer is built for 11.6 only
 /* Academic-Home 9.2 (the owner, 21 Dec 2026): "Make everything look like what they are said to be, no weird comments.
    Just show it." "Upgrade the entire app thoroughly." With 16 pictures of good and bad screen design.
 
@@ -517,7 +517,7 @@ window.AH_BUILD = "11.6";   // the version the app names (x99 reads it); this la
   }
 
   /* The version the app shows is the one that ships (the menu's foot, the side menu, the help email's subject). */
-  var VER = "11.6";
+  var VER = "11.7";
   function version() {
     ["d70Foot", "appVersionLabel"].forEach(function (id) { var e = $(id); if (e && /^Academic-Home \d/.test(e.textContent) && e.textContent !== "Academic-Home " + VER) e.textContent = "Academic-Home " + VER; });
     if (typeof window.contactSupport === "function" && !window.contactSupport.x92) {

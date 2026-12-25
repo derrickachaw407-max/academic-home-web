@@ -60,5 +60,19 @@ fs.readdirSync(ROOT).filter((f) => /^p-[a-z0-9]+\.[0-9a-f]{10}\.js$/.test(f) && 
 ok(!fs.readdirSync(ROOT).some((f) => /-demo\.html$/.test(f)), 'no check page (*-demo.html) left in the site');
 ok(!fs.readdirSync(ROOT).some((f) => /handout.*\.md$/i.test(f)), 'no handout text in the site');
 
+// The live site's security header (vercel.json) refuses eval and new Function unless it allows 'unsafe-eval':
+// code that needs them throws on the live site only (11.6 showed "This browser is too old" to everyone).
+{
+  const v = JSON.parse(read('vercel.json'));
+  const csp = ((v.headers || []).flatMap((g) => g.headers).find((x) => x.key === 'Content-Security-Policy') || {}).value || '';
+  if (!/'unsafe-eval'/.test(csp)) {
+    const inline = (index.match(/<script(?![^>]*\ssrc=)[^>]*>[\s\S]*?<\/script>/g) || []).join('\n');
+    ok(!/\bnew Function\s*\(|\beval\s*\(/.test(inline), "index.html's own scripts use no eval or new Function (the live site refuses them)");
+    const ours = fs.readdirSync(ROOT).filter((f) => /^(p-|app-)[^/]*\.js$/.test(f) && !/^p-(pdf|lk|vendor)/.test(f));
+    const bad = ours.filter((f) => /[^\w.]new Function\s*\(\s*["'`]/.test(read(f)));
+    ok(!bad.length, 'no app file builds code from text with new Function (' + bad.join(', ') + ')');
+  }
+}
+
 console.log(fails ? fails + ' FAILED' : 'ALL PASS');
 process.exit(fails ? 1 : 0);
