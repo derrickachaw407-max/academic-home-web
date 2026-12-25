@@ -1458,7 +1458,12 @@
     };
   } catch (e) {}
   var scrolling = null;
-  function onScreenScroll() { try { if (typeof _j76Soon === "function") _j76Soon(); } catch (e) {} }
+  // once the last message comes into view the round button goes at once (11.6 lets the add-ons' frame work wait while
+  // someone types; hiding it shouldn't wait for that); showing it can wait for the next frame
+  function onScreenScroll() {
+    try { var s = scr(); if (on && s && J76.on && s.scrollHeight - s.clientHeight - s.scrollTop <= 260) { W._j76Sync(); return; } } catch (e) {}
+    try { if (typeof _j76Soon === "function") _j76Soon(); } catch (e) {}
+  }
   W.x99rz = { sync: sync, on: function () { return on; }, ver: ver };
 })();
 
