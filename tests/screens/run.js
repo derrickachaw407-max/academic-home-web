@@ -52,7 +52,7 @@ const VISIBLE_TEXT = () => {
     ok(subs === 0, 'Home tiles show titles only, with no side comments (' + subs + ' shown)');
     ok(await page.evaluate(() => { const b = document.getElementById('x98Search'); return !!b && b.getClientRects().length > 0; }), '11.2: Search is in the top bar on Home');
     const vers = await page.evaluate(() => [...document.querySelectorAll('#appVersionLabel, #d70Foot')].map((e) => e.textContent.trim()).filter(Boolean));
-    const SHIPS = 'Academic-Home ' + (fs.readFileSync(path.join(__dirname, '..', '..', 'sw.js'), 'utf8').match(/VERSION = 'ah-shell-(\d+\.\d+)/) || [])[1];
+    const SHIPS = 'Academic-Home ' + (fs.readFileSync(path.join(__dirname, '..', '..', 'sw.js'), 'utf8').match(/VERSION = 'ah-shell-(\d+(?:\.\d+)+)/) || [])[1];
     ok(vers.length && vers.every((v) => v === SHIPS), 'the menus show the version that ships (' + SHIPS + '): ' + vers.join(', '));
     ok(quiet(errors).length === 0, 'no errors on the main screens ' + quiet(errors).join(' | '));
     await browser.close();
