@@ -46,6 +46,20 @@ const ON = 'var vt = window.visualViewport ? visualViewport.offsetTop : 0, vh = 
     const lp = await s.js('return { menus: [].slice.call(document.querySelectorAll(".x99-menu, .x93-menu")).filter(function (m) { return m.getClientRects().length; }).map(function (m) { return m.className + ": " + m.textContent; }), sel: String(getSelection()).length, y: Math.round(scrollY) };');
     await s.shot(__dirname + '/shots/press-webkit.png');
     ok(lp.menus.length === 1 && /x99-menu/.test(lp.menus[0]) && lp.sel === 0 && lp.y === 0, 'WebKit (' + how + '): a long press on Ramz\'s answer opens one menu, chooses no text and moves nothing', lp);
+    // the iPhone's keyboard as its own report gave it (Dec 24): the visible part 481 tall and 367 down on a 414 x 848 screen,
+    // the page keeping its full height. This WebKit has no keyboard, so those values are given to the page's own visible-part
+    // object. The box and the top bar must then be fully inside the visible part, for each of Ramz's tools.
+    await s.size(414, 848); await sleep(800);
+    for (const tool of ['chat', 'quiz', 'deck', 'summarize']) {
+      await s.js('switchTab("ai"); aiPickTool(arguments[0]); var c = document.querySelector("#aiComposer textarea:not([hidden])"); if (c) c.focus();', [tool]); await sleep(700);
+      await s.js('var v = window.visualViewport; window.__kbH = 481; window.__kbT = 367; Object.defineProperty(v, "height", { configurable: true, get: function () { return window.__kbH == null ? document.documentElement.clientHeight : window.__kbH; } }); Object.defineProperty(v, "offsetTop", { configurable: true, get: function () { return window.__kbH == null ? 0 : window.__kbT; } }); v.dispatchEvent(new Event("resize")); v.dispatchEvent(new Event("scroll"));'); await sleep(1000);
+      const k = await s.js('var t = 367, h = 481; function R(id) { var e = document.getElementById(id); if (!e) return null; var b = e.getBoundingClientRect(); return [Math.round(b.top), Math.round(b.bottom)]; } var bar = R("aiPanelBtn"), box = R("aiComposer"); function inn(x) { return !!x && x[0] >= t - 1 && x[1] <= t + h + 1; } return { bar: bar, box: box, ok: inn(bar) && inn(box), kb: document.documentElement.classList.contains("x99-rzkb") };');
+      ok(k.ok && k.kb, 'WebKit, iPhone keyboard (visible part 481 tall, 367 down), ' + tool + ': the box and the top bar are fully inside the visible part', k);
+      if (tool === 'chat') await s.shot(__dirname + '/shots/kb-open-webkit-chat.png');
+      await s.js('document.activeElement && document.activeElement.blur(); window.__kbH = null; window.visualViewport.dispatchEvent(new Event("resize"));'); await sleep(700);
+      const c = await s.js('var s = document.getElementById("screen-ai").getBoundingClientRect(), b = document.getElementById("aiComposer").getBoundingClientRect(), H = document.documentElement.clientHeight; return { top: Math.round(s.top), bottom: Math.round(s.bottom), boxBottom: Math.round(b.bottom), H: H };');
+      ok(c.top <= 1 && c.bottom >= c.H - 1 && c.boxBottom >= c.H - 40, 'WebKit, keyboard closed again, ' + tool + ': Ramz fills the screen and the box is at its bottom', c);
+    }
     const errs = await s.js('return window.__errs;'); ok(!errs.length, 'WebKit: no script errors', errs);
   } finally { await s.quit(); }
   console.log(fails ? fails + ' FAILED' : 'ALL PASS'); process.exit(fails ? 1 : 0);

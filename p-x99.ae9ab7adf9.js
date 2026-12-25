@@ -1309,30 +1309,36 @@
    the server once (with the version), and puts it back. */
 (function () {
   var W = window, D = document, de = D.documentElement, vv = W.visualViewport;
-  var NSCROLL = W.scrollTo, on = false, told = false, BUILD = "11.5.1", SHELL = "";
+  var NSCROLL = W.scrollTo, on = false, told = false, BUILD = "11.5.3", SHELL = "";
   function scr() { return D.getElementById("screen-ai"); }
   function wanted() { return de.classList.contains("rz-tab") && !de.classList.contains("x96-rail") && !!scr() && scr().classList.contains("active"); }
   function px(n) { return Math.round(n * 10) / 10 + "px"; }
+  // the keyboard is open when the part you can see is clearly shorter than the app's page (an iPhone keeps the page's full
+  // height under the keyboard; an Android phone makes the page itself shorter, and then nothing needs doing)
+  function kbOpen() { var z = vv && vv.scale > 1.01; return !!vv && !z && vv.height < de.clientHeight - 60; }
   function sync(why) {
     if (!on) return;
-    var zoomed = vv && vv.scale > 1.01;   // a page zoomed in with two fingers keeps its place; the keyboard never zooms
-    var top = vv && !zoomed ? vv.offsetTop : 0, h = vv && !zoomed ? vv.height : (W.innerHeight || 0);
-    if (h < 120) h = W.innerHeight || h;
-    de.style.setProperty("--rzv-top", px(Math.max(0, top)));
-    de.style.setProperty("--rzv-h", px(h));
+    var kb = kbOpen();
+    // 11.5.2: while the keyboard is open Ramz's page is exactly the part you can see, wherever the iPhone has moved it to,
+    // so the box sits just above the keyboard; with it closed the page is simply the whole screen. The iPhone's own scroll
+    // to the box is left alone.
+    if (kb) { de.style.setProperty("--rzv-top", px(Math.max(0, vv.offsetTop))); de.style.setProperty("--rzv-h", px(vv.height)); de.classList.add("x99-rzkb"); }
+    else { de.classList.remove("x99-rzkb"); de.style.removeProperty("--rzv-top"); de.style.removeProperty("--rzv-h"); }
     var typing = D.activeElement && D.activeElement.closest && D.activeElement.closest("#screen-ai") && /^(INPUT|TEXTAREA)$/.test(D.activeElement.tagName);
-    if (!typing && (W.scrollY || 0) !== 0) { try { NSCROLL.call(W, 0, 0); } catch (e) {} }
+    if (!typing && !kb && (W.scrollY || 0) !== 0) { try { NSCROLL.call(W, 0, 0); } catch (e) {} }
     if (why) check(why);
+    onScreenScroll();
   }
   function start() {
     if (on) return; on = true;
     var y = W.scrollY || 0;
     try { NSCROLL.call(W, 0, 0); } catch (e) {}
     de.classList.add("x99-rzfix"); sync();
+    var sc = scr(); if (sc && scrolling !== sc) { scrolling = sc; sc.addEventListener("scroll", onScreenScroll, { passive: true }); }
     // the newest message stays in view: the place the page was scrolled to is now the place in Ramz's own messages
     var s = scr(); if (s && y > 0) s.scrollTop = Math.min(y, s.scrollHeight);
   }
-  function stop() { if (!on) return; on = false; de.classList.remove("x99-rzfix"); de.style.removeProperty("--rzv-top"); de.style.removeProperty("--rzv-h"); }
+  function stop() { if (!on) return; on = false; de.classList.remove("x99-rzfix"); de.classList.remove("x99-rzkb"); de.style.removeProperty("--rzv-top"); de.style.removeProperty("--rzv-h"); }
   function look() { if (wanted()) start(); else stop(); }
   try { new MutationObserver(look).observe(de, { attributes: true, attributeFilter: ["class"] }); } catch (e) {}
   D.addEventListener("transitionend", look, true);
@@ -1348,14 +1354,29 @@
     if (typeof o.top === "number" && o.top >= de.scrollHeight - 2 && o.top > 0) o.top = s.scrollHeight;
     try { s.scrollTo(o); } catch (e) { try { s.scrollTop = o.top || 0; } catch (x) {} }
   };
-  if (vv) { vv.addEventListener("resize", function () { sync("visible part changed"); }); vv.addEventListener("scroll", function () { sync(); }); }
+  if (vv) { vv.addEventListener("resize", function () { sync("visible part changed"); onScreenScroll(); }); vv.addEventListener("scroll", function () { sync(); }); }
   W.addEventListener("resize", function () { sync(); });
   W.addEventListener("orientationchange", function () { setTimeout(function () { sync("turned"); }, 350); });
   D.addEventListener("focusout", function () { setTimeout(function () { sync("keyboard closed"); }, 320); }, true);
   D.addEventListener("focusin", function () { setTimeout(function () { sync(); }, 320); }, true);
   D.addEventListener("visibilitychange", function () { if (D.visibilityState === "visible") setTimeout(function () { look(); sync("back to the app"); }, 300); });
   W.addEventListener("pageshow", function () { setTimeout(function () { look(); sync("shown"); }, 300); });
-  W.addEventListener("scroll", function () { if (on && !(D.activeElement && /^(INPUT|TEXTAREA)$/.test(D.activeElement.tagName))) { try { NSCROLL.call(W, 0, 0); } catch (e) {} } }, { passive: true });
+  W.addEventListener("scroll", function () { if (on && !kbOpen() && !(D.activeElement && /^(INPUT|TEXTAREA)$/.test(D.activeElement.tagName))) { try { NSCROLL.call(W, 0, 0); } catch (e) {} } }, { passive: true });
+  // a finger on the top bar or around the box moves nothing (the page itself can't be dragged); inside the messages, and
+  // inside a box with more text than it shows, it scrolls as usual
+  function scrollsInside(t) {
+    for (var e = t; e && e !== D.body; e = e.parentElement) {
+      if (e.id === "screen-ai") return true;
+      if (e.scrollHeight > e.clientHeight + 2) { var o = getComputedStyle(e).overflowY; if (o === "auto" || o === "scroll") return true; }
+    }
+    return false;
+  }
+  D.addEventListener("touchmove", function (e) {
+    if (!on || e.touches.length > 1) return;
+    var t = e.target; if (!t || !t.closest) return;
+    if ((t.closest("#screen-ai .ai-top") || t.closest("#aiComposer")) && !(/^(TEXTAREA|INPUT)$/.test(t.tagName) && t.scrollHeight > t.clientHeight + 2) && !t.closest(".x96-tools,.ai-chips,[class*=chip]")) { if (e.cancelable) e.preventDefault(); return; }
+    if (!t.closest("#screen-ai") && !scrollsInside(t) && e.cancelable) e.preventDefault();
+  }, { passive: false });
 
   // which version this phone runs (the app's own service worker knows it)
   try {
@@ -1375,8 +1396,14 @@
   };
 
   // Ramz off the part of the screen you can see: tell the server once, then put it back
+  var probe = null;
+  function visTop() {
+    if (!vv) return 0;
+    if (!probe) { probe = D.createElement("div"); probe.setAttribute("aria-hidden", "true"); probe.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;pointer-events:none;visibility:hidden"; D.body.appendChild(probe); }
+    return vv.offsetTop + probe.getBoundingClientRect().top;
+  }
   function offNow() {
-    var z = vv && vv.scale > 1.01, top = vv && !z ? vv.offsetTop : 0, h = vv && !z ? vv.height : (W.innerHeight || 0), bad = [];
+    var z = vv && vv.scale > 1.01, top = vv && !z ? visTop() : 0, h = vv && !z ? vv.height : (W.innerHeight || 0), bad = [];
     [["top", "aiPanelBtn"], ["box", "aiComposer"]].forEach(function (x) {
       var e = D.getElementById(x[1]); if (!e || !e.getClientRects().length) return;
       var r = e.getBoundingClientRect(); if (r.bottom <= top + 1 || r.top >= top + h - 1) bad.push(x[0] + " " + Math.round(r.top) + ".." + Math.round(r.bottom));
@@ -1388,7 +1415,7 @@
     if (!on || told || D.visibilityState !== "visible" || busy()) return;
     var bad = offNow(); if (!bad.length) return;
     var s = scr(), r = s ? s.getBoundingClientRect() : null;
-    var state = ["view " + W.innerWidth + "x" + W.innerHeight, vv ? "vv " + Math.round(vv.height) + "@" + Math.round(vv.offsetTop) + " x" + (Math.round(vv.scale * 100) / 100) : "no vv",
+    var state = ["view " + W.innerWidth + "x" + W.innerHeight, vv ? "visible " + Math.round(vv.height) + " from " + Math.round(vv.offsetTop) + " (kb " + (kbOpen() ? "open" : "closed") + ")" + " x" + (Math.round(vv.scale * 100) / 100) : "no vv",
       "y " + Math.round(W.scrollY) + "/" + de.scrollHeight, "screen " + (r ? Math.round(r.top) + ".." + Math.round(r.bottom) : "-") + " scrolled " + (s ? Math.round(s.scrollTop) + "/" + s.scrollHeight : "-"),
       "focus " + (D.activeElement ? D.activeElement.tagName + (D.activeElement.id ? "#" + D.activeElement.id : "") : "-"),
       "app " + ((navigator.standalone || (W.matchMedia && matchMedia("(display-mode: standalone)").matches)) ? "installed" : "browser"), "tool " + (s && s.dataset.tool || "-")].join(" | ");
@@ -1399,6 +1426,39 @@
         body: JSON.stringify({ message: ("Ramz was off the screen (" + bad.join("; ") + ")" + (still.length ? ", still off after putting it back (" + still.join("; ") + ")" : ", put back")).slice(0, 300), where: ("rz115 " + why).slice(0, 200), stack: state.slice(0, 900), version: ver() }) }).catch(function () {}); } catch (e) {}
     }); });
   }
+  // the round "go to the latest" button: while Ramz's page is pinned it goes by Ramz's own messages (the app's page has
+  // nothing to scroll), and sits just above the box, also with the keyboard open
+  function layoutY(y) { visTop(); return y - (probe ? probe.getBoundingClientRect().top : 0); }
+  try {
+    var J0 = W._j76Sync;
+    if (typeof J0 === "function") W._j76Sync = function () {
+      try { J76.tick = 0; } catch (e) { return J0.apply(this, arguments); }
+      var s = scr(), box = D.getElementById("aiComposer"), a = D.getElementById("remyChatMessages"), show = false, bottom = 0, left = 0, fl = 0, fw = 0;
+      try {
+        if (s && box && a && a.childElementCount > 0 && !D.querySelector(".modal-backdrop[style*='flex'], .sh70.in, .rzp.open")) {
+          // what is still below: in Ramz's own messages when its page is pinned, else in the app's page (measured by the
+          // page's own height, not by the part you can see, which the keyboard makes smaller)
+          var rest = on ? s.scrollHeight - s.clientHeight - s.scrollTop : de.scrollHeight - de.clientHeight - (de.scrollTop || W.scrollY || 0), c = box.getBoundingClientRect(), l = s.getBoundingClientRect();
+          show = rest > 260 && c.height > 0; bottom = Math.max(12, de.clientHeight - layoutY(c.top) + 10); left = c.left + c.width / 2;
+          // never over a button: if one sits just above the box, the round button goes above it
+          if (show) { var hit = D.elementFromPoint(left, c.top - 32), btn = hit && hit.closest && hit.closest("button, a, [role=button]"); if (btn && !btn.closest("#rz76Down") && !box.contains(btn)) { var br = btn.getBoundingClientRect(); bottom = Math.max(bottom, de.clientHeight - layoutY(br.top) + 10); } }
+          fl = Math.max(0, l.left); fw = Math.min(W.innerWidth, l.right) - fl;
+        }
+      } catch (e) {}
+      if (!show && !J76.on) return;
+      var el = _j76Make(), f = J76.fade;
+      if (show) {
+        el.style.bottom = Math.round(bottom) + "px"; el.style.left = Math.round(left) + "px";
+        if (f) { f.style.bottom = Math.round(bottom - 10) + "px"; f.style.left = Math.round(fl) + "px"; f.style.width = Math.round(fw) + "px"; }
+        if (!J76.on) { J76.on = true; el.hidden = false; if (f) f.hidden = false; void el.offsetWidth; el.classList.add("in"); if (f) f.classList.add("in"); }
+      } else {
+        J76.on = false; el.classList.remove("in"); if (f) f.classList.remove("in");
+        setTimeout(function () { if (!J76.on) { el.hidden = true; if (f) f.hidden = true; } }, 220);
+      }
+    };
+  } catch (e) {}
+  var scrolling = null;
+  function onScreenScroll() { try { if (typeof _j76Soon === "function") _j76Soon(); } catch (e) {} }
   W.x99rz = { sync: sync, on: function () { return on; }, ver: ver };
 })();
 
@@ -1414,9 +1474,26 @@
     [/piece of research writing/i, "write", "Your writing is ready.", "Open the writing"]];
   function T(s) { try { return (window.x95 && x95.t && x95.t(s)) || s; } catch (e) { return s; } }
   function kindOf(text) { for (var i = 0; i < KINDS.length; i++) if (KINDS[i][0].test(text)) return KINDS[i]; return null; }
-  function ready(tool) { try { return typeof _aiEmpty === "function" && !_aiEmpty(tool); } catch (e) { return false; } }
+  // 11.5.2: a finished quiz is saved in Your quizzes even when the quiz page is empty again (an older chat, the app opened
+  // afresh), so the newest saved quiz counts as ready, and "Open the quiz" opens it
+  var newestQuiz = null, lastLook = 0;
+  function lookQuizzes() {
+    if (Date.now() - lastLook < 4000) return; lastLook = Date.now();
+    try { if (typeof _quizList === "function") _quizList().then(function (l) { var n = (l || []).slice().sort(function (a, b) { return (b.created || 0) - (a.created || 0); })[0] || null; var was = newestQuiz && newestQuiz.id; newestQuiz = n; if ((n && n.id) !== was) paint(); }).catch(function () {}); } catch (e) {}
+  }
+  function ready(tool) {
+    try { if (typeof _aiEmpty === "function" && !_aiEmpty(tool)) return true; } catch (e) {}
+    return tool === "quiz" && !!newestQuiz;
+  }
+  function openTool(tool) {
+    try {
+      if (tool === "quiz" && typeof _aiEmpty === "function" && _aiEmpty("quiz") && newestQuiz && typeof quizOpen === "function") { quizOpen(newestQuiz.id); return; }
+      aiPickTool(tool);
+    } catch (x) {}
+  }
   function paint() {
     var list = D.querySelectorAll("#remyChatMessages .chat-bubble.routed");
+    if (list.length) lookQuizzes();
     for (var i = 0; i < list.length; i++) {
       var b = list[i], k = b.x99k;
       if (b.x99k === undefined) { k = b.x99k = kindOf(b.textContent || ""); b.x99t = (b.textContent || "").trim(); }
@@ -1429,12 +1506,32 @@
       b.textContent = "";
       var t = D.createElement("span"); t.className = "x99-routed-t"; t.textContent = done ? T(k[2]) : b.x99t; b.appendChild(t);
       var go = D.createElement("button"); go.type = "button"; go.className = "x99-routed-go"; go.textContent = T(k[3]);
-      go.addEventListener("click", function (tool) { return function (e) { e.stopPropagation(); try { aiPickTool(tool); } catch (x) {} }; }(k[1]));
+      go.addEventListener("click", function (tool) { return function (e) { e.stopPropagation(); openTool(tool); }; }(k[1]));
       b.appendChild(go);
     }
   }
   try { new MutationObserver(function () { paint(); }).observe(D.body, { childList: true, subtree: true }); } catch (e) {}
   setInterval(paint, 1500);
+})();
+
+
+/* 11.5.2: no contact AutoFill over a box that isn't for a name, email, phone or address. The iPhone offered a person's name
+   over the quiz box because its hint said "name a topic". */
+(function () {
+  var D = document, KEEP = /name|mail|phone|tel|address|postal|zip|city|country|user|login|pass|code|otp/i;
+  function fix(el) {
+    if (!el || el.x99ac) return; el.x99ac = 1;
+    if (el.id === "quizInput") el.setAttribute("placeholder", "Paste notes or type a topic");
+    var ac = el.getAttribute("autocomplete") || "", t = (el.getAttribute("type") || "text").toLowerCase();
+    if (ac && ac !== "on") return;
+    if (/^(email|tel|password|hidden|file|checkbox|radio|range|color|number|date|time|search)$/.test(t)) return;
+    if (KEEP.test((el.id || "") + " " + (el.getAttribute("name") || ""))) return;
+    el.setAttribute("autocomplete", "off"); el.setAttribute("data-form-type", "other");
+    if (el.id === "sumPresenters" || el.tagName === "TEXTAREA") el.setAttribute("autocorrect", el.getAttribute("autocorrect") || "on");
+  }
+  function all() { D.querySelectorAll("textarea, input:not([type]), input[type=text]").forEach(fix); }
+  all();
+  try { new MutationObserver(function (m) { for (var i = 0; i < m.length; i++) if (m[i].addedNodes.length) { all(); return; } }).observe(D.body, { childList: true, subtree: true }); } catch (e) {}
 })();
 
 

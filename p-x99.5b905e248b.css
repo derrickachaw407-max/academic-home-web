@@ -584,9 +584,20 @@ html[data-theme=dark] .x99-bk-skel i { background: linear-gradient(90deg, #1d274
 /* 11.5.1: Ramz's page holds still on a phone: the app's page has nothing to scroll while Ramz is open, Ramz's page is pinned
    to the part of the screen you can see, and only its own messages scroll */
 html.x99-rzfix, html.x99-rzfix body { overflow: hidden !important; overscroll-behavior: none; }
-html.x99-rzfix body #screen-ai.active { position: fixed !important; left: 0; right: 0; top: var(--rzv-top, 0px); height: var(--rzv-h, 100dvh); min-height: 0 !important; max-height: none; box-sizing: border-box; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; display: flex !important; flex-direction: column; }
+/* 11.5.2: Ramz's page is the whole screen while the keyboard is closed (top to bottom of the screen, with no strip under it),
+   and exactly the part you can see while the keyboard is open (x99-rzkb), so the box always sits just above the keyboard.
+   The #x94Main rule makes this win over the page's own height ("100svh - 32px"), which held the page 816 tall over the
+   keyboard on an iPhone. Dragging moves only what's inside the page, never the page with its top bar. */
+html.x99-rzfix body #x94Main > #screen-ai.active, html.x99-rzfix body #screen-ai.active { position: fixed !important; left: 0 !important; right: 0 !important; top: 0 !important; bottom: 0 !important; height: auto !important; min-height: 0 !important; max-height: none !important; margin: 0 !important; padding-bottom: 0 !important; box-sizing: border-box; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: none; display: flex !important; flex-direction: column; scrollbar-width: none; }
+html.x99-rzfix body #x94Main > #screen-ai.active::-webkit-scrollbar, html.x99-rzfix body #screen-ai.active::-webkit-scrollbar { display: none; width: 0; height: 0; }
+html.x99-rzfix.x99-rzkb body #x94Main > #screen-ai.active, html.x99-rzfix.x99-rzkb body #screen-ai.active { top: var(--rzv-top, 0px) !important; bottom: auto !important; height: var(--rzv-h, 100%) !important; }
 html.x99-rzfix body #screen-ai.active > * { flex-shrink: 0; }
 html.x99-rzfix body #screen-ai.active > #aiComposer { margin-top: auto; }
+html.x99-rzfix body #screen-ai.active .ai-composer { bottom: 0 !important; padding-bottom: max(8px, calc(env(safe-area-inset-bottom, 0px) - 12px)) !important; background-color: var(--d-base, var(--obsidian, #f4f3ef)) !important; }
+html.x99-rzfix.x99-rzkb body #screen-ai.active .ai-composer { padding-bottom: 8px !important; }
+html.x99-rzfix body #screen-ai.active .ai-composer::after { height: 0 !important; display: none !important; }
+html.x99-rzfix body #screen-ai.active > #aiComposer { box-shadow: 0 -14px 14px -2px var(--obsidian), -4px 0 0 var(--obsidian), 4px 0 0 var(--obsidian); }
+html.x99-rzfix body #screen-ai.active #remyChatMessages { padding-bottom: 14px; }
 
 /* 11.5.1: a long press opens one menu: the phone's own text picker never starts in Ramz's chat (Select text starts it on purpose) */
 @media (hover: none) and (pointer: coarse) {
@@ -602,6 +613,19 @@ html body #screen-ai .ai-top { -webkit-backdrop-filter: none !important; backdro
 #remyChatMessages .chat-bubble.x99-routed { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
 #remyChatMessages .x99-routed-go { border: 0; border-radius: 999px; padding: 9px 16px; min-height: 40px; font: inherit; font-weight: 700; background: var(--champagne, #c9a24a); color: var(--d-navy, #14203a); cursor: pointer; }
 #remyChatMessages .chat-bubble.x99-routed[data-x99r=wait] .x99-routed-go { background: transparent; color: inherit; box-shadow: inset 0 0 0 1.5px currentColor; font-weight: 600; }
+
+/* 11.5.2: no blur at the top of any page (asked Dec 22). The bars keep their solid colour; the blurred layers behind them
+   (also in the high-contrast look) go. */
+html body :is(#screen-ai .ai-top, #screen-ai .ai-composer, .mini-top, .mini-head, .x96-bar, .x88-sheet-head, .modal-head, header.topbar, #rzPanel header, #rzPanel .rzp-top, .x96-full .x88-sheet-head, .x96-full .modal-head),
+html body :is(#screen-ai .ai-top, #screen-ai .ai-composer, .mini-top, .mini-head, .x96-bar, .x88-sheet-head, .modal-head, header.topbar)::before,
+html body :is(#screen-ai .ai-top, #screen-ai .ai-composer, .mini-top, .mini-head, .x96-bar, .x88-sheet-head, .modal-head, header.topbar)::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html body :is(.x96-bar, .x96-full .x88-sheet-head, .x96-full .modal-head) { background: var(--d-base, var(--obsidian)) !important; }
+html.contrast-high body #screen-ai .ai-top::before, html.contrast-high body #screen-ai .ai-composer::before { background: var(--obsidian) !important; -webkit-mask-image: none !important; mask-image: none !important; }
+
+/* 11.5.3: in the layout with the side list (iPad, laptop) Ramz's box also sits on the bottom edge, with no gap under it
+   where messages showed through */
+html.rz-tab body #screen-ai.active > #aiComposer { bottom: 0 !important; background-color: var(--d-base, var(--obsidian, #f4f3ef)) !important; }
+html.rz-tab:not(.x99-rzfix) body #screen-ai.active > #aiComposer { padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important; }
 
 /* 11.5: Research, one place */
 .x99-rw { display: grid; gap: 14px; padding-bottom: 40px; }
