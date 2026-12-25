@@ -15,6 +15,7 @@
 <link rel="canonical" href="https://acadhome.vercel.app/">
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<script>/* the look: Simple, Folders, Highlighter or Book cover, set before the page shows. Anyone with an older look opens in Simple, light or dark as they had it */(function(){var H=document.documentElement,K="ah_design",d="simple";try{var S=localStorage,s=S.getItem(K);if(/^(simple|folders|highlighter|cover)$/.test(s||""))d=s;else{var o={};try{o=JSON.parse(S.getItem("ah88_look")||"{}")||{}}catch(e){}delete o.accent;if(S.getItem("ah92_preset")==="paper"&&o.font==="classic")delete o.font;S.setItem("ah88_look",JSON.stringify(o));S.removeItem("ah92_preset");if(/^(glow|plain)$/.test(S.getItem("ah94_bg")||""))S.removeItem("ah94_bg");S.setItem(K,d)}}catch(e){}H.setAttribute("data-design",d)})()</script>
 <script>/* 8.8: Look and feel, set before the page shows */try{var L=JSON.parse(localStorage.getItem("ah88_look")||"{}"),D=document.documentElement,V={accent:"gold",font:"modern",density:"standard",corners:"round",motion:"on"};for(var k in V)if(typeof L[k]==="string"&&/^[a-z]{2,10}$/.test(L[k])&&L[k]!==V[k])D.setAttribute("data-"+k,L[k]);}catch(e){}</script>
 <script>try { var ts = "standard", d = document.documentElement;   /* 7.8: the app at its own size, larger and sharper (the owner, 4 Dec 2026) */
   var z = { smaller: 0.92, large: 1.12, larger: 1.25, largest: 1.38 }[ts];
@@ -153,7 +154,8 @@
   <link rel="stylesheet" href="p-x98.dc9619a113.css">
   <link rel="stylesheet" href="p-x99.4fd355b31e.css">
   <link rel="stylesheet" href="p-x100.16a2460de9.css">
-  <link rel="stylesheet" href="p-rzc.596756bc5d.css">
+  <link rel="stylesheet" href="p-rzc.b04c4f6bc3.css">
+  <link rel="stylesheet" href="p-look.9938e105be.css">
 
 
 
@@ -2957,5 +2959,6 @@ document.write('<style>body>*:not(#ahOld){display:none!important}#ahOld{display:
   <script src="p-x100.6bcf26c378.js"></script>
   <script id="rzcload">window.RZCF="/p-rzcw.296cf1cbb2.js";if(window.x95&&x95.lang()!=="en")document.write('<script src="'+RZCF+'"><\/script>')</script>
   <script src="p-rzc.4188efdd5c.js"></script>
+  <script src="p-look.6510df1a58.js"></script>
 </body>
 </html>

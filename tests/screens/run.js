@@ -65,22 +65,21 @@ const VISIBLE_TEXT = () => {
     await browser.close();
   }
 
-  // 2. Looks: a ready-made look, and light or dark following the phone
+  // 2. The four looks (Dec 25: "Yes, all as choices"), and light or dark following the phone
   {
-    const { browser, page, ctx } = await open({ ls: { mc_theme: 'dark' } });
+    // someone who had an older look opens in Simple, dark as they had it, with their own spacing kept and nothing asked
+    const { browser, page, ctx } = await open({ ls: { mc_theme: 'dark', ah92_preset: 'emerald', ah88_look: '{"accent":"clay","density":"roomy"}', ah94_bg: 'plain' } });
     await page.evaluate(START);
+    const see = () => page.evaluate(() => { const h = document.documentElement, cs = getComputedStyle(h); return { d: h.getAttribute('data-design'), t: h.getAttribute('data-theme') || 'dark', page: cs.getPropertyValue('--lk-page').trim(), old: [h.getAttribute('data-preset'), h.getAttribute('data-accent'), localStorage.getItem('ah92_preset')].filter(Boolean).join(), sp: h.getAttribute('data-density'), kept: localStorage.getItem('ah_design') }; });
+    const was = await see(); ok(was.d === 'simple' && was.t === 'dark' && was.page === '#2a2f3d' && !was.old && was.sp === 'roomy' && was.kept === 'simple', 'an older look opens in Simple, dark as it was, with the spacing kept ' + JSON.stringify(was));
     await page.evaluate(() => openLookAndFeel()); await page.waitForTimeout(500);
-    await page.click('[data-x92-preset="cover"]'); await page.waitForTimeout(300);
-    // the page colour is the --obsidian setting (the body itself is see-through over the photo layer, which Midnight turns off)
-    const mid = await page.evaluate(() => { const cs = getComputedStyle(document.documentElement); return { p: document.documentElement.getAttribute('data-preset'), bg: cs.getPropertyValue('--obsidian').trim(), photo: cs.getPropertyValue('--w-photo').trim(), on: document.querySelector('[data-x92-preset="cover"]').getAttribute('aria-checked') }; });
-    ok(mid.p === 'cover' && mid.bg.toLowerCase() === '#1a2440' && mid.on === 'true', '10.0: Book Navy turns the page a clear navy (no black) and shows as chosen ' + JSON.stringify(mid));
-    await page.click('[data-bg="plain"]'); await page.waitForTimeout(300);
-    const plain = await page.evaluate(() => ({ bg: document.documentElement.getAttribute('data-x94-bg'), on: document.querySelector('[data-bg="plain"]').getAttribute('aria-checked'), img: getComputedStyle(document.body, '::before').backgroundImage }));
-    ok(plain.bg === 'plain' && plain.on === 'true' && !/url\(/.test(plain.img), '9.4: the Plain background takes the photo away ' + JSON.stringify(plain).slice(0, 160));
-    await page.click('[data-bg="photo"]'); await page.waitForTimeout(200);
-    await page.click('[data-x92-preset="paper"]'); await page.waitForTimeout(300);
-    const pap = await page.evaluate(() => ({ t: document.documentElement.getAttribute('data-theme'), p: document.documentElement.getAttribute('data-preset'), a: document.documentElement.getAttribute('data-accent') }));
-    ok(pap.t === 'light' && pap.p === 'paper' && pap.a === 'clay', 'Paper is light, warm and clay coloured ' + JSON.stringify(pap));
+    const four = await page.evaluate(() => ({ n: [...document.querySelectorAll('#x92Presets [data-lk] .lk-n')].map((e) => e.textContent).join(), old: document.querySelectorAll('#x88Look [data-x92-preset], #x88Look [data-look="accent"], #x88Look [data-bg="glow"], #x88Look [data-bg="plain"]').length }));
+    ok(four.n === 'Simple,Folders,Highlighter,Book cover' && !four.old, 'Look and feel holds the four looks, and no colour or background that would only repeat them ' + JSON.stringify(four));
+    const seen = []; for (const id of ['folders', 'highlighter', 'cover']) { await page.click('#x88Look [data-lk="' + id + '"]'); await page.waitForTimeout(250); const s = await see(); seen.push(s.d === id && s.kept === id && await page.evaluate((i) => [...document.querySelectorAll('#x88Look [aria-checked="true"][data-lk]')].map((b) => b.dataset.lk).join() === i, id)); }
+    ok(seen.every(Boolean), 'each one shows at once, is kept and shows as chosen ' + JSON.stringify(seen));
+    const bar = await page.evaluate(() => [document.querySelector('meta[name="theme-color"]').content, getComputedStyle(document.documentElement).getPropertyValue('--lk-bar').trim()]); ok(bar[0] === bar[1], 'the strip a phone paints at the top goes with it ' + bar);
+    await page.click('[data-bg="photo"]'); await page.waitForTimeout(200); const pic = () => page.evaluate(() => /url\(/.test(getComputedStyle(document.body, '::before').backgroundImage)); const ph = await pic(); await page.click('[data-bg="app"]'); await page.waitForTimeout(200); ok(ph && !(await pic()), 'the desk photo shows behind the page, and "The app" takes it away');
+    await page.click('#x88LookReset'); await page.waitForTimeout(250); ok((await see()).d === 'simple', 'Go back to the app\'s own look opens Simple');
     await page.click('[data-x92-theme="auto"]'); await page.waitForTimeout(300);
     await page.emulateMedia({ colorScheme: 'dark' }); await page.waitForTimeout(300);
     const d1 = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
@@ -392,7 +391,7 @@ const VISIBLE_TEXT = () => {
     const dark = await page.evaluate(() => { const lum = (c) => { const m = c.match(/[\d.]+/g); if (!m || (m[3] !== undefined && +m[3] < .5)) return 1; const [r, g, b] = m.slice(0, 3).map(Number); return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255; };
       const out = []; ['body', '#screen-ai', '.ai-box', '#drawer70 .d70-panel'].forEach((s) => { const e = document.querySelector(s); if (e) { const bg = getComputedStyle(e).backgroundColor, l = lum(bg); if (l < 0.07) out.push(s + ' ' + bg); } });
       const cs = getComputedStyle(document.documentElement); return { black: out, base: cs.getPropertyValue('--d-base').trim(), card: cs.getPropertyValue('--charcoal').trim(), plain: cs.getPropertyValue('--obsidian').trim() }; });
-    ok(!dark.black.length && dark.base === '#18233a' && /22304b/i.test(dark.card) && /18233a/i.test(dark.plain), '10.0: pages, cards and the plain background are navy, not black ' + JSON.stringify(dark));
+    ok(!dark.black.length && dark.base === '#2a2f3d' && dark.card === '#4b5165' && dark.plain === '#2a2f3d', '10.0: pages, cards and the plain background are a soft slate, not black ' + JSON.stringify(dark));
     await page.evaluate(() => switchTab('home')); await page.waitForTimeout(700);
     const yt = await page.evaluate(() => ({ pages: document.querySelectorAll('.x96-page').length, rows: [...document.querySelectorAll('.x96-page')][0].querySelectorAll('.x96-trow').length, cut: [...document.querySelectorAll('.x96-tt small')].slice(0, 6).filter((e) => e.scrollHeight > e.clientHeight + 2).length }));
     ok(yt.pages >= 6 && yt.rows === 3 && yt.cut === 0, '10.0: Your tools on Home shows three tools a page, with no description cut off ' + JSON.stringify(yt));
