@@ -21,7 +21,8 @@ G.write = async (ok) => {
   ok(await page.evaluate(() => { const a = document.querySelector('.rzc-a'); return a.__same === 1 && a.querySelector('.rzc-p').__same === 1; }), 'the finished answer is the one that was being written: not drawn again');
   ok(s.shifts < 0.05, 'nothing on the page jumps while it is written', s.shifts);
   const parts = await c.text('.rzc-a > .rzc-p'); ok(parts.length === 3 && /^The two stages/.test(parts[2]), 'it is in short parts, a heading starts its own', parts);
-  const st = await page.evaluate(() => { const p = getComputedStyle(document.querySelector('.rzc-a .rzc-bl p')); return [p.fontFamily, p.color, p.fontSize]; }); ok(/Times New Roman/.test(st[0]) && st[1] === 'rgb(0, 0, 0)' && st[2] === '16px', 'Ramz writes in black Times New Roman', st);
+  const st = await page.evaluate(() => { const p = getComputedStyle(document.querySelector('.rzc-a .rzc-bl p')); return [p.fontFamily, p.color, p.fontSize]; }); // (11.6.3: the app's own letters, as on its buttons; black Times New Roman stays on what is handed in, see look.js)
+  ok(/^Manrope/.test(st[0]) && st[2] === '16.5px', 'Ramz answers in the app\'s own letters', st);
   ok((await c.text('.rzc-next button')).join('|') === 'What happens at night?|Show me the equation|Quiz me on the stages|More', 'the next steps that came with the answer are under it', await c.text('.rzc-next button'));
   const sage = await c.sent('/api/sage'); ok(sage.length === 1 && sage[0].body.live === 1 && (await c.sent('.')).length === 1, 'one request to Ramz, and none for the next steps', (await c.sent('.')).map((x) => x.url));
   await page.click('.rzc-next [data-rz="steps"]'); ok((await c.text('.rzc-next button')).length === 12, 'More brings every next step the app had', await c.text('.rzc-next button'));
@@ -234,7 +235,7 @@ G.words = async (ok) => {
   await Promise.all([lane(), lane()]);
 };
 
-Object.assign(G, require('./screen'), require('./pages'));
+Object.assign(G, require('./screen'), require('./pages'), require('./look'));
 
 (async () => {
   const want = process.argv.slice(2), names = Object.keys(G).filter((g) => !want.length || want.includes(g)), t0 = Date.now(); let i = 0;
