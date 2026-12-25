@@ -1,3 +1,4 @@
+window.AH_BUILD = "11.6";   // the version the app names (x99 reads it); this layer is built for 11.6 only
 /* Academic-Home 9.2 (the owner, 21 Dec 2026): "Make everything look like what they are said to be, no weird comments.
    Just show it." "Upgrade the entire app thoroughly." With 16 pictures of good and bad screen design.
 
