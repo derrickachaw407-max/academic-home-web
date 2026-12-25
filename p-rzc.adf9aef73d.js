@@ -1043,10 +1043,15 @@
   function yTo(y) { var s = sc(); if (s) s.scrollTop = y; else goTo0.call(window, 0, y); }
   // how far a row is from the top of what scrolls, in what scrolls' own measure
   function yOf(n) { var s = sc(), r = n.getBoundingClientRect(); return s ? (r.top - s.getBoundingClientRect().top) / zoom() + s.scrollTop : r.top + scrollY; }
-  function headH() { var h = q("#screen-ai .ai-top"); return h ? (SG.on ? h.offsetHeight + h.offsetTop : Math.max(0, h.getBoundingClientRect().bottom)) : 0; }
+  function headH() { var h = q("#screen-ai .ai-top"); if (SG.on && H.classList.contains("rzc-tiny")) return 6; return h ? (SG.on ? h.offsetHeight + h.offsetTop : Math.max(0, h.getBoundingClientRect().bottom)) : 0; }
   function headBottom() { var h = q("#screen-ai .ai-top"); return h ? h.getBoundingClientRect().bottom : 0; }
   function shown1(id) { var n = $(id); return !!n && n.style.display !== "none"; }
   function vview() { var v = window.rzcView || window.visualViewport; return v && !(v.scale > 1.05) ? { h: v.height, t: v.offsetTop } : { h: innerHeight, t: 0 }; }
+  // an iPhone that opens the app from its icon can give the page less than the screen: as much as its clock takes is left over at the foot. The picture goes on there
+  function footGap() {
+    if (!(navigator.standalone === true)) return 0; var up = innerHeight >= innerWidth, all1 = up ? Math.max(screen.height, screen.width) : Math.min(screen.height, screen.width), g = all1 - innerHeight; if (g < 16 || g > 80) return 0;
+    var p = $("rzcSafe"); if (!p) { p = D.createElement("div"); p.id = "rzcSafe"; p.setAttribute("aria-hidden", "true"); D.body.appendChild(p); } return p.offsetHeight && Math.abs(p.offsetHeight - g) < 6 ? g : 0;
+  }
   function pageTop() { (D.scrollingElement || H).scrollTop = 0; var s = $("screen-ai"); if (s) s.scrollTop = 0; }
   // the app's own "scroll to the end" means the end of the messages; any other place on the page means nothing here
   var goTo0 = window.scrollTo;
@@ -1059,11 +1064,13 @@
       if (on) { bgDraw(); field(); pageTop(); SG.h = 0; SG.in = Date.now(); } else { sheet(false); ["top", "left", "width", "height"].forEach(function (k) { s.style.removeProperty(k); }); }
     }
     if (!on) return;
-    var z = zoom(), v = vview(), bar = q("header.topbar"), br = bar && bar.getClientRects().length && getComputedStyle(bar).visibility !== "hidden" ? bar.getBoundingClientRect() : null, main = $("x94Main") || s.parentNode, over = H.classList.contains("x96-railable"), wide = H.classList.contains("x96-rail"), mr = main.getBoundingClientRect();
+    var z = zoom(), v = vview(), bar = q("header.topbar"), br = bar && bar.getClientRects().length && getComputedStyle(bar).visibility !== "hidden" ? bar.getBoundingClientRect() : null, main = $("x94Main") || s.parentNode, low = innerHeight < 520, over = !low && H.classList.contains("x96-railable"), wide = !low && H.classList.contains("x96-rail"), mr = main.getBoundingClientRect();
     var top = v.t + (br && br.bottom > 0 && over ? br.bottom : 0), left = wide ? Math.max(0, mr.left) : 0, right = wide && rtl() ? mr.right : innerWidth, w = (wide && rtl() ? right : innerWidth) - (wide && rtl() ? 0 : left);
     var set = function (k, x) { x = Math.round(x / z * 100) / 100 + "px"; if (s.style[k] !== x) s.style[k] = x; };
     set("top", top); set("left", wide && rtl() ? 0 : left); set("width", w); set("height", v.h + v.t - top);
-    s.style.setProperty("--rzc-full", Math.round(Math.max(innerHeight, v.h) / z) + "px"); H.classList.toggle("rzc-kb", innerHeight - v.h > 120);
+    // the phone's keyboard is up: what is left of the screen is the chat's. A phone held sideways has no room for the app's bar and list, nor, with the keyboard, for the buttons at the top
+    var kb = innerHeight - v.h > 120, gap = kb ? 0 : footGap(); s.style.setProperty("--rzc-full", Math.round((Math.max(innerHeight, v.h) + footGap()) / z) + "px"); s.style.setProperty("--rzc-gap", gap + "px"); s.style.setProperty("--rzc-vis", Math.round((v.h + v.t - top) / z) + "px");
+    H.classList.toggle("rzc-kb", kb); H.classList.toggle("rzc-low", low); H.classList.toggle("rzc-tiny", v.h < 270);
     if (scrollY && !(D.activeElement && /^(TEXTAREA|INPUT)$/.test(D.activeElement.tagName))) pageTop();
     sizes();
   }
@@ -1098,7 +1105,7 @@
     setTimeout(function () {
       var m = all(".x93-menu").pop(); if (!m || q("[data-rzbg]", m) || typeof openLookAndFeel !== "function") return;
       var b = D.createElement("button"); b.type = "button"; b.className = "x93-mi"; b.setAttribute("role", "menuitem"); b.setAttribute("data-rzbg", "1"); b.innerHTML = svg(I.bg) + "<span>" + esc(T("Background")) + "</span>"; m.appendChild(b);
-      b.addEventListener("click", function () { D.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); m.remove(); openLookAndFeel(); setTimeout(function () { var g = $("x94Bg"); if (g) g.scrollIntoView({ block: "start" }); }, 60); });
+      b.addEventListener("click", function () { D.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); m.remove(); openLookAndFeel(); [60, 220, 420].forEach(function (ms) { setTimeout(function () { var g = $("x94Bg"); if (g && g.getClientRects().length) g.scrollIntoView({ block: "start" }); }, ms); }); });
     }, 0);
   });
 

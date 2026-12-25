@@ -208,15 +208,15 @@ html:not([data-theme=light]) :is(.x93-menu, .x99-menu, .rzc-hov) .rzc-rx-love { 
 
 /* ================================================================ the screen: the chat fills it, over a background that stays still */
 html.rzc-stage, html.rzc-stage body { overflow: hidden !important; overscroll-behavior: none; }
-html.rzc-stage #screen-ai#screen-ai.active { position: fixed !important; z-index: 6; margin: 0 !important; padding: 0 !important; max-width: none !important; min-height: 0 !important; display: block !important; overflow: hidden; background: none !important; transform: none !important; }
+html.rzc-stage #screen-ai#screen-ai.active { position: fixed !important; z-index: 6; margin: 0 !important; padding: 0 !important; max-width: none !important; min-height: 0 !important; display: block !important; overflow: visible; background: none !important; transform: none !important; }
 html.rzc-stage #screen-ai#screen-ai #aiRemyPanel { position: absolute; inset: 0; display: block; overflow: hidden auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; box-sizing: border-box; margin: 0; padding: var(--rzc-head, 80px) 0 var(--rzc-foot, 76px); min-height: 0 !important;
   --rzc-t: calc(var(--rzc-head, 80px) - 12px); -webkit-mask-image: linear-gradient(transparent 0, rgba(0,0,0,.34) calc(var(--rzc-t) * .55), #000 var(--rzc-t), #000 calc(100% - var(--rzc-foot, 76px) + 2px), rgba(0,0,0,.28) calc(100% - var(--rzc-foot, 76px) + 22px), transparent 100%); mask-image: linear-gradient(transparent 0, rgba(0,0,0,.34) calc(var(--rzc-t) * .55), #000 var(--rzc-t), #000 calc(100% - var(--rzc-foot, 76px) + 2px), rgba(0,0,0,.28) calc(100% - var(--rzc-foot, 76px) + 22px), transparent 100%); scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--d-muted) 45%, transparent) transparent; }
 html.rzc-stage #screen-ai#screen-ai.ai-empty #aiRemyPanel { pointer-events: none; }
 html.rzc-stage #remyChatView { max-width: 860px; margin: 0 auto; padding: 0 !important; min-height: 0 !important; }
-html.rzc-stage body #remyChatMessages#remyChatMessages { gap: 8px; padding: 6px 12px 10px !important; min-height: 0 !important; margin: 0 !important; }
+html.rzc-stage body #remyChatMessages#remyChatMessages { gap: 8px; padding: 6px max(12px, env(safe-area-inset-right, 0px)) 10px max(12px, env(safe-area-inset-left, 0px)) !important; min-height: 0 !important; margin: 0 !important; }
 
 /* what floats at the top: a round button, Ramz's name, and two more */
-html.rzc-stage body #screen-ai#screen-ai .ai-top.ai-top { position: absolute !important; top: 0 !important; inset-inline: 0; z-index: 8; display: flex; align-items: center; gap: 8px; width: auto !important; max-width: 884px; margin: 0 auto !important; padding: calc(max(var(--x97-top, 0px), env(safe-area-inset-top, 0px)) + 10px) 12px 6px !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; pointer-events: none; }
+html.rzc-stage body #screen-ai#screen-ai .ai-top.ai-top { position: absolute !important; top: 0 !important; inset-inline: 0; z-index: 8; display: flex; align-items: center; gap: 8px; width: auto !important; max-width: 884px; margin: 0 auto !important; padding: calc(max(var(--x97-top, 0px), env(safe-area-inset-top, 0px)) + 10px) max(12px, env(safe-area-inset-right, 0px)) 6px max(12px, env(safe-area-inset-left, 0px)) !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; pointer-events: none; }
 html.rzc-stage body #screen-ai#screen-ai .ai-top::before, html.rzc-stage body #screen-ai#screen-ai .ai-top::after { display: none !important; }
 html.rzc-stage #screen-ai .ai-top > * { pointer-events: auto; }
 html.rzc-stage body #screen-ai#screen-ai .ai-top .ai-round, html.rzc-stage .rzc-round, html.rzc-stage body #screen-ai#screen-ai .ai-top .ai-top-title.rz77 { background: var(--d-surface) !important; border: 1px solid var(--d-line) !important; box-shadow: 0 2px 10px rgba(10, 18, 40, .13) !important; }
@@ -264,7 +264,7 @@ html.rzc-stage body #remyChatMessages .rzc-me .rzc-u.rzc-u { position: relative;
 .rzc-stage .rzc-foot.rzc-old { display: inline-flex; align-items: center; min-height: 0; padding: 0; border-radius: 16px; } .rzc-stage .rzc-foot.rzc-old .rzc-i { width: 44px; height: 32px; margin: 0; }
 
 /* ---- the box to write in ---- */
-html.rzc-stage #screen-ai#screen-ai #aiComposer#aiComposer { position: absolute !important; inset-inline: 0; bottom: 0 !important; z-index: 7; width: auto !important; max-width: 884px; margin: 0 auto !important; padding: 6px 12px max(10px, env(safe-area-inset-bottom, 0px)) !important; box-sizing: border-box; pointer-events: none; }
+html.rzc-stage #screen-ai#screen-ai #aiComposer#aiComposer { position: absolute !important; inset-inline: 0; bottom: 0 !important; z-index: 7; width: auto !important; max-width: 884px; margin: 0 auto !important; padding: 6px max(12px, env(safe-area-inset-right, 0px)) max(10px, calc(env(safe-area-inset-bottom, 0px) - var(--rzc-gap, 0px))) max(12px, env(safe-area-inset-left, 0px)) !important; box-sizing: border-box; pointer-events: none; }
 html.rzc-stage.rzc-kb #screen-ai#screen-ai #aiComposer#aiComposer { padding-bottom: 8px !important; }
 html.rzc-stage.rzc-sheet-on #screen-ai#screen-ai #aiComposer#aiComposer { bottom: var(--rzc-sheet, 176px) !important; padding-bottom: 8px !important; }
 html.rzc-stage body #aiComposer#aiComposer .ai-box { display: flex !important; align-items: flex-end; gap: 8px; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; }
@@ -279,7 +279,7 @@ html.rzc-stage.x93 #aiComposer#aiComposer .ai-box.rzc-has #aiMic, html.rzc-stage
 html.rzc-stage.x93 #aiComposer#aiComposer .ai-box.rzc-has #remyChatSendBtn, html.rzc-stage.x93 #aiComposer#aiComposer .ai-box:not(.rzc-has) #aiMic { display: grid !important; }
 #rzcField, #rzcCam { display: none; }
 html.rzc-stage #rzcField { order: 1; flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; min-height: 46px; box-sizing: border-box; border: 1px solid var(--d-line); border-radius: 23px; background: var(--d-surface); box-shadow: 0 2px 10px rgba(10, 18, 40, .13); overflow: hidden; }
-html.rzc-stage body #aiComposer#aiComposer #rzcField #remyInput { display: block !important; width: 100%; min-height: 44px; max-height: 132px; margin: 0; padding: 11px 16px !important; align-self: stretch; box-sizing: border-box; font: 450 16.5px/22px var(--sans) !important; resize: none; }
+html.rzc-stage body #aiComposer#aiComposer #rzcField #remyInput { display: block !important; width: 100%; min-height: 44px; max-height: min(132px, calc(var(--rzc-vis, 800px) * .34)); margin: 0; padding: 11px 16px !important; align-self: stretch; box-sizing: border-box; font: 450 16.5px/22px var(--sans) !important; resize: none; }
 html.rzc-stage #aiComposer .rzc-bar { margin: 5px 5px 0; padding: 7px 4px 7px 12px; border-radius: 16px; border-inline-start: 4px solid var(--d-brass); background: color-mix(in srgb, var(--d-text) 7%, transparent); } html[dir=rtl].rzc-stage #aiComposer .rzc-bar { padding: 7px 12px 7px 4px; }
 html.rzc-stage .rzc-down { pointer-events: auto; top: -46px; inset-inline-start: auto; inset-inline-end: 14px; width: 44px; height: 44px; }
 .rzc-files { display: flex; gap: 8px; padding: 9px 9px 2px; overflow-x: auto; scrollbar-width: none; } .rzc-files[hidden] { display: none; } .rzc-files::-webkit-scrollbar { display: none; }
@@ -337,3 +337,14 @@ html.rzc-stage .top59 { background: transparent !important; }
 .rzc-u-x .rzc-tm { float: none; display: flex; justify-content: flex-end; margin: 5px 0 -1px; top: 0; }
 /* the papers run to the edge of the screen, so it shows that there are more */
 html.rzc-stage body #remyChatMessages .rzc-src { margin-inline: -12px; padding-inline: 12px !important; scroll-padding-inline: 12px; }
+/* every shape of screen: a phone held sideways gives the chat all of it, above the app's bar and list; with its keyboard up, the buttons at the top make room for the words */
+#rzcSafe { position: absolute; top: 0; left: 0; width: 0; height: env(safe-area-inset-top, 0px); visibility: hidden; pointer-events: none; }
+html.rzc-stage.rzc-low #screen-ai#screen-ai.active { z-index: 120; }
+html.rzc-stage.rzc-low #aiHello .ai-spark { display: none; } html.rzc-stage.rzc-low #aiHello .ai-hello-h br { display: none; }
+html.rzc-stage.rzc-low .rzc-sheet { padding-bottom: max(10px, env(safe-area-inset-bottom, 0px)); } html.rzc-stage.rzc-low .rzc-sh-l { margin-top: 2px; } html.rzc-stage.rzc-low .rzc-sh-l button { grid-auto-flow: column; justify-content: center; align-items: center; padding: 9px; } html.rzc-stage.rzc-low .rzc-sh-top { height: 40px; } html.rzc-stage.rzc-low .rzc-sh-top i { visibility: hidden; }
+html.rzc-stage.rzc-tiny body #screen-ai#screen-ai .ai-top.ai-top { visibility: hidden; opacity: 0; } html.rzc-stage.rzc-tiny .rzc-down { display: none; }
+/* below the picture, where a phone leaves a strip, the picture's lowest colour goes on */
+#rzcBg::after { content: ""; position: absolute; top: 100%; inset-inline: 0; height: 160px; background: var(--rzc-under, var(--d-base)); }
+html.rzc-stage[data-x94-bg=app] { --rzc-under: #14203d; } html.rzc-stage[data-x94-bg=app][data-theme=light] { --rzc-under: #64769a; }
+/* on the narrowest phones the camera is in the + sheet only, so the words in the box have room */
+@media (max-width: 359px) { html.rzc-stage #aiComposer #rzcCam { display: none !important; } }

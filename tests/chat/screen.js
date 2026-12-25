@@ -63,6 +63,29 @@ G.keys = async (ok) => {
   ok(!c.errors.length, 'no errors', c.errors); await c.browser.close();
 };
 
+// every shape of screen, with the keyboard down and up. A phone tells the page what part of the screen is left (visualViewport); here the same numbers are given
+G.shapes = async (ok) => {
+  const IOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148', S = {
+    'an iPhone, opened from its icon': { w: 414, h: 848, kb: 484, pan: 90, inset: { top: 48, bottom: 34 }, screen: { width: 414, height: 896 }, ua: IOS, icon: true }, 'an Android phone': { w: 412, h: 915, kb: 560, pan: 0 }, 'a small phone': { w: 320, h: 568, kb: 300, pan: 60 },
+    'a phone held sideways': { w: 844, h: 390, kb: 170, pan: 40, inset: { left: 47, right: 47, bottom: 21 } }, 'an iPad held upright': { w: 820, h: 1180, kb: 820, pan: 0 }, 'an iPad held sideways': { w: 1180, h: 820, kb: 410, pan: 60 }, 'an iPad beside another app': { w: 507, h: 1180, kb: 800, pan: 0 }, 'a phone that folds out': { w: 673, h: 841, kb: 500, pan: 0 } };
+  const left = Object.keys(S), one = async (name) => {
+    const o = S[name], c = await open({ shape: o, ua: o.ua }), { page } = c; if (o.inset) { const cdp = await c.ctx.newCDPSession(page); await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: o.inset }); } if (o.icon) { await c.ctx.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true })); } await c.load();
+    await c.ask('how does photosynthesis work'); await c.ask('check me on the stages'); await page.waitForTimeout(400);
+    const see = () => page.evaluate(() => { const v = window.rzcView || { height: innerHeight, offsetTop: 0 }, r = (q) => { const n = [...document.querySelectorAll(q)].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden').pop(); if (!n) return null; const b = n.getBoundingClientRect(); return { t: Math.round(b.top - v.offsetTop), b: Math.round(b.bottom - v.offsetTop), l: Math.round(b.left), r: Math.round(b.right) }; }; return { v: v.height, field: r('#rzcField'), head: r('.ai-top-title'), last: r('#remyChatMessages > *'), bg: r('#rzcBg'), under: getComputedStyle(document.querySelector('#rzcBg'), '::after').height, wide: document.documentElement.scrollWidth <= innerWidth, y: scrollY, W: innerWidth }; });
+    // (an answer taller than the room there is shows from its first line)
+    const seen = (x) => x.last.b <= x.field.t + 8 ? x.last.b > 0 : x.last.b - x.last.t > x.field.t - 60 && x.last.t >= 0 && x.last.t < x.field.t - 30, L = (o.inset && o.inset.left) || 0, R = (o.inset && o.inset.right) || 0;
+    const a = await see(); ok(a.field.b <= a.v - 8 && a.field.b >= a.v - 40 && a.head && a.head.t >= ((o.inset && o.inset.top) || 0) && seen(a) && a.wide && a.field.l >= L && a.field.r <= a.W - R, name + ': the box at the foot, the newest message above it, nothing off the side', a);
+    if (o.icon) ok(a.bg.b >= 896 && parseFloat(a.under) >= 48, name + ': the picture goes on to the very foot of the screen', a);
+    // the keyboard comes up: the phone first moves the page so the box shows, then says how much is left. The app may never pull the page back meanwhile
+    await page.focus('#remyInput'); await page.evaluate((o) => { document.documentElement.style.setProperty('height', '3000px'); document.scrollingElement.scrollTop = 120; window.rzcView = { height: o.kb, offsetTop: o.pan }; dispatchEvent(new Event('resize')); visualViewport.dispatchEvent(new Event('scroll')); }, o); await page.waitForTimeout(2300);
+    const b = await see(); ok(b.y === 120, name + ', keyboard up: the page is not pulled back', b.y); ok(b.field.b <= b.v && b.field.b >= b.v - 16 && b.field.t > 0 && seen(b), name + ', keyboard up: the box sits on it, with the newest message above', b); ok(o.kb < 270 ? !b.head : b.head && b.head.t >= 0 && b.head.b < b.field.t, name + ', keyboard up: ' + (o.kb < 270 ? 'the buttons make room for the words' : 'the buttons stay at the top'), b);
+    const st = await page.evaluate(() => { const p = document.querySelector('#aiRemyPanel'), m = p.scrollHeight - p.clientHeight; p.scrollTop = 0; const t = p.scrollTop; p.scrollTop = 1e6; return [m > 0, t, Math.abs(p.scrollTop - m) < 2]; }); ok(st[0] && st[1] === 0 && st[2], name + ', keyboard up: the messages scroll from first to last', st);
+    await page.evaluate(() => { document.activeElement.blur(); window.rzcView = null; document.documentElement.style.removeProperty('height'); dispatchEvent(new Event('resize')); }); await page.waitForTimeout(500); const z = await see(); ok(z.y === 0 && z.field.b === a.field.b && z.head && z.head.t === a.head.t, name + ', keyboard down: everything is back', z);
+    ok(!c.errors.length, name + ': no errors', c.errors); await page.screenshot({ path: path.join(SHOTS, 'shape-' + name.replace(/\W+/g, '-') + '.png') }); await c.browser.close();
+  }, lane = async () => { while (left.length) await one(left.shift()); };
+  await Promise.all([lane(), lane(), lane(), lane()]);
+};
+
 const PNG = async (page, words) => Buffer.from(await page.evaluate((w) => { const c = document.createElement('canvas'); c.width = 600; c.height = 800; const g = c.getContext('2d'); g.fillStyle = '#fbf7ec'; g.fillRect(0, 0, 600, 800); g.fillStyle = '#25345c'; g.font = '34px serif'; w.forEach((x, i) => g.fillText(x, 40, 90 + i * 60)); return c.toDataURL('image/png').split(',')[1]; }, words), 'base64');
 // pictures and files wait in the box
 G.attach = async (ok) => {
