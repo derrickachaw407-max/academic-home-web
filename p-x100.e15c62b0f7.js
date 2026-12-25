@@ -78,3 +78,15 @@
     if (b && b.getAttribute("aria-expanded") !== "false") b.setAttribute("aria-expanded", "false");
   }).observe(D.body, { subtree: true, attributes: true, attributeFilter: ["class"] });
 })();
+/* 11.6: Home on a tablet or laptop with Today's study switched off in Arrange Home: the rest of Home takes the room it
+   leaves on the right, instead of keeping its narrow column beside an empty space */
+(function () {
+  var D = document;
+  function sync() {
+    var s = D.getElementById("screen-home"); if (!s) return;
+    var side = s.querySelector(":scope > .x96-side"), empty = !side || ![].some.call(side.children, function (c) { return c.getClientRects().length && c.getBoundingClientRect().height > 4; });
+    if (s.classList.contains("x100-noside") !== empty) s.classList.toggle("x100-noside", empty);
+  }
+  setInterval(function () { var s = D.getElementById("screen-home"); if (s && s.classList.contains("active")) sync(); }, 700);
+  D.addEventListener("click", function () { setTimeout(sync, 60); setTimeout(sync, 400); }, true);
+})();

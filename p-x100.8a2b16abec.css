@@ -34,3 +34,6 @@ html.x96-way.x96-way body::before { background: radial-gradient(130% 60% at 10% 
 @media (min-width: 900px) { #screen-new .x100-new-body { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; align-items: start; max-width: 1040px; } #screen-new .x100-new-h { grid-row: 1; } }
 #screen-new .x100-new-grp .np-row > :first-child { flex: 0 0 24px; width: 24px; height: 24px; display: grid; place-items: center; margin: 0; }
 #screen-new .x100-new-grp .np-row > :first-child svg { width: 20px; height: 20px; }
+/* Home with nothing on its right: one wider column */
+html body #screen-home.x96-desk.active.x100-noside { grid-template-columns: minmax(0, 1fr) !important; max-width: 1040px; }
+html body #screen-home.x96-desk.active.x100-noside > .x96-side { display: none !important; }

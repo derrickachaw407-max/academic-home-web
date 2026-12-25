@@ -265,6 +265,17 @@ const WORK = (extra) => JSON.stringify({ cur: 'w1', works: [{ id: 'w1', way: 'sc
     ok(!page.errors.length, 'New page: no script errors', page.errors.slice(0, 3)); await page.context().close();
   }
 
+  if (want('homeside')) for (const [w, h] of [[1366, 768], [1920, 992]]) {  // 9e (11.6): Home uses the right side when Today's study is off
+    const page = await open({ w, h });
+    const m = () => page.evaluate(() => { const s = document.getElementById('screen-home'), side = s.querySelector(':scope > .x96-side'), g = s.querySelector('.x89-tiles') || s.firstElementChild; return { tiles: Math.round(g.getBoundingClientRect().width), side: side ? Math.round(side.getBoundingClientRect().width) : 0, sideH: side ? Math.round(side.getBoundingClientRect().height) : 0, room: Math.round(s.getBoundingClientRect().width) }; });
+    await page.evaluate(() => switchTab('home')); await sleep(1500); const on = await m();
+    await page.evaluate(() => { const t = _h70Get(); t.off.today = true; localStorage.setItem(_h70Key(), JSON.stringify(t)); H70.st = null; switchTab('tools'); switchTab('home'); }); await sleep(2200); const off = await m();
+    await page.screenshot({ path: path.join(SHOTS, 'home-today-off-' + w + '.png') });
+    ok(on.side > 250 && on.sideH > 50, 'with Today\'s study on, it stands on the right (' + w + ' wide)', on);
+    ok(off.tiles > on.tiles + 200 && off.tiles >= Math.min(980, off.room - 80), 'with Today\'s study off, the rest of Home takes the room on the right (' + w + ' wide)', { on, off });
+    ok(!page.errors.length, 'Home side: no script errors', page.errors.slice(0, 3)); await page.context().close();
+  }
+
   if (want('more')) {   // 10. Ramz's More shows its menu on the screen
     for (const [w, h] of [[1366, 768], [820, 1180], [500, 900], [414, 848]]) {
       const page = await open({ w, h });
