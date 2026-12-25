@@ -90,3 +90,15 @@
   setInterval(function () { var s = D.getElementById("screen-home"); if (s && s.classList.contains("active")) sync(); }, 700);
   D.addEventListener("click", function () { setTimeout(sync, 60); setTimeout(sync, 400); }, true);
 })();
+/* 11.6: an icon whose name has no drawing keeps its own lines (see x100.css) */
+(function () {
+  var D = document;
+  function mark() {
+    [].forEach.call(D.querySelectorAll(".ic59[data-ic], .x99-ic[data-ic]"), function (e) {
+      if (e.dataset.x100ic === e.dataset.ic || !e.getClientRects().length) return;
+      e.classList.remove("x100-noic"); e.dataset.x100ic = e.dataset.ic;
+      if (!getComputedStyle(e).getPropertyValue("--x99-ic").trim()) e.classList.add("x100-noic");
+    });
+  }
+  setInterval(mark, 900); D.addEventListener("click", function () { setTimeout(mark, 80); setTimeout(mark, 500); }, true);
+})();
