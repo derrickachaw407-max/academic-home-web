@@ -402,6 +402,19 @@ const WORK = (extra) => JSON.stringify({ cur: 'w1', works: [{ id: 'w1', way: 'sc
     ok(!page.errors.length, 'blend: no script errors', page.errors.slice(0, 3)); await page.context().close();
   }
 
+  if (want('ramzback')) for (const [w, h] of [[390, 844], [1366, 768]]) {  // 9o (11.7): leaving Ramz by Back puts the page it opened over where it was, on a slow computer too
+    const page = await open({ w, h });
+    const cdp = await page.context().newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 });
+    await page.evaluate(() => switchTab('tools')); await sleep(900);
+    await page.evaluate(() => window.scrollTo(0, 500)); await sleep(500);
+    const before = await page.evaluate(() => Math.round(window.scrollY));
+    await page.evaluate(() => switchTab('ramzai')); await sleep(1500);
+    await page.goBack().catch(() => {}); await sleep(2000);
+    const r = await page.evaluate(() => ({ tab: currentTab, y: Math.round(window.scrollY) }));
+    ok(before > 300 && r.tab === 'tools' && Math.abs(r.y - before) < 10, 'Back from Ramz keeps the place on Tools (' + w + ' wide)', { before, r });
+    ok(!page.errors.length, 'Back from Ramz: no script errors', page.errors.slice(0, 3)); await page.context().close();
+  }
+
   if (want('more')) {   // 10. Ramz's More shows its menu on the screen
     for (const [w, h] of [[1366, 768], [820, 1180], [500, 900], [414, 848]]) {
       const page = await open({ w, h });

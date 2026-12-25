@@ -288,6 +288,38 @@
   }
   if (!wrap()) { var n = 0, iv = setInterval(function () { if (wrap() || ++n > 80) clearInterval(iv); }, 250); }
 })();
+/* 11.7: leaving Ramz goes back in the browser's history; in Safari's engine on a slow computer the page then jumped to the
+   top. The app now keeps where each page was scrolled when Ramz opened over it, and puts it back on the way out; the
+   browser's own scroll restoring, which raced the app, is off. */
+(function () {
+  try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) {}
+  var at = {}, popped = 0, tab = "";
+  window.addEventListener("popstate", function () { popped = Date.now(); }, true);
+  // kept as the person scrolls: other layers move the page to the top before switchTab is called
+  var log = [];   // recent scroll places per page; a jump to the top just before Ramz opens is the app's, not the person's
+  window.addEventListener("scroll", function () { var t = ""; try { t = currentTab; } catch (e) {} if (t && t !== "ai" && t !== "ramzai" && Date.now() - popped > 1500) { log.push([Date.now(), t, window.scrollY]); if (log.length > 60) log.shift(); } }, { passive: true });
+  function placeOf(t, now) { for (var i = log.length - 1; i >= 0; i--) { var e = log[i]; if (e[1] !== t) continue; if (e[2] < 5 && now - e[0] < 900) continue; return e[2]; } return 0; }
+  // put back once the app has finished leaving Ramz: on a slow phone the page can't scroll for a second or more while Ramz's
+  // screen is taken down. Only a page still at the very top is moved, so a person who scrolls meanwhile stays where they went
+  var want = null;
+  function go() { if (!want) return; if (Date.now() > want.until) { want = null; return; } if (window.scrollY < 5) window.scrollTo(0, want.y); else if (Math.abs(window.scrollY - want.y) < 6) want = null; }
+  function put(y) { want = { y: y, until: Date.now() + 5000 }; go(); requestAnimationFrame(function () { requestAnimationFrame(go); }); [250, 600, 1000, 1600, 2400, 3200, 4200].forEach(function (ms) { setTimeout(go, ms); }); }
+  window.addEventListener("scroll", go, { passive: true });
+  window.addEventListener("popstate", function () { setTimeout(go, 0); setTimeout(go, 300); });
+  new MutationObserver(function () { if (want) setTimeout(go, 0); }).observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style"] });
+
+  // other layers replace switchTab after this one, so the change of page is read from the pages themselves
+  var shown = "";
+  function now() { var a = document.querySelector(".screen.active"); return a ? a.id.replace(/^screen-/, "") : ""; }
+  var mo = new MutationObserver(function () {
+    var t = now(); if (!t || t === shown) return;
+    var from = shown; shown = t;
+    if (t === "ai" && from && from !== "ai") { tab = from; at[from] = placeOf(from, Date.now()); }
+    else if (from === "ai" && t === tab && at[t] > 0) put(at[t]);
+  });
+  function watch() { var ss = document.querySelectorAll(".screen"); if (!ss.length) return setTimeout(watch, 300); [].forEach.call(ss, function (e) { mo.observe(e, { attributes: true, attributeFilter: ["class"] }); }); shown = now(); }
+  setTimeout(watch, 300);
+})();
 
 /* 11.6 accounts: what the app does with the server's safer sign-in (live on the server since Dec 24, 18:59).
    1. Logging out ends the sign-in on the server too, from every way out (Log out, "remove my things", a guest's Sign out,
@@ -310,7 +342,7 @@
   /* 1. logging out ends the sign-in on the server */
   var waiting = "";
   function serverOut(tok) {
-    if (!tok || !base()) return;
+    if (!tok) return;   // an empty base means the server is on the same address
     try {
       fetch(base() + "/api/auth/logout", { method: "POST", keepalive: true, headers: { Authorization: "Bearer " + tok } })
         .then(function () { if (waiting === tok) waiting = ""; }, function () { waiting = tok; });
