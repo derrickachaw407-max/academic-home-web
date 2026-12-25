@@ -603,7 +603,13 @@
     if (!b) {
       b = D.createElement("div"); b.className = "mini-top x99-pt";
       var bk = D.createElement("button"); bk.type = "button"; bk.className = "ai-round mini-x"; bk.setAttribute("aria-label", "Back"); bk.innerHTML = BACK;
-      bk.addEventListener("click", function () { var pb = s.querySelector(":scope > .page-back"); if (pb) pb.click(); else home(); });
+      bk.addEventListener("click", function () {
+        // 11.6: Back goes to the page it came from (Your account, Guides, Tools...), not always Home: the page's own
+        // old Back only ever went Home, so the top bar's trail of pages is used instead
+        var pb = s.querySelector(":scope > .page-back"), own = pb && !/switchTab\(['"]home['"]\)/.test(pb.getAttribute("onclick") || "");
+        if (own) return pb.click();
+        var tb = D.getElementById("x98Back"); if (tb) return tb.click(); home();
+      });
       var h = D.createElement("h1"); h.className = "mini-title";
       var g = D.createElement("span"); g.className = "mini-gap";
       var hm = D.createElement("button"); hm.type = "button"; hm.className = "x98-home"; hm.setAttribute("aria-label", "Home"); hm.innerHTML = HOUSE; hm.addEventListener("click", home);
@@ -1309,7 +1315,7 @@
    the server once (with the version), and puts it back. */
 (function () {
   var W = window, D = document, de = D.documentElement, vv = W.visualViewport;
-  var NSCROLL = W.scrollTo, on = false, told = false, BUILD = "11.5.4", SHELL = "";
+  var NSCROLL = W.scrollTo, on = false, told = false, BUILD = W.AH_BUILD || "11.5.4", SHELL = "";
   function scr() { return D.getElementById("screen-ai"); }
   function wanted() { return de.classList.contains("rz-tab") && !de.classList.contains("x96-rail") && !!scr() && scr().classList.contains("active"); }
   function px(n) { return Math.round(n * 10) / 10 + "px"; }
@@ -1458,7 +1464,12 @@
     };
   } catch (e) {}
   var scrolling = null;
-  function onScreenScroll() { try { if (typeof _j76Soon === "function") _j76Soon(); } catch (e) {} }
+  // once the last message comes into view the round button goes at once (11.6 lets the add-ons' frame work wait while
+  // someone types; hiding it shouldn't wait for that); showing it can wait for the next frame
+  function onScreenScroll() {
+    try { var s = scr(); if (on && s && J76.on && s.scrollHeight - s.clientHeight - s.scrollTop <= 260) { W._j76Sync(); return; } } catch (e) {}
+    try { if (typeof _j76Soon === "function") _j76Soon(); } catch (e) {}
+  }
   W.x99rz = { sync: sync, on: function () { return on; }, ver: ver };
 })();
 
@@ -1544,7 +1555,10 @@
 
   /* 1. Research writing: "It isn't about one place" is an answer. The proposal's study page then asks only who takes
      part, Next goes on, and the proposal says the study isn't limited to one place (Chapter Three needs a setting). */
-  function noPlace(c) { try { return !!(c && c.noPlace && !String(_p54P(c).setting || "").trim()); } catch (e) { return false; } }
+  // 11.6: the answer wins over a place typed before it; a place typed after it (Change) sets noPlace back to false
+  function noPlace(c) { try { if (!c || !c.noPlace) return false; var n = _p54P(c); n.setting = ""; c.place = ""; return true; } catch (e) { return false; } }
+  wrap("_b75NoPlace", function (f) { return function () { try { var c = BRIEF50.cur; c.place = ""; var n = _p54P(c); n.setting = ""; n.country = n.region = n.continent = ""; } catch (e) {} return f.apply(this, arguments); }; });
+  wrap("_b75Place", function (f) { return function (c, t) { var r = f.apply(this, arguments); try { if (String(t || "").trim()) c.noPlace = false; else if (c && c.p) c.p.setting = ""; } catch (e) {} return r; }; });
   wrap("_p54StudyOk", function (f) { return function (c) { if (noPlace(c)) { try { return String(_p54P(c).population || "").length >= 3; } catch (e) {} } return f.apply(this, arguments); }; });
   wrap("_p54StudyHtml", function (f) {
     return function (c) {
@@ -1666,6 +1680,18 @@
   }
   legalOut(); setTimeout(legalOut, 1500);
   D.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("#authTerms a, .auth-screen a")) legalOut(); }, true);
+
+  /* 9 (11.6). Notifications opened from a page scrolled down: the page stops scrolling while Notifications is open, so
+     the top bar scrolled away with it and the side list, which follows the top bar, went up off the window. The page
+     goes to its top under Notifications and back to where it was when Notifications closes. */
+  (function () {
+    var at = null;
+    new MutationObserver(function () {
+      var on = H.classList.contains("notif-open");
+      if (on && at === null) { at = W.pageYOffset || 0; if (at) W.scrollTo(0, 0); }
+      else if (!on && at !== null) { var y = at; at = null; if (y) W.scrollTo(0, y); }
+    }).observe(H, { attributes: true, attributeFilter: ["class"] });
+  })();
 })();
 
 
@@ -2094,6 +2120,8 @@
   function write(w, kind) {
     if (!val(w, "topic").trim()) { VIEW.at = "stage"; VIEW.stage = "topic"; draw(); return toast(tr("Type the research topic first.")); }
     var seed = { topic: val(w, "topic"), place: val(w, "setting") || val(w, "area"), more: "", field: val(w, "field") };
+    // 11.6: "It isn’t about one place" travels as an answer, not as a place
+    if (val(w, "setting") === "Not limited to one place") { seed.place = ""; seed.noPlace = true; } else if (seed.place) seed.noPlace = false;
     try {
       if (kind === "manual") { openWrite(); setTimeout(function () { try { writeResearch(); } catch (e) {} }, 400); return; }
       var k = kind === "proposal" ? "auto" : "auto"; var d = Object.assign(_b50New(k), typeof _b50Me === "function" ? _b50Me() : {}, seed);
@@ -2114,7 +2142,7 @@
         var q = tools.indexOf("Questionnaire") >= 0, iv = tools.indexOf("Interview guide") >= 0;
         var IZ = q && iv ? "questionnaire_interview" : q ? "questionnaire" : iv ? "interview" : tools.indexOf("Focus group guide") >= 0 ? "focus_group" : tools.indexOf("Observation checklist") >= 0 ? "observation" : tools.indexOf("Records review form") >= 0 ? "records" : "";
         var pp = { title: val(w, "title") || val(w, "topic"), general: val(w, "main"), specific: (w.v.specific || []).filter(Boolean), questions: (w.v.questions || []).filter(Boolean),
-          setting: val(w, "setting") || val(w, "area"), population: val(w, "population"), gap: val(w, "gap"), design: DZ[val(w, "design")] || "", sampling: SZ[val(w, "sampling")] || "", instrument: IZ,
+          setting: val(w, "setting") === "Not limited to one place" ? "" : (val(w, "setting") || val(w, "area")), population: val(w, "population"), gap: val(w, "gap"), design: DZ[val(w, "design")] || "", sampling: SZ[val(w, "sampling")] || "", instrument: IZ,
           analysis: /Quantitative/.test(appr) ? "statistics" : /Qualitative/.test(appr) ? "thematic" : /Mixed/.test(appr) ? "both" : "" };
         if (/^\d+$/.test(val(w, "size"))) pp.sampleGiven = val(w, "size");
         d.p = {}; Object.keys(pp).forEach(function (k) { if (pp[k] && (!Array.isArray(pp[k]) || pp[k].length)) d.p[k] = pp[k]; });
@@ -2147,6 +2175,11 @@
       if (!empty(seed[k]) && (researchNewer || empty(kept[k]))) kept[k] = seed[k];
     });
     if (seed.p) { kept.p = kept.p || {}; Object.keys(seed.p).forEach(function (k) { if (!empty(seed.p[k]) && (researchNewer || empty(kept.p[k]))) kept.p[k] = seed.p[k]; }); }
+    // 11.6: where the study is set is one answer: a place, or "It isn’t about one place". The newer side gives all of it.
+    if (typeof seed.noPlace === "boolean" && (researchNewer || (kept.noPlace == null && empty(kept.place)))) {
+      kept.noPlace = seed.noPlace;
+      if (seed.noPlace) { kept.place = ""; if (kept.p) kept.p.setting = ""; }
+    }
     kept.more = kept.more || "";
     return kept;
   }
@@ -2159,7 +2192,7 @@
     if (!d || !d.rwId) return; ST = load();
     var w = null; for (var i = 0; i < ST.works.length; i++) if (ST.works[i].id === d.rwId) w = ST.works[i]; if (!w) return;
     var p = d.p || {}, set = function (k, v) { if (!empty(v)) w.v[k] = Array.isArray(v) ? v.filter(Boolean).slice() : String(v); };
-    set("topic", d.topic); set("setting", p.setting || d.place); set("population", p.population); set("field", d.field);
+    set("topic", d.topic); if (d.noPlace && empty(p.setting) && empty(d.place)) w.v.setting = "Not limited to one place"; else { if (w.v.setting === "Not limited to one place" && empty(p.setting || d.place)) w.v.setting = ""; set("setting", p.setting || d.place); } set("population", p.population); set("field", d.field);
     set("title", p.title); set("main", p.general); set("specific", p.specific); set("questions", p.questions); set("gap", p.gap);
     var lv = LEVEL_OF[d.level] || (d.levelGroup === "undergrad" ? "Undergraduate" : "") || (/^(professional|organisation|institution)$/.test(d.who) ? "Professional or workplace" : "");
     set("level", lv); if (d.pieceSet || d.piece === "proposal") set("work", WORK_OF[d.piece]);

@@ -84,6 +84,33 @@ const WORK = (extra) => JSON.stringify({ cur: 'w1', works: [{ id: 'w1', way: 'sc
     ok(!page.errors.length, 'no place: no script errors', page.errors.slice(0, 3)); await page.context().close();
   }
 
+  if (want('place')) {  // 3b (11.6, points 14c and 14d): a place typed first, then "It isn't about one place": the answer wins and stays
+    const page = await open({ ls: { x99_rw1: WORK({ setting: 'A teaching hospital in a large city' }) } });
+    await page.evaluate(() => { rwOpen('work'); }); await sleep(800);
+    await page.evaluate(() => { document.querySelector('#rwPage [data-rw="write"][data-v="proposal"]').click(); }); await sleep(1200);
+    await page.evaluate(() => { BRIEF50.step = 'where75'; _b50Paint(); }); await sleep(400);
+    await page.fill('#b75Where', 'Two district hospitals'); await page.click('#b75Next'); await sleep(600);
+    await page.evaluate(() => { BRIEF50.step = 'where75'; _b50Paint(); }); await sleep(400);
+    await page.click('#b75NoPlace'); await sleep(600);
+    await page.evaluate(() => { BRIEF50.step = 'study'; _b50Paint(); }); await sleep(500);
+    const c1 = await page.evaluate(() => ({ boxShown: !!document.getElementById('p54-setting'), setting: _p54P(BRIEF50.cur).setting, place: BRIEF50.cur.place, at: (document.querySelector('#b50Page .b75-at') || {}).textContent || '' }));
+    ok(!c1.boxShown && !c1.setting && !c1.place && /one place/.test(c1.at), 'a place typed first gives way to "It isn\'t about one place"', c1);
+    await page.fill('#p54-population', 'Nurses in several hospitals'); await page.evaluate(() => { _b50Read(); _b50Keep(); });
+    await page.evaluate(() => briefClose()); await sleep(700);
+    const rwv = await page.evaluate(() => JSON.parse(localStorage.getItem('x99_rw1')).works[0].v);
+    ok(rwv.setting === 'Not limited to one place', 'after Save and close, Research says the study isn\'t limited to one place', rwv.setting);
+    await page.evaluate(() => { rwOpen('work'); }); await sleep(800);
+    await page.evaluate(() => { document.querySelector('#rwPage [data-rw="write"][data-v="proposal"]').click(); }); await sleep(1200);
+    const c2 = await page.evaluate(() => { BRIEF50.step = 'study'; _b50Paint(); const c = BRIEF50.cur; return { noPlace: c.noPlace, place: c.place, setting: _p54P(c).setting, boxShown: !!document.getElementById('p54-setting') }; });
+    await page.screenshot({ path: path.join(SHOTS, 'no-place-kept.png') });
+    ok(c2.noPlace === true && !c2.place && !c2.setting && !c2.boxShown, 'opened again, the old place doesn\'t come back', c2);
+    await page.evaluate(() => { BRIEF50.step = 'where75'; _b50Paint(); }); await sleep(400);
+    await page.fill('#b75Where', 'One rural clinic'); await page.click('#b75Next'); await sleep(600);
+    const c3 = await page.evaluate(() => ({ noPlace: BRIEF50.cur.noPlace, setting: _p54P(BRIEF50.cur).setting }));
+    ok(c3.noPlace === false && /rural clinic/.test(c3.setting || ''), 'a place typed afterwards (Change) is taken', c3);
+    ok(!page.errors.length, 'place typed first: no script errors', page.errors.slice(0, 3)); await page.context().close();
+  }
+
   if (want('step8')) {  // 4. the objectives page asks Ramz nothing until something is pressed
     const page = await open({ ls: { x99_rw1: WORK({ setting: 'A teaching hospital in a large city', population: 'Final-year nursing students' }) } });
     await page.evaluate(() => { window.__asked = []; const f = window.fetch; window.fetch = function (u) { window.__asked.push(String(u && u.url || u)); return f.apply(this, arguments); }; });
@@ -139,6 +166,66 @@ const WORK = (extra) => JSON.stringify({ cur: 'w1', works: [{ id: 'w1', way: 'sc
     ok(!page.errors.length, 'account: no script errors', page.errors.slice(0, 3)); await page.context().close();
   }
 
+  if (want('account')) for (const [w, h] of [[1366, 768], [820, 992], [500, 900]]) {  // 7b (11.6, point 18b): the pages that went Home on Back
+    const page = await open({ w, h });
+    const back = () => page.evaluate(() => { const c = [...document.querySelectorAll('button')].filter((x) => x.getClientRects().length && /^(Back|Close)/.test(x.getAttribute('aria-label') || '') && x.getBoundingClientRect().top < 140); c[c.length - 1].click(); });
+    const row = (re) => page.evaluate((re) => { [...document.querySelectorAll('#screen-you button, #screen-you [onclick]')].find((x) => new RegExp(re).test(x.textContent.trim())).click(); }, re);
+    await page.evaluate(() => switchTab('tools')); await sleep(600); await page.evaluate(() => switchTab('you')); await sleep(900);
+    await row('^Manage'); await sleep(1000); const m1 = await page.evaluate(() => currentTab); await back(); await sleep(1000); const m2 = await page.evaluate(() => currentTab);
+    ok(m1 === 'pricing' && m2 === 'you', 'Manage, then Back, returns to Your account (' + w + ' wide)', [m1, m2]);
+    await row('^Guides'); await sleep(1200);
+    await page.evaluate(() => { [...document.querySelectorAll('button,a,[role=button]')].find((x) => x.getClientRects().length && /Points and plans/.test(x.textContent)).click(); }); await sleep(1000);
+    await page.evaluate(() => { [...document.querySelectorAll('button,a')].find((x) => x.getClientRects().length && /See the plans/.test(x.textContent)).click(); }); await sleep(1000);
+    const g1 = await page.evaluate(() => currentTab); await back(); await sleep(1000); const g2 = await page.evaluate(() => currentTab);
+    ok(g1 === 'pricing' && g2 === 'guides', 'Guides, Points and plans, See the plans, then Back, returns to Guides (' + w + ' wide)', [g1, g2]);
+    await page.evaluate(() => switchTab('you')); await sleep(900); await row('^Kept on this device'); await sleep(1200);
+    await page.evaluate(() => { [...document.querySelectorAll('#screen-kept button')].filter((x) => x.getClientRects().length && /^Open/.test(x.textContent.trim()))[1].click(); }); await sleep(1200);
+    const k1 = await page.evaluate(() => currentTab); await back(); await sleep(1000); const k2 = await page.evaluate(() => currentTab);
+    ok(k1 === 'activity' && k2 === 'kept', 'Kept on this device, Open, then Back, returns to Kept on this device (' + w + ' wide)', [k1, k2]);
+    ok(!page.errors.length, 'Back from account pages: no script errors', page.errors.slice(0, 3)); await page.context().close();
+  }
+
+  if (want('notif')) for (const [w, h] of [[1366, 768], [820, 992]]) {  // 9b (11.6, point 75): Notifications from a scrolled page keeps the side list
+    const page = await open({ w, h });
+    for (const tab of ['home', 'tools']) {
+      await page.evaluate((t) => switchTab(t), tab); await sleep(900);
+      await page.mouse.move(w - 200, 500); for (let i = 0; i < 8; i++) { await page.mouse.wheel(0, 400); await sleep(120); } await sleep(600);
+      const y0 = await page.evaluate(() => scrollY);
+      await page.evaluate(() => document.getElementById('bellBtn').click()); await sleep(1200);
+      const r = await page.evaluate(() => { const p = document.querySelector('nav.d70-panel'); const rows = p ? [...p.querySelectorAll('button.d70-row')].filter((x) => x.getClientRects().length) : []; const first = rows[0]; if (!first) return { rows: 0 }; const q = first.getBoundingClientRect(), hit = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return { rows: rows.length, first: first.textContent.trim().slice(0, 20), top: Math.round(q.top), pressable: first === hit || first.contains(hit), panelTop: Math.round(p.getBoundingClientRect().top) }; });
+      await page.screenshot({ path: path.join(SHOTS, 'notif-scrolled-' + tab + '-' + w + '.png') });
+      ok(r.rows && r.top >= 0 && r.pressable && r.panelTop >= 0, 'Notifications from ' + tab + ' scrolled down: the side list stays in the window and can be pressed (' + w + ' wide)', r);
+      await page.evaluate(() => closeNotifications()); await sleep(700);
+      const y1 = await page.evaluate(() => scrollY);
+      ok(y0 > 100 && Math.abs(y1 - y0) < 4, 'closing Notifications goes back to the same place on ' + tab + ' (' + w + ' wide)', [y0, y1]);
+    }
+    ok(!page.errors.length, 'Notifications scrolled: no script errors', page.errors.slice(0, 3)); await page.context().close();
+  }
+
+  if (want('smudge')) for (const [w, h, dark] of [[500, 900, false], [500, 900, true], [1366, 768, false], [1366, 768, true]]) {  // 9c (11.6, points 24 and 25): no coloured patches behind the words
+    const page = await open({ w, h, dark, ls: dark ? { mc_theme: 'dark' } : {} });
+    for (const tab of ['pdftools', 'tools', 'guides', 'activity']) {
+      await page.evaluate((t) => switchTab(t), tab); await sleep(1300);
+      const png = (await page.screenshot()).toString('base64');
+      const r = await page.evaluate(async (png) => {
+        const img = new Image(); img.src = 'data:image/png;base64,' + png; await img.decode();
+        const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+        const k = img.width / innerWidth; let worst = 0, at = null, n = 0;
+        for (let y = 90; y < innerHeight - 10; y += 23) for (let i = 4; i < innerWidth - 4; i += 23) {
+          const e = document.elementFromPoint(i, y); if (!e) continue;
+          // only the page's own background: no card, row, button, picture or words there
+          if (e.closest('button, a, input, textarea, img, svg, canvas, video, nav, header, .card, [class*=card], [class*=row], [class*=list], li, table, [class*=tile], [class*=chip]')) continue;
+          if (e.textContent.trim() && e.children.length === 0) continue;
+          const d = x.getImageData(Math.round(i * k), Math.round(y * k), 1, 1).data, s = Math.max(d[0], d[1], d[2]) - Math.min(d[0], d[1], d[2]); n++;
+          if (s > worst) { worst = s; at = [i, y, d[0], d[1], d[2]]; }
+        }
+        return { worst, at, n };
+      }, png);
+      ok(r.n > 10 && r.worst <= 45, 'no strong colour behind the words on ' + tab + ' (' + w + ' wide, ' + (dark ? 'dark' : 'light') + ')', r);
+    }
+    ok(!page.errors.length, 'colour behind words: no script errors', page.errors.slice(0, 3)); await page.context().close();
+  }
+
   if (want('scan')) for (const [w, h] of [[1366, 768], [820, 1180], [1180, 820]]) {   // 8. Scan with the side list open: its own Back and Settings can be pressed
     const page = await open({ w, h });
     await page.evaluate(() => openScan()); await sleep(2500);
@@ -153,10 +240,40 @@ const WORK = (extra) => JSON.stringify({ cur: 'w1', works: [{ id: 'w1', way: 'sc
     await page.evaluate(() => toggleNotifications()); await sleep(800);
     const at = await page.evaluate(() => { const e = [...document.querySelectorAll('#drawer70 .d70-row')].find((x) => /^\s*New\s*$/.test(x.textContent)); const q = e.getBoundingClientRect(); return [q.left + 20, q.top + q.height / 2]; });
     await page.mouse.click(at[0], at[1]); await sleep(900);
-    const r = await page.evaluate(() => { const p = document.getElementById('newPop'), q = p.getBoundingClientRect(), h = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return { open: !p.hidden, front: p.contains(h), notif: document.documentElement.classList.contains('notif-open') }; });
+    // 11.6: New is a page of its own (point 26); it must still come in front of Notifications
+    const r = await page.evaluate(() => { const p = document.getElementById('screen-new'), row = p && p.querySelector('.np-row'), q = row && row.getBoundingClientRect(), h = q && document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return { open: !!(p && p.classList.contains('active')), front: !!(row && row.contains(h)), notif: document.documentElement.classList.contains('notif-open') }; });
     await page.screenshot({ path: path.join(SHOTS, 'new-after-notifications-' + w + '.png') });
     ok(r.open && r.front, 'New opened from Notifications shows in front, not behind (' + w + ' wide)', r);
     ok(!page.errors.length, 'new: no script errors', page.errors.slice(0, 3)); await page.context().close();
+  }
+
+  if (want('new')) for (const [w, h] of [[1366, 768], [820, 992], [500, 900], [414, 848]]) {  // 9d (11.6, point 26): New is a full page with a title and Back
+    const page = await open({ w, h });
+    await page.evaluate(() => switchTab('tools')); await sleep(700);
+    await page.evaluate(() => toggleNewPop()); await sleep(1000);
+    const r = await page.evaluate(() => { const s = document.getElementById('screen-new'); if (!s || !s.classList.contains('active')) return { page: false }; const rows = [...s.querySelectorAll('.np-row')].filter((x) => x.getClientRects().length); const last = rows[rows.length - 1].getBoundingClientRect(); const pop = document.getElementById('newPop'); return { page: true, title: (s.querySelector('h1') || {}).textContent, rows: rows.length, lastBottom: Math.round(last.bottom + scrollY), pageH: document.documentElement.scrollHeight, popShown: !!(pop && !pop.hidden && pop.getClientRects().length), ownScroll: [...s.querySelectorAll('*')].some((x) => x.scrollHeight > x.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(x).overflowY)), back: !!s.querySelector('[aria-label="Back"]') }; });
+    await page.screenshot({ path: path.join(SHOTS, 'new-page-' + w + '.png') });
+    ok(r.page && r.title === 'New' && r.rows >= 6 && !r.popShown && !r.ownScroll && r.back && r.lastBottom <= r.pageH, 'New opens as a full page with its title, Back and every row, no small window (' + w + ' wide)', r);
+    await page.evaluate(() => { [...document.querySelectorAll('#screen-new .np-row')].find((x) => /Word document/.test(x.textContent)).click(); }); await sleep(1500);
+    const opened = await page.evaluate(() => !!document.querySelector('#wordEd:not([hidden]), .word-ed, #screen-ai.active') || document.querySelector('.screen.active').id);
+    ok(opened && opened !== 'screen-new', 'New\'s Word document row still opens the Word page (' + w + ' wide)', opened);
+    await page.reload(); await sleep(5000); await page.evaluate(() => { try { closeWhatsNew(); } catch (e) {} switchTab('tools'); }); await sleep(600);
+    await page.evaluate(() => toggleNewPop()); await sleep(900);
+    await page.evaluate(() => document.querySelector('#screen-new [aria-label="Back"]').click()); await sleep(900);
+    const back = await page.evaluate(() => currentTab);
+    ok(back === 'tools', 'Back from New returns to the page before (' + w + ' wide)', back);
+    ok(!page.errors.length, 'New page: no script errors', page.errors.slice(0, 3)); await page.context().close();
+  }
+
+  if (want('homeside')) for (const [w, h] of [[1366, 768], [1920, 992]]) {  // 9e (11.6): Home uses the right side when Today's study is off
+    const page = await open({ w, h });
+    const m = () => page.evaluate(() => { const s = document.getElementById('screen-home'), side = s.querySelector(':scope > .x96-side'), g = s.querySelector('.x89-tiles') || s.firstElementChild; return { tiles: Math.round(g.getBoundingClientRect().width), side: side ? Math.round(side.getBoundingClientRect().width) : 0, sideH: side ? Math.round(side.getBoundingClientRect().height) : 0, room: Math.round(s.getBoundingClientRect().width) }; });
+    await page.evaluate(() => switchTab('home')); await sleep(1500); const on = await m();
+    await page.evaluate(() => { const t = _h70Get(); t.off.today = true; localStorage.setItem(_h70Key(), JSON.stringify(t)); H70.st = null; switchTab('tools'); switchTab('home'); }); await sleep(2200); const off = await m();
+    await page.screenshot({ path: path.join(SHOTS, 'home-today-off-' + w + '.png') });
+    ok(on.side > 250 && on.sideH > 50, 'with Today\'s study on, it stands on the right (' + w + ' wide)', on);
+    ok(off.tiles > on.tiles + 200 && off.tiles >= Math.min(980, off.room - 80), 'with Today\'s study off, the rest of Home takes the room on the right (' + w + ' wide)', { on, off });
+    ok(!page.errors.length, 'Home side: no script errors', page.errors.slice(0, 3)); await page.context().close();
   }
 
   if (want('more')) {   // 10. Ramz's More shows its menu on the screen
