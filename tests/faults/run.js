@@ -202,6 +202,30 @@ const WORK = (extra) => JSON.stringify({ cur: 'w1', works: [{ id: 'w1', way: 'sc
     ok(!page.errors.length, 'Notifications scrolled: no script errors', page.errors.slice(0, 3)); await page.context().close();
   }
 
+  if (want('smudge')) for (const [w, h, dark] of [[500, 900, false], [500, 900, true], [1366, 768, false], [1366, 768, true]]) {  // 9c (11.6, points 24 and 25): no coloured patches behind the words
+    const page = await open({ w, h, dark, ls: dark ? { mc_theme: 'dark' } : {} });
+    for (const tab of ['pdftools', 'tools', 'guides', 'activity']) {
+      await page.evaluate((t) => switchTab(t), tab); await sleep(1300);
+      const png = (await page.screenshot()).toString('base64');
+      const r = await page.evaluate(async (png) => {
+        const img = new Image(); img.src = 'data:image/png;base64,' + png; await img.decode();
+        const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+        const k = img.width / innerWidth; let worst = 0, at = null, n = 0;
+        for (let y = 90; y < innerHeight - 10; y += 23) for (let i = 4; i < innerWidth - 4; i += 23) {
+          const e = document.elementFromPoint(i, y); if (!e) continue;
+          // only the page's own background: no card, row, button, picture or words there
+          if (e.closest('button, a, input, textarea, img, svg, canvas, video, nav, header, .card, [class*=card], [class*=row], [class*=list], li, table, [class*=tile], [class*=chip]')) continue;
+          if (e.textContent.trim() && e.children.length === 0) continue;
+          const d = x.getImageData(Math.round(i * k), Math.round(y * k), 1, 1).data, s = Math.max(d[0], d[1], d[2]) - Math.min(d[0], d[1], d[2]); n++;
+          if (s > worst) { worst = s; at = [i, y, d[0], d[1], d[2]]; }
+        }
+        return { worst, at, n };
+      }, png);
+      ok(r.n > 10 && r.worst <= 45, 'no strong colour behind the words on ' + tab + ' (' + w + ' wide, ' + (dark ? 'dark' : 'light') + ')', r);
+    }
+    ok(!page.errors.length, 'colour behind words: no script errors', page.errors.slice(0, 3)); await page.context().close();
+  }
+
   if (want('scan')) for (const [w, h] of [[1366, 768], [820, 1180], [1180, 820]]) {   // 8. Scan with the side list open: its own Back and Settings can be pressed
     const page = await open({ w, h });
     await page.evaluate(() => openScan()); await sleep(2500);

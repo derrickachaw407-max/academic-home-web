@@ -13,3 +13,11 @@ html.x100-scan body header.topbar, html.x96-rail.mini-full.x100-scan body header
 }
 html.x100-scan body #drawer70 { display: none !important; }
 html.x100-scan body #sc63 { z-index: 60 !important; }
+
+/* 11.6 (signed-in points 24 and 25): the default background, a blurred picture of the app, showed strong coloured patches
+   right behind the words, most on phones, and turned dark mode mid grey. It stays a choice in Look and feel, now as a
+   faint texture: navy in dark, near white in light. */
+html[data-x94-bg=app][data-x94-bg=app]:not([data-theme=light]):not([data-preset]):not(.x100-z) { --w-wash: linear-gradient(rgba(24, 35, 58, .93), rgba(24, 35, 58, .9)) !important; }
+html[data-x94-bg=app][data-x94-bg=app][data-theme=light]:not([data-preset]):not(.x100-z) { --w-wash: linear-gradient(rgba(245, 246, 250, .95), rgba(245, 246, 250, .92)) !important; }
+/* the page's own colour at its top was a strong patch behind the title and the first rows on phones: now a soft tint */
+html.x96-way.x96-way body::before { background: radial-gradient(130% 60% at 10% 0%, color-mix(in srgb, var(--x96-way) 20%, transparent) 0%, color-mix(in srgb, var(--x96-way) 6%, transparent) 45%, transparent 75%), var(--w-wash), var(--w-photo) center/cover !important; }
