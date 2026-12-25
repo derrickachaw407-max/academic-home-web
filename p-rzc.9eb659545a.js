@@ -527,6 +527,8 @@
     for (var i = 0; i < c.length; i++) { var r = c[i].getBoundingClientRect(); if (r.bottom > top + 4) { pick = [c[i], r.top]; break; } }
     return function () { if (pick && pick[0].isConnected) { var d = pick[0].getBoundingClientRect().top - pick[1]; if (Math.abs(d) > 1) yTo(yNow() + d / (SG.on ? zoom() : 1)); } };
   }
+  // the row about this chat in What's new
+  function newsWords() { all("[data-rz-say]").forEach(function (e) { var t = T(e.getAttribute("data-rz-say")); if (e.textContent !== t) e.textContent = t; }); }
   function paintBits() { sendBtn(); headWords(); downBtn(); bar(); }
   // which way the words run, by their first letter
   function dirOf(t) { var m = /[A-Za-z\u00C0-\u024F\u0370-\u058F\u0900-\u0DFF\u4E00-\u9FFF]|[\u0590-\u08FF\uFB1D-\uFEFC]/.exec(String(t || "")); return !m ? "" : /[\u0590-\u08FF\uFB1D-\uFEFC]/.test(m[0]) ? "rtl" : "ltr"; }
@@ -1516,7 +1518,7 @@
   // another chat is opened: what belonged to the last one is put away, and one that was cut short is collected
   var show0 = _chatShow;
   _chatShow = function (k, l) { if (k === "remy") { if (ST.edit) editEnd(true); ST.quote = null; ST.draft = null; ST.follow = null; ST.A = {}; ST.list = null; if (HV) hvHide(); } var r = show0.apply(this, arguments); if (k === "remy") { bar(); setTimeout(wake, 60); } return r; };
-  function wake() { watch(); recover(); jobsBack(); drain(); paintBits(); }
+  function wake() { watch(); recover(); jobsBack(); drain(); paintBits(); newsWords(); }
   // an older version kept a long chat's first messages only in the phone's own store: they come back
   function whole() { try { var l = L(), info = _chatInfo.get(l); if (!info || !info.id || !l.length || busy(l)) return; _chatLoad("remy", info.id).then(function (c) { var m = c && c.messages; if (!m || l !== L() || busy(l) || m.length <= l.length || !l[0]) return; var at = -1; for (var i = 0; i < m.length; i++) if (l[0].id ? m[i].id === l[0].id : m[i].role === l[0].role && m[i].content === l[0].content) { at = i; break; } if (at > 0) { l.unshift.apply(l, m.slice(0, at)); render(); } }, function () {}); } catch (e) {} }
   function start() { if (L().length) { render(); _scrollChatToLatest("remyChatView", false); whole(); } setTimeout(wake, 400); var ta = $("remyInput"); if (ta && !ta._rzc) { ta._rzc = 1; ta.setAttribute("enterkeyhint", "send"); } }
@@ -1525,7 +1527,7 @@
   addEventListener("pagehide", function () { if (pending(L())) saveChats(); });
   D.addEventListener("visibilitychange", function () { if (D.hidden) { if (pending(L())) saveChats(); } else { if (Object.keys(ST.A).length) run(); setTimeout(wake, 300); } });
   // another language chosen: its words are fetched once, then the chat is drawn in it
-  function speak() { ST.lang = lang(); if (ST.lang !== "en" && !window.RZCW && window.RZCF) { var s = D.createElement("script"); s.src = window.RZCF; s.onload = speak; window.RZCF = ""; D.head.appendChild(s); return; } if (L().length) render(); paintBits(); }
+  function speak() { ST.lang = lang(); if (ST.lang !== "en" && !window.RZCW && window.RZCF) { var s = D.createElement("script"); s.src = window.RZCF; s.onload = speak; window.RZCF = ""; D.head.appendChild(s); return; } if (L().length) render(); paintBits(); newsWords(); }
   new MutationObserver(function () { if (ST.lang !== lang()) speak(); }).observe(H, { attributes: true, attributeFilter: ["lang", "dir"] }); ST.lang = lang();
   window.rzc = { partsOf: partsOf, render: render, send: send, stop: stop, state: ST, tell: tell, T: T, plain: plain, react: react, edit: edit, version: version, find: find };
   if (D.readyState !== "loading") watch(); else D.addEventListener("DOMContentLoaded", watch);
