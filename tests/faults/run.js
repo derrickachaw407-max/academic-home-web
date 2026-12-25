@@ -379,6 +379,29 @@ const WORK = (extra) => JSON.stringify({ cur: 'w1', works: [{ id: 'w1', way: 'sc
     }
   }
 
+  if (want('blend')) for (const dark of [false, true]) {  // 9n (11.7, colour and font blend): one title font, and every word can be read
+    const page = await open({ w: 390, h: 844, dark });
+    if (dark) { await page.evaluate(() => { try { setThemePick('dark'); } catch (e) {} }); await sleep(600); }
+    const fams = new Set(), bad = {};
+    for (const [n, js, sel] of [['tools', "switchTab('tools')", '#screen-tools .s70-title'], ['convert', "switchTab('convert')", '#screen-convert .mini-title'], ['search', 'openSearch()', '#searchBackdrop .modal-title'], ['pricing', "switchTab('pricing')", null], ['you', "switchTab('you')", null]]) {
+      await page.evaluate(() => { document.querySelectorAll('.modal-backdrop').forEach((b) => { if (getComputedStyle(b).display !== 'none') { const c = b.querySelector('.modal-close'); c ? c.click() : b.style.display = 'none'; } }); switchTab('home'); }); await sleep(300);
+      await page.evaluate(js); await sleep(1000);
+      if (sel) fams.add(await page.evaluate((sel) => { const e = document.querySelector(sel); return e ? getComputedStyle(e).fontFamily.split(',')[0] + ' ' + getComputedStyle(e).fontSize : 'none'; }, sel));
+      const low = await page.evaluate(() => {
+        const rgb = (c) => { const m = c.match(/[\d.]+/g); if (!m) return null; const v = m.map(Number); if (/^color\(srgb/.test(c)) { v[0] *= 255; v[1] *= 255; v[2] *= 255; } return v; };
+        const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); };
+        const bg = (e) => { const st = []; for (let n = e; n; n = n.parentElement) { const c = rgb(getComputedStyle(n).backgroundColor); if (c && (c[3] === undefined || c[3] > 0)) { st.push(c); if (c[3] === undefined || c[3] >= .99) break; } } let out = document.documentElement.getAttribute('data-theme') === 'light' ? [255, 255, 255] : [24, 35, 58]; for (const c of st.reverse()) { const a = c[3] === undefined ? 1 : c[3]; out = out.map((v, i) => v * (1 - a) + c[i] * a); } return out; };
+        const out = [];
+        for (const e of document.querySelectorAll('body *')) { if (![...e.childNodes].some((t) => t.nodeType === 3 && t.textContent.trim().length > 1)) continue; const r = e.getBoundingClientRect(); if (!r.width || r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue; const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || +cs.opacity < .5 || e.closest('[aria-hidden=true], .x89-tile, #x90HoCard')) continue; const L1 = lum(rgb(cs.color)), L2 = lum(bg(e)); const q = (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05); const big = parseFloat(cs.fontSize) >= 24 || (parseFloat(cs.fontSize) >= 18.6 && +cs.fontWeight >= 700); if (q < (big ? 3 : 4.5)) out.push(e.textContent.trim().slice(0, 24) + ' ' + q.toFixed(2)); }
+        return out.slice(0, 5);
+      });
+      if (low.length) bad[n] = low;
+    }
+    ok(fams.size === 1, (dark ? 'dark' : 'light') + ': page titles share one font and size', [...fams]);
+    ok(!Object.keys(bad).length, (dark ? 'dark' : 'light') + ': every word on five pages can be read (4.5 to 1, 3 to 1 for big letters)', bad);
+    ok(!page.errors.length, 'blend: no script errors', page.errors.slice(0, 3)); await page.context().close();
+  }
+
   if (want('more')) {   // 10. Ramz's More shows its menu on the screen
     for (const [w, h] of [[1366, 768], [820, 1180], [500, 900], [414, 848]]) {
       const page = await open({ w, h });
