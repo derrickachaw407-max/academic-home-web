@@ -44,3 +44,7 @@ html body :is(.ic59, .x99-ic)[data-ic="compass"] { --x99-ic: url("data:image/svg
 html body :is(.ic59, .x99-ic)[data-ic].x100-noic.x100-noic.x100-noic.x100-noic.x100-noic.x100-noic.x100-noic.x100-noic.x100-noic.x100-noic:not(#x100z)::after { display: none !important; }
 /* 11.7 accounts: after too many wrong passwords, "Email me a sign-in code instead" is the button that stands out */
 html body #x90CodeLink.x100-stand { background: var(--champagne, #b8862b) !important; color: #fff !important; border-color: transparent !important; text-decoration: none !important; border-radius: 12px; padding: 12px 16px; font-weight: 700; display: inline-flex; justify-content: center; min-height: 44px; }
+/* What's new: the thin line icons, like the rest of the app (point 76) */
+html body .wn-icon.x100-wn { position: relative; width: 36px; height: 36px; flex: 0 0 36px; border-radius: 10px; background: color-mix(in srgb, var(--champagne, #b8862b) 12%, transparent) !important; background-image: none !important; box-shadow: none !important; color: var(--champagne, #b8862b); display: inline-block; }
+html body .wn-icon.x100-wn::after { content: "" !important; position: absolute !important; inset: 0 !important; background: currentColor !important; -webkit-mask: var(--x99-ic) center / 20px 20px no-repeat; mask: var(--x99-ic) center / 20px 20px no-repeat; display: block !important; }
+html body .wn-icon.x100-wn::before { display: none !important; }
