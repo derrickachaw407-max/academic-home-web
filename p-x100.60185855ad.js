@@ -278,6 +278,16 @@
   ["load", "ah:user", "x95:lang"].forEach(function (e) { window.addEventListener(e, soon); });
   setTimeout(paint, 1500); setTimeout(paint, 5000);
 })();
+/* 11.7 (health): switchTab("new") before New's page existed threw; it now builds the page first. */
+(function () {
+  function wrap() {
+    var sw = window.switchTab; if (typeof sw !== "function") return false; if (sw.x100new) return true;
+    var w = function (t) { if (t === "new" && !document.getElementById("screen-new") && typeof window.toggleNewPop === "function") { try { window.toggleNewPop(true); } catch (e) {} return; } return sw.apply(this, arguments); };
+    Object.keys(sw).forEach(function (k) { w[k] = sw[k]; });   // keep the marks other layers set on it
+    w.x100new = true; window.switchTab = w; return true;
+  }
+  if (!wrap()) { var n = 0, iv = setInterval(function () { if (wrap() || ++n > 80) clearInterval(iv); }, 250); }
+})();
 
 /* 11.6 accounts: what the app does with the server's safer sign-in (live on the server since Dec 24, 18:59).
    1. Logging out ends the sign-in on the server too, from every way out (Log out, "remove my things", a guest's Sign out,
