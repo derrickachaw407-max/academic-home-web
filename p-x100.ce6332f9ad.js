@@ -148,6 +148,35 @@
   }
   if (!wrap()) { var n = 0, iv = setInterval(function () { if (wrap() || ++n > 80) clearInterval(iv); }, 250); }
 })();
+/* 11.7 (signed-in point 40): an empty Saved papers showed only its heading. It now says there are none
+   and offers Find papers, which opens Research. */
+(function () {
+  var D = document;
+  function tr(s) { try { return (window.x95 && x95.t && x95.t(s)) || s; } catch (e) { return s; } }
+  function fill() {
+    var list = D.getElementById("lbPapers"); if (!list) return;
+    var sec = list.parentNode, box = D.getElementById("x100LbNone");
+    var empty = !list.children.length;
+    if (!box) {
+      box = D.createElement("div"); box.id = "x100LbNone"; box.className = "x100-lbnone";
+      box.innerHTML = '<p class="x100-lbnone-t"></p><button type="button" class="btn btn-secondary" id="x100LbFind"></button>';
+      sec.appendChild(box);
+      box.querySelector("button").addEventListener("click", function () { try { openResearch(); } catch (e) {} });
+    }
+    box.querySelector(".x100-lbnone-t").textContent = tr("No saved papers yet");
+    box.querySelector("button").textContent = tr("Find papers");
+    box.hidden = !empty;
+  }
+  function wrap() {
+    var o = window.openLibrary; if (typeof o !== "function") return false; if (o.x100) return true;
+    var w = function () { var r = o.apply(this, arguments); fill(); setTimeout(fill, 300); return r; };
+    w.x100 = true; window.openLibrary = w; return true;
+  }
+  if (!wrap()) { var n = 0, iv = setInterval(function () { if (wrap() || ++n > 80) clearInterval(iv); }, 250); }
+  var watched = false;
+  function watch() { var l = D.getElementById("lbPapers"); if (!l || watched) return; watched = true; new MutationObserver(function () { var b = D.getElementById("x100LbNone"); if (b) b.hidden = !!l.children.length; }).observe(l, { childList: true }); }
+  var n2 = 0, iv2 = setInterval(function () { watch(); if (watched || ++n2 > 80) clearInterval(iv2); }, 250);
+})();
 
 /* 11.6 accounts: what the app does with the server's safer sign-in (live on the server since Dec 24, 18:59).
    1. Logging out ends the sign-in on the server too, from every way out (Log out, "remove my things", a guest's Sign out,

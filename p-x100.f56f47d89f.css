@@ -50,3 +50,6 @@ html body .wn-icon.x100-wn::after { content: "" !important; position: absolute !
 html body .wn-icon.x100-wn::before { display: none !important; }
 #x100Help .x100-help-a { font-size: 17px; margin: 4px 0 16px; word-break: break-all; user-select: all; }
 #x100Help .btn + .btn { margin-top: 10px; }
+.x100-lbnone { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 14px; background: var(--x96-card, rgba(255,255,255,.7)); }
+.x100-lbnone[hidden] { display: none; }
+.x100-lbnone-t { margin: 0; color: var(--text-2, inherit); }

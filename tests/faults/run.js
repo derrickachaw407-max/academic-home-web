@@ -305,6 +305,17 @@ const WORK = (extra) => JSON.stringify({ cur: 'w1', works: [{ id: 'w1', way: 'sc
     ok(!page.errors.length, 'Your mistakes: no script errors', page.errors.slice(0, 3)); await page.context().close();
   }
 
+  if (want('library')) for (const [w, h] of [[1366, 768], [414, 848]]) {  // 9i (11.7, point 40): an empty Saved papers says so and offers Find papers
+    const page = await open({ w, h });
+    await page.evaluate(() => openLibrary()); await sleep(1200);
+    const r = await page.evaluate(() => { const b = document.getElementById('x100LbNone'); return { shown: !!(b && !b.hidden && b.offsetHeight), txt: b ? b.innerText : '' }; });
+    ok(r.shown && /Find papers/.test(r.txt), 'Empty Saved papers says so and offers Find papers (' + w + ' wide)', r);
+    if (r.shown) { await page.evaluate(() => document.getElementById('x100LbFind').click()); await sleep(1200); }
+    const on = await page.evaluate(() => { const s = document.getElementById('screen-research'); return !!(s && getComputedStyle(s).display !== 'none' && s.offsetHeight); });
+    ok(on, 'Find papers opens Research (' + w + ' wide)');
+    ok(!page.errors.length, 'Library: no script errors', page.errors.slice(0, 3)); await page.context().close();
+  }
+
   if (want('more')) {   // 10. Ramz's More shows its menu on the screen
     for (const [w, h] of [[1366, 768], [820, 1180], [500, 900], [414, 848]]) {
       const page = await open({ w, h });
