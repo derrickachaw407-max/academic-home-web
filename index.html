@@ -166,7 +166,9 @@
 
 </head>
 <body>
-<script id="x100old">(function(){var ok=true;try{ok=new Function("var o={a:{b:2}};return (o?.a?.b ?? 0)===2 && typeof globalThis==='object' && typeof Object.fromEntries==='function'")();}catch(e){ok=false;}
+<script id="x100new">/* 11.6.2: a browser too old for the app's own way of writing stops at this line. It is a script of its own, never new Function or eval: the site's security header refuses those in every browser */
+window.AH_NEWJS=(({a:{b:2}})?.a?.b ?? 0)===2&&typeof globalThis==="object"&&typeof Object.fromEntries==="function";</script>
+<script id="x100old">(function(){var ok=window.AH_NEWJS===true;
 if(!window.fetch||!window.Promise||!Promise.prototype.finally||!window.IntersectionObserver||!window.CSS||!CSS.supports||!CSS.supports("display","grid"))ok=false;
 try{if(localStorage.getItem("ah_test_old")==="1")ok=false;}catch(e){}
 if(ok)return;window.AH_OLD=true;
