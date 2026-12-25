@@ -1,6 +1,6 @@
 // One design (11.6.3, asked for on Dec 25: "a color and font blend fix"): Ramz's chat, the quiz, flashcards and exam mode in every look of
-// the app. Every word can be read on what it stands on (4.5 to 1; big letters 3 to 1), one font for all that is read or pressed, the
-// heading font only for a page's title, Times New Roman only on a draft to hand in, and one colour for the one thing to do next.
+// the app. Every word can be read on what it stands on (4.5 to 1; big letters 3 to 1), one font for the pages and all that is pressed, the
+// heading font only for a page's title, black Times New Roman on white for what Ramz writes, and one colour for the one thing to do next.
 const path = require('path'); const { open } = require('./harness'); const SHOTS = path.join(__dirname, 'shots'), G = module.exports = {};
 const Q = [{ question: 'What does a load mean for a bridge?', type: 'short_answer', options: [], correct_answer: 'The forces it has to carry.', explanation: 'Its own weight and the traffic on it.', difficulty: 'medium' }, { question: 'Which of these is a main branch of engineering?', type: 'multiple_choice', options: ['Civil', 'History', 'Poetry', 'Law'], correct_answer: 'Civil', explanation: 'It deals with bridges and roads.', difficulty: 'easy' }];
 const measure = () => {
@@ -14,7 +14,7 @@ const measure = () => {
     const st = []; let op = 1; for (let k = e; k; k = k.parentElement) { const q = getComputedStyle(k), c = P(q.backgroundColor); op *= Number(q.opacity); if (c[3] > 0) st.push(c); if (c[3] >= 1) break; }
     let on = st.length && st[st.length - 1][3] >= 1 ? st.pop() : P(getComputedStyle(document.documentElement).backgroundColor); while (st.length) on = over(st.pop(), on);
     const fg = P(s.color); fg[3] *= op; const a = L(over(fg, on)), z = L(on), cr = (Math.max(a, z) + 0.05) / (Math.min(a, z) + 0.05), px = parseFloat(s.fontSize), big = px >= 24 || (px >= 18.6 && Number(s.fontWeight) >= 700);
-    const f = s.fontFamily.split(',')[0].replace(/"/g, ''), own = !!e.closest('.rzc-k-draft .rzc-paper'); (fonts[own ? 'draft: ' + f : f] = fonts[own ? 'draft: ' + f : f] || []).push(t.slice(0, 20)); if (cr < (big ? 3 : 4.5)) faint.push([cr.toFixed(2), t.slice(0, 24), e.className]);
+    const f = s.fontFamily.split(',')[0].replace(/"/g, ''), own = f === 'Times New Roman' && !!e.closest('.rzc-a .rzc-p') && s.color === 'rgb(0, 0, 0)' && on[0] > 235 && on[1] > 230 && on[2] > 215, k = own ? 'Ramz' : f; (fonts[k] = fonts[k] || []).push(t.slice(0, 20)); if (cr < (big ? 3 : 4.5)) faint.push([cr.toFixed(2), t.slice(0, 24), e.className]);
   }
   const main = [...new Set([...document.querySelectorAll('.btn-primary, .rzc-go, #qpRevealBtn, .rzc-u .rzc-p')].filter((e) => e.getClientRects().length && !e.disabled && !e.closest('[hidden]')).map((e) => getComputedStyle(e).backgroundColor))];
   return { faint, fonts, main };
@@ -31,7 +31,7 @@ G.look = async (ok) => {
     const quiz = () => page.evaluate((q) => { quizGeneratedData.questions = JSON.parse(JSON.stringify(q)); startQuizPractice(); }, Q); await quiz(); await look('quiz'); await click('#qpRevealBtn'); await look('answer'); await quiz(); await click('#qp60Skip'); await page.evaluate(() => { const b = [...document.querySelectorAll('.qp-option')].filter((x) => /History/.test(x.innerText))[0]; if (b) b.click(); }); await look('wrong'); await click('#q70All'); await look('all questions');
     await quiz(); await click('.st-modes > :first-child'); await page.waitForTimeout(250); await click('#studySession .btn-primary'); await look('flashcards'); await click('#studySession [aria-label^=Close]'); await page.waitForTimeout(350); await click('.st-modes > :last-child'); await look('exam'); await page.evaluate(() => { const b = [...document.querySelectorAll('button')].filter((b) => /Start the exam/.test(b.innerText))[0]; if (b) b.click(); }); await look('exam on');
     ok(!all.faint.length, name + ': every word can be read on what it stands on', all.faint.slice(0, 8));
-    const f = Object.keys(all.fonts), text = font === 'classic' ? 'AH Caslon Text' : 'Manrope', odd = f.filter((x) => !(x === text || x === 'draft: Times New Roman' || (x === 'AH Caslon' && all.fonts[x].every((y) => /^exam: Exam mode/.test(y))))); ok(f.includes(text) && f.includes('draft: Times New Roman') && !odd.length, name + ': one font for all that is read or pressed, Times New Roman only on a draft', odd.map((x) => [x, all.fonts[x].slice(0, 5)]));
+    const f = Object.keys(all.fonts), text = font === 'classic' ? 'AH Caslon Text' : 'Manrope', odd = f.filter((x) => !(x === text || x === 'Ramz' || (x === 'AH Caslon' && all.fonts[x].every((y) => /^exam: Exam mode/.test(y))))); ok(f.includes(text) && f.includes('Ramz') && !odd.length, name + ': one font for the pages and all that is pressed, black Times New Roman on white for what Ramz writes', odd.map((x) => [x, all.fonts[x].slice(0, 5)]));
     ok(all.main.size === 1, name + ': one colour for the one thing to do next', [...all.main]); ok(!c.errors.length, name + ': no errors', c.errors); await c.browser.close();
   }, lane = async () => { while (left.length) await one(left.shift()); };
   await Promise.all([lane(), lane()]);

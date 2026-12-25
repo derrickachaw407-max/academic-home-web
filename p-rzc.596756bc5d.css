@@ -393,8 +393,8 @@ html.rzc-stage #screen-ai#screen-ai #citeChatMessages > .ai-wait { padding: 12px
 html.rzc-stage #screen-ai#screen-ai #aiCitePanel > .c87-strip { justify-content: center; margin-block: 2px 10px; } html.rzc-stage #screen-ai#screen-ai .c87-strip .c87-strip-go { margin-inline: 0; }
 /* ================================================================ one design: the same letters and colours on every page of Ramz's (11.6.3)
    The rule, in full in academic-home/ramz-chat/colours-and-fonts.md:
-   - letters: the app's own font (--sans) for everything read or pressed; the heading font only for the one big line of an empty page and a page's
-     title; Times New Roman, black on white, only on what is handed in (a draft to keep, an essay, a Word file, the handout)
+   - letters: the app's own font (--sans) for everything pressed and for all pages; the heading font only for the one big line of an empty page and a
+     page's title; Times New Roman, black on white, for what Ramz writes: an answer in the chat, a draft to keep, an essay, a Word file, the handout
    - colours: one page colour (--d-base), one surface (--d-surface), one quiet colour made from the brass (--rz-quiet) for all other buttons and
      choices, one main colour (--d-main) for the one thing to do next, your own words and where you are; green and red only for right and wrong
    The older names (--obsidian, --charcoal, --steel) held a second, cooler family of the same things: on these pages they mean the first */
@@ -404,15 +404,19 @@ html.rzc-stage, html.x93-full-open { --obsidian: var(--d-base) !important; --cha
 /* white words on the brass can be read: the same brass, one step deeper, in the light look */
 html[data-theme=light]:is(.rzc-stage, .x93-full-open) { --d-main: color-mix(in srgb, var(--d-brass) 85%, #4a2a00); --champagne-text: var(--d-main); }
 
-/* ---- the chat ---- */
-html body :is(#remyChatMessages, #x93FullBody) .rzc-p:not(.rzc-k-draft) .rzc-bl:is(.rzc-bl, .rzc-bl) :is(p, li), html body :is(#remyChatMessages, #x93FullBody) .rzc-p:not(.rzc-k-draft) .rzc-bl > :is(p, ol, ul, div, blockquote) { font: 450 16.5px/1.5 var(--sans) !important; color: var(--d-text) !important; }
-html body :is(#remyChatMessages, #x93FullBody) .rzc-p:not(.rzc-k-draft) :is(.rzc-h, p.rzc-qq) { font: 700 16.5px/1.4 var(--sans) !important; color: var(--d-text) !important; }
-html body :is(#remyChatMessages, #x93FullBody) .rzc-p:not(.rzc-k-draft) :is(p.rzc-fb, th, td) { font: 450 16px/1.45 var(--sans) !important; color: var(--d-text) !important; } html body :is(#remyChatMessages, #x93FullBody) :is(.rzc-tw, .rzc-fulltable) :is(th, td) { font: 450 15.5px/1.4 var(--sans) !important; color: var(--d-text) !important; border-bottom-color: var(--d-line); } html body :is(#remyChatMessages, #x93FullBody) :is(.rzc-tw, .rzc-fulltable) th { font-weight: 700 !important; }
+/* ---- the chat ----
+   Ramz's answers are what a person reads and hands on: black Times New Roman, 12 point, on white paper, in the light and the dark look (the owner's choice of
+   Dec 21 and again of Dec 25). On the paper the colours are the light look's, whatever the rest of the screen wears */
+:is(#remyChatMessages, #x93FullBody) .rzc-a .rzc-p, #x93FullBody .rzc-p { --d-text: #000; background: #fff; color: #000; }
+html:not([data-theme=light]) :is(#remyChatMessages, #x93FullBody) .rzc-a .rzc-p, html:not([data-theme=light]) #x93FullBody .rzc-p { --d-surface: #fff; --d-raised: #f4efe6; --d-muted: #5d5a52; --d-line: rgba(20, 30, 60, .16); --rz-quiet: color-mix(in srgb, var(--d-brass) 13%, #fff); --rz-quiet-2: color-mix(in srgb, var(--d-brass) 26%, #fff); --rz-ok: #0f6f55; --rz-no: #a63a31; --rz-gold: color-mix(in srgb, var(--d-brass) 52%, #2c1800); }
+html body :is(#remyChatMessages, #x93FullBody) .rzc-p:not(.rzc-k-draft) .rzc-bl:is(.rzc-bl, .rzc-bl) :is(p, li), html body :is(#remyChatMessages, #x93FullBody) .rzc-p:not(.rzc-k-draft) .rzc-bl > :is(p, ol, ul, div, blockquote) { font: 400 16px/1.5 "Times New Roman", Times, var(--sans) !important; color: var(--d-text) !important; }
+html body :is(#remyChatMessages, #x93FullBody) .rzc-p:not(.rzc-k-draft) :is(.rzc-h, p.rzc-qq) { font: 700 16px/1.4 "Times New Roman", Times, var(--sans) !important; color: var(--d-text) !important; }
+html body :is(#remyChatMessages, #x93FullBody) .rzc-p:not(.rzc-k-draft) :is(p.rzc-fb, th, td) { font: 400 16px/1.45 "Times New Roman", Times, var(--sans) !important; color: var(--d-text) !important; } html body :is(#remyChatMessages, #x93FullBody) :is(.rzc-tw, .rzc-fulltable) :is(th, td) { font: 400 16px/1.4 "Times New Roman", Times, var(--sans) !important; color: var(--d-text) !important; border-bottom-color: var(--d-line); } html body :is(#remyChatMessages, #x93FullBody) .rzc-p:not(.rzc-k-draft) :is(.rzc-tw, .rzc-fulltable, table) th, html body :is(#remyChatMessages, #x93FullBody) .rzc-fulltable th { font-weight: 700 !important; }
 html body :is(#remyChatMessages, #x93FullBody) .rzc-p:not(.rzc-k-draft) :is(p.rzc-k, p.rzc-score) { color: var(--d-muted) !important; } .rzc-score b { color: var(--d-text); }
-.rzc-p:not(.rzc-k-draft) .rzc-bl li::marker { color: var(--d-main); } .rzc-p:not(.rzc-k-draft) > .rzc-tm { color: var(--d-muted); }
-.rzc-opt { border-color: transparent; background: var(--rz-quiet); color: var(--d-text); font: 500 16px/1.35 var(--sans); } .rzc-opt b { color: var(--d-main); }
+.rzc-p:not(.rzc-k-draft) .rzc-bl li::marker { color: var(--rz-gold, var(--d-main)); } .rzc-p:not(.rzc-k-draft) > .rzc-tm { color: var(--d-muted); }
+.rzc-opt { border-color: transparent; background: var(--rz-quiet); color: var(--d-text); font: 400 16px/1.35 "Times New Roman", Times, var(--sans); } .rzc-opt b { color: var(--rz-gold, var(--d-main)); }
 .rzc-opt.ok { border-color: var(--rz-ok); background: color-mix(in srgb, var(--rz-ok) 13%, var(--d-surface)); } .rzc-opt.no { border-color: var(--rz-no); background: color-mix(in srgb, var(--rz-no) 13%, var(--d-surface)); } .rzc-opt.ok :is(svg, b), .rzc-fb.ok b, .rzc-opt.ok svg { color: var(--rz-ok); } .rzc-opt.no :is(svg, b), .rzc-fb.no b { color: var(--rz-no); }
-.rzc-p:not(.rzc-k-draft) .rzc-b2 { color: var(--d-text); } .rzc-tl button { color: var(--d-text); font: 450 16px/1.45 var(--sans); } .rzc-tl [aria-checked=true] span { color: var(--d-muted); } .rzc-tl i { border-color: var(--d-muted); }
+.rzc-p:not(.rzc-k-draft) .rzc-b2 { color: var(--d-text); } .rzc-tl button { color: var(--d-text); font: 400 16px/1.45 "Times New Roman", Times, var(--sans); } .rzc-tl [aria-checked=true] span { color: var(--d-muted); } .rzc-tl i { border-color: var(--d-muted); }
 .rzc-code { color: var(--d-text); } .rzc-prog { background: var(--rz-quiet-2); }
 html body .rzc-src .rzc-s.x96-tab { background: var(--d-surface); color: var(--d-text); } .rzc-s-t { font: 650 14.5px/1.3 var(--sans); color: var(--d-text); } .rzc-s-by { color: var(--d-muted); } .rzc-s-n { background: var(--rz-quiet-2); color: var(--d-text); }
 #x93FullBody .rzc-refs :is(ol, li, .rzc-h) { font: 450 15.5px/1.5 var(--sans) !important; }
@@ -438,6 +442,7 @@ html body :is(#studySession, #examBackdrop, #examSession) :is(.x93-q:not(.done, 
 html.rzc-stage[data-preset=emerald][data-x94-bg=app]:not([data-theme=light]) { --rzc-under: #1a3a30; } html.rzc-stage[data-preset=emerald][data-x94-bg=app]:not([data-theme=light]) #rzcBg { background-color: #1c4136; background-blend-mode: luminosity; }
 html body #examBackdrop .modal-sheet :is(.modal-close, .x99-home) { background-color: var(--d-surface) !important; color: var(--d-text) !important; }
 html body .rzc-u .rzc-tm { color: var(--d-main-ink) !important; opacity: 1; }
+html body #x93Full #x93Shrink { background-color: var(--d-surface) !important; }
 #whatsNewBackdrop#whatsNewBackdrop .wn-icon[data-rz-ic="chats"] { --x99-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'/%3E%3C/svg%3E"); }
 #whatsNewBackdrop#whatsNewBackdrop .wn-icon[data-rz-ic="clearer"] { --x99-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9c2.5-3.5 4.5-3.5 7 0s4.5 3.5 7 0c1.2-1.7 2.2-2.4 4-2.4'/%3E%3Cpath d='M3 16c2.5-3.5 4.5-3.5 7 0s4.5 3.5 7 0c1.2-1.7 2.2-2.4 4-2.4'/%3E%3C/svg%3E"); }
 #whatsNewBackdrop#whatsNewBackdrop .wn-icon[data-rz-ic="doc"] { --x99-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 3v5h5'/%3E%3Cpath d='M9 13h6M9 17h6'/%3E%3C/svg%3E"); }
