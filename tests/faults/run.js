@@ -1,0 +1,197 @@
+// The worst faults from the signed-in check of Dec 25 (11.5.4): each one is shown on screen the way it was found, mostly
+// at 1366x768. Made-up account on the test copy; nothing is sent to Ramz. Prints PASS/FAIL lines, then ALL PASS.
+// WEB picks the address (default the working tree on 8092); ONLY=<word> runs the checks whose name has that word.
+const { chromium } = require('playwright'); const path = require('path'); const fs = require('fs');
+const API = 'https://masterconvertbackend.onrender.com', LOCAL = 'http://127.0.0.1:5092', WEB = process.env.WEB || 'http://localhost:8092';
+const ROOT = process.env.ROOT || path.join(__dirname, '..', '..'); const ONLY = process.env.ONLY || '';
+const SHOTS = path.join(__dirname, 'shots'); fs.mkdirSync(SHOTS, { recursive: true });
+let fails = 0; const ok = (c, m, x) => { console.log((c ? 'PASS ' : 'FAIL ') + m + (c || x === undefined ? '' : ' ' + JSON.stringify(x))); if (!c) fails++; };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let b, login;
+async function open(o) {
+  o = o || {}; const ls = Object.assign({}, o.ls || {});
+  if (!o.out) { ls.mc_auth_token = login.token; ls.mc_user = JSON.stringify(login.user); }
+  if (!o.tour) { ls.ah94_tour_done = '1'; ls.mc_orient_v2 = '1'; ls['mc_tour4_' + login.user.id] = '1'; }
+  const ctx = await b.newContext({ viewport: { width: o.w || 1366, height: o.h || 768 }, colorScheme: o.dark ? 'dark' : 'light' });
+  await ctx.route(API + '/**', async (r) => { const q = r.request(); try { const resp = await r.fetch({ url: q.url().replace(API, LOCAL) }); await r.fulfill({ response: resp }); } catch (e) { await r.abort(); } });
+  await ctx.addInitScript((ls) => { if (!sessionStorage.getItem('s')) { localStorage.clear(); Object.keys(ls).forEach((k) => localStorage.setItem(k, ls[k])); sessionStorage.setItem('s', '1'); } }, ls);
+  const page = await ctx.newPage(); page.errors = []; page.on('pageerror', (e) => page.errors.push(String(e)));
+  await page.goto(WEB + '/'); await sleep(6000);
+  if (!o.tour) await page.evaluate(() => { try { closeWhatsNew(); } catch (e) {} try { schKeyClose(); } catch (e) {} });
+  return page;
+}
+const want = (n) => !ONLY || n.toLowerCase().indexOf(ONLY.toLowerCase()) >= 0;
+// the contrast of two CSS colours (WCAG), with the background laid on white or navy as the page shows it
+const CONTRAST = `(function(){ function rgb(c){ const m = c.match(/[\\d.]+/g).map(Number); return { r: m[0], g: m[1], b: m[2], a: m.length > 3 ? m[3] : 1 }; }
+  function lum(c){ const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); }
+  function bg(el){ for (let e = el; e; e = e.parentElement) { const c = rgb(getComputedStyle(e).backgroundColor); if (c.a > 0.5) return c; } return document.documentElement.hasAttribute('data-theme') ? { r: 255, g: 255, b: 255 } : { r: 16, g: 22, b: 40 }; }
+  window.__contrast = function(el){ const f = rgb(getComputedStyle(el).color), k = bg(el), a = lum(f), z = lum(k); return Math.round((Math.max(a, z) + 0.05) / (Math.min(a, z) + 0.05) * 10) / 10; }; })()`;
+const WORK = (extra) => JSON.stringify({ cur: 'w1', works: [{ id: 'w1', way: 'scratch', at: Date.now() - 60000, stage: 'topic', v: Object.assign({ topic: 'Phone use in bed and sleep quality among nursing students', level: 'Undergraduate', work: 'Research proposal' }, extra || {}) }] });
+(async () => {
+  b = await chromium.launch({ executablePath: process.env.CHROME, args: ['--no-sandbox'] });
+  login = await (await fetch(LOCAL + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'ama.test@example.com', password: 'violet-river-42' }) })).json();
+
+  if (want('dark')) {   // 1. dark theme: Research's pages and the writing pages can be read
+    const page = await open({ ls: { mc_theme: 'dark', x99_rw1: WORK() } }); await page.evaluate(CONTRAST);
+    const theme = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
+    await page.evaluate(() => { rwOpen('work'); }); await sleep(800);
+    await page.evaluate(() => { document.querySelector('#rwPage [data-rw="stage"][data-v="topic"]').click(); }); await sleep(800);
+    await page.evaluate(() => { const t = document.querySelector('#rwPage textarea[data-k="topic"]'); t.value = t.value || 'Typed words'; });
+    const rw = await page.evaluate(() => ({ label: __contrast(document.querySelector('#rwPage .x99-rw-lab')), typed: __contrast(document.querySelector('#rwPage .x99-rw-in')), title: __contrast(document.getElementById('rwTitle')) }));
+    await page.screenshot({ path: path.join(SHOTS, 'dark-research-topic.png') });
+    ok(theme === null && rw.label >= 4.5 && rw.typed >= 4.5, 'dark theme: the labels and typed words on Research\'s pages can be read', rw);
+    await page.evaluate(() => { briefOpen('auto', { fresh: true }); }); await sleep(900);
+    await page.evaluate(() => { BRIEF50.cur.topic = 'Phone use in bed'; BRIEF50.step = 'topic'; _b50Paint(); }); await sleep(500);
+    const bf = await page.evaluate(() => { const i = document.querySelector('#b50Page textarea, #b50Page input.b50-in'); return { box: i ? __contrast(i) : 0, head: __contrast(document.querySelector('#b50Page .b50-h, #b50Page h2, #b50Page label')) }; });
+    await page.screenshot({ path: path.join(SHOTS, 'dark-writing.png') });
+    ok(bf.box >= 4.5 && bf.head >= 4.5, 'dark theme: the writing pages\' boxes and headings can be read', bf);
+    ok(!page.errors.length, 'dark theme: no script errors', page.errors.slice(0, 3)); await page.context().close();
+  }
+
+  if (want('kept')) {   // 2. Write the proposal, opened again, keeps what was answered; Research learns it too
+    const page = await open({ ls: { x99_rw1: WORK() } });
+    await page.evaluate(() => { rwOpen('work'); }); await sleep(800);
+    await page.evaluate(() => { document.querySelector('#rwPage [data-rw="write"][data-v="proposal"]').click(); }); await sleep(1200);
+    const first = await page.evaluate(() => { const c = BRIEF50.cur; _b75Place(c, 'A teaching hospital in a large city'); _p54P(c).population = 'Final-year nursing students'; _p54P(c).popSize = '420'; c.lang = c.lang || 'English'; BRIEF50.step = 'study'; _b50Keep(); _b50Paint(); return { id: c.id, step: BRIEF50.step }; });
+    await page.evaluate(() => briefClose()); await sleep(700);
+    const rwv = await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('x99_rw1')); return s.works[0].v; });
+    ok(/teaching hospital/.test(rwv.setting || '') && /nursing/.test(rwv.population || ''), 'after Save and close, Research holds the setting and population answered in the writing pages', { setting: rwv.setting, population: rwv.population });
+    await page.evaluate(() => { rwOpen('work'); }); await sleep(800);
+    const miss = await page.evaluate(() => (document.querySelector('#rwPage .x99-rw-miss') || {}).textContent || '');
+    ok(!/Research setting|Population/.test(miss), 'Research\'s Still missing no longer lists them', miss.slice(0, 160));
+    await page.evaluate(() => { document.querySelector('#rwPage [data-rw="write"][data-v="proposal"]').click(); }); await sleep(1200);
+    const again = await page.evaluate(() => { const c = BRIEF50.cur, p = _p54P(c); return { id: c.id, place: c.place, pop: p.population, size: p.popSize, step: BRIEF50.step, live: (document.getElementById('b50Live') || {}).textContent }; });
+    await page.screenshot({ path: path.join(SHOTS, 'writing-opened-again.png') });
+    ok(again.id === first.id && /teaching hospital/.test(again.place || '') && again.pop === 'Final-year nursing students' && again.size === '420', 'Write the proposal opened again carries on with the kept answers', again);
+    ok(again.step === 'study', 'it opens on the page where it was left', again.step);
+    ok(!page.errors.length, 'kept answers: no script errors', page.errors.slice(0, 3)); await page.context().close();
+  }
+
+  if (want('place')) {  // 3. "It isn't about one place" is accepted; the writing goes on
+    const page = await open({ ls: { x99_rw1: WORK() } });
+    await page.evaluate(() => { rwOpen('work'); }); await sleep(800);
+    await page.evaluate(() => { document.querySelector('#rwPage [data-rw="write"][data-v="proposal"]').click(); }); await sleep(1200);
+    await page.evaluate(() => { BRIEF50.step = 'where75'; _b50Paint(); }); await sleep(400);
+    await page.click('#b75NoPlace'); await sleep(600);
+    await page.evaluate(() => { BRIEF50.step = 'study'; _b50Paint(); }); await sleep(500);
+    const st = await page.evaluate(() => ({ setting: !!document.getElementById('p54-setting'), pop: !!document.getElementById('p54-population') }));
+    await page.fill('#p54-population', 'Nurses in several hospitals');
+    await page.click('#b50Next'); await sleep(900);
+    const after = await page.evaluate(() => ({ step: BRIEF50.step, err: (document.getElementById('b50Err') || {}).hidden === false ? document.getElementById('b50Err').textContent : '' }));
+    await page.screenshot({ path: path.join(SHOTS, 'no-place-goes-on.png') });
+    ok(!st.setting && st.pop, 'after "It isn\'t about one place" the place isn\'t asked again', st);
+    ok(after.step !== 'study' && !after.err, 'Next goes on without a place', after);
+    ok(!page.errors.length, 'no place: no script errors', page.errors.slice(0, 3)); await page.context().close();
+  }
+
+  if (want('step8')) {  // 4. the objectives page asks Ramz nothing until something is pressed
+    const page = await open({ ls: { x99_rw1: WORK({ setting: 'A teaching hospital in a large city', population: 'Final-year nursing students' }) } });
+    await page.evaluate(() => { window.__asked = []; const f = window.fetch; window.fetch = function (u) { window.__asked.push(String(u && u.url || u)); return f.apply(this, arguments); }; });
+    await page.evaluate(() => { rwOpen('work'); }); await sleep(800);
+    await page.evaluate(() => { document.querySelector('#rwPage [data-rw="write"][data-v="proposal"]').click(); }); await sleep(1200);
+    await page.evaluate(() => { window.__asked.length = 0; BRIEF50.step = 'study'; _b50Paint(); }); await sleep(400);
+    await page.click('#b50Next'); await sleep(2500);
+    const r = await page.evaluate(() => ({ step: BRIEF50.step, asked: window.__asked.filter((u) => /\/api\//.test(u)), sum: [...document.querySelectorAll('#b50Page .p54-sum dd')].map((d) => d.textContent.trim()) }));
+    await page.screenshot({ path: path.join(SHOTS, 'objectives-page.png') });
+    ok(r.step === 'plan' && !r.asked.length, 'the objectives page opens without asking Ramz anything', r);
+    ok(!r.sum.some((t) => /^\.?$/.test(t)), 'no lone full stop where nothing is suggested yet', r.sum);
+    ok(!page.errors.length, 'step 8: no script errors', page.errors.slice(0, 3)); await page.context().close();
+  }
+
+  if (want('tour')) {   // 5. the welcome tour shows once, not at every opening
+    const page = await open({ tour: true });
+    const shown = await page.evaluate(() => { const t = document.getElementById('x94Tour'); return !!t && !t.hidden; });
+    if (shown) await page.click('#x94Skip'); await sleep(500);
+    await page.reload(); await sleep(6500);
+    const again = await page.evaluate(() => { const t = document.getElementById('x94Tour'); return !!t && !t.hidden; });
+    ok(shown && !again, 'the welcome tour shows at the first opening and not again after Skip', { shown, again });
+    ok(!page.errors.length, 'tour: no script errors', page.errors.slice(0, 3)); await page.context().close();
+  }
+
+  if (want('arrange')) {  // 6. Arrange Home changes Home
+    const page = await open();
+    await page.evaluate(() => h70Open()); await sleep(900);
+    const listed = await page.evaluate(() => ({ tools: [...document.querySelectorAll('#h70Tools .h70-row')].length, home: [...document.querySelectorAll('#x96Tools .x96-trow')].length }));
+    ok(listed.tools >= listed.home && listed.home > 0, 'Arrange Home lists every tool Home can show', listed);
+    // one switch at a time: each press draws the rows again
+    const flip = (sel, re) => page.evaluate(([sel, re]) => { const r = [...document.querySelectorAll(sel + ' .h70-row')].find((x) => new RegExp(re).test(x.textContent)); if (r) r.querySelector('input[data-act="show"]').click(); return !!r; }, [sel, re]);
+    const off = { tool: await flip('#h70Tools', 'Convert a file'), part: await flip('#h70Parts', 'Today') };
+    await sleep(500); await page.evaluate(() => h70Close()); await sleep(800);
+    const home = await page.evaluate(() => { const vis = (e) => !!e && e.getBoundingClientRect().height > 0 && getComputedStyle(e).display !== 'none'; return { convert: [...document.querySelectorAll('#x96Tools .x96-trow')].some((x) => /Convert a file/.test(x.textContent)), today: vis(document.getElementById('todayCard')) }; });
+    await page.screenshot({ path: path.join(SHOTS, 'arranged-home.png') });
+    ok(off.tool && off.part && !home.convert && !home.today, 'switching off Convert a file and Today\'s study takes them off Home', { off, home });
+    await page.evaluate(() => { h70Open(); }); await sleep(600); await page.evaluate(() => { h70Reset(); h70Close(); }); await sleep(700);
+    const back = await page.evaluate(() => ({ convert: [...document.querySelectorAll('#x96Tools .x96-trow')].some((x) => /Convert a file/.test(x.textContent)), today: document.getElementById('todayCard').getBoundingClientRect().height > 0 }));
+    ok(back.convert && back.today, 'Put Home back as it was brings them back', back);
+    ok(!page.errors.length, 'arrange: no script errors', page.errors.slice(0, 3)); await page.context().close();
+  }
+
+  if (want('account')) {  // 7. Back from a row of Your account returns to Your account
+    const page = await open();
+    await page.evaluate(() => { switchTab('ai'); }); await sleep(800);
+    await page.evaluate(() => { toggleProfile(); }); await sleep(900);
+    await page.evaluate(() => { [...document.querySelectorAll('#screen-you button')].find((x) => /Account settings/.test(x.textContent)).click(); }); await sleep(1300);
+    const opened = await page.evaluate(() => currentTab);
+    // Account settings' own Back (the first button on its page)
+    await page.evaluate(() => { const pg = document.getElementById('accountSettingsBackdrop'); const bk = [...pg.querySelectorAll('button')].find((x) => x.getBoundingClientRect().height > 0); bk.click(); }); await sleep(1000);
+    const back = await page.evaluate(() => ({ tab: currentTab, tool: document.getElementById('screen-ai').dataset.tool }));
+    ok(opened === 'you' && back.tab === 'you', 'Account settings opens from Your account and its Back returns there, not to Ramz', { opened, back });
+    ok(!page.errors.length, 'account: no script errors', page.errors.slice(0, 3)); await page.context().close();
+  }
+
+  if (want('scan')) for (const [w, h] of [[1366, 768], [820, 1180], [1180, 820]]) {   // 8. Scan with the side list open: its own Back and Settings can be pressed
+    const page = await open({ w, h });
+    await page.evaluate(() => openScan()); await sleep(2500);
+    const r = await page.evaluate(() => ['Back from Scan', 'Settings'].map((n) => { const e = document.querySelector('#screen-scan [aria-label="' + n + '"]'); if (!e) return [n, 'none']; const q = e.getBoundingClientRect(), h = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return [n, e === h || e.contains(h)]; }));
+    await page.screenshot({ path: path.join(SHOTS, 'scan-' + w + '.png') });
+    ok(r.every((x) => x[1] === true), 'Scan\'s own Back and Settings are on top and can be pressed (' + w + ' wide)', r);
+    ok(!page.errors.length, 'scan: no script errors', page.errors.slice(0, 3)); await page.context().close();
+  }
+
+  if (want('new')) for (const [w, h] of [[1366, 768], [820, 1180]]) {    // 9. New pressed while Notifications is open shows in front
+    const page = await open({ w, h });
+    await page.evaluate(() => toggleNotifications()); await sleep(800);
+    const at = await page.evaluate(() => { const e = [...document.querySelectorAll('#drawer70 .d70-row')].find((x) => /^\s*New\s*$/.test(x.textContent)); const q = e.getBoundingClientRect(); return [q.left + 20, q.top + q.height / 2]; });
+    await page.mouse.click(at[0], at[1]); await sleep(900);
+    const r = await page.evaluate(() => { const p = document.getElementById('newPop'), q = p.getBoundingClientRect(), h = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return { open: !p.hidden, front: p.contains(h), notif: document.documentElement.classList.contains('notif-open') }; });
+    await page.screenshot({ path: path.join(SHOTS, 'new-after-notifications-' + w + '.png') });
+    ok(r.open && r.front, 'New opened from Notifications shows in front, not behind (' + w + ' wide)', r);
+    ok(!page.errors.length, 'new: no script errors', page.errors.slice(0, 3)); await page.context().close();
+  }
+
+  if (want('more')) {   // 10. Ramz's More shows its menu on the screen
+    for (const [w, h] of [[1366, 768], [820, 1180], [500, 900], [414, 848]]) {
+      const page = await open({ w, h });
+      await page.evaluate(() => { switchTab('ai'); }); await sleep(900);
+      await page.evaluate(() => aiMore(true)); await sleep(700);
+      const r = await page.evaluate(() => { const p = document.getElementById('aiMorePop'), q = p.getBoundingClientRect(), row = [...p.querySelectorAll('.np-row')].find((x) => !x.hidden); const rq = row && row.getBoundingClientRect(); const h = rq && document.elementFromPoint(rq.left + rq.width / 2, rq.top + rq.height / 2); const rows = [...p.querySelectorAll('.np-row')].filter((x) => !x.hidden && x.getBoundingClientRect().height > 0); const used = rows.reduce((a, x) => a + x.getBoundingClientRect().height, 0); return { left: Math.round(q.left), right: Math.round(q.right), top: Math.round(q.top), bottom: Math.round(q.bottom), vw: innerWidth, vh: innerHeight, front: !!(row && row.contains(h)), rows: rows.length, empty: Math.round(q.height - used) }; });
+      await page.screenshot({ path: path.join(SHOTS, 'ramz-more-' + w + '.png') });
+      ok(r.left >= 0 && r.right <= r.vw && r.top >= 0 && r.top < r.vh - 80 && r.front && r.rows >= 2 && r.empty < 160, 'Ramz\'s More shows its menu on the screen (' + w + ' wide)', r);
+      ok(!page.errors.length, 'more: no script errors', page.errors.slice(0, 3)); await page.context().close();
+    }
+  }
+
+  if (want('terms')) {  // 11. Terms say what is sold; both links on Create an account open
+    const legal = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8') && fs.readdirSync(ROOT).filter((f) => /^p-legal\.[0-9a-f]{10}\.js$/.test(f));
+    const app = fs.readdirSync(ROOT).filter((f) => /^app-8\.7\.[0-9a-f]{10}\.js$/.test(f))[0];
+    const used = (fs.readFileSync(path.join(ROOT, app), 'utf8').match(/p-legal\.[0-9a-f]{10}\.js/) || [''])[0];
+    const texts = [['terms.html', fs.readFileSync(path.join(ROOT, 'terms.html'), 'utf8')], [used, used ? fs.readFileSync(path.join(ROOT, used), 'utf8') : '']];
+    texts.forEach(([n, t]) => {
+      const bad = ['310 points', '780', 'Month pass (50 points)', 'at most 60 points', '3 points once', 'two full research works', '500 (five)'].filter((x) => t.indexOf(x) >= 0);
+      const good = ['Month pass (24 points)', '73 points', '146', 'at most 150 points', '2 points each month'].filter((x) => t.indexOf(x) < 0);
+      ok(t && !bad.length && !good.length, 'Terms (' + n + ') give the points that are sold', { bad, missing: good });
+    });
+    ok(legal.length === 1 && legal[0] === used, 'one legal file, the one the app loads', { legal, used });
+    const page = await open({ out: true });
+    await page.evaluate(() => { try { showAuthMode ? showAuthMode('signup') : null; } catch (e) {} const t = document.getElementById('authTerms'); if (t) t.hidden = false; });
+    for (const [n, id] of [['Terms', 'termsBackdrop'], ['Privacy Policy', 'privacyBackdrop']]) {
+      await page.evaluate((n) => { [...document.querySelectorAll('#authTerms a')].find((a) => a.textContent.trim() === n).click(); }, n); await sleep(2500);
+      const r = await page.evaluate((id) => { const e = document.getElementById(id); if (!e) return { none: true }; const q = e.getBoundingClientRect(); return { w: Math.round(q.width), h: Math.round(q.height), shown: q.height > 100 && getComputedStyle(e).display !== 'none' }; }, id);
+      await page.screenshot({ path: path.join(SHOTS, 'signup-' + id + '.png') });
+      ok(r.shown, 'on Create an account, ' + n + ' opens', r);
+      await page.evaluate(() => { try { closeTerms(); } catch (e) {} try { closePrivacyPolicy(); } catch (e) {} }); await sleep(400);
+    }
+    ok(!page.errors.length, 'terms: no script errors', page.errors.slice(0, 3)); await page.context().close();
+  }
+  await b.close(); console.log(fails ? fails + ' FAILED' : 'ALL PASS'); process.exit(fails ? 1 : 0);
+})();

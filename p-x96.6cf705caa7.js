@@ -270,10 +270,13 @@
   var USE_KEY = "ah96_tools_used";
   function used() { try { return JSON.parse(localStorage.getItem(USE_KEY) || "{}"); } catch (e) { return {}; } }
   function count(k) { var u = used(); u[k] = (u[k] || 0) + 1; try { localStorage.setItem(USE_KEY, JSON.stringify(u)); } catch (e) {} }
-  function toolList() {
+  function toolList(noPick) {
     var G; try { G = D70_GROUPS; } catch (e) { return []; } if (!G) return [];
     var all = {}; G.forEach(function (g) { (g[1] || []).forEach(function (t) { if (TOOL_WORDS[t[0]] && typeof t[2] === "function") all[t[0]] = { key: t[0], name: t[1], go: t[2] }; }); });
     if (all.files) all.files.name = "Your files";
+    // 11.5.4: what Arrange Home chose (which tools, in which order) is what Home shows
+    var pick = null; if (!noPick) try { var st = _h70Get(); pick = st && st.tools; } catch (e) {}
+    if (Array.isArray(pick)) return pick.map(function (k) { return all[k]; }).filter(Boolean);
     var u = used();
     return Object.keys(all).map(function (k) { return all[k]; }).sort(function (a, b) {
       return (u[b.key] || 0) - (u[a.key] || 0) || FIRST.indexOf(a.key) - FIRST.indexOf(b.key); });
@@ -286,7 +289,7 @@
   var ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
   function yourTools() {
     var s = $("screen-home"); if (!s || !s.classList.contains("active")) return;
-    var box = $("x96Tools"), list = toolList(); if (!list.length) return;
+    var box = $("x96Tools"), list = toolList(); if (box) box.hidden = !list.length; if (!list.length) return;
     var anchor = $("x90HoCard"); if (!anchor || anchor.parentNode !== s) anchor = $("x89Home");
     if (box && anchor && anchor.parentNode === s && anchor.nextElementSibling !== box) anchor.after(box);
     var sig = list.map(function (t) { return t.key; }).join(",");
@@ -313,6 +316,8 @@
         }).join("") + "</div>";
       }).join("") + '</div><button type="button" class="x96-more" aria-expanded="false">Show more</button>';
   }
+  window.x96ToolKeys = function (noPick) { return toolList(noPick).map(function (t) { return t.key; }); };
+  window.x96ToolsRedo = function () { var b = $("x96Tools"); if (b) b.dataset.sig = ""; yourTools(); };
   try { var _go = window.d70Go; if (typeof _go === "function" && !_go.x96) { window.d70Go = function (g, k) { count(k); return _go.apply(this, arguments); }; window.d70Go.x96 = true; } } catch (e) {}
   /* words: plain, without long dashes, and right for a phone */
   var SAY = [[/\s+—\s+no waiting for a new one\./, ", with no wait for a new one."], [/Saved on this computer only\./, "Saved on this device only."], [/([Kk])ept on this computer/g, "$1ept on this device"], [/\be-mail\b/g, "email"], [/\bE-mail\b/g, "Email"]];
