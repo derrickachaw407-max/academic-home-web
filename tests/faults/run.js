@@ -84,6 +84,33 @@ const WORK = (extra) => JSON.stringify({ cur: 'w1', works: [{ id: 'w1', way: 'sc
     ok(!page.errors.length, 'no place: no script errors', page.errors.slice(0, 3)); await page.context().close();
   }
 
+  if (want('place')) {  // 3b (11.6, points 14c and 14d): a place typed first, then "It isn't about one place": the answer wins and stays
+    const page = await open({ ls: { x99_rw1: WORK({ setting: 'A teaching hospital in a large city' }) } });
+    await page.evaluate(() => { rwOpen('work'); }); await sleep(800);
+    await page.evaluate(() => { document.querySelector('#rwPage [data-rw="write"][data-v="proposal"]').click(); }); await sleep(1200);
+    await page.evaluate(() => { BRIEF50.step = 'where75'; _b50Paint(); }); await sleep(400);
+    await page.fill('#b75Where', 'Two district hospitals'); await page.click('#b75Next'); await sleep(600);
+    await page.evaluate(() => { BRIEF50.step = 'where75'; _b50Paint(); }); await sleep(400);
+    await page.click('#b75NoPlace'); await sleep(600);
+    await page.evaluate(() => { BRIEF50.step = 'study'; _b50Paint(); }); await sleep(500);
+    const c1 = await page.evaluate(() => ({ boxShown: !!document.getElementById('p54-setting'), setting: _p54P(BRIEF50.cur).setting, place: BRIEF50.cur.place, at: (document.querySelector('#b50Page .b75-at') || {}).textContent || '' }));
+    ok(!c1.boxShown && !c1.setting && !c1.place && /one place/.test(c1.at), 'a place typed first gives way to "It isn\'t about one place"', c1);
+    await page.fill('#p54-population', 'Nurses in several hospitals'); await page.evaluate(() => { _b50Read(); _b50Keep(); });
+    await page.evaluate(() => briefClose()); await sleep(700);
+    const rwv = await page.evaluate(() => JSON.parse(localStorage.getItem('x99_rw1')).works[0].v);
+    ok(rwv.setting === 'Not limited to one place', 'after Save and close, Research says the study isn\'t limited to one place', rwv.setting);
+    await page.evaluate(() => { rwOpen('work'); }); await sleep(800);
+    await page.evaluate(() => { document.querySelector('#rwPage [data-rw="write"][data-v="proposal"]').click(); }); await sleep(1200);
+    const c2 = await page.evaluate(() => { BRIEF50.step = 'study'; _b50Paint(); const c = BRIEF50.cur; return { noPlace: c.noPlace, place: c.place, setting: _p54P(c).setting, boxShown: !!document.getElementById('p54-setting') }; });
+    await page.screenshot({ path: path.join(SHOTS, 'no-place-kept.png') });
+    ok(c2.noPlace === true && !c2.place && !c2.setting && !c2.boxShown, 'opened again, the old place doesn\'t come back', c2);
+    await page.evaluate(() => { BRIEF50.step = 'where75'; _b50Paint(); }); await sleep(400);
+    await page.fill('#b75Where', 'One rural clinic'); await page.click('#b75Next'); await sleep(600);
+    const c3 = await page.evaluate(() => ({ noPlace: BRIEF50.cur.noPlace, setting: _p54P(BRIEF50.cur).setting }));
+    ok(c3.noPlace === false && /rural clinic/.test(c3.setting || ''), 'a place typed afterwards (Change) is taken', c3);
+    ok(!page.errors.length, 'place typed first: no script errors', page.errors.slice(0, 3)); await page.context().close();
+  }
+
   if (want('step8')) {  // 4. the objectives page asks Ramz nothing until something is pressed
     const page = await open({ ls: { x99_rw1: WORK({ setting: 'A teaching hospital in a large city', population: 'Final-year nursing students' }) } });
     await page.evaluate(() => { window.__asked = []; const f = window.fetch; window.fetch = function (u) { window.__asked.push(String(u && u.url || u)); return f.apply(this, arguments); }; });
@@ -137,6 +164,25 @@ const WORK = (extra) => JSON.stringify({ cur: 'w1', works: [{ id: 'w1', way: 'sc
     const back = await page.evaluate(() => ({ tab: currentTab, tool: document.getElementById('screen-ai').dataset.tool }));
     ok(opened === 'you' && back.tab === 'you', 'Account settings opens from Your account and its Back returns there, not to Ramz', { opened, back });
     ok(!page.errors.length, 'account: no script errors', page.errors.slice(0, 3)); await page.context().close();
+  }
+
+  if (want('account')) for (const [w, h] of [[1366, 768], [820, 992], [500, 900]]) {  // 7b (11.6, point 18b): the pages that went Home on Back
+    const page = await open({ w, h });
+    const back = () => page.evaluate(() => { const c = [...document.querySelectorAll('button')].filter((x) => x.getClientRects().length && /^(Back|Close)/.test(x.getAttribute('aria-label') || '') && x.getBoundingClientRect().top < 140); c[c.length - 1].click(); });
+    const row = (re) => page.evaluate((re) => { [...document.querySelectorAll('#screen-you button, #screen-you [onclick]')].find((x) => new RegExp(re).test(x.textContent.trim())).click(); }, re);
+    await page.evaluate(() => switchTab('tools')); await sleep(600); await page.evaluate(() => switchTab('you')); await sleep(900);
+    await row('^Manage'); await sleep(1000); const m1 = await page.evaluate(() => currentTab); await back(); await sleep(1000); const m2 = await page.evaluate(() => currentTab);
+    ok(m1 === 'pricing' && m2 === 'you', 'Manage, then Back, returns to Your account (' + w + ' wide)', [m1, m2]);
+    await row('^Guides'); await sleep(1200);
+    await page.evaluate(() => { [...document.querySelectorAll('button,a,[role=button]')].find((x) => x.getClientRects().length && /Points and plans/.test(x.textContent)).click(); }); await sleep(1000);
+    await page.evaluate(() => { [...document.querySelectorAll('button,a')].find((x) => x.getClientRects().length && /See the plans/.test(x.textContent)).click(); }); await sleep(1000);
+    const g1 = await page.evaluate(() => currentTab); await back(); await sleep(1000); const g2 = await page.evaluate(() => currentTab);
+    ok(g1 === 'pricing' && g2 === 'guides', 'Guides, Points and plans, See the plans, then Back, returns to Guides (' + w + ' wide)', [g1, g2]);
+    await page.evaluate(() => switchTab('you')); await sleep(900); await row('^Kept on this device'); await sleep(1200);
+    await page.evaluate(() => { [...document.querySelectorAll('#screen-kept button')].filter((x) => x.getClientRects().length && /^Open/.test(x.textContent.trim()))[1].click(); }); await sleep(1200);
+    const k1 = await page.evaluate(() => currentTab); await back(); await sleep(1000); const k2 = await page.evaluate(() => currentTab);
+    ok(k1 === 'activity' && k2 === 'kept', 'Kept on this device, Open, then Back, returns to Kept on this device (' + w + ' wide)', [k1, k2]);
+    ok(!page.errors.length, 'Back from account pages: no script errors', page.errors.slice(0, 3)); await page.context().close();
   }
 
   if (want('scan')) for (const [w, h] of [[1366, 768], [820, 1180], [1180, 820]]) {   // 8. Scan with the side list open: its own Back and Settings can be pressed
