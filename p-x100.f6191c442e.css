@@ -141,3 +141,29 @@ html:not(#x) body:has(#resetPasswordScreen:not([style*="display:none"]):not([sty
 /* signed-out pages: every text field stands out from the page */
 html[data-design]:not(#x) body .auth-screen :is(input[type=text], input[type=email], input[type=password], input[type=tel], input:not([type]), textarea) { background: var(--lk-box) !important; color: var(--lk-ink) !important; box-shadow: inset 0 0 0 1px var(--lk-line) !important; border-color: transparent !important; }
 html[data-design]:not(#x) body .auth-screen :is(.pw-wrap, .auth-field, .input-wrap):has(> input) { background: transparent !important; }
+/* ================= 11.8 backgrounds ================= */
+html[data-ah-bg=pic]:not(#x) { --ah-veil: rgba(244, 246, 250, .74); }
+html[data-ah-bg=pic][data-theme=dark]:not(#x), html[data-ah-bg=pic]:not([data-theme=light]):not([data-theme]):not(#x) { --ah-veil: rgba(16, 20, 30, .68); }
+@supports (background: color-mix(in srgb, red 50%, transparent)) {
+  html[data-ah-bg=pic]:not(#x) { --ah-veil: color-mix(in srgb, var(--lk-page) 74%, transparent); }
+  html[data-ah-bg=pic]:not([data-theme=light]):not(#x):not(#y) { --ah-veil: color-mix(in srgb, var(--lk-page) 70%, transparent); }
+}
+html[data-ah-bg=pic]:not(#x):not(#y):not(#z) body::before { background: linear-gradient(var(--ah-veil), var(--ah-veil)), var(--ah-bg-img) center / cover no-repeat, var(--lk-page) !important; filter: none !important; }
+html[data-ah-bg=pic]:not(#x):not(#y):not(#z) body #rzcBg { background: linear-gradient(var(--ah-veil), var(--ah-veil)), var(--ah-bg-img) center / cover no-repeat, var(--lk-page) !important; filter: none !important; }
+html[data-ah-bg=pic]:not(#x):not(#y):not(#z) body #rzcBg::after { background: none !important; }
+html[data-ah-bg=pic]:not(#x):not(#y):not(#z) body .modal-sheet:is(.x96-full, .x99-page), html[data-ah-bg=pic]:not(#x):not(#y):not(#z) body dialog.x88-sheet:is(.x96-full, .x99-page) { background: linear-gradient(var(--ah-veil), var(--ah-veil)), var(--ah-bg-img) center / cover no-repeat, var(--lk-ground, var(--lk-page)) !important; }
+/* words lying straight on a picture: the look's page ink, a touch heavier */
+html[data-ah-bg=pic]:not(#x):not(#y):not(#z) body :is(.s70-title, .place-title, .profile-page-title, .home-h, .x99-sh, .greeting, #greeting) { text-shadow: 0 0 12px var(--ah-veil), 0 0 2px var(--ah-veil); }
+/* the choice */
+html:not(#x) #x94Bg.bg118 .bg118-row { display: flex; flex-wrap: wrap; gap: 12px 10px; margin: 8px 0 4px; }
+html:not(#x) #x94Bg.bg118 .bg118-g { margin: 14px 0 0; font: 600 13px/1.3 var(--sans, system-ui); color: var(--lk-soft); }
+html:not(#x) #x94Bg.bg118 .bg118-o { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 72px; padding: 0; border: 0; background: none; color: var(--lk-ink); font: 500 12px/1.25 var(--sans, system-ui); text-align: center; cursor: pointer; }
+html:not(#x) #x94Bg.bg118 .bg118-t { position: relative; display: block; width: 64px; height: 64px; border-radius: 14px; background: var(--lk-quiet) center / cover no-repeat; box-shadow: inset 0 0 0 1px var(--lk-line); overflow: hidden; }
+html:not(#x) #x94Bg.bg118 .bg118-plain .bg118-t { background: var(--lk-page); }
+html:not(#x) #x94Bg.bg118 .bg118-plain .bg118-t b { position: absolute; left: 12px; right: 12px; top: 18px; height: 28px; border-radius: 7px; background: var(--lk-box); box-shadow: 0 0 0 1px var(--lk-line); }
+html:not(#x) #x94Bg.bg118 .bg118-mine:not(.has) .bg118-t { background: var(--lk-box); box-shadow: inset 0 0 0 1.5px var(--lk-line); }
+html:not(#x) #x94Bg.bg118 .bg118-mine:not(.has) .bg118-t b { position: absolute; inset: 0; margin: auto; width: 22px; height: 22px; background: linear-gradient(var(--lk-soft), var(--lk-soft)) center / 2px 22px no-repeat, linear-gradient(var(--lk-soft), var(--lk-soft)) center / 22px 2px no-repeat; }
+html:not(#x) #x94Bg.bg118 .bg118-o[aria-checked=true] .bg118-t { box-shadow: inset 0 0 0 2.5px var(--lk-mark), inset 0 0 0 4.5px var(--lk-box); }
+html:not(#x) #x94Bg.bg118 .bg118-o[aria-checked=true] span { font-weight: 700; }
+html:not(#x) #x94Bg.bg118 .bg118-o:focus-visible { outline: 2px solid var(--lk-mark); outline-offset: 3px; border-radius: 14px; }
+html:not(#x) #x94Bg.bg118 .bg118-new { margin-top: 12px; min-height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: var(--lk-quiet); color: var(--lk-ink); box-shadow: inset 0 0 0 1px var(--lk-line); font: 600 14px/1 var(--sans, system-ui); }

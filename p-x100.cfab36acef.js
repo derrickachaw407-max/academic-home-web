@@ -485,3 +485,125 @@
     return true;
   };
 })();
+
+window.AH_BG118={"groups": [{"id": "nature", "name": "Nature", "items": [{"id": "t-bright", "name": "Test bright", "tone": "", "full": "/img/bg/test-bright.3c73faa602.webp", "thumb": "/img/bg/test-bright-t.cf469904cf.webp"}]}, {"id": "portraits", "name": "Portraits", "items": [{"id": "t-dark", "name": "Test dark", "tone": "", "full": "/img/bg/test-dark.514ba1bd00.webp", "thumb": "/img/bg/test-dark-t.c2cbc670a3.webp"}]}, {"id": "designs", "name": "Designs", "items": [{"id": "t-busy", "name": "Test busy", "tone": "", "full": "/img/bg/test-busy.207b541aaf.webp", "thumb": "/img/bg/test-busy-t.5fb1610cba.webp"}]}]};
+/* 11.8 backgrounds: a short set to choose from under Look and feel, in every one of the four looks, light and dark.
+   Plain (the look's own page), pictures in three groups (nature, portraits, designs) and your own photo.
+   The choice shows at once, stays after the app is closed, and lies behind every screen, the pages opened over it and
+   Ramz's chat. A soft veil of the look's page colour lies over each picture, so words on it stay easy to read, and
+   cards, boxes and bubbles keep their own solid colour in front of it. */
+(function () {
+  var W = window, D = document, H = D.documentElement;
+  var LIST = W.AH_BG118 || { groups: [] };   // written by the build: [{ id, name, items: [{ id, name, full, thumb, tone }] }]
+  var KEY = "ah94_bg";
+  function T(s) { try { return (W.x95 && W.x95.t && W.x95.t(s)) || s; } catch (e) { return s; } }
+  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function item(id) { for (var g = 0; g < LIST.groups.length; g++) for (var i = 0; i < LIST.groups[g].items.length; i++) if (LIST.groups[g].items[i].id === id) return LIST.groups[g].items[i]; return null; }
+  /* what is chosen: a picture's id, "mine", or "plain"; a background from before 11.8 opens as Plain, your own photo stays */
+  function now() { var b = ls(KEY); if (b === "mine") return "mine"; return item(b) ? b : "plain"; }
+
+  var mineUrl = null;
+  function idb(mode, fn) {
+    return new Promise(function (res, rej) {
+      var r; try { r = indexedDB.open("academic-home-look", 1); } catch (e) { return rej(e); }
+      r.onupgradeneeded = function () { r.result.createObjectStore("files"); };
+      r.onerror = function () { rej(r.error); };
+      r.onsuccess = function () { var db = r.result, t = db.transaction("files", mode), q = fn(t.objectStore("files")); t.oncomplete = function () { db.close(); res(q && q.result); }; t.onerror = function () { db.close(); rej(t.error); }; };
+    });
+  }
+  function set(attr, val) { if (val == null) { if (H.hasAttribute(attr)) H.removeAttribute(attr); } else if (H.getAttribute(attr) !== val) H.setAttribute(attr, val); }
+  function prop(name, val) { if (H.style.getPropertyValue(name) !== val) H.style.setProperty(name, val); }
+  function apply() {
+    var b = now(), it = item(b);
+    if (b === "mine") {
+      if (!mineUrl) {
+        idb("readonly", function (s) { return s.get("background"); }).then(function (blob) {
+          if (!blob) { ls(KEY, null); return apply(); }
+          mineUrl = URL.createObjectURL(blob); apply();
+        }).catch(function () { ls(KEY, null); apply(); });
+        return;
+      }
+      prop("--ah-bg-img", "url(" + mineUrl + ")"); set("data-x94-bg", "pic"); set("data-ah-bg", "pic"); set("data-ah-bg-tone", null);
+    } else if (it) {
+      prop("--ah-bg-img", "url(" + it.full + ")"); set("data-x94-bg", "pic"); set("data-ah-bg", "pic"); set("data-ah-bg-tone", it.tone || null);
+    } else {
+      set("data-x94-bg", "plain"); set("data-ah-bg", null); set("data-ah-bg-tone", null);   // the backgrounds from before 11.8 stay off
+    }
+    paint();
+  }
+  function shrink(file) {
+    // made smaller on this device (at most 1800 pixels across) and kept here; it never leaves the device
+    return new Promise(function (res, rej) {
+      var img = new Image(), u = URL.createObjectURL(file);
+      img.onload = function () {
+        var k = Math.min(1, 1800 / Math.max(img.width, img.height)), c = D.createElement("canvas");
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+        c.toBlob(function (b) { b ? res(b) : rej(new Error("photo")); }, "image/jpeg", .84);
+      };
+      img.onerror = function () { URL.revokeObjectURL(u); rej(new Error("photo")); };
+      img.src = u;
+    });
+  }
+  function pickMine(change) {
+    var inp = D.createElement("input"); inp.type = "file"; inp.accept = "image/*";
+    inp.onchange = function () {
+      var f = inp.files && inp.files[0]; if (!f) return;
+      shrink(f).then(function (b) { return idb("readwrite", function (s) { return s.put(b, "background"); }).then(function () { return b; }); }).then(function (b) {
+        if (mineUrl) URL.revokeObjectURL(mineUrl);
+        mineUrl = URL.createObjectURL(b); ls(KEY, "mine"); apply(); draw();
+        try { showToast(T("Your photo is the background now. It stays on this device.")); } catch (e) {}
+      }).catch(function () { try { showToast(T("That photo couldn’t be used. Try another one.")); } catch (e) {} });
+    };
+    inp.click();
+  }
+  function choose(id) {
+    if (id === "mine") { if (ls(KEY) === "mine" || !mineUrl) { return mineUrl ? (ls(KEY, "mine"), apply()) : pickMine(); } ls(KEY, "mine"); return apply(); }
+    ls(KEY, id === "plain" ? null : id); apply();
+  }
+
+  /* the choice under Look and feel */
+  function tile(id, name, thumb, extra) {
+    return '<button type="button" role="radio" class="bg118-o' + (extra || "") + '" data-bg118="' + esc(id) + '" aria-label="' + esc(name) + '">' +
+      '<i class="bg118-t" aria-hidden="true"' + (thumb ? ' style="background-image:url(' + esc(thumb) + ')"' : "") + '><b></b></i><span>' + esc(name) + "</span></button>";
+  }
+  function html() {
+    var h = '<legend>' + esc(T("Background")) + '</legend><div class="bg118-row" role="radiogroup" aria-label="' + esc(T("Background")) + '">' +
+      tile("plain", T("Plain"), "", " bg118-plain") + tile("mine", T("Your photo"), mineUrl || "", " bg118-mine" + (mineUrl ? " has" : "")) + "</div>";
+    LIST.groups.forEach(function (g) {
+      if (!g.items.length) return;
+      h += '<p class="bg118-g">' + esc(T(g.name)) + '</p><div class="bg118-row" role="radiogroup" aria-label="' + esc(T(g.name)) + '">' +
+        g.items.map(function (it) { return tile(it.id, T(it.name), it.thumb, ""); }).join("") + "</div>";
+    });
+    if (mineUrl) h += '<button type="button" class="bg118-new" data-bg118-new="1">' + esc(T("Choose another photo")) + "</button>";
+    return h;
+  }
+  function paint() {
+    var b = now();
+    D.querySelectorAll("[data-bg118]").forEach(function (e) { var v = e.getAttribute("data-bg118") === b ? "true" : "false"; if (e.getAttribute("aria-checked") !== v) e.setAttribute("aria-checked", v); });
+  }
+  function draw() {
+    var f = D.getElementById("x94Bg"); if (!f) return;
+    f.classList.add("bg118"); f.innerHTML = html(); paint();
+  }
+  function hook() {
+    var s = D.getElementById("x88Look"); if (!s) return;
+    var f = s.querySelector("#x94Bg");
+    if (f && !f.classList.contains("bg118")) draw();
+    if (!s.dataset.bg118) {
+      s.dataset.bg118 = "1";
+      s.addEventListener("click", function (e) {
+        var n = e.target.closest("[data-bg118-new]"); if (n) { e.stopPropagation(); return pickMine(true); }
+        var b = e.target.closest("[data-bg118]"); if (!b) return;
+        e.stopPropagation(); choose(b.getAttribute("data-bg118"));
+      }, true);
+    }
+  }
+  try {
+    new MutationObserver(function () { hook(); }).observe(D.body, { childList: true, subtree: true });
+  } catch (e) {}
+  W.addEventListener("storage", function (e) { if (e.key === KEY) apply(); });
+  W.ahBg118 = { now: now, choose: choose, list: LIST };
+  apply();
+})();
