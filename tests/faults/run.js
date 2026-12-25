@@ -334,6 +334,21 @@ const WORK = (extra) => JSON.stringify({ cur: 'w1', works: [{ id: 'w1', way: 'sc
     ok(!page.errors.length, 'Side list over pages: no script errors', page.errors.slice(0, 3)); await page.context().close();
   }
 
+  if (want('kept')) for (const [w, h] of [[1366, 768], [414, 848]]) {  // 9k (11.7, point 31): kept writing shows in Your files > Research and in Kept on this device
+    const page = await open({ w, h });
+    await page.evaluate(() => { const s = _b50Load(); s.d.unshift(Object.assign(_b50New('auto'), { topic: 'Peer tutoring and reading', step: 'level' })); _b50Save(s); switchTab('activity'); }); await sleep(800);
+    await page.evaluate(() => { const c = document.querySelector('#actFilters .chip[data-f="research"]'); c && c.click(); }); await sleep(1200);
+    const a = await page.evaluate(() => { const b = document.getElementById('x100Drafts'); return { shown: !!(b && b.offsetHeight), txt: b ? b.innerText : '', empty: [...document.querySelectorAll('#activityList .act-empty')].some((e) => e.offsetHeight) }; });
+    ok(a.shown && /Peer tutoring/.test(a.txt) && !a.empty, 'Your files > Research lists kept writing (' + w + ' wide)', a);
+    if (a.shown) { await page.evaluate(() => document.querySelector('[data-x100draft]').click()); await sleep(1000); }
+    const b = await page.evaluate(() => ({ open: !document.getElementById('brief50').hidden, step: BRIEF50.step }));
+    ok(b.open && b.step === 'level', 'Carry on opens the writing where it was left (' + w + ' wide)', b);
+    await page.evaluate(() => { try { briefClose(false); } catch (e) {} k70Open(); }); await sleep(2500);
+    const c = await page.evaluate(() => { const r = document.querySelector('#keptPage .k70-row[data-k="chats"] small'); return r ? r.textContent : ''; });
+    ok(/writing kept/.test(c), 'Kept on this device counts kept writing (' + w + ' wide)', c);
+    ok(!page.errors.length, 'Kept writing: no script errors', page.errors.slice(0, 3)); await page.context().close();
+  }
+
   if (want('more')) {   // 10. Ramz's More shows its menu on the screen
     for (const [w, h] of [[1366, 768], [820, 1180], [500, 900], [414, 848]]) {
       const page = await open({ w, h });

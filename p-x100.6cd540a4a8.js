@@ -210,6 +210,50 @@
     setTimeout(function () { ctl.click(); }, 0);
   }, true);
 })();
+/* 11.7 (signed-in point 31): writing kept with "Kept for you" didn't show where people look for it. Your files > Research
+   now lists the kept drafts first, with Carry on, and Kept on this device counts them. */
+(function () {
+  var D = document;
+  function tr(s) { try { return (window.x95 && x95.t && x95.t(s)) || s; } catch (e) { return s; } }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function drafts() { try { return _b50Load().d.filter(function (d) { return (d.topic || "").trim(); }); } catch (e) { return []; } }
+  function when(t) { try { return new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "short" }); } catch (e) { return ""; } }
+  function title(d) { try { var k = BRIEF50.KINDS[d.kind]; return (k && k.title) || "Research writing"; } catch (e) { return "Research writing"; } }
+  function addDrafts() {
+    var list = D.getElementById("activityList"); if (!list) return;
+    var old = D.getElementById("x100Drafts"); if (old) old.remove();
+    var view = ""; try { view = K57.view; } catch (e) {}
+    if (view !== "research") return;
+    var ds = drafts(); if (!ds.length) return;
+    var h = '<section class="home-group x100-drafts" id="x100Drafts" aria-labelledby="x100DraftsH"><h2 class="home-h" id="x100DraftsH">' + esc(tr("Kept writing")) + '</h2><div class="home-list">';
+    ds.forEach(function (d) {
+      h += '<div class="home-row x100-draft"><span class="hr-txt"><strong>' + esc(d.topic.trim()) + '</strong><small>' + esc(tr(title(d))) + " · " + esc(when(d.t)) + '</small></span><button type="button" class="chip" data-x100draft="' + esc(d.id) + '">' + esc(tr("Carry on")) + "</button></div>";
+    });
+    list.insertAdjacentHTML("afterbegin", h + "</div></section>");
+    var empty = list.querySelector(".act-empty"); if (empty) empty.hidden = true;
+  }
+  D.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-x100draft]"); if (!b) return;
+    var d = drafts().filter(function (x) { return x.id === b.getAttribute("data-x100draft"); })[0]; if (!d) return;
+    try { briefOpen(d.kind, { draft: d, step: d.step }); } catch (er) {}
+  });
+  function wrap() {
+    if (typeof window.actRender !== "function") return false; if (window.actRender.x100) return true;
+    var o = window.actRender, w = function () { var r = o.apply(this, arguments); Promise.resolve(r).then(addDrafts, addDrafts); return r; };
+    w.x100 = true; window.actRender = w; return true;
+  }
+  function wrapKept() {
+    if (typeof window._k70Draw !== "function") return false; if (window._k70Draw.x100) return true;
+    var o = window._k70Draw, w = function () {
+      var r = o.apply(this, arguments);
+      try { var n = drafts().length, row = D.querySelector('#keptPage .k70-row[data-k="chats"] small');
+        if (n && row && row.textContent.indexOf("·") !== 0) { var t = (n === 1 ? tr("1 piece of writing kept") : tr("{0} pieces of writing kept").replace("{0}", n)); row.textContent = /^Nothing kept|^Measuring/.test(row.textContent) ? t : row.textContent + " · " + t; } } catch (e) {}
+      return r;
+    };
+    w.x100 = true; window._k70Draw = w; return true;
+  }
+  var n = 0, iv = setInterval(function () { var a = wrap(), b = wrapKept(); if ((a && b) || ++n > 80) clearInterval(iv); }, 250);
+})();
 
 /* 11.6 accounts: what the app does with the server's safer sign-in (live on the server since Dec 24, 18:59).
    1. Logging out ends the sign-in on the server too, from every way out (Log out, "remove my things", a guest's Sign out,
