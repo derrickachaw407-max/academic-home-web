@@ -99,6 +99,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;     // the Academic-Home server and other sites: untouched
   if (url.pathname === '/sw.js') return;
+  if (url.pathname.startsWith('/api/')) return;     // test copy: the server's answers are never saved
   if (url.pathname.startsWith('/films/')) return;     // 8.5: the films stream as they play (never saved)
 
   // The app: from the phone, at once. (Each version's page is saved when it installs, with its own script and

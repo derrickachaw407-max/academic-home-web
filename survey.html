@@ -225,7 +225,7 @@ textarea.field { min-height: 120px; resize: vertical; line-height: 1.5; }
 <script>
 (function () {
   "use strict";
-  var API = "https://masterconvertbackend.onrender.com";
+  var API = location.origin;
   var SID_RX = /^[0-9a-f]{32}$/, BATCH = 25;
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; }
