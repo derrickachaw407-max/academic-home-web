@@ -298,12 +298,12 @@
   // kept as the person scrolls: other layers move the page to the top before switchTab is called
   var log = [];   // recent scroll places per page; a jump to the top just before Ramz opens is the app's, not the person's
   window.addEventListener("scroll", function () { var t = ""; try { t = currentTab; } catch (e) {} if (t && t !== "ai" && t !== "ramzai" && Date.now() - popped > 1500) { log.push([Date.now(), t, window.scrollY]); if (log.length > 60) log.shift(); } }, { passive: true });
-  function placeOf(t, now) { for (var i = log.length - 1; i >= 0; i--) { var e = log[i]; if (e[1] !== t) continue; if (e[2] < 5 && now - e[0] < 900) continue; return e[2]; } return 0; }
+  function placeOf(t, now) { for (var i = log.length - 1; i >= 0; i--) { var e = log[i]; if (e[1] !== t) continue; if (e[2] < 5 && now - e[0] < 1500) continue; return e[2]; } return 0; }
   // put back once the app has finished leaving Ramz: on a slow phone the page can't scroll for a second or more while Ramz's
   // screen is taken down. Only a page still at the very top is moved, so a person who scrolls meanwhile stays where they went
   var want = null;
   function go() { if (!want) return; if (Date.now() > want.until) { want = null; return; } if (window.scrollY < 5) window.scrollTo(0, want.y); else if (Math.abs(window.scrollY - want.y) < 6) want = null; }
-  function put(y) { want = { y: y, until: Date.now() + 5000 }; go(); requestAnimationFrame(function () { requestAnimationFrame(go); }); [250, 600, 1000, 1600, 2400, 3200, 4200].forEach(function (ms) { setTimeout(go, ms); }); }
+  function put(y) { want = { y: y, until: Date.now() + 8000 }; go(); requestAnimationFrame(function () { requestAnimationFrame(go); }); [250, 600, 1000, 1600, 2400, 3200, 4200].forEach(function (ms) { setTimeout(go, ms); }); }
   window.addEventListener("scroll", go, { passive: true });
   window.addEventListener("popstate", function () { setTimeout(go, 0); setTimeout(go, 300); });
   new MutationObserver(function () { if (want) setTimeout(go, 0); }).observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style"] });
