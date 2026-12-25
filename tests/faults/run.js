@@ -240,10 +240,29 @@ const WORK = (extra) => JSON.stringify({ cur: 'w1', works: [{ id: 'w1', way: 'sc
     await page.evaluate(() => toggleNotifications()); await sleep(800);
     const at = await page.evaluate(() => { const e = [...document.querySelectorAll('#drawer70 .d70-row')].find((x) => /^\s*New\s*$/.test(x.textContent)); const q = e.getBoundingClientRect(); return [q.left + 20, q.top + q.height / 2]; });
     await page.mouse.click(at[0], at[1]); await sleep(900);
-    const r = await page.evaluate(() => { const p = document.getElementById('newPop'), q = p.getBoundingClientRect(), h = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return { open: !p.hidden, front: p.contains(h), notif: document.documentElement.classList.contains('notif-open') }; });
+    // 11.6: New is a page of its own (point 26); it must still come in front of Notifications
+    const r = await page.evaluate(() => { const p = document.getElementById('screen-new'), row = p && p.querySelector('.np-row'), q = row && row.getBoundingClientRect(), h = q && document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return { open: !!(p && p.classList.contains('active')), front: !!(row && row.contains(h)), notif: document.documentElement.classList.contains('notif-open') }; });
     await page.screenshot({ path: path.join(SHOTS, 'new-after-notifications-' + w + '.png') });
     ok(r.open && r.front, 'New opened from Notifications shows in front, not behind (' + w + ' wide)', r);
     ok(!page.errors.length, 'new: no script errors', page.errors.slice(0, 3)); await page.context().close();
+  }
+
+  if (want('new')) for (const [w, h] of [[1366, 768], [820, 992], [500, 900], [414, 848]]) {  // 9d (11.6, point 26): New is a full page with a title and Back
+    const page = await open({ w, h });
+    await page.evaluate(() => switchTab('tools')); await sleep(700);
+    await page.evaluate(() => toggleNewPop()); await sleep(1000);
+    const r = await page.evaluate(() => { const s = document.getElementById('screen-new'); if (!s || !s.classList.contains('active')) return { page: false }; const rows = [...s.querySelectorAll('.np-row')].filter((x) => x.getClientRects().length); const last = rows[rows.length - 1].getBoundingClientRect(); const pop = document.getElementById('newPop'); return { page: true, title: (s.querySelector('h1') || {}).textContent, rows: rows.length, lastBottom: Math.round(last.bottom + scrollY), pageH: document.documentElement.scrollHeight, popShown: !!(pop && !pop.hidden && pop.getClientRects().length), ownScroll: [...s.querySelectorAll('*')].some((x) => x.scrollHeight > x.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(x).overflowY)), back: !!s.querySelector('[aria-label="Back"]') }; });
+    await page.screenshot({ path: path.join(SHOTS, 'new-page-' + w + '.png') });
+    ok(r.page && r.title === 'New' && r.rows >= 6 && !r.popShown && !r.ownScroll && r.back && r.lastBottom <= r.pageH, 'New opens as a full page with its title, Back and every row, no small window (' + w + ' wide)', r);
+    await page.evaluate(() => { [...document.querySelectorAll('#screen-new .np-row')].find((x) => /Word document/.test(x.textContent)).click(); }); await sleep(1500);
+    const opened = await page.evaluate(() => !!document.querySelector('#wordEd:not([hidden]), .word-ed, #screen-ai.active') || document.querySelector('.screen.active').id);
+    ok(opened && opened !== 'screen-new', 'New\'s Word document row still opens the Word page (' + w + ' wide)', opened);
+    await page.reload(); await sleep(5000); await page.evaluate(() => { try { closeWhatsNew(); } catch (e) {} switchTab('tools'); }); await sleep(600);
+    await page.evaluate(() => toggleNewPop()); await sleep(900);
+    await page.evaluate(() => document.querySelector('#screen-new [aria-label="Back"]').click()); await sleep(900);
+    const back = await page.evaluate(() => currentTab);
+    ok(back === 'tools', 'Back from New returns to the page before (' + w + ' wide)', back);
+    ok(!page.errors.length, 'New page: no script errors', page.errors.slice(0, 3)); await page.context().close();
   }
 
   if (want('more')) {   // 10. Ramz's More shows its menu on the screen

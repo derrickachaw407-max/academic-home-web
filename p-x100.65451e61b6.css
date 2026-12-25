@@ -21,3 +21,16 @@ html[data-x94-bg=app][data-x94-bg=app]:not([data-theme=light]):not([data-preset]
 html[data-x94-bg=app][data-x94-bg=app][data-theme=light]:not([data-preset]):not(.x100-z) { --w-wash: linear-gradient(rgba(245, 246, 250, .95), rgba(245, 246, 250, .92)) !important; }
 /* the page's own colour at its top was a strong patch behind the title and the first rows on phones: now a soft tint */
 html.x96-way.x96-way body::before { background: radial-gradient(130% 60% at 10% 0%, color-mix(in srgb, var(--x96-way) 20%, transparent) 0%, color-mix(in srgb, var(--x96-way) 6%, transparent) 45%, transparent 75%), var(--w-wash), var(--w-photo) center/cover !important; }
+/* New as a full page */
+#screen-new .x100-new-body { max-width: 760px; margin: 0 auto; padding: 4px 16px calc(32px + env(safe-area-inset-bottom, 0px)); }
+#screen-new .x100-new-h { font: 700 14px var(--sans); color: var(--ash); margin: 18px 4px 8px; }
+#screen-new .x100-new-grp { background: var(--charcoal); border: 1px solid var(--line-soft, rgba(0,0,0,.08)); border-radius: 18px; padding: 4px 8px; display: grid; }
+#screen-new .x100-new-grp .np-row { width: 100%; min-height: 60px; display: flex; align-items: center; gap: 14px; padding: 10px 8px; border: 0; background: none; color: var(--bone); text-align: start; border-radius: 12px; cursor: pointer; font: inherit; }
+#screen-new .x100-new-grp .np-row + .np-row { border-top: 1px solid var(--line-soft, rgba(0,0,0,.08)); border-radius: 0; }
+#screen-new .x100-new-grp .np-row:hover { background: color-mix(in srgb, var(--bone) 5%, transparent); }
+#screen-new .x100-new-grp .np-row .np-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+#screen-new .x100-new-grp .np-row .np-txt strong { font: 700 16px var(--sans); }
+#screen-new .x100-new-grp .np-row .np-txt small, #screen-new .x100-new-grp .np-row .np-txt span { font: 500 13.5px var(--sans); color: var(--ash); white-space: normal; }
+@media (min-width: 900px) { #screen-new .x100-new-body { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; align-items: start; max-width: 1040px; } #screen-new .x100-new-h { grid-row: 1; } }
+#screen-new .x100-new-grp .np-row > :first-child { flex: 0 0 24px; width: 24px; height: 24px; display: grid; place-items: center; margin: 0; }
+#screen-new .x100-new-grp .np-row > :first-child svg { width: 20px; height: 20px; }

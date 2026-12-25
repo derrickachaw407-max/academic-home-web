@@ -204,7 +204,7 @@ const VISIBLE_TEXT = () => {
     const words = (s) => String(s || '').split(/\s+/).filter((w) => w && !STOP.has(w.toLowerCase())).map(stem).filter(Boolean);
     const { browser, page } = await open({ ls: { mc_theme: 'dark' } });
     page.on('filechooser', async (fc) => { await page.evaluate(() => { window.__x92chooser = true; }); });
-    const where = [["home", "#screen-home button.x89-tile, #screen-home .home-row, #screen-home .td-link"], ["tools", "#screen-tools .home-row"], ["new", "#newPop .np-row"]];
+    const where = [["home", "#screen-home button.x89-tile, #screen-home .home-row, #screen-home .td-link"], ["tools", "#screen-tools .home-row"], ["new", "#screen-new .np-row"]];
     const results = [];
     for (const [tab, sel] of where) {
       await page.reload(); await page.waitForTimeout(2000); await page.evaluate(START);
