@@ -578,7 +578,7 @@ html body #screen-handout #hoPage > p.x88-lead.x99-bk-err.x99-bk-err.x99-bk-err 
 #x99Pdf .x99-pdf-bar { height: 8px; border-radius: 8px; background: rgba(120,130,160,.18); overflow: hidden; }
 #x99Pdf .x99-pdf-bar i { display: block; height: 100%; width: 2%; background: var(--gold, #b8902f); border-radius: 8px; transition: width .25s ease; }
 
-html[data-theme=dark] .x99-bk-skel i { background: linear-gradient(90deg, #1d2742 25%, #26324f 50%, #1d2742 75%); background-size: 200% 100%; }
+html:not([data-theme=light]) .x99-bk-skel i { background: linear-gradient(90deg, #1d2742 25%, #26324f 50%, #1d2742 75%); background-size: 200% 100%; }
 #screen-handout #hoPage > p.x99-bk-err { background: var(--pop-surface, #fff); border-radius: 16px; padding: 16px 18px; margin: 4px 0 14px !important; }
 
 /* 11.5.1: Ramz's page holds still on a phone: the app's page has nothing to scroll while Ramz is open, Ramz's page is pinned
@@ -593,7 +593,7 @@ html.x99-rzfix body #x94Main > #screen-ai.active::-webkit-scrollbar, html.x99-rz
 html.x99-rzfix.x99-rzkb body #x94Main > #screen-ai.active, html.x99-rzfix.x99-rzkb body #screen-ai.active { top: var(--rzv-top, 0px) !important; bottom: auto !important; height: var(--rzv-h, 100%) !important; }
 html.x99-rzfix body #screen-ai.active > * { flex-shrink: 0; }
 html.x99-rzfix body #screen-ai.active > #aiComposer { margin-top: auto; }
-html.x99-rzfix body #screen-ai.active .ai-composer { bottom: 0 !important; padding-bottom: max(8px, calc(env(safe-area-inset-bottom, 0px) - 12px)) !important; background: var(--obsidian); }
+html.x99-rzfix body #screen-ai.active .ai-composer { bottom: 0 !important; padding-bottom: max(8px, calc(env(safe-area-inset-bottom, 0px) - 12px)) !important; background-color: var(--d-base, var(--obsidian, #f4f3ef)) !important; }
 html.x99-rzfix.x99-rzkb body #screen-ai.active .ai-composer { padding-bottom: 8px !important; }
 html.x99-rzfix body #screen-ai.active .ai-composer::after { height: 0 !important; display: none !important; }
 html.x99-rzfix body #screen-ai.active > #aiComposer { box-shadow: 0 -14px 14px -2px var(--obsidian), -4px 0 0 var(--obsidian), 4px 0 0 var(--obsidian); }
@@ -622,28 +622,40 @@ html body :is(#screen-ai .ai-top, #screen-ai .ai-composer, .mini-top, .mini-head
 html body :is(.x96-bar, .x96-full .x88-sheet-head, .x96-full .modal-head) { background: var(--d-base, var(--obsidian)) !important; }
 html.contrast-high body #screen-ai .ai-top::before, html.contrast-high body #screen-ai .ai-composer::before { background: var(--obsidian) !important; -webkit-mask-image: none !important; mask-image: none !important; }
 
+/* 11.5.3: in the layout with the side list (iPad, laptop) Ramz's box also sits on the bottom edge, with no gap under it
+   where messages showed through */
+html.rz-tab body #screen-ai.active > #aiComposer { bottom: 0 !important; background-color: var(--d-base, var(--obsidian, #f4f3ef)) !important; }
+html.rz-tab:not(.x99-rzfix) body #screen-ai.active > #aiComposer { padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important; }
+
+/* 11.5.4: Scan is a full screen of its own: on a laptop with the side list open, its Back, look and Settings were under
+   the app's top bar and couldn't be pressed */
+html body #screen-scan.active .sc63 { z-index: 60 !important; }
+/* Arrange Home: Home's parts are put away or shown; their place on the page is fixed */
+#h70Parts .h70-arrows, #h70Parts .h70-grip { display: none !important; }
+html body #screen-home .h70-off, html body #screen-home.x96-desk .x96-side .h70-off { display: none !important; }
+
 /* 11.5: Research, one place */
 .x99-rw { display: grid; gap: 14px; padding-bottom: 40px; }
 @media (min-width: 900px) { #screen-rw .x99-rw { max-width: 860px; margin-inline: auto; width: 100%; } }
 .x99-rw-card { background: var(--pop-surface, #fff); border-radius: 20px; padding: 16px; box-shadow: 0 1px 0 rgba(31,45,85,.04), 0 6px 20px rgba(31,45,85,.05); }
-html[data-theme=dark] .x99-rw-card { background: #1b2440; }
+html:not([data-theme=light]) .x99-rw-card { background: #1b2440; }
 .x99-rw-h { font-size: 17px; margin: 0 0 10px; }
 .x99-rw .home-list { margin: 0; }
 .x99-rw-row .x99-rw-go { margin-inline-start: auto; font-size: 22px; opacity: .45; }
 .x99-rw-lab { display: block; font-size: 13px; font-weight: 700; letter-spacing: .01em; margin: 0 0 6px; color: var(--ink, #1f2d55); }
-html[data-theme=dark] .x99-rw-lab { color: #e6e9f2; }
+html:not([data-theme=light]) .x99-rw-lab { color: #e6e9f2; }
 .x99-rw-f { margin: 0 0 16px; }
 .x99-rw-f:last-child { margin-bottom: 0; }
 .x99-rw-in { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; line-height: 1.45; padding: 13px 14px; border-radius: 14px; border: 1px solid rgba(22,24,31,.16); background: #f5f6f8; color: inherit; resize: none; overflow: hidden; }
 select.x99-rw-in, input.x99-rw-in { text-overflow: clip; }
 .x99-rw-in:focus { outline: none; border-color: rgba(31,45,85,.45); box-shadow: none; }
-html[data-theme=dark] .x99-rw-in { background: #121a30; border-color: rgba(255,255,255,.14); }
+html:not([data-theme=light]) .x99-rw-in { background: #121a30; border-color: rgba(255,255,255,.14); }
 select.x99-rw-in { appearance: auto; }
 .x99-rw-chips { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
 .x99-rw, .x99-rw-card, .x99-rw-f { min-width: 0; max-width: 100%; }
 .x99-rw-chip { max-width: 100%; white-space: normal; text-align: start; overflow-wrap: anywhere; font: inherit; font-size: 14px; padding: 8px 12px; border-radius: 999px; border: 1px solid rgba(31,45,85,.18); background: transparent; color: inherit; }
 .x99-rw-chip.on { background: var(--ink, #1f2d55); color: #fff; border-color: transparent; }
-html[data-theme=dark] .x99-rw-chip.on { background: #e6e9f2; color: #1f2d55; }
+html:not([data-theme=light]) .x99-rw-chip.on { background: #e6e9f2; color: #1f2d55; }
 .x99-rw-li, .x99-rw-fig, .x99-rw-var { display: grid; gap: 6px; align-items: start; margin: 0 0 8px; }
 .x99-rw-li { grid-template-columns: 22px 1fr 34px; }
 .x99-rw-li > span { padding-top: 12px; font-weight: 700; font-size: 14px; }
@@ -672,12 +684,12 @@ html[data-theme=dark] .x99-rw-chip.on { background: #e6e9f2; color: #1f2d55; }
 #x99RwSheet { position: fixed; inset: 0; z-index: 9050; display: flex; align-items: flex-end; justify-content: center; background: rgba(20,26,45,.45); }
 #x99RwSheet[hidden] { display: none; }
 #x99RwSheet .x99-rws-in { width: 100%; max-width: 560px; max-height: 86vh; overflow: auto; background: var(--pop-surface, #fff); color: var(--ink, #1f2d55); border-radius: 22px 22px 0 0; padding: 22px 18px calc(18px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 12px; }
-html[data-theme=dark] #x99RwSheet .x99-rws-in { background: #1b2440; color: #e6e9f2; }
+html:not([data-theme=light]) #x99RwSheet .x99-rws-in { background: #1b2440; color: #e6e9f2; }
 @media (min-width: 700px) { #x99RwSheet { align-items: center; } #x99RwSheet .x99-rws-in { border-radius: 22px; } }
 #x99RwSheet h2 { margin: 0; font-size: 20px; }
 .x99-rw-guide { margin: 0; padding-inline-start: 20px; display: grid; gap: 8px; font-size: 15.5px; line-height: 1.5; }
 .x99-rw-note { margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; background: rgba(47,125,79,.1); color: #1f5a37; font-size: 15px; font-weight: 600; }
-html[data-theme=dark] .x99-rw-note { color: #a9e2bf; }
+html:not([data-theme=light]) .x99-rw-note { color: #a9e2bf; }
 .x99-rw-note[hidden] { display: none; }
 /* any other message on the Research page shows at the top, clear of the choices */
 html body:has(#screen-rw.active) #toast { top: calc(env(safe-area-inset-top, 0px) + 72px) !important; bottom: auto !important; }
@@ -692,8 +704,8 @@ html body :is(#brief50, #screen-research, #screen-path, #screen-analyse, #screen
   background: #f5f6f8 !important; border: 1px solid rgba(22, 24, 31, .16) !important; border-radius: 14px !important; box-shadow: none !important; color: inherit !important;
 }
 html body :is(#brief50, #screen-research, #screen-path, #screen-analyse, #screen-results, #screen-sample, #screen-surveys, #screen-interviews, #screen-cites, #screen-library, #screen-rw) :is(input[type=text], input[type=number], input[type=email], input[type=search], input:not([type]), textarea):not(.x99-rw-in) { padding: 13px 14px !important; }
-html[data-theme=dark] body :is(#brief50, #screen-research, #screen-path, #screen-analyse, #screen-results, #screen-sample, #screen-surveys, #screen-interviews, #screen-cites, #screen-library, #screen-rw) :is(input[type=text], input[type=number], input[type=email], input[type=search], input:not([type]), textarea, select) { background: #121a30 !important; border-color: rgba(255,255,255,.14) !important; }
+html:not([data-theme=light]) body :is(#brief50, #screen-research, #screen-path, #screen-analyse, #screen-results, #screen-sample, #screen-surveys, #screen-interviews, #screen-cites, #screen-library, #screen-rw) :is(input[type=text], input[type=number], input[type=email], input[type=search], input:not([type]), textarea, select) { background: #121a30 !important; border-color: rgba(255,255,255,.14) !important; }
 html body :is(#screen-research, #screen-path, #screen-analyse, #screen-results, #screen-sample, #screen-surveys, #screen-interviews, #screen-cites, #screen-library) :is(.cw75-card, .r70-card), html body #screen-rw .x99-rw-card {
   background: #fff !important; border: 1px solid rgba(20, 22, 30, .08) !important; border-radius: 20px !important; box-shadow: none !important; padding: 18px !important;
 }
-html[data-theme=dark] body :is(#screen-research, #screen-path, #screen-analyse, #screen-results, #screen-sample, #screen-surveys, #screen-interviews, #screen-cites, #screen-library) :is(.cw75-card, .r70-card), html[data-theme=dark] body #screen-rw .x99-rw-card { background: #1b2440 !important; border-color: rgba(255,255,255,.08) !important; }
+html:not([data-theme=light]) body :is(#screen-research, #screen-path, #screen-analyse, #screen-results, #screen-sample, #screen-surveys, #screen-interviews, #screen-cites, #screen-library) :is(.cw75-card, .r70-card), html:not([data-theme=light]) body #screen-rw .x99-rw-card { background: #1b2440 !important; border-color: rgba(255,255,255,.08) !important; }
