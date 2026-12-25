@@ -279,7 +279,7 @@ html.rzc-stage.x93 #aiComposer#aiComposer .ai-box.rzc-has #aiMic, html.rzc-stage
 html.rzc-stage.x93 #aiComposer#aiComposer .ai-box.rzc-has #remyChatSendBtn, html.rzc-stage.x93 #aiComposer#aiComposer .ai-box:not(.rzc-has) #aiMic { display: grid !important; }
 #rzcField, #rzcCam { display: none; }
 html.rzc-stage #rzcField { order: 1; flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; min-height: 46px; box-sizing: border-box; border: 1px solid var(--d-line); border-radius: 23px; background: var(--d-surface); box-shadow: 0 2px 10px rgba(10, 18, 40, .13); overflow: hidden; }
-html.rzc-stage body #aiComposer#aiComposer #rzcField #remyInput { display: block !important; width: 100%; min-height: 44px; max-height: min(132px, calc(var(--rzc-vis, 800px) * .34)); margin: 0; padding: 11px 16px !important; align-self: stretch; box-sizing: border-box; font: 450 16.5px/22px var(--sans) !important; resize: none; }
+html.rzc-stage body #aiComposer#aiComposer #rzcField #remyInput { display: block !important; flex: none !important; width: 100%; min-height: 44px; max-height: min(132px, calc(var(--rzc-vis, 800px) * .34)); margin: 0; padding: 11px 16px !important; align-self: stretch; box-sizing: border-box; font: 450 16.5px/22px var(--sans) !important; resize: none; }
 html.rzc-stage #aiComposer .rzc-bar { margin: 5px 5px 0; padding: 7px 4px 7px 12px; border-radius: 16px; border-inline-start: 4px solid var(--d-brass); background: color-mix(in srgb, var(--d-text) 7%, transparent); } html[dir=rtl].rzc-stage #aiComposer .rzc-bar { padding: 7px 12px 7px 4px; }
 html.rzc-stage .rzc-down { pointer-events: auto; top: -46px; inset-inline-start: auto; inset-inline-end: 14px; width: 44px; height: 44px; }
 .rzc-files { display: flex; gap: 8px; padding: 9px 9px 2px; overflow-x: auto; scrollbar-width: none; } .rzc-files[hidden] { display: none; } .rzc-files::-webkit-scrollbar { display: none; }
@@ -345,6 +345,7 @@ html.rzc-stage.rzc-low .rzc-sheet { padding-bottom: max(10px, env(safe-area-inse
 html.rzc-stage.rzc-tiny body #screen-ai#screen-ai .ai-top.ai-top { visibility: hidden; opacity: 0; } html.rzc-stage.rzc-tiny .rzc-down { display: none; }
 /* below the picture, where a phone leaves a strip, the picture's lowest colour goes on */
 #rzcBg::after { content: ""; position: absolute; top: 100%; inset-inline: 0; height: 160px; background: var(--rzc-under, var(--d-base)); }
+html.rzc-stage { background-color: var(--rzc-under, var(--d-base)) !important; }
 html.rzc-stage[data-x94-bg=app] { --rzc-under: #14203d; } html.rzc-stage[data-x94-bg=app][data-theme=light] { --rzc-under: #64769a; }
 /* on the narrowest phones the camera is in the + sheet only, so the words in the box have room */
 @media (max-width: 359px) { html.rzc-stage #aiComposer #rzcCam { display: none !important; } }

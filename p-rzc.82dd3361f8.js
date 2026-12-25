@@ -1016,9 +1016,17 @@
   }
 
   /* ---- opened from its card ---- */
+  // a quiz from before it had its own card: found among the kept ones by the words that asked for it
+  function oldQuiz(e) {
+    return _part("study").then(function () { return _quizList(); }).then(function (all1) {
+      var l = L(), i = l.indexOf(e), ask = ""; for (var k = i - 1; k >= 0 && k > i - 4; k--) if (l[k].role === "user") { ask = l[k].content; break; }
+      var skip = /^(what|when|where|which|about|with|from|make|quiz|quizzes|practice|test|questions?|please|that|this|your|give|some)$/i, ws = function (t) { return String(t || "").toLowerCase().split(/[^0-9a-z\u00c0-\uffff]+/).filter(function (w) { return w.length > 3 && !skip.test(w); }).map(function (w) { return w.slice(0, 6); }); }, a = ws(ask), best = null, n = 0;
+      (all1 || []).forEach(function (z) { var t = ws(z.title), c = a.filter(function (w) { return t.indexOf(w) >= 0; }).length; if (c > n || (c && c === n && (z.created || 0) > (best.created || 0))) { best = z; n = c; } }); return best && best.id;
+    }).catch(function () { return null; });
+  }
   function jobOpen(e) {
     var t = toolOf(e), j = e.job || {}, k = kindOf(e), gone = function () { toast(T("That couldn’t be opened. Check your connection and try again.")); };
-    if (t === "quiz") return j.kept ? _part("study").then(function () { quizOpen(j.kept); }, gone) : (openAITool("quiz"), setTimeout(function () { if (j.state !== "work" && !_aiShown("quizOutput") && !_aiShown("quizStatus")) openQuizzes(); }, 200));
+    if (t === "quiz") return j.kept ? _part("study").then(function () { quizOpen(j.kept); }, gone) : (j.state === "work" ? openAITool("quiz") : oldQuiz(e).then(function (id) { if (id) { j.kept = id; saveChats(); return quizOpen(id); } openAITool("quiz"); setTimeout(function () { if (!_aiShown("quizOutput") && !_aiShown("quizStatus")) openQuizzes(); }, 200); }, gone));
     if (t === "summarize") return j.kept ? k57Open(j.kept) : (openAITool("summarize"), k && setSumKind(k));
     if (t === "deck") { if (j.key) return aiDeckOpen(j.key); if (!j.res) return openAITool("deck"); return Promise.resolve(drafted0(j.res, j.names)).then(function (r) { if (r && r.key) { j.key = r.key; delete j.res; _aiDecks.unshift(r); _aiDecks = _aiDecks.slice(0, 6); try { _aiDecksRender(); } catch (x) {} saveChats(); } }, gone); }
     if (t === "research") { switchTab("research"); if (!RS.busy && !RS.cur) { rsShow("ask"); var a = $("rsQ"), i = find(e.id), m = i > 0 && L()[i - 1]; if (a && !a.value && m && m.role === "user") { a.value = m.content.slice(0, 400); rsQChanged(); } } return; }
@@ -1082,10 +1090,24 @@
     if (y !== SG.h || b !== SG.b) { SG.h = y; SG.b = b; if (was && up && ST.follow && !pending(L())) ST.follow = null; if (was && !(ST.follow && ST.follow.on)) p.scrollTop = p.scrollHeight; }
     downBtn();
   }
+  // a finger moves only what has somewhere to go: the messages, a wide table, long words in the box. Anything else would drag the whole page, most of all with an iPhone's keyboard up
+  var TM = null;
+  function canGo(n, dx, dy) {
+    var top = $("screen-ai"), side = Math.abs(dx) > Math.abs(dy);
+    for (; n && n !== top && n.nodeType === 1; n = n.parentElement) {
+      var c = getComputedStyle(n), o = side ? c.overflowX : c.overflowY; if (!/auto|scroll/.test(o)) continue; var room = side ? n.scrollWidth - n.clientWidth : n.scrollHeight - n.clientHeight; if (room < 2) continue;
+      if (side) return true; if (dy > 0 ? n.scrollTop > 0 : n.scrollTop < room - 1) return true;
+    }
+    return false;
+  }
+  function still(s) {
+    s.addEventListener("touchstart", function (e) { TM = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, go: null } : null; }, { passive: true });
+    s.addEventListener("touchmove", function (e) { if (!SG.on || !TM || e.touches.length !== 1) return; if (TM.go === null) { var t = e.touches[0], dx = t.clientX - TM.x, dy = t.clientY - TM.y; if (Math.abs(dx) < 3 && Math.abs(dy) < 3) return; TM.go = canGo(e.target, dx, dy); } if (!TM.go && e.cancelable) e.preventDefault(); }, { passive: false });
+  }
   function watch() {
     var p = $("aiRemyPanel"), s = $("screen-ai"), c = $("aiComposer"); if (!p || !s || !c || p._rzc) return; p._rzc = 1;
     p.addEventListener("scroll", function () { if (!downBtn.t) downBtn.t = setTimeout(function () { downBtn.t = 0; downBtn(); }, 90); if (SL && !SL.hidden) SL.hidden = true; if (HV && !HV.hidden) hvHide(); }, { passive: true });
-    s.addEventListener("scroll", function () { if (SG.on && s.scrollTop) s.scrollTop = 0; }, { passive: true });
+    still(s); s.addEventListener("scroll", function () { if (SG.on && s.scrollTop) s.scrollTop = 0; }, { passive: true });
     new MutationObserver(stage).observe(s, { attributes: true, attributeFilter: ["class"] });
     [p, $("remyChatView")].forEach(function (n) { if (n) new MutationObserver(stage).observe(n, { attributes: true, attributeFilter: ["style"] }); });
     if (window.ResizeObserver) { var ro = new ResizeObserver(function () { if (SG.on) sizes(); }); ro.observe(c); ro.observe(p);
@@ -1105,7 +1127,7 @@
     setTimeout(function () {
       var m = all(".x93-menu").pop(); if (!m || q("[data-rzbg]", m) || typeof openLookAndFeel !== "function") return;
       var b = D.createElement("button"); b.type = "button"; b.className = "x93-mi"; b.setAttribute("role", "menuitem"); b.setAttribute("data-rzbg", "1"); b.innerHTML = svg(I.bg) + "<span>" + esc(T("Background")) + "</span>"; m.appendChild(b);
-      b.addEventListener("click", function () { D.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); m.remove(); openLookAndFeel(); [60, 220, 420].forEach(function (ms) { setTimeout(function () { var g = $("x94Bg"); if (g && g.getClientRects().length) g.scrollIntoView({ block: "start" }); }, ms); }); });
+      b.addEventListener("click", function () { D.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); m.remove(); openLookAndFeel(); var hands = false; D.addEventListener("pointerdown", function () { hands = true; }, { capture: true, once: true }); [60, 220, 420, 700, 1000].forEach(function (ms) { setTimeout(function () { var g = $("x94Bg"); if (g && !hands && g.getClientRects().length) g.scrollIntoView({ block: "start" }); }, ms); }); });
     }, 0);
   });
 
