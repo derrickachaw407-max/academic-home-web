@@ -112,3 +112,32 @@ html[data-design=cover]:not(#x) body .x90-cover :is(p, .x90-holds, .x90-note, .x
 html[data-design]:not(#x) body .btn.btn-gold { background: var(--lk-main) !important; background-image: none !important; color: var(--lk-main-ink) !important; border-color: transparent !important; box-shadow: none !important; }
 /* Simple: titles in the app's own plain letters */
 html[data-design=simple]:not(#x) body :is(.screen .s70-title, .screen.mini .mini-title, .mini-title, .x99-page .modal-title, .x99-page .x88-sheet-title, .modal-title, .x88-sheet-title) { font-family: var(--sans) !important; font-weight: 700 !important; letter-spacing: -.01em; }
+/* the app's main area and sign-in card held their own navy for cards and quiet buttons (dark): every look now gives its own */
+html[data-design]:not(#x) :is(main, .auth-card, .profile-panel) { --charcoal: var(--lk-box) !important; --wash: var(--lk-quiet) !important; --wash-hi: color-mix(in srgb, var(--lk-ink) 8%, var(--lk-quiet)) !important; --steel: var(--lk-quiet) !important; }
+html[data-design]:not(#x) body :is(.x88-qb, .x96-src-pick, .x100-new-grp, .cv-kc, .cv51-step, #schCard, #planNow, .profile-head, .profile-plan-row, .mq-row, .profile-referral, .profile-section-list) { background-color: var(--lk-box) !important; }
+html[data-design]:not(#x) body :is(.x98-home, .x99-home, .profile-back, .x96-back) { background-color: var(--lk-box) !important; color: var(--lk-ink) !important; }
+/* a page opened over the app stands on the look's ground, with no wash of the accent at its top (rule 6) */
+html[data-design]:not(#x) body .modal-sheet:is(.x96-full, .x99-page), html[data-design]:not(#x) body dialog.x88-sheet:is(.x96-full, .x99-page) { background: var(--lk-ground, var(--lk-page)) !important; }
+html.x96-way[data-design]:not(#x) body::before { background: var(--lk-ground, var(--lk-page)) !important; }
+/* Book cover: the top of every screen is the navy cover, flush with the top bar */
+html[data-design=cover]:not(#x) body .screen :is(.s70-head, .profile-page-head) { background: var(--lk-bar) !important; color: var(--lk-bar-ink) !important; box-shadow: 0 0 0 100vmax var(--lk-bar) !important; clip-path: inset(-100vmax -100vmax 0 -100vmax); padding-bottom: 18px !important; margin-bottom: 24px !important; }
+html[data-design=cover]:not(#x) body :is(.screen.mini .mini-top, .x99-page .modal-head, .x96-full .modal-head, .x99-page .x88-sheet-head, .x96-full .x88-sheet-head) { background: var(--lk-bar) !important; color: var(--lk-bar-ink) !important; box-shadow: 0 0 0 100vmax var(--lk-bar) !important; clip-path: inset(-100vmax -100vmax 0 -100vmax); border-radius: 0 !important; }
+html[data-design=cover]:not(#x) body :is(.screen.mini .mini-top, .x99-page .modal-head, .x96-full .modal-head, .x99-page .x88-sheet-head, .x96-full .x88-sheet-head) :is(.mini-title, .modal-title, .x88-sheet-title, h1, h2) { color: var(--lk-bar-ink) !important; }
+html[data-design=cover]:not(#x) body :is(.screen.mini .mini-top, .x99-page .modal-head, .x96-full .modal-head, .x99-page .x88-sheet-head, .x96-full .x88-sheet-head) :is(button, .x98-home, .x99-home, .mini-x, .x96-back) { background: var(--lk-bar-btn) !important; color: var(--lk-bar-ink) !important; }
+html[data-design=cover]:not(#x) body :is(.screen.mini .mini-top, .x99-page .modal-head, .x96-full .modal-head) svg { color: var(--lk-bar-ink) !important; }
+html[data-design=cover]:not(#x) body .screen :is(.s70-head, .profile-page-head) :is(.s70-title, h1, h2) { color: var(--lk-bar-ink) !important; }
+html[data-design=cover]:not(#x) body .profile-page-head :is(button, .profile-back) { background: var(--lk-bar-btn) !important; color: var(--lk-bar-ink) !important; }
+/* the example card on Exam dates: no wash of the accent beside it */
+html[data-design]:not(#x) body .x96-ex::before, html[data-design]:not(#x) body .x96-ex::after { background: none !important; }
+/* 11.8: the note on the logging-out cover while there is no connection */
+.k78-cover .ah118-wait { max-width: 30ch; margin: 6px auto 0; text-align: center; color: var(--lk-soft, var(--text-2, #5b6478)); font-size: 15px; line-height: 1.45; }
+.k78-cover .ah118-go { margin-top: 16px; min-height: 44px; padding: 0 22px; border: 0; border-radius: 12px; background: var(--lk-quiet, #eef1f7); color: var(--lk-ink, #1b2236); font: 600 15px/1 var(--sans, system-ui); box-shadow: inset 0 0 0 1.5px var(--lk-mark, #3a4a7a); }
+/* 11.8: titles in one kind of letter: the small brand-name font held only a few letters, so a title mixed two fonts */
+:root:not(#x), :root:not(#x) body { --serif: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; --brand-face: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+html:not(#x) body :is(.auth-brand-name, .brand .word) { font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important; font-weight: 700 !important; letter-spacing: -.01em; }
+/* the reset-password page, signed out, on a wide screen: no side list, whose rows lead nowhere before signing in */
+html:not(#x) body:has(#resetPasswordScreen:not([style*="display:none"]):not([style*="display: none"])) .d70-panel { display: none !important; }
+html:not(#x) body:has(#resetPasswordScreen:not([style*="display:none"]):not([style*="display: none"])) :is(#root, main) { margin-left: 0 !important; }
+/* signed-out pages: every text field stands out from the page */
+html[data-design]:not(#x) body .auth-screen :is(input[type=text], input[type=email], input[type=password], input[type=tel], input:not([type]), textarea) { background: var(--lk-box) !important; color: var(--lk-ink) !important; box-shadow: inset 0 0 0 1px var(--lk-line) !important; border-color: transparent !important; }
+html[data-design]:not(#x) body .auth-screen :is(.pw-wrap, .auth-field, .input-wrap):has(> input) { background: transparent !important; }

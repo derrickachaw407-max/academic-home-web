@@ -341,17 +341,48 @@
 
   /* 1. logging out ends the sign-in on the server */
   var waiting = "";
-  function serverOut(tok) {
+  var serverOut = function (tok) {
     if (!tok) return;   // an empty base means the server is on the same address
     try {
       fetch(base() + "/api/auth/logout", { method: "POST", keepalive: true, headers: { Authorization: "Bearer " + tok } })
         .then(function () { if (waiting === tok) waiting = ""; }, function () { waiting = tok; });
     } catch (e) { waiting = tok; }
   }
-  W.addEventListener("online", function () { if (waiting) serverOut(waiting); });
+  /* 11.8: a logout made with no connection holds the page's fresh start until the server has been told, so the sign-in
+     ends there too; the token stays only in this page's memory meanwhile, and the person can go on at once */
+  var held = null;
+  function goOn() { var h = held; held = null; if (h) h.forEach(function (fn) { try { fn(); } catch (e) {} }); }
+  function told(tok) { if (waiting === tok) waiting = ""; goOn(); }
+  serverOut = function (tok) {
+    if (!tok) return;
+    try {
+      fetch(base() + "/api/auth/logout", { method: "POST", keepalive: true, headers: { Authorization: "Bearer " + tok } })
+        .then(function () { told(tok); }, function () { waiting = tok; });
+    } catch (e) { waiting = tok; }
+  };
+  function holdNote() {
+    var c = D.getElementById("k78Cover"); if (!c || c.querySelector(".ah118-wait")) return;
+    var p = D.createElement("p"); p.className = "ah118-wait"; p.textContent = tr("You’re logged out here. It finishes when you’re back online.");
+    var b = D.createElement("button"); b.type = "button"; b.className = "ah118-go"; b.textContent = tr("Continue");
+    b.onclick = function () { waiting = ""; goOn(); };
+    c.appendChild(p); c.appendChild(b);
+    try { var s = c.querySelector(".r70-spin"); if (s) s.hidden = true; c.querySelector(".k78-cw").textContent = tr("Logged out"); } catch (e) {}
+  }
+  W.addEventListener("online", function () { if (waiting) serverOut(waiting); else goOn(); });
   if (typeof W.logout === "function") {
     var lo = W.logout;
-    W.logout = function () { var tok = tokenNow(); if (tok) { if (navigator.onLine === false) waiting = tok; else serverOut(tok); } return lo.apply(this, arguments); };
+    W.logout = function (o) {
+      var tok = tokenNow();
+      if (!tok) return lo.apply(this, arguments);
+      if (navigator.onLine !== false) { serverOut(tok); return lo.apply(this, arguments); }
+      waiting = tok;
+      if (!(o && o.keep)) return lo.apply(this, arguments);
+      var st = W.setTimeout, got = [], r;
+      W.setTimeout = function (fn, ms) { if (typeof fn === "function" && (ms === 900 || ms === 0 || ms == null)) { got.push(fn); return 0; } return st.apply(W, arguments); };
+      try { r = lo.apply(this, arguments); } finally { W.setTimeout = st; }
+      if (got.length) { held = got; holdNote(); }
+      return r;
+    };
   }
 
   /* 2. Sign out of all devices */
