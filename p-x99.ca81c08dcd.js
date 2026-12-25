@@ -1317,7 +1317,10 @@
   var W = window, D = document, de = D.documentElement, vv = W.visualViewport;
   var NSCROLL = W.scrollTo, on = false, told = false, BUILD = W.AH_BUILD || "11.5.4", SHELL = "";
   function scr() { return D.getElementById("screen-ai"); }
-  function wanted() { return de.classList.contains("rz-tab") && !de.classList.contains("x96-rail") && !!scr() && scr().classList.contains("active"); }
+  // Ramz's own chat fills the screen by itself (p-rzc: it follows the part you can see, and nothing under it scrolls); the
+  // pinning here is for the tools on Ramz's page
+  function own() { return !!(W.rzcOwn && W.rzcOwn()); }
+  function wanted() { return !own() && de.classList.contains("rz-tab") && !de.classList.contains("x96-rail") && !!scr() && scr().classList.contains("active"); }
   function px(n) { return Math.round(n * 10) / 10 + "px"; }
   // the keyboard is open when the part you can see is clearly shorter than the app's page (an iPhone keeps the page's full
   // height under the keyboard; an Android phone makes the page itself shorter, and then nothing needs doing)
@@ -1348,7 +1351,7 @@
   function look() { if (wanted()) start(); else stop(); }
   try { new MutationObserver(look).observe(de, { attributes: true, attributeFilter: ["class"] }); } catch (e) {}
   D.addEventListener("transitionend", look, true);
-  setInterval(function () { look(); if (on && D.visibilityState === "visible") check("every few seconds"); }, 2000);
+  setInterval(function () { look(); if ((on || own()) && D.visibilityState === "visible") check("every few seconds"); }, 2000);
   look();
 
   // scrolling the app asks for while Ramz is open (to the newest message, back to the top) goes to Ramz's own messages
@@ -1418,14 +1421,14 @@
   }
   function busy() { try { return de.classList.contains("rzp-open") || de.classList.contains("we-open") || !!D.querySelector(".modal-backdrop[style*='flex']"); } catch (e) { return false; } }
   function check(why) {
-    if (!on || told || D.visibilityState !== "visible" || busy()) return;
+    if (!(on || own()) || told || D.visibilityState !== "visible" || busy()) return;
     var bad = offNow(); if (!bad.length) return;
     var s = scr(), r = s ? s.getBoundingClientRect() : null;
     var state = ["view " + W.innerWidth + "x" + W.innerHeight, vv ? "visible " + Math.round(vv.height) + " from " + Math.round(vv.offsetTop) + " (kb " + (kbOpen() ? "open" : "closed") + ")" + " x" + (Math.round(vv.scale * 100) / 100) : "no vv",
       "y " + Math.round(W.scrollY) + "/" + de.scrollHeight, "screen " + (r ? Math.round(r.top) + ".." + Math.round(r.bottom) : "-") + " scrolled " + (s ? Math.round(s.scrollTop) + "/" + s.scrollHeight : "-"),
       "focus " + (D.activeElement ? D.activeElement.tagName + (D.activeElement.id ? "#" + D.activeElement.id : "") : "-"),
       "app " + ((navigator.standalone || (W.matchMedia && matchMedia("(display-mode: standalone)").matches)) ? "installed" : "browser"), "tool " + (s && s.dataset.tool || "-")].join(" | ");
-    told = true; sync();
+    told = true; if (own()) W.rzcStage(); else sync();
     requestAnimationFrame(function () { requestAnimationFrame(function () {
       var still = offNow();
       try { NF.call(W, API_BASE + "/api/client-error", { method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true,

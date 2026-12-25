@@ -11,7 +11,7 @@ const ON = () => {
   const r = (id) => { const e = document.getElementById(id); if (!e || !e.getClientRects().length) return null; const b = e.getBoundingClientRect(); return [Math.round(b.top), Math.round(b.bottom)]; };
   const top = r('aiPanelBtn'), box = r('aiComposer'), inside = (x) => x && x[0] >= vt - 1 && x[1] <= vt + vh + 1;
   const hit = (x) => { if (!x) return false; const e = document.elementFromPoint(innerWidth / 2, (x[0] + x[1]) / 2); return !!e; };
-  return { top, box, y: Math.round(scrollY), fixed: document.documentElement.classList.contains('x99-rzfix'), ok: inside(top) && inside(box) && hit(top) && hit(box) };
+  return { top, box, y: Math.round(scrollY), fixed: document.documentElement.className.match(/x99-rzfix|rzc-stage/) !== null, ok: inside(top) && inside(box) && hit(top) && hit(box) };
 };
 (async () => {
   const b = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox'] });
@@ -35,14 +35,14 @@ const ON = () => {
   let s = await page.evaluate(ON); ok(far > 4000 && s.fixed && s.ok && s.y === 0, 'opened from far down a long page (' + far + '): the top bar and the box are on the screen and the page has nothing to scroll', s);
   await page.screenshot({ path: path.join(SHOTS, 'ramz-phone-long-chat.png') });
   // 2. the newest message: the app's scroll to the end reaches Ramz's own messages
-  const end = await page.evaluate(() => { try { _scrollActiveChatToLatest(); } catch (e) {} const x = document.getElementById('screen-ai'); return [Math.round(x.scrollTop), x.scrollHeight - x.clientHeight, Math.round(scrollY)]; });
+  const end = await page.evaluate(() => { try { _scrollActiveChatToLatest(); } catch (e) {} const x = document.getElementById(document.documentElement.classList.contains('rzc-stage') ? 'aiRemyPanel' : 'screen-ai'); return [Math.round(x.scrollTop), x.scrollHeight - x.clientHeight, Math.round(scrollY)]; });
   ok(end[1] > 300 && end[0] >= end[1] - 2 && end[2] === 0, 'the newest message comes into view by scrolling Ramz\'s own messages, not the page', end);
   // 3. the page itself can't be scrolled while Ramz is open
   await page.evaluate(() => { document.documentElement.scrollTop = 900; window.dispatchEvent(new Event('scroll')); }); await sleep(300);
   s = await page.evaluate(ON); ok(s.ok && s.y === 0, 'a scroll of the app\'s page while Ramz is open is undone at once', s);
   // 4. a finger scrolling the messages moves the messages, not the bar or the box
   await page.mouse.move(207, 400); for (let i = 0; i < 8; i++) { await page.mouse.wheel(0, -300); await sleep(40); } await sleep(400);
-  s = await page.evaluate(ON); const st = await page.evaluate(() => Math.round(document.getElementById('screen-ai').scrollTop));
+  s = await page.evaluate(ON); const st = await page.evaluate(() => Math.round(document.getElementById(document.documentElement.classList.contains('rzc-stage') ? 'aiRemyPanel' : 'screen-ai').scrollTop));
   ok(s.ok && st < end[0], 'scrolling up through the chat keeps the bar and the box on the screen', [s, st]);
   // 5. switching tools and coming back, and the page that was left scrolled far down meanwhile
   await page.evaluate(() => { switchTab('tools'); }); await sleep(600); await page.evaluate(() => window.scrollTo(0, 4800)); await sleep(300);
