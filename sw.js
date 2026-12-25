@@ -14,7 +14,7 @@
    - Off switch: publishing a sw.js whose KILL is true removes the saved copies and unregisters itself on
      every phone at its next update.
    SHELL, FILES and VERSION are written by the build (patches/split311.py). */
-const VERSION = 'ah-shell-11.6.1-0b8aca9ff1';
+const VERSION = 'ah-shell-11.6.2-179a5f25d2';
 const KILL = false;
 const NET_TIMEOUT_MS = 4000;
 const SHELL = ["/", "/manifest.webmanifest", "/app-8.7.1865391418.js", "/app-8.7.f16a45ff8a.css", "/p-x88.09c30e288f.js", "/p-x88.5d3eb02e0f.css", "/p-x89.a0f2d972c3.js", "/p-x89.a192e3d454.css", "/p-x90.b88b7b9255.js", "/p-x90.5a61128a40.css", "/p-x91.8ea8518efc.js", "/p-x91.a3de8dc092.css", "/p-x92.8ed8175d56.css", "/p-x92.cae2c09f6c.js", "/p-x93.474e797843.css", "/p-x93.3b9dcacef7.js", "/p-x94.64a2e5fa59.css", "/p-x94.c7e8e23c0c.js", "/p-x95.e9f19f536e.css", "/p-x95.d45dd7c6e5.js", "/p-x96.55819eb7d0.css", "/p-x96.6cf705caa7.js", "/p-r11.b5773e6627.css", "/p-r11.e5bb6d5423.js", "/p-x97.1a73930d35.css", "/p-x97.6a0790b299.js", "/p-x98.dc9619a113.css", "/p-x98.af18f76b6b.js", "/p-x99.4fd355b31e.css", "/p-x99.ddb0a0fa09.js", "/p-x100.abd8344e72.css", "/p-x100.067896eb55.js", "/p-x100q.5ec67a8739.js", "/fonts/manrope-latin.b42951014c.woff2", "/survey.html", "/p-rzc.8d1838033a.js", "/p-rzc.9d8f64e0a8.css"];
@@ -24,6 +24,13 @@ const NAMED = /(\.[0-9a-f]{10}\.(js|css|woff2|webp|png|jpg|svg)|\/(lk|pl)-[a-z0-
 
 function isApp(url, req) {
   return req.mode === 'navigate' && (url.pathname === '/' || url.pathname === '/index.html');
+}
+
+// is the version in use one of those that couldn't open? (a phone still on 11.5 keeps its own store until a new version starts)
+const SHUT = ['ah-shell-11.6-b2cf00bb4d', 'ah-shell-11.6.1-0b8aca9ff1'];
+async function shut() {
+  const names = (await caches.keys()).filter((n) => n.startsWith('ah-shell-') && n !== VERSION);
+  return names.length > 0 && names.every((n) => SHUT.includes(n));
 }
 
 self.addEventListener('install', (event) => {
@@ -40,13 +47,15 @@ self.addEventListener('install', (event) => {
     // the app (11.5 on) asks for it with Update now once everything typed is saved; an older version of the app, which
     // would lose what's being typed, simply gets the new version the next time it's opened fresh.
     const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    if (!open.length) await self.skipWaiting();
+    // 11.6.2: the first 11.6 opened as "This browser is too old" everywhere. That page holds nothing anyone typed, so this
+    // version takes over from it at once
+    if (!open.length || (await shut())) await self.skipWaiting();
   })());           // any failure fails the install: the version already here keeps working, and the browser tries again later
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
-    const names = await caches.keys();
+    const again = await shut(), names = await caches.keys();
     await Promise.all(names.filter((n) => KILL || (n !== VERSION && n !== KEPT)).map((n) => caches.delete(n)));
     if (KILL) {
       await self.registration.unregister();
@@ -59,6 +68,7 @@ self.addEventListener('activate', (event) => {
       if (!keep.has(p)) await kept.delete(req);
     }
     await self.clients.claim();
+    if (again) for (const c of await self.clients.matchAll({ type: 'window' })) c.navigate(c.url).catch(() => {});   // not waited for: the page is only served once this has ended
   })());
 });
 
