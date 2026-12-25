@@ -139,7 +139,51 @@
 <meta name="ah-build" content="0e93f2fa65">
 <link rel="preload" href="app-8.7.f084d18c95.js" as="script">
 <link rel="preload" href="app-8.7.f16a45ff8a.css" as="style">
-<link rel="stylesheet" href="app-8.7.f16a45ff8a.css" media="print" onload="this.media='all';document.documentElement.classList.add('css-on')" onerror="(function(){var o=document.getElementById('bootOffline'),s=document.getElementById('bootSpinner'),t=document.getElementById('bootOfflineSub');if(s)s.style.display='none';if(t)t.textContent='Academic-Home couldn\u2019t finish loading. Connect to the internet, then try again.';if(o){o.style.display='block';var b=o.querySelector('button');if(b)b.onclick=function(){location.reload();};}})()">
+<script id="ahCssGuard">/* 11.7.1: the page shows only once its style files have really arrived. A file that came empty, cut off or as something else is dropped from the saved files and fetched again; if that fails too, the loading page offers Try again */
+(function () {
+  var D = document, H = D.documentElement;
+  function path(l) { return "/" + (l.getAttribute("href") || "").replace(/^\//, "").split("?")[0]; }
+  function enough(l) { var n = -1; try { n = l.sheet ? l.sheet.cssRules.length : -1; } catch (e) { n = -1; } return /^\/app-/.test(path(l)) ? n >= 500 : n >= 1; }
+  function stuck() {
+    H.classList.remove("css-on");
+    var o = D.getElementById("bootOffline"), s = D.getElementById("bootSpinner"), t = D.getElementById("bootOfflineSub");
+    if (s) s.style.display = "none"; if (t) t.textContent = "Academic-Home couldn\u2019t finish loading. Connect to the internet, then try again.";
+    if (o) { o.style.display = "block"; var b = o.querySelector("button"); if (b) b.onclick = function () { location.reload(); }; }
+  }
+  function heal(l, done) {
+    if (l.getAttribute("data-ah-heal")) return done(false);
+    l.setAttribute("data-ah-heal", "1");
+    var p = path(l), drop = window.caches ? caches.open("ah-files").then(function (c) { return c.delete(p); }).catch(function () {}) : Promise.resolve();
+    drop.then(function () { return fetch(p, { cache: "reload" }); }).then(function (r) {
+      if (!r || !r.ok) throw new Error("not ok");
+      var n = D.createElement("link"); n.rel = "stylesheet"; n.setAttribute("data-ah-heal", "1");
+      n.onload = function () { var g = enough(n); if (g && l.parentNode) l.parentNode.removeChild(l); done(g); };
+      n.onerror = function () { done(false); };
+      n.href = p.slice(1) + "?fresh=" + Date.now(); l.parentNode.insertBefore(n, l.nextSibling);
+    }).catch(function () { done(false); });
+  }
+  window.__ahCss = function (l) {
+    l.media = "all";
+    if (enough(l)) { H.classList.add("css-on"); return; }
+    heal(l, function (g) { if (g) H.classList.add("css-on"); else stuck(); });
+  };
+  window.__ahCssFail = stuck;
+  function all() {
+    var ls = D.querySelectorAll('link[rel="stylesheet"]:not([data-ah-heal])');
+    for (var i = 0; i < ls.length; i++) (function (l) {
+      var h = l.getAttribute("href") || "";
+      if (!/^\/?(app|p)-[^/]+\.[0-9a-f]{10}\.css$/.test(h.split("?")[0]) || l.media === "print") return;
+      if (!enough(l)) heal(l, function (g) { if (!g) stuck(); });
+    })(ls[i]);
+  }
+  addEventListener("load", all);
+  /* a page brought back from memory, or shown after Safari loaded it ahead of time, is checked again */
+  addEventListener("pageshow", function (e) { if (e.persisted) { var a = D.querySelector('link[rel="stylesheet"][href^="app-"]'); if (a && !enough(a)) window.__ahCss(a); all(); } });
+  /* a main style file that never answers: look again after 12 seconds */
+  setTimeout(function () { if (H.classList.contains("css-on")) return; var a = D.querySelector('link[rel="stylesheet"][href^="app-"]'); if (a) window.__ahCss(a); }, 12000);
+})();
+</script>
+<link rel="stylesheet" href="app-8.7.f16a45ff8a.css" media="print" onload="__ahCss(this)" onerror="__ahCss(this)">
 <link rel="stylesheet" href="p-x88.5d3eb02e0f.css">
 <link rel="stylesheet" href="p-x89.a192e3d454.css">
 <link rel="stylesheet" href="p-x90.5a61128a40.css">
@@ -185,6 +229,9 @@ var l="en";try{l=localStorage.getItem("ah95_lang")||"";}catch(e){}if(!T[l]){var 
 var t=T[l],rtl=l==="ar";
 document.write('<style>body>*:not(#ahOld){display:none!important}#ahOld{display:block!important;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:520px;margin:12vh auto 0;padding:0 24px;color:#16181f;text-align:'+(rtl?'right':'left')+'}#ahOld h1{font-size:26px;line-height:1.2;margin:0 0 12px;color:#1b2440}#ahOld p{font-size:17px;line-height:1.5;margin:0}</style><div id="ahOld" role="alert"'+(rtl?' dir="rtl"':'')+'><h1>'+t[0]+'</h1><p>'+t[1]+'</p></div>');})();</script>
 <noscript><div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:520px;margin:12vh auto 0;padding:0 24px;color:#16181f"><h1 style="font-size:26px;color:#1b2440">Turn on JavaScript</h1><p style="font-size:17px;line-height:1.5">Academic-Home needs JavaScript. Turn it on in this browser’s settings, then open the app again.</p></div></noscript>
+
+
+
 
 
 
@@ -2946,7 +2993,7 @@ document.write('<style>body>*:not(#ahOld){display:none!important}#ahOld{display:
 <script src="p-x89.a0f2d972c3.js"></script>
 <script src="p-x90.37dfbf22ce.js"></script>
 <script src="p-x91.8ea8518efc.js"></script>
-  <script src="p-x92.c0306a3fad.js"></script>
+  <script src="p-x92.c56a6467bc.js"></script>
   <script src="p-x93.3b9dcacef7.js"></script>
   <script src="p-x94.c7e8e23c0c.js"></script>
   <script id="x95load">window.AH95F={"es":"/p-x95w-es.bbc59267df.js","fr":"/p-x95w-fr.a3e96ee2b7.js","pt":"/p-x95w-pt.aef6508e58.js","ar":"/p-x95w-ar.6ea5ebcf7b.js","zh":"/p-x95w-zh.4ace4601b9.js","hi":"/p-x95w-hi.35ff2bb472.js"};(function(){var F=window.AH95F,l=null;try{l=localStorage.getItem("ah95_lang")}catch(e){}if(!l){var n=navigator.languages||[navigator.language||"en"];for(var i=0;i<n.length;i++){var c=String(n[i]||"").toLowerCase().split("-")[0];if(c==="en"||F[c]){l=c;break}}}if(l&&F[l])document.write('<script src="'+F[l]+'"><\/script>')})()</script>
