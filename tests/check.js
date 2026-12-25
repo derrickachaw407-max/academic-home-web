@@ -38,6 +38,12 @@ const missing = [...called].filter((f) => !defined.has(f) && !/^(String|Number|J
 ok(called.size > 100, 'found the buttons\' click actions (' + called.size + ')');
 ok(missing.length === 0, 'every click action exists' + (missing.length ? ': missing ' + missing.join(', ') : ''));
 
+// 4b. The live site's security header (vercel.json, Content-Security-Policy) refuses code made out of words: new Function, eval, and
+// setTimeout with words. 11.6 used one in its check for old browsers, and the app opened as "This browser is too old" everywhere.
+const csp = ((JSON.parse(read('vercel.json')).headers || []).flatMap((h) => h.headers).find((h) => h.key === 'Content-Security-Policy') || {}).value || '';
+if (!/unsafe-eval/.test(csp)) ['index.html', 'survey.html'].concat(fs.readdirSync(ROOT).filter((f) => /^(app|p)-.*\.js$/.test(f))).forEach((f) => { const t = read(f).replace(/\/\*[\s\S]*?\*\//g, ''), bad = t.match(/new\s+Function\s*\(|[^\w.$]eval\s*\(|set(?:Timeout|Interval)\s*\(\s*["'`]/); if (bad) ok(false, f + ' uses code the live site refuses: ' + bad[0]); });
+ok(true, 'nothing in the app is code the live site refuses');
+
 // 5. The version the app shows (menu, What's new) is the version that ships (sw.js VERSION).
 const shipped = (ver.match(/^ah-shell-(\d+\.\d+)/) || [])[1] || '';
 const shown = (index.match(/id="appVersionLabel">Academic-Home (\d+\.\d+)/) || [])[1] || '';

@@ -26,6 +26,10 @@ These rules apply to anyone changing this repository, people and coding agents a
   account (see `tests/screens/README.md`). It checks the signed-in screens: labels do what they say,
   no "AI" on any screen, the guide level, looks, deadlines, sources and the answer rating.
 
+- `tests/live/serve.js` serves the site with the headers the live site sends (vercel.json); the plain test server sends none, and
+  11.6 opened as "This browser is too old" everywhere because of one. `tests/live/opens.js` opens the app through it, as a first
+  visit and on a phone that holds the version before. `tests/live/webkit.js` does the same in Safari's engine, signed in. Run them before every release, and the other checks through that server too
+  (`WEB=http://localhost:8098`). After a release, open the live address itself in a real browser before saying that it works.
 - `tests/chat/` checks Ramz's chat: answers as they are written, what can be tapped, the screen's shapes and keyboard, voice,
   pictures, seven languages (see `tests/chat/README.md`). `tests/ramz/` checks that Ramz's page holds still on a phone.
 

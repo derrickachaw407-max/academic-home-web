@@ -47,14 +47,15 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       el.dispatchEvent(new TouchEvent('touchend', { bubbles: true, cancelable: true, touches: [] }));
       out[n] = mv.defaultPrevented;
     });
-    const m = document.querySelector('#screen-ai .quiz-output, #screen-ai #quizOutput, #remyChatMessages') || document.getElementById('screen-ai');
-    const r = m.getBoundingClientRect(), t = (y) => new Touch({ identifier: 2, target: m, clientX: r.left + 40, clientY: y });
-    const mv = new TouchEvent('touchmove', { bubbles: true, cancelable: true, touches: [t(r.top + 80)] }); m.dispatchEvent(mv); out.messages = mv.defaultPrevented;
+    // (since 11.6.3 the page's own panel scrolls, and only when there is more to see: a page that fits stays still)
+    const p = document.getElementById('aiQuizPanel'), m = document.getElementById('quizOutput'), r = m.getBoundingClientRect(), t = (y) => new Touch({ identifier: 2, target: m, clientX: r.left + 40, clientY: y });
+    const move = () => { m.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, cancelable: true, touches: [t(r.top + 140)] })); const mv = new TouchEvent('touchmove', { bubbles: true, cancelable: true, touches: [t(r.top + 80)] }); m.dispatchEvent(mv); m.dispatchEvent(new TouchEvent('touchend', { bubbles: true, cancelable: true, touches: [] })); return mv.defaultPrevented; };
+    out.fits = p.scrollHeight <= p.clientHeight + 1; out.short = move(); const more = document.createElement('div'); more.style.height = '1200px'; m.appendChild(more); out.long = move(); more.remove();
     return out;
   });
-  ok(drag.bar === true && drag.box === true && drag.messages === false, 'dragging the top bar or the box area moves nothing; dragging inside the page scrolls it', drag);
-  const sb = await page.evaluate(() => { const s = document.getElementById('screen-ai'); return { w: s.offsetWidth - s.clientWidth, css: getComputedStyle(s).scrollbarWidth, ob: getComputedStyle(s).overscrollBehaviorY }; });
-  ok(sb.w === 0 && sb.css === 'none' && sb.ob === 'none', 'Ramz\'s page shows no scroll line and doesn\'t bounce the whole page', sb);
+  ok(drag.bar === true && drag.box === true && drag.short === drag.fits && drag.long === false, 'dragging the top bar or the box area moves nothing; dragging inside the page scrolls it, when there is more to see', drag);
+  const sb = await page.evaluate(() => { const s = document.getElementById('aiQuizPanel'), a = document.getElementById('screen-ai'); return { w: s.offsetWidth - s.clientWidth, css: getComputedStyle(s).scrollbarWidth, ob: getComputedStyle(s).overscrollBehaviorY, page: /auto|scroll/.test(getComputedStyle(a).overflowY) }; });
+  ok(sb.w === 0 && sb.css === 'none' && /none|contain/.test(sb.ob) && !sb.page, 'Ramz\'s page shows no scroll line and doesn\'t bounce the whole page', sb);
   // Practice quiz page with saved quizzes: the first one isn't covered by the box
   await page.evaluate(() => { try { quizGeneratedData = null; } catch (e) {} aiPickTool('chat'); aiPickTool('quiz'); }); await sleep(1500);
   const cover = await page.evaluate(() => { const s = document.getElementById('screen-ai'), c = document.getElementById('aiComposer').getBoundingClientRect(); s.scrollTop = 0; const rows = [].slice.call(s.querySelectorAll('button, a, [role=button], li')).filter((e) => { const r = e.getBoundingClientRect(); return r.height > 20 && r.top > 80 && !document.getElementById('aiComposer').contains(e) && !e.closest('.ai-top'); }); const r = rows[0] && rows[0].getBoundingClientRect(); return r ? { first: rows[0].textContent.trim().slice(0, 40), b: Math.round(r.bottom), boxTop: Math.round(c.top) } : { none: true }; });
