@@ -102,6 +102,36 @@
   }
   setInterval(mark, 900); D.addEventListener("click", function () { setTimeout(mark, 80); setTimeout(mark, 500); }, true);
 })();
+/* 11.7 (signed-in point 36): Help & Support only opened a mail program, so on a computer without one nothing happened,
+   and its subject said 8.7. It now shows the address with Copy, and a button that writes the email. */
+(function () {
+  var D = document, W = window;
+  function tr(s) { try { return (W.x95 && x95.t && x95.t(s)) || s; } catch (e) { return s; } }
+  function addr() { try { return SUPPORT_EMAIL; } catch (e) { return "support.docente@gmail.com"; } }
+  function close() { var b = D.getElementById("x100Help"); if (b) b.style.display = "none"; }
+  function open() {
+    var b = D.getElementById("x100Help");
+    if (!b) {
+      b = D.createElement("div"); b.className = "modal-backdrop"; b.id = "x100Help"; b.style.display = "none";
+      b.innerHTML = '<div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="x100HelpT"><div class="modal-head"><span class="modal-title" id="x100HelpT"></span><button class="modal-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="modal-body"><p class="x100-help-a"><strong></strong></p><button type="button" class="btn btn-primary btn-block" id="x100HelpMail"></button><button type="button" class="btn btn-secondary btn-block" id="x100HelpCopy"></button></div></div>';
+      D.body.appendChild(b);
+      b.addEventListener("click", function (e) { if (e.target === b) close(); });
+      b.querySelector(".modal-close").addEventListener("click", close);
+      b.querySelector("#x100HelpMail").addEventListener("click", function () { var v = W.AH_BUILD || ""; location.href = "mailto:" + addr() + "?subject=" + encodeURIComponent("Academic-Home " + v + " help"); });
+      b.querySelector("#x100HelpCopy").addEventListener("click", function () {
+        var done = function () { try { showToast(tr("Address copied")); } catch (e) {} };
+        try { navigator.clipboard.writeText(addr()).then(done, function () { try { var t = D.createElement("textarea"); t.value = addr(); D.body.appendChild(t); t.select(); D.execCommand("copy"); t.remove(); done(); } catch (e) {} }); } catch (e) {}
+      });
+    }
+    b.querySelector("#x100HelpT").textContent = tr("Help & Support");
+    b.querySelector(".x100-help-a strong").textContent = addr();
+    b.querySelector("#x100HelpMail").textContent = tr("Write an email");
+    b.querySelector("#x100HelpCopy").textContent = tr("Copy address");
+    b.style.display = "flex";
+  }
+  W.contactSupport = function () { try { closeProfile(); } catch (e) {} open(); }; W.contactSupport.x92 = true;   // x92 replaces one without this mark
+  D.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+})();
 
 /* 11.6 accounts: what the app does with the server's safer sign-in (live on the server since Dec 24, 18:59).
    1. Logging out ends the sign-in on the server too, from every way out (Log out, "remove my things", a guest's Sign out,
