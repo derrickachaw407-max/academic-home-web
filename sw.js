@@ -48,7 +48,7 @@ async function whole(path, res) {
   let buf; try { buf = await res.clone().arrayBuffer(); } catch (e) { return null; }
   if (!buf.byteLength) return null;
   const len = +(res.headers.get('content-length') || 0), enc = res.headers.get('content-encoding');
-  if (len && !enc && buf.byteLength !== len) return null;
+  if (len && !enc && buf.byteLength < len) return null;   // fewer bytes than promised: cut off (a compressed answer promises fewer, never more)
   if (/\.(css|js)$/.test(path)) {
     const head = new TextDecoder().decode(buf.slice(0, 200)).replace(/^\uFEFF/, '').trimStart();
     if (head.startsWith('<')) return null;
@@ -68,7 +68,8 @@ self.addEventListener('install', (event) => {
     // a file already saved under the same name is the same file: only what's new is downloaded
     const named = SHELL.filter((u) => NAMED.test(u)), others = SHELL.filter((u) => !NAMED.test(u));
     const missing = [];
-    for (const u of named) { const r = await kept.match(u); if (!r || !(await whole(u, r))) missing.push(u); }
+    let bad = false;
+    for (const u of named) { const r = await kept.match(u); if (!r || !(await whole(u, r))) { missing.push(u); if (r && /\.css$/.test(u)) bad = true; } }
     // the page fresh from the server (a copy the browser kept might be the version before)
     // 11.7.1: each file fetched fresh and kept only when whole; one that can't be had whole fails the install, as before
     const getOne = async (u) => { const r = await fetch(new Request(u, { cache: 'reload' })); if (!(await keepWhole(kept, u, r))) throw new Error('not whole: ' + u); };
@@ -79,13 +80,17 @@ self.addEventListener('install', (event) => {
     const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     // 11.6.2: the first 11.6 opened as "This browser is too old" everywhere. That page holds nothing anyone typed, so this
     // version takes over from it at once
-    if (!open.length || (await shut())) await self.skipWaiting();
+    // 11.7.1: a style file saved bad means the open page shows without its design; nothing typed can be kept on such a
+    // page, so this version takes over at once and opens it again whole
+    if (bad) await page.put('/__ah-healed', new Response('1')).catch(() => {});
+    if (!open.length || bad || (await shut())) await self.skipWaiting();
   })());           // any failure fails the install: the version already here keeps working, and the browser tries again later
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
-    const again = await shut(), names = await caches.keys();
+    const healed = !!(await (await caches.open(VERSION)).match('/__ah-healed')), again = healed || (await shut()), names = await caches.keys();
+    if (healed) await (await caches.open(VERSION)).delete('/__ah-healed');
     await Promise.all(names.filter((n) => KILL || (n !== VERSION && n !== KEPT)).map((n) => caches.delete(n)));
     if (KILL) {
       await self.registration.unregister();
