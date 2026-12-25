@@ -1,3 +1,27 @@
+/* 11.8: writing a value a part already has changes nothing on screen, but the page still counts it as a change and
+   looks again; several older parts did this on a timer. Such writes are skipped (never for a picture, frame or script
+   address, where writing the same address loads it again). */
+(function () {
+  var E = Element.prototype, sa = E.setAttribute, LOADS = /^(src|srcset|href|data|action|formaction)$/i;
+  E.setAttribute = function (n, v) {
+    if (!LOADS.test(n) && this.getAttribute(n) === String(v)) return;
+    return sa.apply(this, arguments);
+  };
+  try {
+    var hd = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "hidden");
+    if (hd && hd.set && hd.get) Object.defineProperty(HTMLElement.prototype, "hidden", { configurable: true, enumerable: hd.enumerable, get: hd.get, set: function (v) { if (hd.get.call(this) === v) return; hd.set.call(this, v); } });
+  } catch (e) {}
+  try {
+    var cd = Object.getOwnPropertyDescriptor(Element.prototype, "className");
+    if (cd && cd.set && cd.get) Object.defineProperty(Element.prototype, "className", { configurable: true, enumerable: cd.enumerable, get: cd.get, set: function (v) { if (cd.get.call(this) === String(v)) return; cd.set.call(this, v); } });
+  } catch (e) {}
+  try {
+    var L = DOMTokenList.prototype, ad = L.add, rm = L.remove;
+    L.add = function () { for (var i = 0; i < arguments.length; i++) if (!this.contains(arguments[i])) return ad.apply(this, arguments); };
+    L.remove = function () { for (var i = 0; i < arguments.length; i++) if (this.contains(arguments[i])) return rm.apply(this, arguments); };
+  } catch (e) {}
+})();
+
 /* 11.6: devices. Fixes found by going through every screen on phones, tablets and laptops in the Chrome and Safari
    engines. */
 (function () {
