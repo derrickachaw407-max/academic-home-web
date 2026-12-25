@@ -41,13 +41,14 @@
     // 11.7: only when the side list can be seen; a full-screen tool (the PDF editor, Slide Studio) lies over it and its pages
     // then fill the screen, with no empty strip
     function seen(el, x, y) {
-      var hit = (D.elementsFromPoint ? D.elementsFromPoint(x, y) : []).filter(function (e) { return !e.closest(".modal-backdrop, .x99-page, dialog[open], .x88-sheet"); })[0];
-      return !!(hit && el.contains(hit));
+      var hit = (D.elementsFromPoint ? D.elementsFromPoint(x, y) : []).filter(function (e) { return e !== D.documentElement && e !== D.body && !e.closest(".modal-backdrop, .x99-page, dialog[open], .x88-sheet"); })[0];
+      return !hit || el.contains(hit);   // nothing found: a modal page has made the rest of the app inert, and the list still stands beside it
     }
-    if (rail) { var r = rail.getBoundingClientRect(); if (r.width && r.left < 40 && seen($("drawer70"), r.left + r.width / 2, Math.min(innerHeight - 4, r.top + 40))) left = Math.round(r.right); }
+    function seenAny(el, sel) { var bs = el.querySelectorAll(sel); for (var i = 0; i < bs.length && i < 6; i++) { var q = bs[i].getBoundingClientRect(); if (q.width && q.height && q.top >= 0 && q.top < innerHeight && seen(el, q.left + q.width / 2, q.top + q.height / 2)) return true; } return false; }
+    if (rail) { var r = rail.getBoundingClientRect(); if (r.width && r.left < 40 && seenAny($("drawer70"), "button, a")) left = Math.round(r.right); }
     var lv = left + "px"; if (H.style.getPropertyValue("--x99-left") !== lv) H.style.setProperty("--x99-left", lv);
     var tb = D.querySelector("header.topbar"), tv = "0px";
-    if (innerWidth >= 700 && tb && tb.getClientRects().length) { var q = tb.getBoundingClientRect(); if (seen(tb, q.left + q.width / 2, q.top + q.height / 2)) tv = Math.round(q.bottom + 8) + "px"; }
+    if (innerWidth >= 700 && tb && tb.getClientRects().length) { var q = tb.getBoundingClientRect(); if (seenAny(tb, "button, a")) tv = Math.round(q.bottom + 8) + "px"; }
     if (H.style.getPropertyValue("--x99-top") !== tv) H.style.setProperty("--x99-top", tv);
     // "Same as phone" means the device you're on
     D.querySelectorAll("button, label, span").forEach(function (b) {
