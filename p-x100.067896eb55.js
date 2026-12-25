@@ -84,7 +84,7 @@
   var D = document;
   function sync() {
     var s = D.getElementById("screen-home"); if (!s) return;
-    var side = s.querySelector(":scope > .x96-side"), empty = !side || ![].some.call(side.children, function (c) { return c.getClientRects().length && c.getBoundingClientRect().height > 4; });
+    var side = s.querySelector(":scope > .x96-side"), empty = !side || ![].some.call(side.children, function (c) { return !c.hidden && !c.classList.contains("h70-off") && getComputedStyle(c).display !== "none" && c.childNodes.length; });   // read from the parts themselves: the side itself is hidden while empty
     if (s.classList.contains("x100-noside") !== empty) s.classList.toggle("x100-noside", empty);
   }
   setInterval(function () { var s = D.getElementById("screen-home"); if (s && s.classList.contains("active")) sync(); }, 700);
