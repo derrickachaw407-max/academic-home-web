@@ -1,0 +1,238 @@
+/* 11.6: devices. Fixes found by going through every screen on phones, tablets and laptops in the Chrome and Safari
+   engines. */
+(function () {
+  var D = document, H = D.documentElement;
+  // Scan fills the screen on every device, as it does on a phone: the app's top bar no longer covers Scan's own
+  // Back, look and settings buttons on tablets and laptops
+  function scan() { var s = D.getElementById("screen-scan"); H.classList.toggle("x100-scan", !!(s && s.classList.contains("active"))); }
+  function watch() { var s = D.getElementById("screen-scan"); if (!s) return setTimeout(watch, 500); new MutationObserver(scan).observe(s, { attributes: true, attributeFilter: ["class"] }); scan(); }
+  watch();
+})();
+/* 11.6: on a tablet or laptop, Scan's menus (the look of new pages, settings) open under the button that opened
+   them; they were pinned to the far right of the screen, away from the button */
+(function () {
+  var D = document;
+  D.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("#sc63 [aria-haspopup]"); if (!b) return;
+    setTimeout(function () {
+      var root = D.getElementById("sc63"); if (!root) return;
+      [].forEach.call(root.querySelectorAll(".sc64-pop"), function (m) {
+        if (!m.getClientRects().length) return;
+        var rr = root.getBoundingClientRect(), br = b.getBoundingClientRect();
+        var right = Math.max(8, Math.round(rr.right - br.right)); m.style.right = right + "px"; m.style.left = "auto";
+      });
+    }, 30);
+  }, true);
+})();
+/* 11.6 (signed-in point 26): New is a full page with its own title and Back, like every other page, on every device.
+   It was a small floating window over an empty page (cut off at the bottom on a tablet). Its rows are the same ones,
+   with the same actions. */
+(function () {
+  var D = document, W = window;
+  var BACK = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>';
+  var HOUSE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v10.5h13V9"/><path d="M10 19.5v-5h4v5"/></svg>';
+  function tr(s) { try { return W.x95 && x95.t ? x95.t(s) : s; } catch (e) { return s; } }
+  function page() {
+    var s = D.getElementById("screen-new"); if (s) return s;
+    var tools = D.getElementById("screen-tools"); if (!tools) return null;
+    s = D.createElement("section"); s.className = "screen mini x99-haspt x100-new"; s.id = "screen-new"; s.setAttribute("aria-labelledby", "x100NewT");
+    s.innerHTML = '<div class="mini-top x99-pt"><button type="button" class="ai-round mini-x" aria-label="Back" data-x96b="1">' + BACK + '</button><h1 class="mini-title" id="x100NewT">New</h1><span class="mini-gap"></span><button type="button" class="x98-home" aria-label="Home">' + HOUSE + '</button></div><div class="x100-new-body" id="x100NewBody"></div>';
+    s.querySelector(".mini-x").addEventListener("click", function () { var tb = D.getElementById("x98Back"); if (tb) tb.click(); else switchTab("home"); });
+    s.querySelector(".x98-home").addEventListener("click", function () { switchTab("home"); });
+    tools.parentNode.insertBefore(s, tools.nextSibling);
+    return s;
+  }
+  // the page's rows, in the same two groups as before, taken fresh from the old window each time (so its words,
+  // languages and locked rows stay as the rest of the app sets them)
+  function fill() {
+    var src = D.getElementById("newPop"), body = D.getElementById("x100NewBody"); if (!src || !body) return;
+    var html = "", open = false;
+    [].forEach.call(src.children, function (c) {
+      if (c.classList.contains("np-h")) { if (open) html += "</div>"; html += '<h2 class="x100-new-h">' + c.innerHTML + '</h2><div class="x100-new-grp">'; open = true; return; }
+      if (c.classList.contains("np-row")) { if (!open) { html += '<div class="x100-new-grp">'; open = true; } var k = c.cloneNode(true); k.removeAttribute("role"); k.removeAttribute("id"); k.removeAttribute("tabindex"); html += k.outerHTML; }
+    });
+    if (open) html += "</div>";
+    body.innerHTML = html;
+  }
+  function show() { var s = page(); if (!s) return false; fill(); switchTab("new"); try { D.getElementById("tabNew").classList.add("active"); } catch (e) {} return true; }
+  // New, wherever it is pressed (side list, Home, a key): the page, never the old window
+  function hook() {
+    var f = W.toggleNewPop; if (typeof f !== "function") return setTimeout(hook, 400); if (f.x100) return;
+    var g = function (want) {
+      if (want === false) return f.apply(this, arguments);
+      try { if (currentTab === "new" && want !== true) { var tb = D.getElementById("x98Back"); if (tb) tb.click(); else switchTab("home"); return; } } catch (e) {}
+      try { f.call(this, false); } catch (e) {}
+      if (!show()) return f.apply(this, arguments);
+    };
+    g.x100 = true; W.toggleNewPop = g;
+  }
+  hook();
+  D.addEventListener("click", function (e) {
+    var t = e.target.closest && e.target.closest("#tabNew"); if (!t) return;
+    e.preventDefault(); e.stopImmediatePropagation(); W.toggleNewPop();
+  }, true);
+  // the side list marks New while its page is open
+  new MutationObserver(function () {
+    var s = D.getElementById("screen-new"), on = !!(s && s.classList.contains("active")), b = D.getElementById("tabNew");
+    if (b && b.classList.contains("active") !== on) b.classList.toggle("active", on);
+    if (b && b.getAttribute("aria-expanded") !== "false") b.setAttribute("aria-expanded", "false");
+  }).observe(D.body, { subtree: true, attributes: true, attributeFilter: ["class"] });
+})();
+/* 11.6: Home on a tablet or laptop with Today's study switched off in Arrange Home: the rest of Home takes the room it
+   leaves on the right, instead of keeping its narrow column beside an empty space */
+(function () {
+  var D = document;
+  function sync() {
+    var s = D.getElementById("screen-home"); if (!s) return;
+    var side = s.querySelector(":scope > .x96-side"), empty = !side || ![].some.call(side.children, function (c) { return !c.hidden && !c.classList.contains("h70-off") && getComputedStyle(c).display !== "none" && c.childNodes.length; });   // read from the parts themselves: the side itself is hidden while empty
+    if (s.classList.contains("x100-noside") !== empty) s.classList.toggle("x100-noside", empty);
+  }
+  setInterval(function () { var s = D.getElementById("screen-home"); if (s && s.classList.contains("active")) sync(); }, 700);
+  D.addEventListener("click", function () { setTimeout(sync, 60); setTimeout(sync, 400); }, true);
+})();
+/* 11.6: an icon whose name has no drawing keeps its own lines (see x100.css) */
+(function () {
+  var D = document;
+  function mark() {
+    [].forEach.call(D.querySelectorAll(".ic59[data-ic], .x99-ic[data-ic]"), function (e) {
+      if (e.dataset.x100ic === e.dataset.ic || !e.getClientRects().length) return;
+      e.classList.remove("x100-noic"); e.dataset.x100ic = e.dataset.ic;
+      if (!getComputedStyle(e).getPropertyValue("--x99-ic").trim()) e.classList.add("x100-noic");
+    });
+  }
+  setInterval(mark, 900); D.addEventListener("click", function () { setTimeout(mark, 80); setTimeout(mark, 500); }, true);
+})();
+
+/* 11.6 accounts: what the app does with the server's safer sign-in (live on the server since Dec 24, 18:59).
+   1. Logging out ends the sign-in on the server too, from every way out (Log out, "remove my things", a guest's Sign out,
+      deleting an account). The token is read before the app clears it and sent once, without holding the screen; with no
+      connection it is kept only in this page's memory and sent when the connection comes back (never stored after logout).
+   2. Sign out of all devices, in Sign-in and security, for anyone who signs in with an email.
+   3. The phone's own identifier goes with every sign-in request the server knows it for.
+   4. "Email me a sign-in code instead" no longer says a code was sent: the server answers the same for every email.
+   5. Too many wrong passwords: the code button is the one that stands out. A code sign-in that turned the old password off
+      says so once signed in.
+   6. A reset link: the token is read from the address (?reset_token= or #reset_token=) and taken out of the address bar at
+      once. */
+(function () {
+  var W = window, D = document;
+  function tr(s) { try { return (W.x95 && W.x95.t && W.x95.t(s)) || s; } catch (e) { return s; } }
+  function base() { try { return API_BASE; } catch (e) { return ""; } }
+  function tokenNow() { try { return authToken || loadStoredToken() || ""; } catch (e) { return ""; } }
+  function say(k, s) { try { sessionStorage.setItem(k, s); } catch (e) {} }
+
+  /* 1. logging out ends the sign-in on the server */
+  var waiting = "";
+  function serverOut(tok) {
+    if (!tok || !base()) return;
+    try {
+      fetch(base() + "/api/auth/logout", { method: "POST", keepalive: true, headers: { Authorization: "Bearer " + tok } })
+        .then(function () { if (waiting === tok) waiting = ""; }, function () { waiting = tok; });
+    } catch (e) { waiting = tok; }
+  }
+  W.addEventListener("online", function () { if (waiting) serverOut(waiting); });
+  if (typeof W.logout === "function") {
+    var lo = W.logout;
+    W.logout = function () { var tok = tokenNow(); if (tok) { if (navigator.onLine === false) waiting = tok; else serverOut(tok); } return lo.apply(this, arguments); };
+  }
+
+  /* 2. Sign out of all devices */
+  function outAll() {
+    askConfirm({ tone: "info", title: tr("Sign out of all devices?"), message: "", confirmLabel: tr("Sign out"), cancelLabel: tr("Not now") }).then(function (yes) {
+      if (!yes) return;
+      return authFetch("/api/auth/logout-everywhere", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).then(function (r) {
+        if (!r.ok) return r.json().catch(function () { return {}; }).then(function (d) { showToast((d && d.error) || "That didn't work. Please try again."); });
+        say("x100_toast", "Signed out of all devices");
+        try { logout({ keep: true }); } catch (e) { logout(); }
+      });
+    }).catch(function (e) { showToast(e && e.message); });
+  }
+  function hasEmail() { try { return !!(currentUser && currentUser.email); } catch (e) { return false; } }
+  function addRow() {
+    var other = D.getElementById("v79Out"); if (!other) return;
+    var row = D.getElementById("x100AllOut");
+    if (!row) {
+      row = D.createElement("button"); row.type = "button"; row.id = "x100AllOut"; row.className = other.className;
+      row.innerHTML = '<span class="v79-row-t"><strong></strong></span><span class="v79-go" aria-hidden="true">›</span>';
+      row.querySelector("strong").textContent = "Sign out of all devices";
+      row.addEventListener("click", outAll);
+      other.insertAdjacentElement("afterend", row);
+    }
+    var show = hasEmail() && !other.hidden;
+    if (row.hidden === show) row.hidden = !show;
+  }
+  try { new MutationObserver(function () { if (D.getElementById("v79Out")) addRow(); }).observe(D.body, { childList: true, subtree: true }); } catch (e) {}
+
+  /* 2b. Sign-in and security was missing in the six other languages: it finds its place by the English heading
+     "Data management", which is translated by then. The heading is read in English for that moment. */
+  if (typeof W._v79SecRows === "function" && !W._v79SecRows.x117) {
+    var sec0 = W._v79SecRows;
+    W._v79SecRows = function () {
+      var e = D.getElementById("accountSettingsBackdrop"), back = null;
+      if (e && !D.getElementById("v79Sec")) {
+        var want = tr("Data management");
+        var lab = [].slice.call(e.querySelectorAll(".section-label")).find(function (x) { var t = x.textContent.trim(); return t === want || /Data management/i.test(t); });
+        if (lab && !/Data management/i.test(lab.textContent)) { back = [lab, lab.textContent]; lab.textContent = "Data management"; }
+      }
+      try { return sec0.apply(this, arguments); } finally { if (back) back[0].textContent = back[1]; }
+    };
+    W._v79SecRows.x117 = true;
+  }
+
+  /* 3. the phone's own identifier with every sign-in request the server knows it for */
+  try { if (typeof V79 !== "undefined" && V79) V79.PATHS = /\/api\/auth\/(login|login-code|email-code|signup|google|guest|two-step|change-password|sign-out-others|logout-everywhere|verify-email|update-profile)(\/|\?|$)/; } catch (e) {}
+
+  /* 4. the code screen's words: in the x90 layer, codeStart() */
+
+  /* 5. two answers to act on */
+  var NF = W.fetch;
+  if (NF) W.fetch = function (input, init) {
+    var url = typeof input === "string" ? input : (input && input.url) || "", p = NF.apply(this, arguments);
+    var login = /\/api\/auth\/login(\?|$)/.test(url), code = /\/api\/auth\/login-code(\?|$)/.test(url);
+    if (!(login || code) || url.indexOf(base()) !== 0) return p;
+    return p.then(function (r) {
+      try {
+        r.clone().json().then(function (d) {
+          if (login && r.status === 429 && d && d.code_instead) setTimeout(function () {
+            var c = D.getElementById("x90CodeLink"); if (!c) return; c.classList.add("x100-stand"); try { c.focus({ preventScroll: false }); } catch (e) {}
+          }, 60);
+          if (code && r.ok && d && d.notice === "password_off") {
+            var m = "Signed in. The old password for this email no longer works. Use “Forgot password” to set a new one.";
+            say("x100_toast", m); setTimeout(function () { try { showToast(tr(m), 6000); sessionStorage.removeItem("x100_toast"); } catch (e) {} }, 1500);
+          }
+        }).catch(function () {});
+      } catch (e) {}
+      return r;
+    });
+  };
+  D.addEventListener("click", function (e) { var c = D.getElementById("x90CodeLink"); if (c && e.target !== c) c.classList.remove("x100-stand"); }, true);
+
+  /* a message kept across the reload that logging out or signing in makes */
+  function later() { var m = ""; try { m = sessionStorage.getItem("x100_toast") || ""; sessionStorage.removeItem("x100_toast"); } catch (e) {} if (m) setTimeout(function () { try { showToast(tr(m), 5000); } catch (e) {} }, 1200); }
+  if (D.readyState === "complete") later(); else W.addEventListener("load", later);
+
+  /* 6. the reset link */
+  function resetTok() {
+    var q = "", h = "";
+    try { q = new URLSearchParams(location.search).get("reset_token") || ""; } catch (e) {}
+    var m = /(?:^#|&)reset_token=([^&]+)/.exec(location.hash || ""); if (m) try { h = decodeURIComponent(m[1]); } catch (e) { h = m[1]; }
+    return q || h;
+  }
+  function clean() {
+    try {
+      var u = new URL(location.href); u.searchParams.delete("reset_token");
+      var hs = (u.hash || "").replace(/^#/, "").split("&").filter(function (x) { return x && !/^reset_token=/.test(x); }).join("&");
+      u.hash = hs ? "#" + hs : "";
+      history.replaceState(history.state, "", u.pathname + u.search + u.hash);
+    } catch (e) {}
+  }
+  var TOK = resetTok(); if (TOK) clean();
+  if (typeof W.checkForResetToken === "function") W.checkForResetToken = function () {
+    var e = TOK || resetTok(); TOK = ""; if (!e) return false; clean();
+    pendingResetToken = e;
+    try { hideBootLoading(); } catch (x) {}
+    D.getElementById("authScreen").style.display = "none"; D.getElementById("appShell").style.display = "none";
+    D.getElementById("resetPasswordScreen").style.display = "flex";
+    return true;
+  };
+})();
