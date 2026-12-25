@@ -321,7 +321,7 @@
     if (refs.length || (e.papers || []).length || (e.sources || []).length) kids.push({ key: "refs", cls: "rzc-refs", html: '<h3 class="rzc-h">' + esc(T("References")) + "</h3><ol>" + cards.map(function (c) { return "<li>" + esc(c.r.ref) + "</li>"; }).join("") + "</ol>" });
     var notes = noteHtml(e, cards.length); if (notes) kids.push({ key: "notes", cls: "rzc-notes", html: notes });
     if (e.stopped) kids.push({ key: "stop", cls: "rzc-stopped", html: "<span>" + esc(T("Stopped")) + "</span>" + tbtn("carry", I.again, T("Carry on"), "rzc-chip") });
-    kids.push(footKid(e, o, P));
+    if ((e.content || "").trim()) kids.push(footKid(e, o, P));
     var long = P.words >= 60 || refs.length > 0 || P.parts.some(function (p) { return p.k === "table" || p.k === "draft"; });
     kids.push({ key: "grow", tag: "button", cls: "x93-grow rzc-i rzc-grow", attrs: { type: "button", "data-rz": "grow", "data-f": "grow", "aria-label": T("Open this answer full screen"), title: T("Full screen"), hidden: long ? null : "" }, html: svg(I.grow) });
     if (e.why) kids.push({ key: "why", cls: "x92-why rzc-why", attrs: { role: "group", "aria-label": T("What was wrong?") }, html: "<p>" + esc(T("What was wrong?")) + '</p><div class="x92-why-row">' + [["wrong", "Wrong facts"], ["missed", "Missed my question"], ["long", "Too long"], ["unclear", "Hard to follow"]].map(function (r) { return '<button type="button" data-why="' + r[0] + '" data-rz="why:' + r[0] + '" data-f="why' + r[0] + '">' + esc(T(r[1])) + "</button>"; }).join("") + "</div>" });
@@ -451,6 +451,7 @@
   /* what to do next: Ramz's own choices or next steps, which came with the answer, or the app's */
   var STEPS = [["simpler", "Explain more simply"], ["example", "Give an example"], ["quiz", "Quiz me on this"], ["steps", "Step by step"], ["shorter", "Shorter"], ["exam", "As an exam answer"], ["map", "Mind map"], ["slides", "Make slides"]];
   function nextRow(e, i) {
+    if (e.stopped && !(e.content || "").trim()) return null;
     if (ST.edit) return null;
     // a quiz being answered has the next question as its next step
     if (partsOf(e.content || "").parts.some(function (p) { return p.k === "quiz" && p.qs.length && (got(e, p.id).at || 0) < p.qs.length; })) return null;
@@ -775,7 +776,8 @@
     if (v && v.did && (v.did.n || v.did.q.length)) e.did = { q: v.did.q.slice(0, 3), n: v.did.n };
     delete ST.A[s.id]; NEXT = null;
     try { _aiWaitStop("remy"); } catch (x) {}
-    reply0.call(window, "remy", l, s, e); STOPPED.set(s, e); letGo(); buzz(); say(T("Stopped"));
+    // stopped before the first word: the app would take an answer with nothing in it for one that failed
+    var none = !e.content; if (none) e.content = "\u2026"; reply0.call(window, "remy", l, s, e); if (none) { e.content = ""; render(); } STOPPED.set(s, e); letGo(); buzz(); say(T("Stopped"));
     var ta = $("remyInput"); if (ta && !matchMedia("(pointer: coarse)").matches) ta.focus({ preventScroll: true });
   }
   function carry(e) {

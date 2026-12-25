@@ -11,7 +11,7 @@ const ON = () => {
   const r = (id) => { const e = document.getElementById(id); if (!e || !e.getClientRects().length) return null; const b = e.getBoundingClientRect(); return [Math.round(b.top), Math.round(b.bottom)]; };
   const top = r('aiPanelBtn'), box = r('aiComposer'), inside = (x) => x && x[0] >= vt - 1 && x[1] <= vt + vh + 1;
   const hit = (x) => { if (!x) return false; const e = document.elementFromPoint(innerWidth / 2, (x[0] + x[1]) / 2); return !!e; };
-  return { top, box, y: Math.round(scrollY), fixed: document.documentElement.classList.contains('x99-rzfix'), ok: inside(top) && inside(box) && hit(top) && hit(box) };
+  return { top, box, y: Math.round(scrollY), fixed: document.documentElement.className.match(/x99-rzfix|rzc-stage/) !== null, ok: inside(top) && inside(box) && hit(top) && hit(box) };
 };
 (async () => {
   const b = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox'] });
