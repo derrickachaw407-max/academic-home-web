@@ -26,7 +26,10 @@ These rules apply to anyone changing this repository, people and coding agents a
   account (see `tests/screens/README.md`). It checks the signed-in screens: labels do what they say,
   no "AI" on any screen, the guide level, looks, deadlines, sources and the answer rating.
 
-Run both before every merge, and say in the pull request what you ran.
+- `tests/chat/` checks Ramz's chat: answers as they are written, what can be tapped, the screen's shapes and keyboard, voice,
+  pictures, seven languages (see `tests/chat/README.md`). `tests/ramz/` checks that Ramz's page holds still on a phone.
+
+Run all of them before every merge, and say in the pull request what you ran.
 
 ## How this app is built
 

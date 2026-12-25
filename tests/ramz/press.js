@@ -26,7 +26,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const press = async (x, y, ms) => { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); await sleep(ms); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); };
   const state = () => page.evaluate(() => ({ menus: [...document.querySelectorAll('.x99-menu, .x93-menu')].filter((m) => m.getClientRects().length).map((m) => m.className + ': ' + [...m.querySelectorAll('button')].map((x) => x.textContent.trim()).join(', ')),
     sel: String(getSelection()).length, y: Math.round(scrollY), st: Math.round(document.getElementById('screen-ai').scrollTop),
-    lift: (() => { const l = document.querySelector('.x99-lift'); return l ? getComputedStyle(l).borderRadius : ''; })() }));
+    lift: (() => { const l = document.querySelector('.x99-lift'); return l ? getComputedStyle(l).borderRadius : ''; })(),
+    own: (() => { const l = document.querySelector('.x99-lifted'), k = l && getComputedStyle(l); return k ? ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomRightRadius', 'borderBottomLeftRadius'].map((x) => parseFloat(k[x]) + 2) : []; })() }));
   const close = async () => { await page.evaluate(() => { const d = document.querySelector('.x99-dim'); if (d) d.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); document.querySelectorAll('.x93-menu').forEach((m) => m.remove()); getSelection().removeAllRanges(); }); await sleep(400); };
   const box = (sel) => page.evaluate((s) => { const e = [...document.querySelectorAll(s)].filter((x) => x.getClientRects().length).pop(); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + Math.min(r.height / 2, 60)) }; }, sel);
   // 1. Ramz's answer
@@ -39,7 +40,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   ok(['Copy', 'Select text', 'Listen', 'Humanizer'].every(once) && /AI detector/.test(items) && /Helpful/.test(items) && /Not helpful/.test(items) && /Full screen/.test(items), 'that menu has every action of the answer, each once (Copy, Select text, Listen, Helpful, Not helpful, Full screen, Humanizer, AI detector)', items);
   ok(s.sel === 0, 'the phone\'s own text picker didn\'t start', s.sel);
   ok(s.y === 0 && Math.abs(s.st - before.st) < 3, 'the page didn\'t move', [before, s]);
-  ok(/^(\d+(\.\d+)?px ?){1,4}$/.test(s.lift) && s.lift.split(' ').length > 1, 'the lit outline follows the message\'s own corners (' + s.lift + ')', s.lift);
+  // 11.7: each part of an answer is a bubble of its own, so the outline is compared with that bubble's corners
+  const four = ((v) => [v[0], v[1] === undefined ? v[0] : v[1], v[2] === undefined ? v[0] : v[2], v[3] === undefined ? (v[1] === undefined ? v[0] : v[1]) : v[3]])(s.lift.split(' ').map(parseFloat));
+  ok(s.own.length === 4 && s.own.every((x) => x > 2) && String(four) === String(s.own), 'the lit outline follows the message\'s own corners (' + s.lift + ')', s.lift);
   await sleep(1300); s = await state(); ok(s.menus.length === 1, 'a moment later still only one menu', s.menus);
   await close();
   // 2. your own message
@@ -58,11 +61,12 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   s = await state(); ok(s.menus.length === 0, 'a long press on text you chose leaves the phone\'s own handles, with no menu over them', s.menus);
   await page.evaluate(() => document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))); await close();
   // 5. the line that another tool is making a quiz: it opens the quiz, and says so when the quiz is ready
-  const line = await page.evaluate(() => { const l = document.querySelector('#remyChatMessages .chat-bubble.routed'); return l ? [l.textContent, !!l.querySelector('.x99-routed-go')] : null; });
-  ok(line && /practice quiz/.test(line[0]) && line[1], 'the "making a practice quiz" line has a way to open the quiz', line);
-  await page.evaluate(() => { const g = document.querySelector('#remyChatMessages .x99-routed-go'); g && g.click(); }); await sleep(900);
+  const line = await page.evaluate(() => { const l = document.querySelector('#remyChatMessages .rzc-job'); return l ? [l.textContent, !!l.querySelector('[data-rz=open]')] : null; });   // 11.7: the line is the card of the quiz itself
+  ok(line && /practice quiz/i.test(line[0]) && line[1], 'the "making a practice quiz" line has a way to open the quiz', line);
+  await page.evaluate(() => { const g = document.querySelector('#remyChatMessages .rzc-job [data-rz=open]'); g && g.click(); }); await sleep(900);
   ok(await page.evaluate(() => document.getElementById('screen-ai').dataset.tool === 'quiz'), 'its button opens the practice quiz');
   await page.screenshot({ path: path.join(SHOTS, 'quiz-opened.png') });
+  await page.keyboard.press('Escape'); await sleep(400);   // 11.7: with no quiz kept, Open leads to the page Your quizzes, which is closed as a person would
   // 6. no blur at the top of Ramz's page
   const blur = await page.evaluate(() => { const t = document.querySelector('#screen-ai .ai-top'); const c = getComputedStyle(t); return [c.backdropFilter || c.webkitBackdropFilter || 'none', c.backgroundImage]; });
   ok(/none/.test(blur[0]) && blur[1] === 'none', 'no blur and no fading band at the top of Ramz\'s page', blur);

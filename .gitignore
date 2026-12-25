@@ -1,2 +1,4 @@
 tests/screens/shots/
 node_modules
+tests/chat/shots/
+tests/ramz/shots/

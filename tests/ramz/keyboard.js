@@ -6,7 +6,9 @@
 // inside the visible part, the box must be the thing under a finger there, and the newest message or row must be reachable
 // above the box. With the keyboard closed Ramz's page must fill the screen, nothing may show under the box, and the first
 // row of a tool must not be covered. Also an Android phone (its visible part simply gets shorter), a small iPhone, a phone
-// turned sideways and an iPad. Prints PASS/FAIL lines, then ALL PASS or the number failed.
+// turned sideways and an iPad. Ramz's own chat fills the screen by itself (html.rzc-stage): its messages scroll in
+// #aiRemyPanel, its round button is #rzcDown, and under its floating box the messages fade out over a still picture. The
+// other tools are pinned by html.x99-rzfix. Prints PASS/FAIL lines, then ALL PASS or the number failed.
 const { chromium } = require('playwright'); const path = require('path'); const fs = require('fs');
 const API = 'https://masterconvertbackend.onrender.com', LOCAL = 'http://127.0.0.1:5092', WEB = process.env.WEB || 'http://localhost:8092';
 const CHROME = process.env.CHROME; const SHOTS = path.join(__dirname, 'shots'); fs.mkdirSync(SHOTS, { recursive: true });
@@ -39,16 +41,16 @@ const LOOK = (box) => {
   const hitAt = (() => { if (!cR) return ''; const e = document.elementFromPoint((cR.l + cR.r) / 2, (cR.t + cR.b) / 2); const q = []; for (let x = e; x && q.length < 4; x = x.parentElement) q.push((x.id || '') + '.' + String(x.className).slice(0, 30) + ':' + getComputedStyle(x).position); return q.join(' < '); })();
   // every part of the box a finger can touch: its typing area and each of its buttons, at their own centres
   const parts = comp ? [inp].concat([].slice.call(comp.querySelectorAll('button'))).filter((e) => e && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden') : [];
-  const covered = parts.filter((e) => { const r = e.getBoundingClientRect(); if (r.width < 4 || r.height < 4) return false; const x = r.left + r.width / 2, y = r.top + r.height / 2; if (y < vt || y > vt + vh) return false; const h = document.elementFromPoint(x, y); return !(h && (h === e || e.contains(h) || (e === inp && comp.contains(h) && !h.closest('#rz76Down')))); }).map((e) => (e.id || e.getAttribute('aria-label') || e.tagName));
-  const dn = document.getElementById('rz76Down'), fade = document.getElementById('rz76Fade');
+  const covered = parts.filter((e) => { const r = e.getBoundingClientRect(); if (r.width < 4 || r.height < 4) return false; const x = r.left + r.width / 2, y = r.top + r.height / 2; if (y < vt || y > vt + vh) return false; const h = document.elementFromPoint(x, y); return !(h && (h === e || e.contains(h) || (e === inp && comp.contains(h) && !h.closest('#rz76Down, #rzcDown')))); }).map((e) => (e.id || e.getAttribute('aria-label') || e.tagName));
+  const own = document.documentElement.classList.contains('rzc-stage'), dn = document.getElementById(own ? 'rzcDown' : 'rz76Down'), fade = document.getElementById('rz76Fade');
   const vis = (e) => e && !e.hidden && e.getClientRects().length && getComputedStyle(e).opacity !== '0';
   const over = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
   let jumpOver = [];
-  if (vis(dn)) { const d = dn.getBoundingClientRect(); jumpOver = [].slice.call(document.querySelectorAll('#screen-ai button, #screen-ai a, #aiComposer')).filter((e) => e.getClientRects().length && over(d, e.getBoundingClientRect())).map((e) => e.id || e.textContent.trim().slice(0, 20)); }
+  if (vis(dn)) { const d = dn.getBoundingClientRect(); jumpOver = [].slice.call(document.querySelectorAll('#screen-ai button, #screen-ai a, #aiComposer')).filter((e) => e !== dn && e !== comp && e.getClientRects().length && over(d, e.getBoundingClientRect())).concat(own ? [inp].filter((e) => e && over(d, (e.closest('.ai-box') || e).getBoundingClientRect())) : over(d, comp.getBoundingClientRect()) ? [comp] : []).map((e) => e.id || e.textContent.trim().slice(0, 20)); }
   if (vis(fade) && cR) { const f = fade.getBoundingClientRect(); if (f.bottom > cR.t + 2 && f.top < cR.b) jumpOver.push('fade over the box'); }
-  const sc = s && document.documentElement.classList.contains('x99-rzfix') ? s : document.scrollingElement;
+  const sc = own ? document.getElementById('aiRemyPanel') : s && document.documentElement.classList.contains('x99-rzfix') ? s : document.scrollingElement;
   const rest = Math.round(sc.scrollHeight - sc.clientHeight - sc.scrollTop);
-  return { covered, jump: vis(dn), jumpOver, rest, hitAt, vt: Math.round(vt), vh: Math.round(vh), H, screen: sR, bar: bR, comp: cR, input: iR, barIn: inside(bR), compIn: inside(cR), inputIn: inside(iR), boxUnder: under(cR, comp), fixed: document.documentElement.classList.contains('x99-rzfix') };
+  return { covered, jump: vis(dn), jumpOver, rest, hitAt, vt: Math.round(vt), vh: Math.round(vh), H, screen: sR, bar: bR, comp: cR, input: iR, barIn: inside(bR), compIn: inside(cR), inputIn: inside(iR), boxUnder: under(cR, comp), fixed: /x99-rzfix|rzc-stage/.test(document.documentElement.className) };
 };
 (async () => {
   const b = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox'] });
@@ -83,8 +85,10 @@ const LOOK = (box) => {
       // keyboard closed: Ramz's page fills the screen, nothing under the box, the box doesn't cover the first row
       let s = await page.evaluate(LOOK, box);
       if (!s.input) { ok(true, name + ': no typing box on this tool\'s first page'); continue; }
-      const fill = s.screen && s.screen.t <= 1 && s.screen.b >= s.H - 1;
-      const below = await page.evaluate(() => { const c = document.getElementById('aiComposer'), H = document.documentElement.clientHeight, cb = c.getBoundingClientRect().bottom; const e = document.elementFromPoint(c.getBoundingClientRect().left + 40, H - 2); const bg = getComputedStyle(c).backgroundColor; return { solid: !/rgba\([^)]*,\s*0\)|transparent/.test(bg), bg, gap: Math.round(H - cb), under: !!(e && (c.contains(e) || !e.closest('#screen-ai'))), what: e ? (e.id || e.className || e.tagName) + '' : '' }; });
+      // (beside the list, on an iPad and a laptop, the app's own bar stays above the chat)
+      const bar0 = await page.evaluate(() => { const b = document.querySelector('header.topbar'); return document.documentElement.matches('.rzc-stage.x96-rail') && b ? b.getBoundingClientRect().bottom : 0; });
+      const fill = s.screen && s.screen.t <= bar0 + 1 && s.screen.b >= s.H - 1;
+      const below = await page.evaluate(() => { const c = document.getElementById('aiComposer'), H = document.documentElement.clientHeight, cb = c.getBoundingClientRect().bottom; const e = document.elementFromPoint(c.getBoundingClientRect().left + 40, H - 2); const bg = getComputedStyle(c).backgroundColor; const own = document.documentElement.classList.contains('rzc-stage'); return { solid: own ? /gradient/.test(getComputedStyle(document.getElementById('aiRemyPanel')).maskImage) : !/rgba\([^)]*,\s*0\)|transparent/.test(bg), bg, gap: Math.round(H - cb), under: own || !!(e && (c.contains(e) || !e.closest('#screen-ai'))), what: e ? (e.id || e.className || e.tagName) + '' : '' }; });
       ok((s.fixed ? fill : true) && s.compIn && below.gap <= 2 && below.under && below.solid && !s.covered.length && !s.jumpOver.length, name + ', keyboard closed: Ramz fills the screen and the box sits at its bottom with nothing showing under it', [s.screen, s.comp, s.H, below]);
       const first = await page.evaluate(() => { const s = document.getElementById('screen-ai'), c = document.getElementById('aiComposer'); const cs = c.getBoundingClientRect(); const items = [].slice.call(s.querySelectorAll('.quiz-hist-item,.qh-row,[class*=hist] button,[class*=recent] button,.chat-bubble,.x96-saved-row')).filter((e) => e.getClientRects().length && !c.contains(e)); const hidden = items.filter((e) => { const r = e.getBoundingClientRect(); return r.bottom > cs.top + 2 && r.top < cs.bottom && s.scrollHeight <= s.clientHeight + 2; }); return { n: items.length, covered: hidden.length }; });
       ok(first.covered === 0, name + ', keyboard closed: the box covers nothing on a page that doesn\'t scroll', first);
@@ -97,12 +101,12 @@ const LOOK = (box) => {
       ok(s.compIn && s.inputIn && !s.covered.length && !s.jumpOver.length && (s.barIn || !s.fixed), name + ', keyboard open: 1 second later the box is fully inside the visible part and nothing lies over the box or its buttons', s);
       await page.keyboard.type('a', { delay: 5 });
       // the newest message or the last row can be scrolled into view above the box
-      const reach = await page.evaluate(() => { const s = document.getElementById('screen-ai'), c = document.getElementById('aiComposer'); s.scrollTop = s.scrollHeight; const kids = [].slice.call(s.querySelectorAll('#remyChatMessages > *, .chat-action-bar')).filter((e) => e.getClientRects().length); const last = kids[kids.length - 1]; if (!last) return { none: true }; const lr = last.getBoundingClientRect(), cr = c.getBoundingClientRect(); return { lastBottom: Math.round(lr.bottom), boxTop: Math.round(cr.top) }; });
+      const reach = await page.evaluate(() => { const s = document.getElementById('screen-ai'), c = document.getElementById('aiComposer'); const own = document.documentElement.classList.contains('rzc-stage') ? document.getElementById('aiRemyPanel') : s; own.scrollTop = own.scrollHeight; const kids = [].slice.call(s.querySelectorAll('#remyChatMessages > *, .chat-action-bar')).filter((e) => e.getClientRects().length); const last = kids[kids.length - 1]; if (!last) return { none: true }; const lr = last.getBoundingClientRect(), cr = c.getBoundingClientRect(); return { lastBottom: Math.round(lr.bottom), boxTop: Math.round(cr.top) }; });
       ok(reach.none || reach.lastBottom <= reach.boxTop + 1, name + ', keyboard open: the end of the page can be scrolled into view above the box', reach);
-      await page.evaluate(() => { const s = document.getElementById('screen-ai'); if (document.documentElement.classList.contains('x99-rzfix')) s.dispatchEvent(new Event('scroll')); else { window.scrollTo(0, document.documentElement.scrollHeight); window.dispatchEvent(new Event('scroll')); } }); await sleep(+(process.env.ENDWAIT || 600));
+      await page.evaluate(() => { const s = document.getElementById('screen-ai'); if (/x99-rzfix|rzc-stage/.test(document.documentElement.className)) s.dispatchEvent(new Event('scroll')); else { window.scrollTo(0, document.documentElement.scrollHeight); window.dispatchEvent(new Event('scroll')); } }); await sleep(+(process.env.ENDWAIT || 600));
       const atEnd = await page.evaluate(LOOK, box);
       ok(!atEnd.jump && !atEnd.covered.length, name + ', keyboard open: with the last message in view the go-to-latest button is gone and nothing covers the box', atEnd);
-      if (tool === 'chat' || tool === 'quiz') await page.evaluate(() => { const s = document.getElementById('screen-ai'); if (document.documentElement.classList.contains('x99-rzfix')) { s.scrollTop = Math.max(0, s.scrollHeight - s.clientHeight - 700); s.dispatchEvent(new Event('scroll')); } else { window.scrollTo(0, Math.max(0, document.documentElement.scrollHeight - document.documentElement.clientHeight - 700)); window.dispatchEvent(new Event('scroll')); } });
+      if (tool === 'chat' || tool === 'quiz') await page.evaluate(() => { const s = document.getElementById(document.documentElement.classList.contains('rzc-stage') ? 'aiRemyPanel' : 'screen-ai'); if (/x99-rzfix|rzc-stage/.test(document.documentElement.className)) { s.scrollTop = Math.max(0, s.scrollHeight - s.clientHeight - 700); s.dispatchEvent(new Event('scroll')); } else { window.scrollTo(0, Math.max(0, document.documentElement.scrollHeight - document.documentElement.clientHeight - 700)); window.dispatchEvent(new Event('scroll')); } });
       if (tool === 'chat') { await sleep(500); const mid = await page.evaluate(LOOK, box); ok(!mid.covered.length && !mid.jumpOver.length, name + ', keyboard open, scrolled up: the go-to-latest button shows without covering the box or any button', mid); }
       if (tool === 'chat' || tool === 'quiz') await page.screenshot({ path: path.join(SHOTS, ('kb-open-' + dname + '-' + tool).replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '.png') });
       // keyboard closed again

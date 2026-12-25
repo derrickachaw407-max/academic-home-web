@@ -24,9 +24,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     await new Promise((res) => { const t = db.transaction(['meta', 'body'], 'readwrite'); t.objectStore('meta').put({ key, uid: _chatUid(), id, title: 'What Engineering Is', created: Date.now() - 60000, used: Date.now() - 60000, count: 4, style: 'mixed', audience: 'student', attempts: [], best: null, lastMissed: [], flagged: [], exam: null, cards: null, find: 'what engineering is' }); t.objectStore('body').put({ key, questions: qs }); t.oncomplete = res; t.onerror = res; });
   });
   await page.evaluate(() => { switchTab('ai'); aiPickTool('chat'); const h = [{ role: 'user', content: 'Quiz me on what engineering is' }, { role: 'assistant', content: 'Ramz is making a practice quiz.', routed: true }]; remyChatHistory.length = 0; h.forEach((m) => remyChatHistory.push(m)); _chatShow('remy', h, null); }); await sleep(5500);
-  const line = await page.evaluate(() => { const b = document.querySelector('#remyChatMessages .chat-bubble.routed'); return b ? { state: b.dataset.x99r, text: b.textContent } : null; });
-  ok(line && line.state === 'done' && /ready/i.test(line.text), 'an older chat\'s quiz line says the quiz is ready once it is saved in Your quizzes', line);
-  await page.click('#remyChatMessages .x99-routed-go'); await sleep(2500);
+  const line = await page.evaluate(() => { const b = document.querySelector('#remyChatMessages .rzc-job'); return b ? { open: !!b.querySelector('[data-rz="open"]'), text: b.textContent } : null; });
+  // (the chat shows it as a card with Open on it, in place of the line)
+  ok(line && line.open && /quiz/i.test(line.text) && !/is making/i.test(line.text), 'an older chat\'s quiz line no longer says that Ramz is making it, and has Open', line);
+  await page.click('#remyChatMessages .rzc-job [data-rz="open"]'); await sleep(2500);
   const opened = await page.evaluate(() => ({ tool: document.getElementById('screen-ai').dataset.tool, title: (typeof quizGeneratedData !== 'undefined' && quizGeneratedData && quizGeneratedData.title) || '', toast: (document.querySelector('.toast') || {}).textContent || '' }));
   ok(opened.tool === 'quiz' && opened.title === 'What Engineering Is', '"Open the quiz" opens the finished quiz, not an empty quiz page', opened);
   await page.screenshot({ path: path.join(SHOTS, 'quiz-opened-saved.png') });
