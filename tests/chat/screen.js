@@ -120,6 +120,17 @@ G.attach = async (ok) => {
   const k = await open({ size: 'laptop' }); const [f] = await Promise.all([k.page.waitForEvent('filechooser'), k.page.click('.ai-plus')]); ok(!!f && !(await k.page.$('#rzcSheet:not([hidden])')), 'on a laptop + opens the computer’s own window'); ok(!(await box(k.page, '#rzcCam')), 'and there is no camera button'); await k.browser.close();
 };
 
+// a small phone and large display text make the screen very narrow: nothing at the top covers Ramz's name, the last button of
+// the first screen is not under the box, and the hint in the empty box is a whole phrase, also in a longer language
+G.narrow = async (ok) => {
+  for (const [w, h, scheme, l] of [[260, 563, 'light', 'en'], [300, 640, 'dark', 'fr'], [320, 568, 'light', 'pt'], [360, 640, 'dark', 'es']]) {
+    const c = await open({ shape: { w, h }, scheme }), { page } = c, n = w + ' wide, ' + l + ': '; if (l !== 'en') { await page.evaluate((l) => x95.set(l), l); await page.waitForTimeout(1500); }
+    const last = await page.evaluate(() => { const b = document.querySelector('.c87-strip-go'); if (!b || !b.getClientRects().length) return null; b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(), x = document.elementFromPoint(r.left + r.width / 2, r.bottom - 3); return !!x && (x === b || b.contains(x)); }); ok(last === true, n + 'the Plans button of the first screen can be tapped, not under the box', last);
+    await c.ask('how does photosynthesis work'); const m = await page.evaluate(() => { const g = document.createRange(); g.selectNodeContents(document.querySelector('.rz77-name')); const t = g.getBoundingClientRect(), p = document.querySelector('.ai-top-title.rz77').getBoundingClientRect(), x = [...document.querySelectorAll('#screen-ai .ai-top > .ai-round')].filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect()), a = document.getElementById('remyInput'), s = getComputedStyle(a), k = document.createElement('canvas').getContext('2d'); k.font = s.font; return { name: [t.left, t.right].map(Math.round), pill: [p.left, p.right].map(Math.round), over: x.some((r) => r.left < p.right - 1 && r.right > p.left + 1), hint: a.placeholder, needs: Math.round(k.measureText(a.placeholder).width), has: Math.round(a.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight)) }; });
+    ok(m.name[0] >= m.pill[0] && m.name[1] <= m.pill[1] && !m.over, n + 'Ramz’s name is whole and nothing covers it', m); ok(m.hint && m.needs <= m.has, n + 'the words in the empty box are not cut', m); ok(!c.errors.length, n + 'no errors', c.errors); await c.browser.close();
+  }
+};
+
 // a voice message. The phone's own speech recognition is played by a stand-in: say(words) is what it hears.
 const EAR = () => { window.__say = 'how does photosynthesis work'; window.SpeechRecognition = window.webkitSpeechRecognition = function () { const r = this; r.start = () => { r._t = setTimeout(() => { if (window.__say && r.onresult) r.onresult({ resultIndex: 0, results: [Object.assign([{ transcript: window.__say }], { isFinal: true })] }); }, 300); }; r.stop = () => setTimeout(() => r.onend && r.onend(), 30); r.abort = () => { clearTimeout(r._t); r.onend && r.onend(); }; }; };
 G.voice = async (ok) => {

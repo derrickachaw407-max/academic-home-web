@@ -206,6 +206,12 @@ html:not([data-theme=light]) :is(.x93-menu, .x99-menu, .rzc-hov) .rzc-rx-love { 
 @media (min-width: 900px) { .rzc-p { max-width: min(88%, 720px); } }
 @media (forced-colors: active) { .rzc-p, .rzc-u, .rzc-opt, .rzc-s, .rzc-chip, .rzc-c { border: 1px solid CanvasText !important; } }
 
+/* What's new: the thin line icons of the side list, in place of the one old coloured drawing on every row */
+html body #whatsNewBackdrop .wn-icon[data-ic] { position: relative !important; flex: 0 0 24px !important; width: 24px !important; height: 24px !important; min-width: 24px !important; margin: 1px 8px 0 4px; background: none !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important; color: inherit !important; animation: none !important; transform: none !important; }
+html body #whatsNewBackdrop .wn-icon[data-ic] > svg { visibility: hidden !important; }
+html body #whatsNewBackdrop .wn-icon[data-ic]::before { display: none !important; content: none !important; }
+html body #whatsNewBackdrop .wn-icon[data-ic]::after { content: "" !important; display: block !important; position: absolute !important; inset: 0 !important; background: currentColor !important; -webkit-mask: var(--x99-ic) center / 22px 22px no-repeat; mask: var(--x99-ic) center / 22px 22px no-repeat; opacity: 1 !important; transform: none !important; border: 0 !important; box-shadow: none !important; }
+
 /* ================================================================ the screen: the chat fills it, over a background that stays still */
 @property --rzc-head { syntax: "<length>"; inherits: false; initial-value: 80px; }
 @property --rzc-foot { syntax: "<length>"; inherits: false; initial-value: 76px; }
@@ -353,3 +359,23 @@ html.rzc-stage { background-color: var(--rzc-under, var(--d-base)) !important; }
 html.rzc-stage[data-x94-bg=app] { --rzc-under: #14203d; } html.rzc-stage[data-x94-bg=app][data-theme=light] { --rzc-under: #64769a; }
 /* on the narrowest phones the camera is in the + sheet only, so the words in the box have room */
 @media (max-width: 359px) { html.rzc-stage #aiComposer #rzcCam { display: none !important; } }
+/* a very narrow screen (a small phone, or large display text): the round buttons keep their size and Ramz's name stays whole */
+@media (max-width: 359px) {
+  html.rzc-stage #screen-ai .ai-top .ai-top-title.rz77 .x93-hchev { display: none !important; }
+  html.rzc-stage body #screen-ai#screen-ai .ai-top .ai-top-title.rz77::before { margin: 0 !important; }
+  html.rzc-stage body #screen-ai#screen-ai .ai-top .ai-top-title.rz77 { max-width: none !important; } html.rzc-stage body #screen-ai#screen-ai .ai-top .rz77-lock { flex: 0 0 auto !important; }
+}
+@media (max-width: 299px) {
+  html.rzc-stage body #screen-ai#screen-ai .ai-top .ai-top-title.rz77::before { display: none !important; }
+  html.rzc-stage body #screen-ai#screen-ai .ai-top .ai-top-title.rz77.rz77 { padding: 0 12px !important; }
+}
+#whatsNewBackdrop#whatsNewBackdrop .wn-icon[data-rz-ic="chats"] { --x99-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'/%3E%3C/svg%3E"); }
+#whatsNewBackdrop#whatsNewBackdrop .wn-icon[data-rz-ic="clearer"] { --x99-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9c2.5-3.5 4.5-3.5 7 0s4.5 3.5 7 0c1.2-1.7 2.2-2.4 4-2.4'/%3E%3Cpath d='M3 16c2.5-3.5 4.5-3.5 7 0s4.5 3.5 7 0c1.2-1.7 2.2-2.4 4-2.4'/%3E%3C/svg%3E"); }
+#whatsNewBackdrop#whatsNewBackdrop .wn-icon[data-rz-ic="doc"] { --x99-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 3v5h5'/%3E%3Cpath d='M9 13h6M9 17h6'/%3E%3C/svg%3E"); }
+#whatsNewBackdrop#whatsNewBackdrop .wn-icon[data-rz-ic="files"] { --x99-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 3h7l4 4v10a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z'/%3E%3Cpath d='M16 3v4h4'/%3E%3Cpath d='M5 7v13a1 1 0 0 0 1 1h10'/%3E%3C/svg%3E"); }
+#whatsNewBackdrop#whatsNewBackdrop .wn-icon[data-rz-ic="footnotes"] { --x99-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h5v5c0 3-2 5-4 6'/%3E%3Cpath d='M14 7h5v5c0 3-2 5-4 6'/%3E%3C/svg%3E"); }
+#whatsNewBackdrop#whatsNewBackdrop .wn-icon[data-rz-ic="research"] { --x99-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E"); }
+#whatsNewBackdrop#whatsNewBackdrop .wn-icon[data-rz-ic="shield"] { --x99-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/%3E%3C/svg%3E"); }
+#whatsNewBackdrop#whatsNewBackdrop .wn-icon[data-rz-ic="study"] { --x99-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 10 12 5 2 10l10 5z'/%3E%3Cpath d='M6 12v5c3 2 9 2 12 0v-5'/%3E%3C/svg%3E"); }
+#whatsNewBackdrop#whatsNewBackdrop .wn-icon[data-rz-ic="survey"] { --x99-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='8' y='2' width='8' height='4' rx='1'/%3E%3Cpath d='M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2'/%3E%3Cpath d='M9 12h6M9 16h4'/%3E%3C/svg%3E"); }
+#whatsNewBackdrop#whatsNewBackdrop .wn-icon[data-rz-ic="theme"] { --x99-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='13.5' cy='6.5' r='1'/%3E%3Ccircle cx='17.5' cy='10.5' r='1'/%3E%3Ccircle cx='8.5' cy='7.5' r='1'/%3E%3Ccircle cx='6.5' cy='12.5' r='1'/%3E%3Cpath d='M12 2a10 10 0 0 0 0 20c1 0 1.7-.8 1.7-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.8-1.7 1.7-1.7H16a6 6 0 0 0 6-6c0-4.4-4.5-8.4-10-8.4z'/%3E%3C/svg%3E"); }

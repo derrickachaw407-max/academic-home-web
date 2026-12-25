@@ -14,6 +14,7 @@ PASS or FAIL for each promise the chat makes. One group: `node tests/chat/run.js
 - `shapes`, `keys`, `drag` eight shapes of screen (iPhone from its icon, Android, small phone, sideways, iPad upright, sideways and beside
   another app, a phone that folds out), each with the keyboard down and up, and a finger that moves the messages and never the page
 - `iphone` the switch the app lays over each button on an iPhone stays on its own button
+- `narrow` very narrow screens (a small phone, large display text): Ramz's name, the Plans button and the words in the box stay whole
 - `attach`, `voice`, `ticks` pictures and files waiting in the box, voice messages, and marks that are only shown when they are true
 - `old`, `reach`, `words` older chats, finger, keyboard, screen reader, calm motion, largest text, seven languages
 

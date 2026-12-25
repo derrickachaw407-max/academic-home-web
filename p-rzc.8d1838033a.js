@@ -1078,6 +1078,14 @@
   window.scrollTo = function (a, b) { if (!SG.on) return goTo0.apply(window, arguments); var y = a && typeof a === "object" ? a.top : b; if (y > 0 && y >= H.scrollHeight - 2) yTo(yMax()); };
   function ramz() { var s = $("screen-ai"); return !!s && !!$("aiRemyPanel") && s.classList.contains("active") && shown1("aiRemyPanel") && shown1("remyChatView"); }
   // opening the chat changes the page in many small steps: the first is followed at once, the rest together, once a frame
+  // the words in the empty box are whole on every width and in every language: a shorter hint where the usual one would be cut
+  var HINT = "", HINTK = null, hintW = 0;
+  function hint() {
+    var t = $("remyInput"); if (!t || !SG.on || ST.voice || !t.clientWidth) return; hintW = innerWidth;
+    var p = t.getAttribute("placeholder") || "", l = [T("Ask Ramz anything"), T("Ask Ramz"), "Ramz"]; if (p !== HINT && l.indexOf(p) < 0 && p !== "Ask Ramz anything") return;
+    var c = getComputedStyle(t), w = t.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight); HINTK = HINTK || D.createElement("canvas").getContext("2d"); HINTK.font = c.font;
+    for (var i = 0; i < 2 && HINTK.measureText(l[i]).width > w - 1; i++); HINT = l[i]; if (p !== HINT) t.setAttribute("placeholder", HINT);
+  }
   function stageSoon() { if (SG.q) return; if (ramz() !== SG.on || performance.now() - (SG.at || 0) > 60) return stage(); SG.q = requestAnimationFrame(function () { SG.q = 0; stage(); }); }
   function stage() {
     var s = $("screen-ai"), p = $("aiRemyPanel"); if (!s || !p) return; SG.at = performance.now();
@@ -1096,6 +1104,7 @@
     var kb = Math.max(innerHeight, H.clientHeight) - v.h > 120, gap = kb ? 0 : footGap(); setv($("rzcBg"), "--rzc-full", Math.round((Math.max(innerHeight, H.clientHeight, v.h) + footGap()) / z) + "px"); setv($("aiComposer"), "--rzc-gap", gap + "px"); setv($("remyInput"), "--rzc-vis", Math.round((v.h + v.t - top) / z) + "px");
     H.classList.toggle("rzc-kb", kb); H.classList.toggle("rzc-low", low); H.classList.toggle("rzc-tiny", v.h < 270);
     if (scrollY && !(D.activeElement && /^(TEXTAREA|INPUT)$/.test(D.activeElement.tagName))) pageTop();
+    if (hintW !== innerWidth) hint();
     sizes(); if (SG.far) farSoon(); else far();
   }
   // a long chat opens and types quickly on a slow phone, because messages far above the newest are not drawn until they are near. Each keeps its
@@ -1229,7 +1238,8 @@
   var REC = null, AU = null, HOLD0 = null;
   // while a recording waits for its words, the box says so: also after the app has drawn its own words in it again
   function holdWords() { var t = $("remyInput"), w = T("Type what it says"), p = t.getAttribute("placeholder") || ""; if (p !== w) { HOLD0 = p; t.setAttribute("placeholder", w); } }
-  if (typeof _aiPaint === "function") { var paint0 = _aiPaint; _aiPaint = function () { var r = paint0.apply(this, arguments); if (ST.voice && $("rzcVoice") && $("remyInput")) holdWords(); return r; }; }
+  if (typeof _aiPaint === "function") { var paint0 = _aiPaint; _aiPaint = function () { var r = paint0.apply(this, arguments); if (ST.voice && $("rzcVoice") && $("remyInput")) holdWords(); else hint(); return r; }; }
+  if (D.fonts && D.fonts.ready) D.fonts.ready.then(hint);
   function vdb(mode, fn) { return new Promise(function (ok, no) { var r = indexedDB.open("academic-home-voice", 1); r.onupgradeneeded = function () { r.result.createObjectStore("v"); }; r.onerror = function () { no(r.error); }; r.onsuccess = function () { var d = r.result, t = d.transaction("v", mode), o = fn(t.objectStore("v")); t.oncomplete = function () { d.close(); ok(o && o.result); }; t.onerror = function () { d.close(); no(t.error); }; }; }); }
   function mmss(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); }
   function canRec() { return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder && window.indexedDB); }
@@ -1527,7 +1537,7 @@
   addEventListener("pagehide", function () { if (pending(L())) saveChats(); });
   D.addEventListener("visibilitychange", function () { if (D.hidden) { if (pending(L())) saveChats(); } else { if (Object.keys(ST.A).length) run(); setTimeout(wake, 300); } });
   // another language chosen: its words are fetched once, then the chat is drawn in it
-  function speak() { ST.lang = lang(); if (ST.lang !== "en" && !window.RZCW && window.RZCF) { var s = D.createElement("script"); s.src = window.RZCF; s.onload = speak; window.RZCF = ""; D.head.appendChild(s); return; } if (L().length) render(); paintBits(); newsWords(); }
+  function speak() { ST.lang = lang(); if (ST.lang !== "en" && !window.RZCW && window.RZCF) { var s = D.createElement("script"); s.src = window.RZCF; s.onload = speak; window.RZCF = ""; D.head.appendChild(s); return; } if (L().length) render(); paintBits(); newsWords(); hint(); }
   new MutationObserver(function () { if (ST.lang !== lang()) speak(); }).observe(H, { attributes: true, attributeFilter: ["lang", "dir"] }); ST.lang = lang();
   window.rzc = { partsOf: partsOf, render: render, send: send, stop: stop, state: ST, tell: tell, T: T, plain: plain, react: react, edit: edit, version: version, find: find };
   if (D.readyState !== "loading") watch(); else D.addEventListener("DOMContentLoaded", watch);
