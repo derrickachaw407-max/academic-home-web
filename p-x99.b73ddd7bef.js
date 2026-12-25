@@ -2227,8 +2227,15 @@
     e.preventDefault(); e.stopImmediatePropagation(); open();
   }, true);
   setInterval(function () {
-    var tl = D.querySelector("#screen-tools .home-list, #toolsPage .home-list"); if (!tl || D.getElementById("x99RwTool")) return;
-    tl.insertAdjacentHTML("afterbegin", '<button type="button" class="home-row x99-row" id="x99RwTool" data-rw-open="1"><span class="hr-txt"><strong>' + esc(tr("Research")) + "</strong></span></button>");
+    // 11.7: Research stands first in the Research group, with its icon and line like the other tools (it stood first
+    // in Files and PDFs, bare)
+    var old = D.getElementById("x99RwTool"), book = D.getElementById("x90HoRow");
+    var tl = (book && book.closest(".home-list")) || D.querySelector("#screen-tools .home-list, #toolsPage .home-list"); if (!tl) return;
+    if (old && old.parentNode === tl && old.querySelector(".x96-tgi")) return;
+    if (old) old.remove();
+    var IC = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/><path d="M8.5 11h5M11 8.5v5"/></svg>';
+    var GO = '<svg class="hr-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+    tl.insertAdjacentHTML("afterbegin", '<button type="button" class="home-row x99-row" id="x99RwTool" data-rw-open="1"><span class="x96-tgi x99-ic" aria-hidden="true" data-ic="research">' + IC + '</span><span class="hr-txt"><strong>' + esc(tr("Research")) + "</strong><small>" + esc(tr("Topic, plan, data and writing, in one place")) + "</small></span>" + GO + "</button>");
   }, 1500);
 })();
 

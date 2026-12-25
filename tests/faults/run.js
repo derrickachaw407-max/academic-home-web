@@ -276,6 +276,17 @@ const WORK = (extra) => JSON.stringify({ cur: 'w1', works: [{ id: 'w1', way: 'sc
     ok(!page.errors.length, 'Home side: no script errors', page.errors.slice(0, 3)); await page.context().close();
   }
 
+  if (want('researchrow')) for (const [w, h] of [[1366, 768], [414, 848]]) {  // 9f (11.7, point 43): Research stands in the Research group, like the other tools
+    const page = await open({ w, h });
+    await page.evaluate(() => switchTab('tools')); await sleep(2500);
+    const r = await page.evaluate(() => { const row = document.getElementById('x99RwTool'), book = document.getElementById('x90HoRow'); if (!row) return { row: false }; const ic = row.querySelector('.x96-tgi svg'); return { row: true, sameGroup: !!(book && row.closest('.home-list') === book.closest('.home-list')), icon: !!(ic && ic.getBoundingClientRect().width > 10), line: !!(row.querySelector('.hr-txt small') || {}).textContent, open: !!row.querySelector('.x96-open') }; });
+    ok(r.row && r.sameGroup && r.icon && r.line && r.open, 'Tools: Research stands in the Research group with its icon, line and Open (' + w + ' wide)', r);
+    await page.click('#x99RwTool'); await sleep(1500);
+    const at = await page.evaluate(() => (document.querySelector('.screen.active') || {}).id || '');
+    ok(/rw|research/.test(at), 'Tools: Research opens the Research page (' + w + ' wide)', at);
+    ok(!page.errors.length, 'Research row: no script errors', page.errors.slice(0, 3)); await page.context().close();
+  }
+
   if (want('more')) {   // 10. Ramz's More shows its menu on the screen
     for (const [w, h] of [[1366, 768], [820, 1180], [500, 900], [414, 848]]) {
       const page = await open({ w, h });
