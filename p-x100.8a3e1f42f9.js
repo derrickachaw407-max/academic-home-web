@@ -254,6 +254,30 @@
   }
   var n = 0, iv = setInterval(function () { var a = wrap(), b = wrapKept(); if ((a && b) || ++n > 80) clearInterval(iv); }, 250);
 })();
+/* 11.7 (signed-in point 27): on Free, tools that come with Scholar Half year or Year looked open. Each such row in Tools,
+   the side list and Search now has one thin lock beside its name. Pressing still says what it costs, as before. */
+(function () {
+  var D = document;
+  var NAMES = ["Research path", "Sample size", "Interviews", "Analyse my data", "Check my citations", "Correct my work", "Results and discussion", "Manual research writing", "Research a question", "Finish my research"];
+  var LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  function tr(s) { try { return (window.x95 && x95.t && x95.t(s)) || s; } catch (e) { return s; } }
+  function locked() { try { if (!(currentUser && currentUser.id)) return false; return !_a81ResearchPlan(); } catch (e) { return false; } }
+  function paint() {
+    var on = locked(), names = {};
+    NAMES.forEach(function (n) { names[n] = 1; names[tr(n)] = 1; });
+    D.querySelectorAll("#screen-tools .x96-tl, #drawer70 .d70-row, #searchBackdrop .s72-row, #searchBackdrop [role=option]").forEach(function (row) {
+      var t = row.querySelector("strong, b, .d70-t, .s72-t") || row, name = (t.firstChild && t.firstChild.nodeType === 3 ? t.firstChild.textContent : t.textContent).trim();
+      var has = row.querySelector(".x100-lock");
+      if (on && names[name]) {
+        if (!has) { var s = D.createElement("span"); s.className = "x100-lock"; s.innerHTML = LOCK; s.setAttribute("role", "img"); s.setAttribute("aria-label", tr("Part of Scholar")); t.appendChild(s); }
+      } else if (has) has.remove();
+    });
+  }
+  var t0 = 0; function soon() { clearTimeout(t0); t0 = setTimeout(paint, 120); }
+  new MutationObserver(function (m) { for (var i = 0; i < m.length; i++) { var n = m[i].target; if (n.closest && n.closest("#screen-tools, #drawer70, #searchBackdrop") && !(n.closest(".x100-lock"))) { soon(); return; } } }).observe(D.body, { childList: true, subtree: true });
+  ["load", "ah:user", "x95:lang"].forEach(function (e) { window.addEventListener(e, soon); });
+  setTimeout(paint, 1500); setTimeout(paint, 5000);
+})();
 
 /* 11.6 accounts: what the app does with the server's safer sign-in (live on the server since Dec 24, 18:59).
    1. Logging out ends the sign-in on the server too, from every way out (Log out, "remove my things", a guest's Sign out,

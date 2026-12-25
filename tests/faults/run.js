@@ -10,7 +10,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let b, login;
 async function open(o) {
   o = o || {}; const ls = Object.assign({}, o.ls || {});
-  if (!o.out) { ls.mc_auth_token = login.token; ls.mc_user = JSON.stringify(login.user); }
+  const who = o.as || login;   // o.as: another made-up account on the test copy
+  if (!o.out) { ls.mc_auth_token = who.token; ls.mc_user = JSON.stringify(who.user); }
   if (!o.tour) { ls.ah94_tour_done = '1'; ls.mc_orient_v2 = '1'; ls['mc_tour4_' + login.user.id] = '1'; }
   const ctx = await b.newContext({ viewport: { width: o.w || 1366, height: o.h || 768 }, colorScheme: o.dark ? 'dark' : 'light' });
   await ctx.route(API + '/**', async (r) => { const q = r.request(); try { const resp = await r.fetch({ url: q.url().replace(API, LOCAL) }); await r.fulfill({ response: resp }); } catch (e) { await r.abort(); } });
@@ -364,6 +365,18 @@ const WORK = (extra) => JSON.stringify({ cur: 'w1', works: [{ id: 'w1', way: 'sc
     const s = await page.evaluate(() => Math.round(document.querySelector('#searchBackdrop .modal-sheet').getBoundingClientRect().left));
     ok(s > 200, 'Search still sits beside the side list', s);
     ok(!page.errors.length, 'PDF editor pages: no script errors', page.errors.slice(0, 3)); await page.context().close();
+  }
+
+  if (want('locks')) {  // 9m (11.7, point 27): on Free, tools that come with Half year or Year show one thin lock; on a plan, none
+    const free = await (await fetch(LOCAL + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'free.test@example.com', password: 'violet-river-42' }) })).json();
+    for (const [as, want, label] of [[free, true, 'Free'], [null, false, 'Scholar']]) {
+      const page = await open({ w: 390, h: 844, as: as || undefined, ls: as ? { ['mc_tour4_' + as.user.id]: '1' } : {} });
+      await page.evaluate(() => switchTab('tools')); await sleep(1800);
+      const r = await page.evaluate(() => { const l = [...document.querySelectorAll('#screen-tools .x96-tl')].filter((x) => x.querySelector('.x100-lock')).map((x) => x.querySelector('strong').firstChild.textContent.trim()); const big = [...document.querySelectorAll('#screen-tools .x100-lock svg')].some((s) => s.getBoundingClientRect().width > 18); return { l, big }; });
+      if (want) ok(['Research path', 'Interviews', 'Analyse my data', 'Sample size'].every((n) => r.l.includes(n)) && !r.l.includes('Research') && !r.l.includes('Survey links') && !r.big, 'Free: a thin lock on each locked row in Tools, and none on open ones', r);
+      else ok(!r.l.length, 'Scholar: no locks in Tools', r);
+      ok(!page.errors.length, label + ' locks: no script errors', page.errors.slice(0, 3)); await page.context().close();
+    }
   }
 
   if (want('more')) {   // 10. Ramz's More shows its menu on the screen
