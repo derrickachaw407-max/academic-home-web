@@ -14,7 +14,7 @@
    - Off switch: publishing a sw.js whose KILL is true removes the saved copies and unregisters itself on
      every phone at its next update.
    SHELL, FILES and VERSION are written by the build (patches/split311.py). */
-const VERSION = 'ah-shell-11.7.1-0ffe23a4c2';
+const VERSION = 'ah-shell-11.7.1-0cbefe4c41';
 const KILL = false;
 const NET_TIMEOUT_MS = 4000;
 const SHELL = ["/", "/manifest.webmanifest", "/app-8.7.f084d18c95.js", "/app-8.7.f16a45ff8a.css", "/p-x88.09c30e288f.js", "/p-x88.5d3eb02e0f.css", "/p-x89.a0f2d972c3.js", "/p-x89.a192e3d454.css", "/p-x90.37dfbf22ce.js", "/p-x90.5a61128a40.css", "/p-x91.8ea8518efc.js", "/p-x91.a3de8dc092.css", "/p-x92.8ed8175d56.css", "/p-x92.491860da65.js", "/p-x93.474e797843.css", "/p-x93.3b9dcacef7.js", "/p-x94.64a2e5fa59.css", "/p-x94.c7e8e23c0c.js", "/p-x95.e9f19f536e.css", "/p-x95.d45dd7c6e5.js", "/p-x96.55819eb7d0.css", "/p-x96.6cf705caa7.js", "/p-r11.b5773e6627.css", "/p-r11.e5bb6d5423.js", "/p-x97.1a73930d35.css", "/p-x97.6a0790b299.js", "/p-x98.dc9619a113.css", "/p-x98.af18f76b6b.js", "/p-x99.4fd355b31e.css", "/p-x99.b39736566f.js", "/p-x100.16a2460de9.css", "/p-x100.6bcf26c378.js", "/p-x100q.5ec67a8739.js", "/fonts/manrope-latin.b42951014c.woff2", "/survey.html", "/p-rzc.4188efdd5c.js", "/p-rzc.596756bc5d.css"];
