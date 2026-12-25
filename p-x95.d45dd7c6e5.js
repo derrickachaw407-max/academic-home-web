@@ -133,7 +133,7 @@
     var tt = t(p); if (tt !== p) return tt;
     var m = p.match(/^(.*?)(\d[\d,.]*)(.*)$/); if (m && MAP[m[1] + "{n}" + m[3]]) return MAP[m[1] + "{n}" + m[3]].replace("{n}", m[2]);
     m = p.match(/^As (.+) asks$/); if (m && MAP["As {s} asks"]) return MAP["As {s} asks"].replace("{s}", m[1]);
-    return null;
+    return numbered(p);
   }
   function compose(k) {
     if (!MAP || k.length > 400) return null;
@@ -149,6 +149,14 @@
     }
     return any ? parts.join("") : null;
   }
+  /* 11.6: a sentence with numbers in it ("4 parts, 40 points in all") is found under its words with {0}, {1} in place of
+     the numbers, and the numbers are put back into the translation */
+  function numbered(k) {
+    if (!MAP || !/\d/.test(k)) return null;
+    var nums = [], key = k.replace(/\d[\d,.]*\d|\d/g, function (x) { nums.push(x); return "{" + (nums.length - 1) + "}"; });
+    var t = MAP[key]; if (!t) return null;
+    return t.replace(/\{(\d+)\}/g, function (m, i) { return nums[+i] != null ? nums[+i] : m; });
+  }
   function one(n) {
     var cur = n.nodeValue, was = orig && orig.get(n);
     if (was !== undefined && mine.get(n) === cur) return; // already ours
@@ -162,6 +170,7 @@
     if (!tr) { var u2 = k.match(/^Uses ([\d,.]+) points\. You have ([\d,.]+) points, ([\d,.]+) of them for research; ([\d,.]+) can be used today\.$/); if (u2 && MAP["Uses {a} points. You have {b} points, {c} of them for research; {d} can be used today."]) tr = MAP["Uses {a} points. You have {b} points, {c} of them for research; {d} can be used today."].replace("{a}", u2[1]).replace("{b}", u2[2]).replace("{c}", u2[3]).replace("{d}", u2[4]); }
     if (!tr) { var p2 = k.match(/^Your pass runs until (.+)\.$/); if (p2 && MAP["Your pass runs until {d}."]) tr = MAP["Your pass runs until {d}."].replace("{d}", dateLong(p2[1]) || p2[1]); }
     if (!tr) { var f2 = k.match(/^(.+) · a film of (\d+) seconds$/); if (f2 && MAP[f2[1]] && MAP["a film of {n} seconds"]) tr = MAP[f2[1]] + " · " + MAP["a film of {n} seconds"].replace("{n}", f2[2]); }
+    if (!tr) tr = numbered(k);
     if (!tr) tr = piece(k) || compose(k);
     if (tr && tr !== cur) { var lead = cur.match(/^\s*/)[0], tail = cur.match(/\s*$/)[0]; var v = lead + tr + tail; n.nodeValue = v; mine.set(n, v); }
     else mine.set(n, cur);
