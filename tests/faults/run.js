@@ -10,7 +10,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let b, login;
 async function open(o) {
   o = o || {}; const ls = Object.assign({}, o.ls || {});
-  if (!o.out) { ls.mc_auth_token = login.token; ls.mc_user = JSON.stringify(login.user); }
+  const who = o.as || login;   // o.as: another made-up account on the test copy
+  if (!o.out) { ls.mc_auth_token = who.token; ls.mc_user = JSON.stringify(who.user); }
   if (!o.tour) { ls.ah94_tour_done = '1'; ls.mc_orient_v2 = '1'; ls['mc_tour4_' + login.user.id] = '1'; }
   const ctx = await b.newContext({ viewport: { width: o.w || 1366, height: o.h || 768 }, colorScheme: o.dark ? 'dark' : 'light' });
   await ctx.route(API + '/**', async (r) => { const q = r.request(); try { const resp = await r.fetch({ url: q.url().replace(API, LOCAL) }); await r.fulfill({ response: resp }); } catch (e) { await r.abort(); } });
@@ -274,6 +275,144 @@ const WORK = (extra) => JSON.stringify({ cur: 'w1', works: [{ id: 'w1', way: 'sc
     ok(on.side > 250 && on.sideH > 50, 'with Today\'s study on, it stands on the right (' + w + ' wide)', on);
     ok(off.tiles > on.tiles + 200 && off.tiles >= Math.min(980, off.room - 80), 'with Today\'s study off, the rest of Home takes the room on the right (' + w + ' wide)', { on, off });
     ok(!page.errors.length, 'Home side: no script errors', page.errors.slice(0, 3)); await page.context().close();
+  }
+
+  if (want('researchrow')) for (const [w, h] of [[1366, 768], [414, 848]]) {  // 9f (11.7, point 43): Research stands in the Research group, like the other tools
+    const page = await open({ w, h });
+    await page.evaluate(() => switchTab('tools')); await sleep(2500);
+    const r = await page.evaluate(() => { const row = document.getElementById('x99RwTool'), book = document.getElementById('x90HoRow'); if (!row) return { row: false }; const ic = row.querySelector('.x96-tgi svg'); return { row: true, sameGroup: !!(book && row.closest('.home-list') === book.closest('.home-list')), icon: !!(ic && ic.getBoundingClientRect().width > 10), line: !!(row.querySelector('.hr-txt small') || {}).textContent, open: !!row.querySelector('.x96-open') }; });
+    ok(r.row && r.sameGroup && r.icon && r.line && r.open, 'Tools: Research stands in the Research group with its icon, line and Open (' + w + ' wide)', r);
+    await page.click('#x99RwTool'); await sleep(1500);
+    const at = await page.evaluate(() => (document.querySelector('.screen.active') || {}).id || '');
+    ok(/rw|research/.test(at), 'Tools: Research opens the Research page (' + w + ' wide)', at);
+    ok(!page.errors.length, 'Research row: no script errors', page.errors.slice(0, 3)); await page.context().close();
+  }
+
+  if (want('help')) for (const [w, h] of [[1366, 768], [414, 848]]) {  // 9g (11.7, point 36): Help & Support shows the address, with Copy
+    const page = await open({ w, h });
+    await page.evaluate(() => { window.__went = ''; switchTab('you'); }); await sleep(900);
+    await page.evaluate(() => document.getElementById('supportMenuItem').click()); await sleep(900);
+    const r = await page.evaluate(() => { const b = document.getElementById('x100Help'); return { shown: !!(b && getComputedStyle(b).display !== 'none'), text: b ? b.innerText : '', away: location.href.indexOf('mailto') === 0 }; });
+    ok(r.shown && /@/.test(r.text) && /Copy address/.test(r.text) && /Write an email/.test(r.text) && !r.away, 'Help & Support shows the address with Copy and Write an email (' + w + ' wide)', r);
+    ok(!page.errors.length, 'Help & Support: no script errors', page.errors.slice(0, 3)); await page.context().close();
+  }
+
+  if (want('mistakes')) {  // 9h (11.7, point 29): Your mistakes with none kept doesn't open a bare full screen
+    const page = await open({ w: 1366, h: 768 });
+    await page.evaluate(() => switchTab('home')); await sleep(800);
+    await page.evaluate(() => studyMistakes()); await sleep(1800);
+    const r = await page.evaluate(() => ({ player: !document.getElementById('studySession').hidden, bar: (document.getElementById('stBar') || {}).style ? document.getElementById('stBar').style.width : '' }));
+    ok(!r.player, 'Your mistakes with none kept stays on the page and says so', r);
+    ok(!page.errors.length, 'Your mistakes: no script errors', page.errors.slice(0, 3)); await page.context().close();
+  }
+
+  if (want('library')) for (const [w, h] of [[1366, 768], [414, 848]]) {  // 9i (11.7, point 40): an empty Saved papers says so and offers Find papers
+    const page = await open({ w, h });
+    await page.evaluate(() => openLibrary()); await sleep(1200);
+    const r = await page.evaluate(() => { const b = document.getElementById('x100LbNone'); return { shown: !!(b && !b.hidden && b.offsetHeight), txt: b ? b.innerText : '' }; });
+    ok(r.shown && /Find papers/.test(r.txt), 'Empty Saved papers says so and offers Find papers (' + w + ' wide)', r);
+    if (r.shown) { await page.evaluate(() => document.getElementById('x100LbFind').click()); await sleep(1200); }
+    const on = await page.evaluate(() => { const s = document.getElementById('screen-research'); return !!(s && getComputedStyle(s).display !== 'none' && s.offsetHeight); });
+    ok(on, 'Find papers opens Research (' + w + ' wide)');
+    ok(!page.errors.length, 'Library: no script errors', page.errors.slice(0, 3)); await page.context().close();
+  }
+
+  if (want('sidepress')) {  // 9j (11.7, point 30): with a page over the window, the first press on the side list or top bar works
+    const page = await open({ w: 1366, h: 768 });
+    for (const js of ['openSearch()', 'openExamDates()', 'openChats()', 'openResearchWords()']) {
+      await page.evaluate(() => switchTab('home')); await sleep(600);
+      await page.evaluate(js); await sleep(1000);
+      const p = await page.evaluate(() => { const r = [...document.querySelectorAll('#drawer70 button')].find(x => /^\s*Tools\s*$/.test(x.textContent) && x.offsetHeight); const b = r.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; });
+      await page.mouse.click(p[0], p[1]); await sleep(1200);
+      const r = await page.evaluate(() => ({ layers: [...document.querySelectorAll('.modal-backdrop')].filter(b => getComputedStyle(b).display !== 'none').map(b => b.id).concat([...document.querySelectorAll('dialog')].filter(d => d.open).map(d => d.id)), tools: (() => { const s = document.getElementById('screen-tools'); return !!(s && getComputedStyle(s).display !== 'none' && s.offsetHeight); })() }));
+      ok(r.tools && !r.layers.length, 'One press on Tools in the side list works over ' + js, r);
+    }
+    await page.evaluate(() => openSearch()); await sleep(900);
+    const q = await page.evaluate(() => { const b = document.getElementById('bellBtn').getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; });
+    await page.mouse.click(q[0], q[1]); await sleep(1200);
+    const n = await page.evaluate(() => ({ search: getComputedStyle(document.getElementById('searchBackdrop')).display !== 'none', notif: [...document.querySelectorAll('[id*=otif]')].some(e => e.offsetHeight > 100 && getComputedStyle(e).display !== 'none') }));
+    ok(!n.search && n.notif, 'One press on the bell works over Search', n);
+    ok(!page.errors.length, 'Side list over pages: no script errors', page.errors.slice(0, 3)); await page.context().close();
+  }
+
+  if (want('kept')) for (const [w, h] of [[1366, 768], [414, 848]]) {  // 9k (11.7, point 31): kept writing shows in Your files > Research and in Kept on this device
+    const page = await open({ w, h });
+    await page.evaluate(() => { const s = _b50Load(); s.d.unshift(Object.assign(_b50New('auto'), { topic: 'Peer tutoring and reading', step: 'level' })); _b50Save(s); switchTab('activity'); }); await sleep(800);
+    await page.evaluate(() => { const c = document.querySelector('#actFilters .chip[data-f="research"]'); c && c.click(); }); await sleep(1200);
+    const a = await page.evaluate(() => { const b = document.getElementById('x100Drafts'); return { shown: !!(b && b.offsetHeight), txt: b ? b.innerText : '', empty: [...document.querySelectorAll('#activityList .act-empty')].some((e) => e.offsetHeight) }; });
+    ok(a.shown && /Peer tutoring/.test(a.txt) && !a.empty, 'Your files > Research lists kept writing (' + w + ' wide)', a);
+    if (a.shown) { await page.evaluate(() => document.querySelector('[data-x100draft]').click()); await sleep(1000); }
+    const b = await page.evaluate(() => ({ open: !document.getElementById('brief50').hidden, step: BRIEF50.step }));
+    ok(b.open && b.step === 'level', 'Carry on opens the writing where it was left (' + w + ' wide)', b);
+    await page.evaluate(() => { try { briefClose(false); } catch (e) {} k70Open(); }); await sleep(2500);
+    const c = await page.evaluate(() => { const r = document.querySelector('#keptPage .k70-row[data-k="chats"] small'); return r ? r.textContent : ''; });
+    ok(/writing kept/.test(c), 'Kept on this device counts kept writing (' + w + ' wide)', c);
+    ok(!page.errors.length, 'Kept writing: no script errors', page.errors.slice(0, 3)); await page.context().close();
+  }
+
+  if (want('strip')) {  // 9l (11.7, point 28): pages opened inside the PDF editor fill the screen, with no empty strip where the side list was
+    const page = await open({ w: 1366, h: 768 });
+    const b64 = 'JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA1OTUgODQyXSAvQ29udGVudHMgNCAwIFIgL1Jlc291cmNlcyA8PCAvRm9udCA8PCAvRjEgNSAwIFIgPj4gPj4gPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCA0MiA+PgpzdHJlYW0KQlQgL0YxIDI0IFRmIDcyIDc2MCBUZCAoU2FtcGxlIHBhZ2UpIFRqIEVUCmVuZHN0cmVhbQplbmRvYmoKNSAwIG9iago8PCAvVHlwZSAvRm9udCAvU3VidHlwZSAvVHlwZTEgL0Jhc2VGb250IC9IZWx2ZXRpY2EgPj4KZW5kb2JqCnhyZWYKMCA2CjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDAwOSAwMDAwMCBuIAowMDAwMDAwMDU4IDAwMDAwIG4gCjAwMDAwMDAxMTUgMDAwMDAgbiAKMDAwMDAwMDI0MSAwMDAwMCBuIAowMDAwMDAwMzMzIDAwMDAwIG4gCnRyYWlsZXIKPDwgL1NpemUgNiAvUm9vdCAxIDAgUiA+PgpzdGFydHhyZWYKNDAzCiUlRU9GCg==';   // a one-page PDF made for this check
+    await page.evaluate(async (b64) => { const bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)); await peOpen(new File([bin], 'sample.pdf', { type: 'application/pdf' })); }, b64); await sleep(3500);
+    for (const [n, js] of [['Guide', 'peGuideOpen()'], ['More for this PDF', 'peOpenMore()']]) {
+      await page.evaluate(js); await sleep(900);
+      const r = await page.evaluate(() => { const b = [...document.querySelectorAll('.modal-backdrop')].find((x) => getComputedStyle(x).display !== 'none'); const q = b && b.querySelector('.modal-sheet').getBoundingClientRect(); return q ? { left: Math.round(q.left), width: Math.round(q.width) } : null; });
+      ok(r && r.left === 0 && r.width === 1366, 'PDF editor: ' + n + ' fills the screen', r);
+      await page.evaluate(() => { try { peGuideClose(); } catch (e) {} try { peMoreClose(); } catch (e) {} }); await sleep(400);
+    }
+    await page.evaluate(() => { try { peClose(); } catch (e) {} switchTab('home'); }); await sleep(600);
+    await page.evaluate('openSearch()'); await sleep(900);
+    const s = await page.evaluate(() => Math.round(document.querySelector('#searchBackdrop .modal-sheet').getBoundingClientRect().left));
+    ok(s > 200, 'Search still sits beside the side list', s);
+    ok(!page.errors.length, 'PDF editor pages: no script errors', page.errors.slice(0, 3)); await page.context().close();
+  }
+
+  if (want('locks')) {  // 9m (11.7, point 27): on Free, tools that come with Half year or Year show one thin lock; on a plan, none
+    const free = await (await fetch(LOCAL + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'free.test@example.com', password: 'violet-river-42' }) })).json();
+    for (const [as, want, label] of [[free, true, 'Free'], [null, false, 'Scholar']]) {
+      const page = await open({ w: 390, h: 844, as: as || undefined, ls: as ? { ['mc_tour4_' + as.user.id]: '1' } : {} });
+      await page.evaluate(() => switchTab('tools')); await sleep(1800);
+      const r = await page.evaluate(() => { const l = [...document.querySelectorAll('#screen-tools .x96-tl')].filter((x) => x.querySelector('.x100-lock')).map((x) => x.querySelector('strong').firstChild.textContent.trim()); const big = [...document.querySelectorAll('#screen-tools .x100-lock svg')].some((s) => s.getBoundingClientRect().width > 18); return { l, big }; });
+      if (want) ok(['Research path', 'Interviews', 'Analyse my data', 'Sample size'].every((n) => r.l.includes(n)) && !r.l.includes('Research') && !r.l.includes('Survey links') && !r.big, 'Free: a thin lock on each locked row in Tools, and none on open ones', r);
+      else ok(!r.l.length, 'Scholar: no locks in Tools', r);
+      ok(!page.errors.length, label + ' locks: no script errors', page.errors.slice(0, 3)); await page.context().close();
+    }
+  }
+
+  if (want('blend')) for (const dark of [false, true]) {  // 9n (11.7, colour and font blend): one title font, and every word can be read
+    const page = await open({ w: 390, h: 844, dark });
+    if (dark) { await page.evaluate(() => { try { setThemePick('dark'); } catch (e) {} }); await sleep(600); }
+    const fams = new Set(), bad = {};
+    for (const [n, js, sel] of [['tools', "switchTab('tools')", '#screen-tools .s70-title'], ['convert', "switchTab('convert')", '#screen-convert .mini-title'], ['search', 'openSearch()', '#searchBackdrop .modal-title'], ['pricing', "switchTab('pricing')", null], ['you', "switchTab('you')", null]]) {
+      await page.evaluate(() => { document.querySelectorAll('.modal-backdrop').forEach((b) => { if (getComputedStyle(b).display !== 'none') { const c = b.querySelector('.modal-close'); c ? c.click() : b.style.display = 'none'; } }); switchTab('home'); }); await sleep(300);
+      await page.evaluate(js); await sleep(1000);
+      if (sel) fams.add(await page.evaluate((sel) => { const e = document.querySelector(sel); return e ? getComputedStyle(e).fontFamily.split(',')[0] + ' ' + getComputedStyle(e).fontSize : 'none'; }, sel));
+      const low = await page.evaluate(() => {
+        const rgb = (c) => { const m = c.match(/[\d.]+/g); if (!m) return null; const v = m.map(Number); if (/^color\(srgb/.test(c)) { v[0] *= 255; v[1] *= 255; v[2] *= 255; } return v; };
+        const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); };
+        const bg = (e) => { const st = []; for (let n = e; n; n = n.parentElement) { const c = rgb(getComputedStyle(n).backgroundColor); if (c && (c[3] === undefined || c[3] > 0)) { st.push(c); if (c[3] === undefined || c[3] >= .99) break; } } let out = document.documentElement.getAttribute('data-theme') === 'light' ? [255, 255, 255] : [24, 35, 58]; for (const c of st.reverse()) { const a = c[3] === undefined ? 1 : c[3]; out = out.map((v, i) => v * (1 - a) + c[i] * a); } return out; };
+        const out = [];
+        for (const e of document.querySelectorAll('body *')) { if (![...e.childNodes].some((t) => t.nodeType === 3 && t.textContent.trim().length > 1)) continue; const r = e.getBoundingClientRect(); if (!r.width || r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue; const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || +cs.opacity < .5 || e.closest('[aria-hidden=true], .x89-tile, #x90HoCard')) continue; const L1 = lum(rgb(cs.color)), L2 = lum(bg(e)); const q = (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05); const big = parseFloat(cs.fontSize) >= 24 || (parseFloat(cs.fontSize) >= 18.6 && +cs.fontWeight >= 700); if (q < (big ? 3 : 4.5)) out.push(e.textContent.trim().slice(0, 24) + ' ' + q.toFixed(2)); }
+        return out.slice(0, 5);
+      });
+      if (low.length) bad[n] = low;
+    }
+    ok(fams.size === 1, (dark ? 'dark' : 'light') + ': page titles share one font and size', [...fams]);
+    ok(!Object.keys(bad).length, (dark ? 'dark' : 'light') + ': every word on five pages can be read (4.5 to 1, 3 to 1 for big letters)', bad);
+    ok(!page.errors.length, 'blend: no script errors', page.errors.slice(0, 3)); await page.context().close();
+  }
+
+  if (want('ramzback')) for (const [w, h] of [[390, 844], [1366, 768]]) {  // 9o (11.7): leaving Ramz by Back puts the page it opened over where it was, on a slow computer too
+    const page = await open({ w, h });
+    const cdp = await page.context().newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 });
+    await page.evaluate(() => switchTab('tools')); await sleep(900);
+    await page.evaluate(() => window.scrollTo(0, 500)); await sleep(500);
+    const before = await page.evaluate(() => Math.round(window.scrollY));
+    await page.evaluate(() => switchTab('ramzai')); await sleep(1500);
+    await page.goBack().catch(() => {}); await sleep(2000);
+    const r = await page.evaluate(() => ({ tab: currentTab, y: Math.round(window.scrollY) }));
+    ok(before > 300 && r.tab === 'tools' && Math.abs(r.y - before) < 10, 'Back from Ramz keeps the place on Tools (' + w + ' wide)', { before, r });
+    ok(!page.errors.length, 'Back from Ramz: no script errors', page.errors.slice(0, 3)); await page.context().close();
   }
 
   if (want('more')) {   // 10. Ramz's More shows its menu on the screen

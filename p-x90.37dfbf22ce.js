@@ -486,8 +486,11 @@
         var p = _v79Code(x.d);
         var lead = $("v79CodeLead");
         if (lead) {
-          lead.textContent = "We sent a 6-digit code to ";
-          var bb = document.createElement("b"); bb.textContent = x.d.email || email; lead.append(bb, ". Type it here to sign in. Not in your inbox? Look in Spam or Promotions.");
+          // 11.7: the server answers the same for every email, so the screen can't say a code was sent
+          var T = function (k) { try { return (window.x95 && x95.t && x95.t(k)) || k; } catch (e) { return k; } };
+          var parts = T("If {email} has an account, a 6-digit code is on its way.").split("{email}");
+          lead.textContent = parts[0] || "";
+          var bb = document.createElement("b"); bb.textContent = x.d.email || email; lead.append(bb, (parts[1] || "") + " " + T("Not in your inbox? Look in Spam or Promotions."));
         }
         var title = document.querySelector("#v79Code .modal-title");
         if (title) title.textContent = "Sign in with a code";
