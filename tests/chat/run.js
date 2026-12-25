@@ -234,7 +234,7 @@ G.words = async (ok) => {
   await Promise.all([lane(), lane()]);
 };
 
-Object.assign(G, require('./screen'));
+Object.assign(G, require('./screen'), require('./pages'));
 
 (async () => {
   const want = process.argv.slice(2), names = Object.keys(G).filter((g) => !want.length || want.includes(g)), t0 = Date.now(); let i = 0;
