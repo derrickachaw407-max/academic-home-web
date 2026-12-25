@@ -1680,6 +1680,18 @@
   }
   legalOut(); setTimeout(legalOut, 1500);
   D.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("#authTerms a, .auth-screen a")) legalOut(); }, true);
+
+  /* 9 (11.6). Notifications opened from a page scrolled down: the page stops scrolling while Notifications is open, so
+     the top bar scrolled away with it and the side list, which follows the top bar, went up off the window. The page
+     goes to its top under Notifications and back to where it was when Notifications closes. */
+  (function () {
+    var at = null;
+    new MutationObserver(function () {
+      var on = H.classList.contains("notif-open");
+      if (on && at === null) { at = W.pageYOffset || 0; if (at) W.scrollTo(0, 0); }
+      else if (!on && at !== null) { var y = at; at = null; if (y) W.scrollTo(0, y); }
+    }).observe(H, { attributes: true, attributeFilter: ["class"] });
+  })();
 })();
 
 

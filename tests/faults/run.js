@@ -185,6 +185,23 @@ const WORK = (extra) => JSON.stringify({ cur: 'w1', works: [{ id: 'w1', way: 'sc
     ok(!page.errors.length, 'Back from account pages: no script errors', page.errors.slice(0, 3)); await page.context().close();
   }
 
+  if (want('notif')) for (const [w, h] of [[1366, 768], [820, 992]]) {  // 9b (11.6, point 75): Notifications from a scrolled page keeps the side list
+    const page = await open({ w, h });
+    for (const tab of ['home', 'tools']) {
+      await page.evaluate((t) => switchTab(t), tab); await sleep(900);
+      await page.mouse.move(w - 200, 500); for (let i = 0; i < 8; i++) { await page.mouse.wheel(0, 400); await sleep(120); } await sleep(600);
+      const y0 = await page.evaluate(() => scrollY);
+      await page.evaluate(() => document.getElementById('bellBtn').click()); await sleep(1200);
+      const r = await page.evaluate(() => { const p = document.querySelector('nav.d70-panel'); const rows = p ? [...p.querySelectorAll('button.d70-row')].filter((x) => x.getClientRects().length) : []; const first = rows[0]; if (!first) return { rows: 0 }; const q = first.getBoundingClientRect(), hit = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return { rows: rows.length, first: first.textContent.trim().slice(0, 20), top: Math.round(q.top), pressable: first === hit || first.contains(hit), panelTop: Math.round(p.getBoundingClientRect().top) }; });
+      await page.screenshot({ path: path.join(SHOTS, 'notif-scrolled-' + tab + '-' + w + '.png') });
+      ok(r.rows && r.top >= 0 && r.pressable && r.panelTop >= 0, 'Notifications from ' + tab + ' scrolled down: the side list stays in the window and can be pressed (' + w + ' wide)', r);
+      await page.evaluate(() => closeNotifications()); await sleep(700);
+      const y1 = await page.evaluate(() => scrollY);
+      ok(y0 > 100 && Math.abs(y1 - y0) < 4, 'closing Notifications goes back to the same place on ' + tab + ' (' + w + ' wide)', [y0, y1]);
+    }
+    ok(!page.errors.length, 'Notifications scrolled: no script errors', page.errors.slice(0, 3)); await page.context().close();
+  }
+
   if (want('scan')) for (const [w, h] of [[1366, 768], [820, 1180], [1180, 820]]) {   // 8. Scan with the side list open: its own Back and Settings can be pressed
     const page = await open({ w, h });
     await page.evaluate(() => openScan()); await sleep(2500);
