@@ -132,6 +132,22 @@
   W.contactSupport = function () { try { closeProfile(); } catch (e) {} open(); }; W.contactSupport.x92 = true;   // x92 replaces one without this mark
   D.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
 })();
+/* 11.7 (signed-in point 29): with no mistakes, Your mistakes opened a bare full screen with a full progress bar.
+   It now stays where you are and says there are none. */
+(function () {
+  function wrap() {
+    var o = window._stOpen; if (typeof o !== "function" || o.x100) return !!o;
+    var w = function (e) {
+      if (e && e.kind === "notes" && !(e.items && e.items.length)) {
+        var t = "No mistakes waiting."; try { t = (window.x95 && x95.t && x95.t(t)) || t; } catch (er) {}
+        try { showToast(t); } catch (er) {} return;
+      }
+      return o.apply(this, arguments);
+    };
+    w.x100 = true; window._stOpen = w; return true;
+  }
+  if (!wrap()) { var n = 0, iv = setInterval(function () { if (wrap() || ++n > 80) clearInterval(iv); }, 250); }
+})();
 
 /* 11.6 accounts: what the app does with the server's safer sign-in (live on the server since Dec 24, 18:59).
    1. Logging out ends the sign-in on the server too, from every way out (Log out, "remove my things", a guest's Sign out,

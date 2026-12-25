@@ -296,6 +296,15 @@ const WORK = (extra) => JSON.stringify({ cur: 'w1', works: [{ id: 'w1', way: 'sc
     ok(!page.errors.length, 'Help & Support: no script errors', page.errors.slice(0, 3)); await page.context().close();
   }
 
+  if (want('mistakes')) {  // 9h (11.7, point 29): Your mistakes with none kept doesn't open a bare full screen
+    const page = await open({ w: 1366, h: 768 });
+    await page.evaluate(() => switchTab('home')); await sleep(800);
+    await page.evaluate(() => studyMistakes()); await sleep(1800);
+    const r = await page.evaluate(() => ({ player: !document.getElementById('studySession').hidden, bar: (document.getElementById('stBar') || {}).style ? document.getElementById('stBar').style.width : '' }));
+    ok(!r.player, 'Your mistakes with none kept stays on the page and says so', r);
+    ok(!page.errors.length, 'Your mistakes: no script errors', page.errors.slice(0, 3)); await page.context().close();
+  }
+
   if (want('more')) {   // 10. Ramz's More shows its menu on the screen
     for (const [w, h] of [[1366, 768], [820, 1180], [500, 900], [414, 848]]) {
       const page = await open({ w, h });
