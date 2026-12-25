@@ -19,6 +19,9 @@ async function open(opts) {
       await route.fulfill({ response: resp });
     } catch (e) { await route.abort(); }
   });
+  // a person who has seen this version's What's new (since 11.5.4 it shows once after the tour, as it should);
+  // opts.whatsNew leaves it unseen
+  if (!opts.whatsNew) opts.ls = Object.assign({ mc_whatsnew_8_7: '1' }, opts.ls || {});
   const errors = [];
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
