@@ -1061,6 +1061,7 @@
     var p = $("rzcSafe"); if (!p) { p = D.createElement("div"); p.id = "rzcSafe"; p.setAttribute("aria-hidden", "true"); D.body.appendChild(p); } return p.offsetHeight && Math.abs(p.offsetHeight - g) < 6 ? g : 0;
   }
   // a measure is written only where it is read, and only when it changed: on <html> or the whole page it would have every message styled again
+  window.rzcOwn = function () { return ramz(); }; window.rzcStage = function () { stage(); };
   function setv(n, k, x) { if (n && n.style.getPropertyValue(k) !== x) n.style.setProperty(k, x); }
   function pageTop() { (D.scrollingElement || H).scrollTop = 0; var s = $("screen-ai"); if (s) s.scrollTop = 0; }
   // the app measures how much room its writing box leaves, for pages that scroll as a whole: here only what sits above the box needs to know
@@ -1082,12 +1083,13 @@
       if (on) { bgDraw(); field(); pageTop(); SG.h = 0; SG.in = Date.now(); } else { sheet(false); ["top", "left", "width", "height"].forEach(function (k) { s.style.removeProperty(k); }); }
     }
     if (!on) return;
-    var z = zoom(), v = vview(), bar = q("header.topbar"), br = bar && bar.getClientRects().length && getComputedStyle(bar).visibility !== "hidden" ? bar.getBoundingClientRect() : null, main = $("x94Main") || s.parentNode, low = innerHeight < 520, over = !low && H.classList.contains("x96-railable"), wide = !low && H.classList.contains("x96-rail"), mr = main.getBoundingClientRect();
+    var z = zoom(), v = vview(), bar = q("header.topbar"), br = bar && bar.getClientRects().length && getComputedStyle(bar).visibility !== "hidden" ? bar.getBoundingClientRect() : null, main = $("x94Main") || s.parentNode, low = Math.max(innerHeight, H.clientHeight) < 520, over = !low && H.classList.contains("x96-railable"), wide = !low && H.classList.contains("x96-rail"), mr = main.getBoundingClientRect();
     var top = v.t + (br && br.bottom > 0 && over ? br.bottom : 0), left = wide ? Math.max(0, mr.left) : 0, right = wide && rtl() ? mr.right : innerWidth, w = (wide && rtl() ? right : innerWidth) - (wide && rtl() ? 0 : left);
     var set = function (k, x) { x = Math.round(x / z * 100) / 100 + "px"; if (s.style[k] !== x) s.style[k] = x; };
     set("top", top); set("left", wide && rtl() ? 0 : left); set("width", w); set("height", v.h + v.t - top);
+    // (on an iPhone the window's own height gets shorter with the keyboard; the page's, clientHeight, doesn't)
     // the phone's keyboard is up: what is left of the screen is the chat's. A phone held sideways has no room for the app's bar and list, nor, with the keyboard, for the buttons at the top
-    var kb = innerHeight - v.h > 120, gap = kb ? 0 : footGap(); setv($("rzcBg"), "--rzc-full", Math.round((Math.max(innerHeight, v.h) + footGap()) / z) + "px"); setv($("aiComposer"), "--rzc-gap", gap + "px"); setv($("remyInput"), "--rzc-vis", Math.round((v.h + v.t - top) / z) + "px");
+    var kb = Math.max(innerHeight, H.clientHeight) - v.h > 120, gap = kb ? 0 : footGap(); setv($("rzcBg"), "--rzc-full", Math.round((Math.max(innerHeight, H.clientHeight, v.h) + footGap()) / z) + "px"); setv($("aiComposer"), "--rzc-gap", gap + "px"); setv($("remyInput"), "--rzc-vis", Math.round((v.h + v.t - top) / z) + "px");
     H.classList.toggle("rzc-kb", kb); H.classList.toggle("rzc-low", low); H.classList.toggle("rzc-tiny", v.h < 270);
     if (scrollY && !(D.activeElement && /^(TEXTAREA|INPUT)$/.test(D.activeElement.tagName))) pageTop();
     sizes(); if (SG.far) farSoon(); else far();
