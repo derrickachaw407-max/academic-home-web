@@ -243,6 +243,8 @@ html.rzc-stage #screen-ai .ai-top .rz77-way { line-height: 14px; }
 html.rzc-stage #x93Find { position: absolute; z-index: 8; inset-inline: 12px; top: var(--rzc-head, 80px); max-width: 836px; margin: 0 auto; background: var(--d-surface); }
 html.rzc-stage #screen-ai#screen-ai #aiHello { position: absolute; z-index: 1; inset-inline: 0; top: var(--rzc-head, 80px); bottom: var(--rzc-foot, 76px); margin: 0 !important; padding: 8px 18px !important; min-height: 0 !important; max-height: none !important; overflow: hidden auto; box-sizing: border-box; }
 html.rzc-stage #screen-ai#screen-ai:not(.ai-empty) #aiHello { display: none; }
+html.rzc-stage #screen-ai#screen-ai.rzc-fill #aiHello { top: auto; padding: 4px 12px !important; overflow: visible; } html.rzc-stage #screen-ai#screen-ai.rzc-fill #aiHello > :not(.c87-strip) { display: none !important; } html.rzc-stage #screen-ai#screen-ai.rzc-fill :is(#aiQuizPanel, #aiDeckPanel, #aiCitePanel) { bottom: 42px; }
+html.rzc-stage #screen-ai#screen-ai .quiz-mine { border-radius: 18px; padding: 8px 14px 10px; } html.rzc-stage #screen-ai#screen-ai .quiz-mine .chat-recent-list { background: none !important; border: 0 !important; box-shadow: none !important; padding-inline: 0; }
 
 /* ---- bubbles ---- */
 html.rzc-stage body #remyChatMessages .rzc-me .rzc-u.rzc-u { display: block; width: fit-content; max-width: min(84%, 560px); padding: 8px 12px 7px !important; border-radius: 19px !important; border-end-end-radius: 5px !important; font: 450 16.5px/1.36 var(--sans) !important; white-space: normal; }
@@ -325,6 +327,8 @@ html.rzc-stage .rzc-down { pointer-events: auto; top: -46px; inset-inline-start:
 
 /* ---- the picture behind the messages: it never moves ---- */
 #rzcBg { display: none; }
+/* below the ground, where an iPhone opened from its icon leaves a strip, the page goes on */
+#rzcBg::after { content: ""; position: absolute; top: 100%; inset-inline: 0; height: 160px; background: var(--lk-page, var(--d-base)); }
 html.rzc-stage #rzcBg { display: block; position: absolute; z-index: 0; top: 0; inset-inline: 0; height: var(--rzc-full, 100vh); pointer-events: none; background: var(--w-wash, linear-gradient(transparent, transparent)), var(--w-photo, none) center/cover no-repeat, var(--d-base); }
 /* nothing is blurred: neither under the box to write in nor under the name */
 html.rzc-stage body #screen-ai#screen-ai :is(#aiComposer, .ai-top)::before, html.rzc-stage body #screen-ai#screen-ai :is(#aiComposer, .ai-top)::after { content: none !important; display: none !important; }
@@ -379,7 +383,7 @@ html.rzc-stage #screen-ai#screen-ai #citeChatMessages > .chat-bubble-assistant {
 html.rzc-stage #screen-ai#screen-ai #citeChatMessages > .chat-bubble-user { max-width: min(88%, 560px) !important; padding: 9px 78px 10px 14px !important; background: var(--d-main) !important; color: var(--d-main-ink) !important; border-end-end-radius: 12px !important; } html[dir=rtl].rzc-stage #screen-ai#screen-ai #citeChatMessages > .chat-bubble-user { padding: 9px 14px 10px 78px !important; }
 html.rzc-stage #screen-ai#screen-ai #citeChatMessages > .chat-bubble-user .chat-copy-btn-user { top: 50% !important; translate: 0 -50%; background: none !important; border: 0 !important; box-shadow: none !important; color: inherit !important; opacity: .9; }
 html.rzc-stage #screen-ai#screen-ai #citeChatMessages > .ai-wait { padding: 12px 16px; border-radius: 19px; background: var(--d-surface) !important; }
-html.rzc-stage #screen-ai#screen-ai #aiCitePanel > .c87-strip { justify-content: center; margin-block: 2px 10px; } html.rzc-stage #screen-ai#screen-ai .c87-strip .c87-strip-go { margin-inline: 0; }
+html.rzc-stage #screen-ai#screen-ai #aiCitePanel > .c87-strip { justify-content: center; margin-block: 8px 10px; } html.rzc-stage #screen-ai#screen-ai .c87-strip .c87-strip-go { margin-inline: 0; }
 /* ================================================================ one design: the same letters on every page of Ramz's (11.6.3), in the colours of the look you chose (p-look)
    - letters: the app's own font (--sans) for everything pressed and for all pages; the heading font only for the one big line of an empty page and a
      page's title; Times New Roman, black on white, for what Ramz writes: an answer in the chat, a draft to keep, an essay, a Word file, the handout
@@ -441,9 +445,13 @@ html.rzc-stage body #quizPractice .qp60-mark:not(.ok, .no) { background: var(--r
 html.rzc-stage body #quizPractice .qp-letter { background: var(--d-surface) !important; color: var(--d-text) !important; } html.rzc-stage body #quizPractice .qp-option.correct .qp-letter { background: var(--rz-ok) !important; color: var(--d-surface) !important; } html.rzc-stage body #quizPractice .qp-option.wrong .qp-letter { background: var(--rz-no) !important; color: var(--d-surface) !important; }
 /* a choice you made: tinted, with a thin line in the colour of the look; the full colour stays with the button that goes on */
 html.rzc-stage body :is(#screen-ai, #studySession, #examBackdrop, #examSession, #x93Full, .rzc-sheet) :is(.chip.selected, .chip.on, .chip[aria-checked=true], .chip[aria-pressed=true], .seg-btn.active, .sum-seg button[aria-pressed=true]), html body :is(#studySession, #examBackdrop, #examSession) :is(.chip.selected, .chip[aria-checked=true], .seg-btn.active) { background: var(--rz-pick) !important; color: var(--d-text) !important; box-shadow: inset 0 0 0 1.5px var(--rz-mark) !important; }
-html.rzc-stage body :is(#studySession, #examBackdrop, #examSession) :is(.chip.selected, .chip[aria-checked=true], .seg-btn.active):is(.chip, .seg-btn), html body :is(#studySession, #examBackdrop, #examSession) :is(.chip.selected, .chip[aria-checked=true], .seg-btn.active):is(.chip, .seg-btn), html body #examSession .qp-option.ex-opt { background-color: var(--d-surface) !important; background-image: none !important; }   /* these stand on the page itself */
+html.rzc-stage body :is(#studySession, #examBackdrop, #examSession) :is(.chip.selected, .chip[aria-checked=true], .seg-btn.active):is(.chip, .seg-btn), html body :is(#studySession, #examBackdrop, #examSession) :is(.chip.selected, .chip[aria-checked=true], .seg-btn.active):is(.chip, .seg-btn), html body #studySession .qp-option.ex-opt:not(.out) { background-color: var(--d-surface) !important; background-image: none !important; }   /* these stand on the page itself */
 /* a tick is a choice too */
 html.rzc-stage body input:is([type=checkbox], [type=radio]), html body :is(#studySession, #examBackdrop, #examSession) input:is([type=checkbox], [type=radio]) { accent-color: var(--d-main) !important; }
 html.rzc-stage body .qp-ask-remy, html body #studySession .qp-ask-remy { color: var(--d-text) !important; }
 /* Ramz's list: where you are is tinted, as every other choice */
-html.rzc-stage body #rzPanel .rz-mode.on.on { background: var(--rz-pick) !important; color: var(--d-text) !important; box-shadow: inset 0 0 0 1.5px var(--rz-mark) !important; } html.rzc-stage body #rzPanel #rzPanelX, html.rzc-stage body #rzPanel #rzPanelX svg { color: var(--d-text) !important; }
+html.rzc-stage body #rzPanel .rz-mode.on.on, html.rzc-stage body #rzPanel #rzPanelX { background: var(--d-surface) !important; } html.rzc-stage body #rzPanel .rz-mode.on.on { color: var(--d-text) !important; box-shadow: inset 0 0 0 1.5px var(--rz-mark) !important; } html.rzc-stage body #rzPanel #rzPanelX, html.rzc-stage body #rzPanel #rzPanelX svg { color: var(--d-text) !important; }
+html body #studySession .st-progress { background: var(--rz-quiet-2) !important; } html body #studySession .st-progress i { background: var(--rz-mark) !important; }
+html body #studySession .ex-opt:not(.picked) .qp-letter { background: var(--rz-quiet) !important; color: var(--d-text) !important; }
+/* Flashcards and Exam mode: a longer name in another language keeps its picture and takes a second line if it has to */
+html.rzc-stage body #quizOutput#quizOutput .st-modes .btn { white-space: normal; line-height: 1.2; padding-inline: 8px; min-width: 0; flex: 1 1 auto; overflow: visible; } html.rzc-stage body #quizOutput#quizOutput .st-modes .btn svg { flex: none; }

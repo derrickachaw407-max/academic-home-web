@@ -1131,6 +1131,8 @@
     var p = sc(), c = $("aiComposer"), s = $("screen-ai"); if (!p || !c) return; var z = $("rzcSheet"), h = headH(), b = c.offsetHeight + (SG.sheet && z ? z.offsetHeight : 0), y = p.clientHeight;
     var was = SG.h ? p.scrollHeight - p.scrollTop - SG.h < 80 : true, up = SG.h && (y < SG.h - 100 || b > SG.b + 100);
     [p, $("aiHello"), $("x93Find"), $("aiPassed")].forEach(function (n) { setv(n, "--rzc-head", h + "px"); setv(n, "--rzc-foot", b + "px"); });
+    // a page with cards of its own (your quizzes, what to review) has no room for the one big line: its words would lie over them
+    var last = p.id === "aiRemyPanel" || !s.classList.contains("ai-empty") ? null : [].slice.call(p.children).filter(function (n) { return n.offsetHeight > 8; }).pop(); s.classList.toggle("rzc-fill", !!last && last.offsetTop + last.offsetHeight - h > 100);
     if (y !== SG.h || b !== SG.b) { SG.h = y; SG.b = b; if (was && up && ST.follow && !pending(L())) ST.follow = null; if (was && SG.chat && !(ST.follow && ST.follow.on)) p.scrollTop = p.scrollHeight; }
     downBtn();
   }
@@ -1572,13 +1574,15 @@
   function wake() { watch(); recover(); jobsBack(); drain(); paintBits(); newsWords(); }
   // an older version kept a long chat's first messages only in the phone's own store: they come back
   function whole() { try { var l = L(), info = _chatInfo.get(l); if (!info || !info.id || !l.length || busy(l)) return; _chatLoad("remy", info.id).then(function (c) { var m = c && c.messages; if (!m || l !== L() || busy(l) || m.length <= l.length || !l[0]) return; var at = -1; for (var i = 0; i < m.length; i++) if (l[0].id ? m[i].id === l[0].id : m[i].role === l[0].role && m[i].content === l[0].content) { at = i; break; } if (at > 0) { l.unshift.apply(l, m.slice(0, at)); render(); } }, function () {}); } catch (e) {} }
-  function start() { if (L().length) { render(); _scrollChatToLatest("remyChatView", false); whole(); } setTimeout(wake, 400); var ta = $("remyInput"); if (ta && !ta._rzc) { ta._rzc = 1; ta.setAttribute("enterkeyhint", "send"); } }
+  function start() { if (L().length) { render(); _scrollChatToLatest("remyChatView", false); whole(); } setTimeout(wake, 400); greet(); var ta = $("remyInput"); if (ta && !ta._rzc) { ta._rzc = 1; ta.setAttribute("enterkeyhint", "send"); } }
   var rest0 = typeof restoreChats === "function" ? restoreChats : null;
   if (rest0) restoreChats = function () { var r = rest0.apply(this, arguments); setTimeout(function () { whole(); wake(); }, 300); return r; };
   addEventListener("pagehide", function () { if (pending(L())) saveChats(); });
   D.addEventListener("visibilitychange", function () { if (D.hidden) { if (pending(L())) saveChats(); } else { if (Object.keys(ST.A).length) run(); setTimeout(wake, 300); } });
   // another language chosen: its words are fetched once, then the chat is drawn in it
-  function speak() { ST.lang = lang(); if (ST.lang !== "en" && !window.RZCW && window.RZCF) { var s = D.createElement("script"); s.src = window.RZCF; s.onload = speak; window.RZCF = ""; D.head.appendChild(s); return; } if (L().length) render(); paintBits(); newsWords(); hint(); }
+  function speak() { ST.lang = lang(); if (ST.lang !== "en" && !window.RZCW && window.RZCF) { var s = D.createElement("script"); s.src = window.RZCF; s.onload = speak; window.RZCF = ""; D.head.appendChild(s); return; } if (L().length) render(); paintBits(); newsWords(); hint(); greet(); }
+  // the words of p-rzcw come in after the app has put the page into the language: whatever they add is written once more, and the app translates it
+  function greet() { if (!window.RZCH || ST.lang === "en" || !window.x95) return; RZCH(); var w = D.createTreeWalker(D.body, NodeFilter.SHOW_TEXT), n, l = [], KEEP = "script,style,textarea,input,select,code,pre,[contenteditable],[translate=no]"; while ((n = w.nextNode())) { var v = n.nodeValue; if (/[a-z]{2}/i.test(v) && !(n.parentElement && n.parentElement.closest(KEEP)) && x95.t(v) !== v) l.push(n); } l.forEach(function (n) { n.replaceWith(D.createTextNode(n.nodeValue)); }); D.querySelectorAll("[placeholder],[aria-label],[title]").forEach(function (e) { ["placeholder", "aria-label", "title"].forEach(function (a) { var v = e.getAttribute(a); if (v && /[a-z]{2}/i.test(v) && x95.t(v) !== v) e.setAttribute(a, v); }); }); }
   new MutationObserver(function () { if (ST.lang !== lang()) speak(); }).observe(H, { attributes: true, attributeFilter: ["lang", "dir"] }); ST.lang = lang();
   window.rzc = { partsOf: partsOf, render: render, send: send, stop: stop, state: ST, tell: tell, T: T, plain: plain, react: react, edit: edit, version: version, find: find };
   if (D.readyState !== "loading") watch(); else D.addEventListener("DOMContentLoaded", watch);

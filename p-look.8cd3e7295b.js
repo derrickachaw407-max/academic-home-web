@@ -44,7 +44,13 @@
   });
 
   /* the strip a phone paints round the page has the colour of the page, or of the cover in Book cover */
-  function strip() { var m = D.querySelector('meta[name="theme-color"]'), c = getComputedStyle(H).getPropertyValue(now() === "cover" ? "--lk-bar" : "--lk-page").trim(); if (m && c && m.getAttribute("content") !== c) m.setAttribute("content", c); }
+// (older scripts write a colour of their own into the first tag, again and again; that one is set aside, and phones read this one)
+  var tint = null;
+  function strip() {
+    var c = getComputedStyle(H).getPropertyValue(now() === "cover" ? "--lk-bar" : "--lk-page").trim(), old = D.querySelector('meta[name="theme-color"]'); if (!c) return;
+    if (!tint) { tint = D.createElement("meta"); tint.name = "theme-color"; tint.id = "lkTint"; D.head.appendChild(tint); if (old) old.media = "not all"; }
+    if (tint.getAttribute("content") !== c) tint.setAttribute("content", c);
+  }
 
   var due = 0; function soon() { if (!due) due = setTimeout(function () { due = 0; fix(); strip(); }, 0); }
   try {
