@@ -16,7 +16,8 @@ const ON = 'var vt = window.visualViewport ? visualViewport.offsetTop : 0, vh = 
     await s.js('window.__errs = []; window.addEventListener("error", function (e) { window.__errs.push(String(e.message)); }); try { closeWhatsNew(); } catch (e) {} try { schKeyClose(); } catch (e) {} switchTab("ai"); try { aiPickTool("chat"); } catch (e) {}'); await sleep(1000);
     await s.js('var h = []; for (var i = 0; i < 24; i++) { h.push({ role: "user", content: "Question " + (i + 1) }); h.push({ role: "assistant", content: new Array(5).join("A careful answer about sampling in a small study. ") }); } remyChatHistory.length = 0; h.forEach(function (m) { remyChatHistory.push(m); }); _chatShow("remy", h, null);');
     await s.js('switchTab("tools"); var d = document.createElement("div"); d.id = "tallT"; d.style.height = "6000px"; document.querySelector("#screen-tools").appendChild(d);'); await sleep(800);
-    await s.js('window.scrollTo(0, 5200);'); await sleep(400); const far = await s.js('return Math.round(scrollY);');
+    // (leaving Ramz goes one step back in the browser's history; on a slow computer that step ends late and puts the page back at its top, so scroll until it stays)
+    let far = 0; for (let i = 0; i < 6 && far < 4000; i++) { await s.js('window.scrollTo(0, 5200);'); await sleep(1600); far = await s.js('return Math.round(scrollY);'); }
     await s.js('switchTab("ai"); try { aiPickTool("chat"); } catch (e) {}'); await sleep(1800);
     let r = await s.js(ON); ok(far > 4000 && r.fixed && r.ok && r.y === 0, 'WebKit: opened from far down a long page (' + far + '): bar and box on the screen, page not scrolled', r);
     await s.shot(__dirname + '/shots/ramz-webkit-iphone.png');
