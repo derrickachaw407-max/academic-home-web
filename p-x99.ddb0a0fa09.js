@@ -603,7 +603,13 @@
     if (!b) {
       b = D.createElement("div"); b.className = "mini-top x99-pt";
       var bk = D.createElement("button"); bk.type = "button"; bk.className = "ai-round mini-x"; bk.setAttribute("aria-label", "Back"); bk.innerHTML = BACK;
-      bk.addEventListener("click", function () { var pb = s.querySelector(":scope > .page-back"); if (pb) pb.click(); else home(); });
+      bk.addEventListener("click", function () {
+        // 11.6: Back goes to the page it came from (Your account, Guides, Tools...), not always Home: the page's own
+        // old Back only ever went Home, so the top bar's trail of pages is used instead
+        var pb = s.querySelector(":scope > .page-back"), own = pb && !/switchTab\(['"]home['"]\)/.test(pb.getAttribute("onclick") || "");
+        if (own) return pb.click();
+        var tb = D.getElementById("x98Back"); if (tb) return tb.click(); home();
+      });
       var h = D.createElement("h1"); h.className = "mini-title";
       var g = D.createElement("span"); g.className = "mini-gap";
       var hm = D.createElement("button"); hm.type = "button"; hm.className = "x98-home"; hm.setAttribute("aria-label", "Home"); hm.innerHTML = HOUSE; hm.addEventListener("click", home);
@@ -1309,7 +1315,7 @@
    the server once (with the version), and puts it back. */
 (function () {
   var W = window, D = document, de = D.documentElement, vv = W.visualViewport;
-  var NSCROLL = W.scrollTo, on = false, told = false, BUILD = "11.5.3", SHELL = "";
+  var NSCROLL = W.scrollTo, on = false, told = false, BUILD = W.AH_BUILD || "11.5.4", SHELL = "";
   function scr() { return D.getElementById("screen-ai"); }
   // Ramz's own chat fills the screen by itself (p-rzc: it follows the part you can see, and nothing under it scrolls); the
   // pinning here is for the tools on Ramz's page
@@ -1461,7 +1467,12 @@
     };
   } catch (e) {}
   var scrolling = null;
-  function onScreenScroll() { try { if (typeof _j76Soon === "function") _j76Soon(); } catch (e) {} }
+  // once the last message comes into view the round button goes at once (11.6 lets the add-ons' frame work wait while
+  // someone types; hiding it shouldn't wait for that); showing it can wait for the next frame
+  function onScreenScroll() {
+    try { var s = scr(); if (on && s && J76.on && s.scrollHeight - s.clientHeight - s.scrollTop <= 260) { W._j76Sync(); return; } } catch (e) {}
+    try { if (typeof _j76Soon === "function") _j76Soon(); } catch (e) {}
+  }
   W.x99rz = { sync: sync, on: function () { return on; }, ver: ver };
 })();
 
@@ -1535,6 +1546,155 @@
   function all() { D.querySelectorAll("textarea, input:not([type]), input[type=text]").forEach(fix); }
   all();
   try { new MutationObserver(function (m) { for (var i = 0; i < m.length; i++) if (m[i].addedNodes.length) { all(); return; } }).observe(D.body, { childList: true, subtree: true }); } catch (e) {}
+})();
+
+/* 11.5.4: the worst faults from using the app signed in (Dec 25). Each part says what it puts right. */
+(function () {
+  var D = document, W = window, H = D.documentElement;
+  function $(id) { return D.getElementById(id); }
+  function tr(s) { try { return (W.x95 && W.x95.t && W.x95.t(s)) || s; } catch (e) { return s; } }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function wrap(name, make) { var f = W[name]; if (typeof f !== "function" || f.x1154) return; var g = make(f); g.x1154 = true; W[name] = g; }
+
+  /* 1. Research writing: "It isn't about one place" is an answer. The proposal's study page then asks only who takes
+     part, Next goes on, and the proposal says the study isn't limited to one place (Chapter Three needs a setting). */
+  // 11.6: the answer wins over a place typed before it; a place typed after it (Change) sets noPlace back to false
+  function noPlace(c) { try { if (!c || !c.noPlace) return false; var n = _p54P(c); n.setting = ""; c.place = ""; return true; } catch (e) { return false; } }
+  wrap("_b75NoPlace", function (f) { return function () { try { var c = BRIEF50.cur; c.place = ""; var n = _p54P(c); n.setting = ""; n.country = n.region = n.continent = ""; } catch (e) {} return f.apply(this, arguments); }; });
+  wrap("_b75Place", function (f) { return function (c, t) { var r = f.apply(this, arguments); try { if (String(t || "").trim()) c.noPlace = false; else if (c && c.p) c.p.setting = ""; } catch (e) {} return r; }; });
+  wrap("_p54StudyOk", function (f) { return function (c) { if (noPlace(c)) { try { return String(_p54P(c).population || "").length >= 3; } catch (e) {} } return f.apply(this, arguments); }; });
+  wrap("_p54StudyHtml", function (f) {
+    return function (c) {
+      if (!noPlace(c)) return f.apply(this, arguments);
+      var n = _p54P(c);
+      return '<h2 class="b50-h" tabindex="-1">' + esc(tr("Who will take part?")) + '</h2><p class="b75-at">' + esc(tr("Where:")) + " <strong>" + esc(tr("It isn’t about one place")) + '</strong> <button type="button" class="b50-link" data-edit="where75">' + esc(tr("Change")) + '</button></p><label class="rs-label" for="p54-population">' + esc(tr("The people")) + "</label>" +
+        _p54In("population", n, tr("For example: final-year student nurses"), tr("Who will take part"), 200, " data-first") +
+        '<label class="rs-label" for="p54-popSize">' + esc(tr("About how many of them are there in all?")) + ' <span class="b50-opt">' + esc(tr("(optional)")) + '</span></label><input type="text" inputmode="numeric" class="b50-in" data-p="popSize" data-num="1" id="p54-popSize" maxlength="9" placeholder="' + esc(tr("For example: 2000")) + '" value="' + esc(n.popSize || "") + '" enterkeyhint="done"><p class="rs-error" id="b50Err" role="alert" hidden></p><button type="button" class="btn btn-primary btn-block" id="b50Next">' + esc(tr("Next")) + "</button>";
+    };
+  });
+  D.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("#b50Next"); if (!b) return;
+    try {
+      if (BRIEF50.busy || BRIEF50.step !== "study" || !noPlace(BRIEF50.cur)) return;
+      e.preventDefault(); e.stopImmediatePropagation(); _b50Read();
+      var p = _p54P(BRIEF50.cur);
+      if (String(p.population || "").length < 3) return _b50Err(tr("Say who will take part, in a few words."), "#p54-population");
+      if (p.popSize && Number(p.popSize) < 2) return _b50Err(tr("Type how many there are in all, or leave it empty."), "#p54-popSize");
+      _b50After("study", b);
+    } catch (x) {}
+  }, true);
+  wrap("_p54Plan", function (f) { return function (c) { var o = f.apply(this, arguments); try { if (o && !String(o.setting || "").trim() && c && c.noPlace) o.setting = "Not limited to one place"; } catch (e) {} return o; }; });
+
+  /* 2. The objectives page asks Ramz nothing by itself: Ramz drafts the objectives only when "Suggest objectives" is
+     pressed (each draft costs the person). Where nothing is suggested yet, no "Ramz suggests" with a lone full stop. */
+  wrap("_p54ToPlan", function () {
+    return function () { var c = BRIEF50.cur, n = _p54P(c); c.seen = c.seen || {}; n.key = _p54Key(c); BRIEF50.step = "plan"; _b50Keep(); _b50Paint(); };
+  });
+  wrap("_p54PlanHtml", function (f) {
+    return function () {
+      var h = f.apply(this, arguments);
+      return String(h).replace(/<dl class="b50-sum p54-sum"><div class="b50-sum-row"><dt>[^<]*<\/dt><dd>\s*\.?\s*<\/dd>(<button[^>]*id="p54Method"[^>]*>)[^<]*<\/button><\/div><\/dl>/, function (m, btn) { return '<div class="b50-ask-more">' + btn + esc(tr("Choose")) + "</button></div>"; });
+    };
+  });
+
+  /* 3. The welcome tour shows once. The newer tour marks itself done for the device; a signed-in opening looked for the
+     older tour's mark for that person, so it came back at every opening (and kept What's new from showing). */
+  function tourDone() { try { return localStorage.getItem("ah94_tour_done") === "1"; } catch (e) { return false; } }
+  wrap("openOrientation", function (f) {
+    return function () { if (tourDone()) { try { localStorage.setItem(_orientKey(), "1"); } catch (e) {} return; } return f.apply(this, arguments); };
+  });
+  setInterval(function () { try { if (tourDone() && currentUser && currentUser.id && localStorage.getItem(_orientKey()) !== "1") localStorage.setItem(_orientKey(), "1"); } catch (e) {} }, 2000);
+
+  /* 4. Arrange Home arranges the Home people see: its parts can be put away or shown, and its tools are the tools of
+     "Your tools" (all of them), switched on or off and put in order. */
+  (function () {
+    if (typeof H70_PARTS === "undefined" || H70_PARTS.x1154) return;
+    var el = function (id) { return function () { return $(id); }; };
+    H70_PARTS.splice(0, H70_PARTS.length,
+      { k: "make", el: el("x96Tools"), name: tr("Your tools") }, { k: "book", el: el("x90HoCard"), name: tr("Research Book") },
+      { k: "today", el: el("todayCard"), name: tr("Today’s study") }, { k: "next", el: el("homeContinue"), name: tr("What to do next") },
+      { k: "work", el: el("nums70"), name: tr("Your work") }, { k: "films", el: el("films70"), name: tr("See it at work") });
+    H70_PARTS.x1154 = true;
+    var keys = function (noPick) { try { return W.x96ToolKeys ? W.x96ToolKeys(noPick) : []; } catch (e) { return []; } };
+    _h70ToolsNow = function () { var t = _h70Get(); return t.tools ? t.tools.slice() : keys(true); };
+    var rows0 = _h70Rows;
+    _h70Rows = function (list) {
+      if (list === "parts") return rows0.apply(this, arguments);
+      var on = _h70ToolsNow(), out = [];
+      on.forEach(function (k) { var t = _h70Tool(k); if (t) out.push({ k: k, name: t.name, on: true }); });
+      keys(true).forEach(function (k) { if (on.indexOf(k) >= 0) return; var t = _h70Tool(k); if (t) out.push({ k: k, name: t.name, on: false }); });
+      return out;
+    };
+    _h70Apply = function () {
+      var t = _h70Get();
+      H70_PARTS.forEach(function (p) { var e = p.el(); if (e) e.classList.toggle("h70-off", !!t.off[p.k]); });
+      try { if (W.x96ToolsRedo) W.x96ToolsRedo(); } catch (e) {}
+    };
+    try { H70.st = null; _h70Apply(); } catch (e) {}
+    setInterval(function () { try { var s = $("screen-home"); if (s && s.classList.contains("active")) { var t = _h70Get(); H70_PARTS.forEach(function (p) { var e = p.el(); if (e && e.classList.contains("h70-off") !== !!t.off[p.k]) e.classList.toggle("h70-off", !!t.off[p.k]); }); } } catch (e) {} }, 1200);
+  })();
+
+  /* 5. A row of Your account opens its page from Your account, so Back on that page comes back to Your account (it went
+     to the page before Your account, sometimes Ramz in Slides mode). */
+  var fromYou = false;
+  D.addEventListener("click", function (e) {
+    var r = e.target.closest && e.target.closest("#screen-you button, #screen-you [onclick], #screen-you [role=button]"); if (!r) return;
+    if ((r.getAttribute("onclick") || "").trim() === "closeProfile()") return;
+    fromYou = true; setTimeout(function () { fromYou = false; }, 0);
+  }, true);
+  wrap("closeProfile", function (f) {
+    return function () { if (fromYou) { var b = $("profileBackdrop"); if (b) b.style.display = "none"; return; } return f.apply(this, arguments); };
+  });
+
+  /* 6. New, Search or a side-list page pressed while Notifications is open: Notifications closes first, so what was
+     pressed shows in front of it instead of behind it. */
+  D.addEventListener("click", function (e) {
+    if (!H.classList.contains("notif-open")) return;
+    var t = e.target; if (!t.closest) return;
+    var nb = $("notifBackdrop"); if (nb && nb.contains(t)) return;
+    if (t.closest("#drawer70, header.topbar, .tabbar, #tabNew") && !t.closest("#bellBtn, #notifBtn")) { try { closeNotifications(); } catch (x) {} }
+  }, true);
+
+  /* 7. Ramz's More: its button is hidden in the newer top bar, so the menu was placed off the screen with only the dim
+     behind it. It now opens under Ramz's top bar, at its end. */
+  wrap("aiMore", function (f) {
+    return function () {
+      var r = f.apply(this, arguments);
+      try {
+        var pop = $("aiMorePop"), btn = $("aiMoreBtn"); if (!pop || pop.hidden) return r;
+        // as tall as its rows, not down to the box (it was a tall panel with two rows at its top)
+        pop.style.bottom = "auto"; pop.style.height = "auto"; pop.style.minHeight = "0";
+        var q = btn && btn.getBoundingClientRect(); if (q && q.width > 0 && q.height > 0 && q.left >= 0) return r;
+        var bar = D.querySelector("#screen-ai .ai-top") || D.querySelector("header.topbar"), b = bar.getBoundingClientRect();
+        var w = Math.min(pop.offsetWidth || 340, innerWidth - 16), rtl = getComputedStyle(H).direction === "rtl";
+        var left = rtl ? Math.max(8, b.left) : Math.max(8, Math.min(innerWidth - 8 - w, b.right - w));
+        pop.style.top = Math.round(Math.max(8, b.bottom + 8)) + "px"; pop.style.left = Math.round(left) + "px"; pop.style.right = "auto";
+        pop.style.maxHeight = Math.max(200, innerHeight - b.bottom - 24) + "px"; pop.style.overflowY = "auto";
+      } catch (e) {}
+      return r;
+    };
+  });
+
+  /* 8. Terms and Privacy Policy open on Create an account: their pages sat inside the app, which is hidden until someone
+     signs in, so pressing the links showed nothing. */
+  function legalOut() {
+    var shell = $("appShell"); if (!shell) return;
+    ["termsBackdrop", "privacyBackdrop"].forEach(function (id) { var e = $(id); if (e && shell.contains(e)) D.body.appendChild(e); });
+  }
+  legalOut(); setTimeout(legalOut, 1500);
+  D.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("#authTerms a, .auth-screen a")) legalOut(); }, true);
+
+  /* 9 (11.6). Notifications opened from a page scrolled down: the page stops scrolling while Notifications is open, so
+     the top bar scrolled away with it and the side list, which follows the top bar, went up off the window. The page
+     goes to its top under Notifications and back to where it was when Notifications closes. */
+  (function () {
+    var at = null;
+    new MutationObserver(function () {
+      var on = H.classList.contains("notif-open");
+      if (on && at === null) { at = W.pageYOffset || 0; if (at) W.scrollTo(0, 0); }
+      else if (!on && at !== null) { var y = at; at = null; if (y) W.scrollTo(0, y); }
+    }).observe(H, { attributes: true, attributeFilter: ["class"] });
+  })();
 })();
 
 
@@ -1963,6 +2123,8 @@
   function write(w, kind) {
     if (!val(w, "topic").trim()) { VIEW.at = "stage"; VIEW.stage = "topic"; draw(); return toast(tr("Type the research topic first.")); }
     var seed = { topic: val(w, "topic"), place: val(w, "setting") || val(w, "area"), more: "", field: val(w, "field") };
+    // 11.6: "It isn’t about one place" travels as an answer, not as a place
+    if (val(w, "setting") === "Not limited to one place") { seed.place = ""; seed.noPlace = true; } else if (seed.place) seed.noPlace = false;
     try {
       if (kind === "manual") { openWrite(); setTimeout(function () { try { writeResearch(); } catch (e) {} }, 400); return; }
       var k = kind === "proposal" ? "auto" : "auto"; var d = Object.assign(_b50New(k), typeof _b50Me === "function" ? _b50Me() : {}, seed);
@@ -1983,17 +2145,68 @@
         var q = tools.indexOf("Questionnaire") >= 0, iv = tools.indexOf("Interview guide") >= 0;
         var IZ = q && iv ? "questionnaire_interview" : q ? "questionnaire" : iv ? "interview" : tools.indexOf("Focus group guide") >= 0 ? "focus_group" : tools.indexOf("Observation checklist") >= 0 ? "observation" : tools.indexOf("Records review form") >= 0 ? "records" : "";
         var pp = { title: val(w, "title") || val(w, "topic"), general: val(w, "main"), specific: (w.v.specific || []).filter(Boolean), questions: (w.v.questions || []).filter(Boolean),
-          setting: val(w, "setting") || val(w, "area"), population: val(w, "population"), gap: val(w, "gap"), design: DZ[val(w, "design")] || "", sampling: SZ[val(w, "sampling")] || "", instrument: IZ,
+          setting: val(w, "setting") === "Not limited to one place" ? "" : (val(w, "setting") || val(w, "area")), population: val(w, "population"), gap: val(w, "gap"), design: DZ[val(w, "design")] || "", sampling: SZ[val(w, "sampling")] || "", instrument: IZ,
           analysis: /Quantitative/.test(appr) ? "statistics" : /Qualitative/.test(appr) ? "thematic" : /Mixed/.test(appr) ? "both" : "" };
         if (/^\d+$/.test(val(w, "size"))) pp.sampleGiven = val(w, "size");
         d.p = {}; Object.keys(pp).forEach(function (k) { if (pp[k] && (!Array.isArray(pp[k]) || pp[k].length)) d.p[k] = pp[k]; });
       }
       d.more = "";   // the details go with the writing in full, not in the box for a school's own requirements
       d.checked = d.topic;
+      if (P) d.pieceSet = true;   // "Write the proposal" already says what is being written
+      // 11.5.4: what was answered in the writing pages before is kept: the same writing opens again where it was left,
+      // with the Research page's newer details laid over it (and only its missing ones, if the writing is newer)
+      var kept = keptFor(w, kind), step = d.who && d.topic ? "details" : "who";
+      if (kept) { d = mergeInto(kept, d, (w.at || 0) > (kept.t || 0)); if (kept.rwStep && !/^(kept|reading|drafting|help)$/.test(kept.rwStep)) step = kept.rwStep; }
+      d.rwId = w.id; w.b50 = w.b50 || {}; w.b50[kind] = d.id; save();
       try { localStorage.setItem("x99_rw_det", JSON.stringify({ topic: d.topic, d: details(w), at: Date.now() })); } catch (e) {}
-      briefOpen(k, { draft: d, step: d.who && d.topic ? "details" : "who" });
+      briefOpen(k, { draft: d, step: step });
     } catch (e) { toast(tr("Research writing didn’t open. Try again.")); }
   }
+
+  /* 11.5.4: the writing pages and the Research page hold one set of answers. A writing opened from Research is kept by
+     the writing pages ("Kept for you"); opening it again carries on with it instead of starting a new one, and when it
+     is closed, what was answered there (the level, the kind of work, the setting, the population, the title and the
+     objectives) is written into the Research page, so "Still missing" doesn't list it again. */
+  function keptFor(w, kind) {
+    var id = w.b50 && w.b50[kind]; if (!id) return null;
+    try { var L = _b50Load(); for (var i = 0; i < L.d.length; i++) if (L.d[i].id === id) return L.d[i]; } catch (e) {}
+    return null;
+  }
+  function empty(v) { return v == null || (Array.isArray(v) ? !v.filter(Boolean).length : typeof v === "object" ? false : !String(v).trim()); }
+  function mergeInto(kept, seed, researchNewer) {
+    ["topic", "checked", "place", "field", "who", "levelGroup", "level", "piece", "pieceSet", "purpose", "tpl"].forEach(function (k) {
+      if (!empty(seed[k]) && (researchNewer || empty(kept[k]))) kept[k] = seed[k];
+    });
+    if (seed.p) { kept.p = kept.p || {}; Object.keys(seed.p).forEach(function (k) { if (!empty(seed.p[k]) && (researchNewer || empty(kept.p[k]))) kept.p[k] = seed.p[k]; }); }
+    // 11.6: where the study is set is one answer: a place, or "It isn’t about one place". The newer side gives all of it.
+    if (typeof seed.noPlace === "boolean" && (researchNewer || (kept.noPlace == null && empty(kept.place)))) {
+      kept.noPlace = seed.noPlace;
+      if (seed.noPlace) { kept.place = ""; if (kept.p) kept.p.setting = ""; }
+    }
+    kept.more = kept.more || "";
+    return kept;
+  }
+  var LEVEL_OF = { vocational: "Diploma", certificate: "Diploma", diploma: "Diploma", higher: "Diploma", bachelor: "Undergraduate", final: "Undergraduate",
+    pgd: "Master’s", master: "Master’s", mphil: "Master’s", phd: "Doctorate", postdoc: "Doctorate" };
+  var WORK_OF = { proposal: "Research proposal", thesis: "Full research (thesis or dissertation)", project: "Research project", term: "Term paper", article: "Journal article", report: "Report" };
+  var SAMPLING_OF = { stratified: "Stratified random sampling", simple_random: "Simple random sampling", systematic: "Systematic sampling", cluster: "Cluster sampling",
+    convenience: "Convenience sampling", purposive: "Purposive sampling", snowball: "Snowball sampling", census: "Everyone in the population (census)" };
+  function backToResearch(d) {
+    if (!d || !d.rwId) return; ST = load();
+    var w = null; for (var i = 0; i < ST.works.length; i++) if (ST.works[i].id === d.rwId) w = ST.works[i]; if (!w) return;
+    var p = d.p || {}, set = function (k, v) { if (!empty(v)) w.v[k] = Array.isArray(v) ? v.filter(Boolean).slice() : String(v); };
+    set("topic", d.topic); if (d.noPlace && empty(p.setting) && empty(d.place)) w.v.setting = "Not limited to one place"; else { if (w.v.setting === "Not limited to one place" && empty(p.setting || d.place)) w.v.setting = ""; set("setting", p.setting || d.place); } set("population", p.population); set("field", d.field);
+    set("title", p.title); set("main", p.general); set("specific", p.specific); set("questions", p.questions); set("gap", p.gap);
+    var lv = LEVEL_OF[d.level] || (d.levelGroup === "undergrad" ? "Undergraduate" : "") || (/^(professional|organisation|institution)$/.test(d.who) ? "Professional or workplace" : "");
+    set("level", lv); if (d.pieceSet || d.piece === "proposal") set("work", WORK_OF[d.piece]);
+    if (empty(w.v.sampling)) set("sampling", SAMPLING_OF[p.sampling]);
+    w.at = Math.max(w.at || 0, d.t || 0); save();
+  }
+  (function () {
+    var keep0 = window._b50Keep, close0 = window.briefClose;
+    if (typeof keep0 === "function" && !keep0.rw) { window._b50Keep = function () { try { var c = BRIEF50.cur; if (c && BRIEF50.step && !/^(kept|reading|drafting|help)$/.test(BRIEF50.step)) c.rwStep = BRIEF50.step; } catch (e) {} return keep0.apply(this, arguments); }; window._b50Keep.rw = true; }
+    if (typeof close0 === "function" && !close0.rw) { window.briefClose = function () { var c = null; try { c = BRIEF50.cur; } catch (e) {} var r = close0.apply(this, arguments); try { backToResearch(c); if ($("screen-rw") && $("screen-rw").classList.contains("active")) draw(); } catch (e) {} return r; }; window.briefClose.rw = true; }
+  })();
 
   // the whole set of details goes with the writing request (the brief's own line holds only its start)
   (function () {
