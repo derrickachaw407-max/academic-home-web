@@ -267,7 +267,7 @@ const VISIBLE_TEXT = () => {
     ok(await page.evaluate(() => document.getElementById('x93Full').hidden && !!document.querySelector('#remyChatMessages .chat-bubble-assistant')), name + ': Shrink puts the answer back in the chat');
     await page.click('#screen-ai .rz77'); await page.waitForTimeout(300);
     const menu = await page.evaluate(() => [...document.querySelectorAll('.x93-menu .x93-mi')].map((b) => b.textContent.trim()).join(', '));
-    ok(menu === 'New chat, Your chats, Search in this chat, Chat, Study or Research, More', name + ': tapping Ramz at the top opens its menu: ' + menu);
+    ok(menu === 'New chat, Your chats, Search in this chat, Chat, Study or Research, More, Background', name + ': tapping Ramz at the top opens its menu: ' + menu);
     await page.keyboard.press('Escape');
     ok(quiet(errors).length === 0, name + ': no errors ' + quiet(errors).join(' | '));
     await browser.close();

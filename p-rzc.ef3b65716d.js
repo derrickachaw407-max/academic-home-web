@@ -322,7 +322,7 @@
     var notes = noteHtml(e, cards.length); if (notes) kids.push({ key: "notes", cls: "rzc-notes", html: notes });
     if (e.stopped) kids.push({ key: "stop", cls: "rzc-stopped", html: "<span>" + esc(T("Stopped")) + "</span>" + tbtn("carry", I.again, T("Carry on"), "rzc-chip") });
     kids.push(footKid(e, o, P));
-    var long = P.words >= 60 || P.parts.some(function (p) { return p.k === "table" || p.k === "draft"; });
+    var long = P.words >= 60 || refs.length > 0 || P.parts.some(function (p) { return p.k === "table" || p.k === "draft"; });
     kids.push({ key: "grow", tag: "button", cls: "x93-grow rzc-i rzc-grow", attrs: { type: "button", "data-rz": "grow", "data-f": "grow", "aria-label": T("Open this answer full screen"), title: T("Full screen"), hidden: long ? null : "" }, html: svg(I.grow) });
     if (e.why) kids.push({ key: "why", cls: "x92-why rzc-why", attrs: { role: "group", "aria-label": T("What was wrong?") }, html: "<p>" + esc(T("What was wrong?")) + '</p><div class="x92-why-row">' + [["wrong", "Wrong facts"], ["missed", "Missed my question"], ["long", "Too long"], ["unclear", "Hard to follow"]].map(function (r) { return '<button type="button" data-why="' + r[0] + '" data-rz="why:' + r[0] + '" data-f="why' + r[0] + '">' + esc(T(r[1])) + "</button>"; }).join("") + "</div>" });
     return kids;
@@ -513,7 +513,7 @@
     var keep = anchor(root);
     putRows(root, want, fresh);
     keep();
-    paintBits();
+    paintBits(); farSoon();
   }
   function putRows(root, want, fresh) {
     // the comment that marks a full-screen answer's place is left where it is
@@ -1060,13 +1060,23 @@
     if (!(navigator.standalone === true)) return 0; var up = innerHeight >= innerWidth, all1 = up ? Math.max(screen.height, screen.width) : Math.min(screen.height, screen.width), g = all1 - innerHeight; if (g < 16 || g > 80) return 0;
     var p = $("rzcSafe"); if (!p) { p = D.createElement("div"); p.id = "rzcSafe"; p.setAttribute("aria-hidden", "true"); D.body.appendChild(p); } return p.offsetHeight && Math.abs(p.offsetHeight - g) < 6 ? g : 0;
   }
+  // a measure is written only where it is read, and only when it changed: on <html> or the whole page it would have every message styled again
+  function setv(n, k, x) { if (n && n.style.getPropertyValue(k) !== x) n.style.setProperty(k, x); }
   function pageTop() { (D.scrollingElement || H).scrollTop = 0; var s = $("screen-ai"); if (s) s.scrollTop = 0; }
+  // the app measures how much room its writing box leaves, for pages that scroll as a whole: here only what sits above the box needs to know
+  if (typeof _aiDock === "function") { var dock0 = _aiDock; _aiDock = function () { if (!ramz()) return dock0.apply(this, arguments); var c = $("aiComposer"), b = c && c.offsetHeight; if (b) setv(H, "--ai-dock", b + "px"); }; }
+  if (typeof _aiFloor === "function") { var floor0 = _aiFloor; _aiFloor = function () { if (!ramz()) return floor0.apply(this, arguments); }; }
+  // the box grows with its words by itself where the browser can do that: measuring it on every letter had the whole page styled again
+  if (window.CSS && CSS.supports && CSS.supports("field-sizing", "content") && typeof autoGrowRemyInput === "function") { var grow0 = autoGrowRemyInput; autoGrowRemyInput = function (n) { if (!SG.on || !n || n.id !== "remyInput") return grow0.apply(this, arguments); if (n.style.height) n.style.height = ""; }; }
   // the app's own "scroll to the end" means the end of the messages; any other place on the page means nothing here
   var goTo0 = window.scrollTo;
   window.scrollTo = function (a, b) { if (!SG.on) return goTo0.apply(window, arguments); var y = a && typeof a === "object" ? a.top : b; if (y > 0 && y >= H.scrollHeight - 2) yTo(yMax()); };
+  function ramz() { var s = $("screen-ai"); return !!s && !!$("aiRemyPanel") && s.classList.contains("active") && shown1("aiRemyPanel") && shown1("remyChatView"); }
+  // opening the chat changes the page in many small steps: the first is followed at once, the rest together, once a frame
+  function stageSoon() { if (SG.q) return; if (ramz() !== SG.on || performance.now() - (SG.at || 0) > 60) return stage(); SG.q = requestAnimationFrame(function () { SG.q = 0; stage(); }); }
   function stage() {
-    var s = $("screen-ai"), p = $("aiRemyPanel"); if (!s || !p) return;
-    var on = s.classList.contains("active") && shown1("aiRemyPanel") && shown1("remyChatView");
+    var s = $("screen-ai"), p = $("aiRemyPanel"); if (!s || !p) return; SG.at = performance.now();
+    var on = ramz();
     if (on !== SG.on) {
       SG.on = on; H.classList.toggle("rzc-stage", on);
       if (on) { bgDraw(); field(); pageTop(); SG.h = 0; SG.in = Date.now(); } else { sheet(false); ["top", "left", "width", "height"].forEach(function (k) { s.style.removeProperty(k); }); }
@@ -1077,16 +1087,27 @@
     var set = function (k, x) { x = Math.round(x / z * 100) / 100 + "px"; if (s.style[k] !== x) s.style[k] = x; };
     set("top", top); set("left", wide && rtl() ? 0 : left); set("width", w); set("height", v.h + v.t - top);
     // the phone's keyboard is up: what is left of the screen is the chat's. A phone held sideways has no room for the app's bar and list, nor, with the keyboard, for the buttons at the top
-    var kb = innerHeight - v.h > 120, gap = kb ? 0 : footGap(); s.style.setProperty("--rzc-full", Math.round((Math.max(innerHeight, v.h) + footGap()) / z) + "px"); s.style.setProperty("--rzc-gap", gap + "px"); s.style.setProperty("--rzc-vis", Math.round((v.h + v.t - top) / z) + "px");
+    var kb = innerHeight - v.h > 120, gap = kb ? 0 : footGap(); setv($("rzcBg"), "--rzc-full", Math.round((Math.max(innerHeight, v.h) + footGap()) / z) + "px"); setv($("aiComposer"), "--rzc-gap", gap + "px"); setv($("remyInput"), "--rzc-vis", Math.round((v.h + v.t - top) / z) + "px");
     H.classList.toggle("rzc-kb", kb); H.classList.toggle("rzc-low", low); H.classList.toggle("rzc-tiny", v.h < 270);
     if (scrollY && !(D.activeElement && /^(TEXTAREA|INPUT)$/.test(D.activeElement.tagName))) pageTop();
-    sizes();
+    sizes(); if (SG.far) farSoon(); else far();
   }
+  // a long chat opens and types quickly on a slow phone, because messages far above the newest are not drawn until they are near. Each keeps its
+  // exact height meanwhile, so nothing moves on the way up. Not on an iPhone, where it could not be tried on a real one
+  var FAROK = !!(window.CSS && CSS.supports && CSS.supports("content-visibility", "auto") && CSS.supports("overflow-anchor", "auto")), farT = 0, farO = FAROK && window.ResizeObserver ? new ResizeObserver(function (l) { l.forEach(function (e) { var n = e.target, h = e.contentRect.height + "px"; if (h !== "0px" && n.classList.contains("rzc-far") && n._far !== h && n.checkVisibility && n.checkVisibility({ contentVisibilityAuto: true })) farSet(n, h); }); }) : null;
+  function farSet(n, h) { n._far = h; n.style.containIntrinsicBlockSize = h; }
+  function far() {
+    clearTimeout(farT); farT = 0; var m = $("remyChatMessages"); if (!farO || !SG.on || !m) return; var k = [].slice.call(m.children), n = k.length - 13, key = [m.clientWidth, zoom(), H.lang, getComputedStyle(m).fontSize, getComputedStyle(H).fontSize].join();
+    if (key !== SG.far) { SG.far = key; k.forEach(function (x) { if (x._far) { x.classList.remove("rzc-far"); x.style.containIntrinsicBlockSize = ""; x._far = null; } }); }
+    k.slice(0, Math.max(0, n)).filter(function (x) { return !x.classList.contains("rzc-far"); }).map(function (x) { var c = getComputedStyle(x), h = x.getBoundingClientRect().height / zoom() - ["paddingTop", "paddingBottom", "borderTopWidth", "borderBottomWidth"].reduce(function (a, b) { return a + (parseFloat(c[b]) || 0); }, 0); return [x, h]; }).forEach(function (x) { if (x[1] < 1) return; farSet(x[0], Math.round(x[1] * 100) / 100 + "px"); x[0].classList.add("rzc-far"); farO.observe(x[0]); });
+    k.slice(Math.max(0, n)).forEach(function (x) { if (x._far) { x.classList.remove("rzc-far"); x.style.containIntrinsicBlockSize = ""; x._far = null; farO.unobserve(x); } });
+  }
+  function farSoon() { if (farO && SG.on && !farT) farT = setTimeout(far, 300); }
   // the messages keep clear of what floats over them, and stay at the newest when the keyboard or a taller box comes up
   function sizes() {
     var p = sc(), c = $("aiComposer"), s = $("screen-ai"); if (!p || !c) return; var z = $("rzcSheet"), h = headH(), b = c.offsetHeight + (SG.sheet && z ? z.offsetHeight : 0), y = p.clientHeight;
     var was = SG.h ? p.scrollHeight - p.scrollTop - SG.h < 80 : true, up = SG.h && (y < SG.h - 100 || b > SG.b + 100);
-    s.style.setProperty("--rzc-head", h + "px"); s.style.setProperty("--rzc-foot", b + "px");
+    [p, $("aiHello"), $("x93Find")].forEach(function (n) { setv(n, "--rzc-head", h + "px"); setv(n, "--rzc-foot", b + "px"); });
     if (y !== SG.h || b !== SG.b) { SG.h = y; SG.b = b; if (was && up && ST.follow && !pending(L())) ST.follow = null; if (was && !(ST.follow && ST.follow.on)) p.scrollTop = p.scrollHeight; }
     downBtn();
   }
@@ -1108,14 +1129,14 @@
     var p = $("aiRemyPanel"), s = $("screen-ai"), c = $("aiComposer"); if (!p || !s || !c || p._rzc) return; p._rzc = 1;
     p.addEventListener("scroll", function () { if (!downBtn.t) downBtn.t = setTimeout(function () { downBtn.t = 0; downBtn(); }, 90); if (SL && !SL.hidden) SL.hidden = true; if (HV && !HV.hidden) hvHide(); }, { passive: true });
     still(s); s.addEventListener("scroll", function () { if (SG.on && s.scrollTop) s.scrollTop = 0; }, { passive: true });
-    new MutationObserver(stage).observe(s, { attributes: true, attributeFilter: ["class"] });
-    [p, $("remyChatView")].forEach(function (n) { if (n) new MutationObserver(stage).observe(n, { attributes: true, attributeFilter: ["style"] }); });
+    new MutationObserver(stageSoon).observe(s, { attributes: true, attributeFilter: ["class"] });
+    [p, $("remyChatView")].forEach(function (n) { if (n) new MutationObserver(stageSoon).observe(n, { attributes: true, attributeFilter: ["style"] }); });
     if (window.ResizeObserver) { var ro = new ResizeObserver(function () { if (SG.on) sizes(); }); ro.observe(c); ro.observe(p);
       // opened again, the chat settles for a moment (what floats over it is measured, pictures come in): it stays at the newest, unless a finger is on it
-      new ResizeObserver(function () { if (SG.on && Date.now() - SG.in < 1200 && !(ST.follow && ST.follow.on)) yTo(yMax()); }).observe($("remyChatMessages")); ["touchstart", "wheel", "keydown"].forEach(function (k) { s.addEventListener(k, function () { SG.in = 0; }, { passive: true, capture: true }); }); var bar = q("header.topbar"); if (bar) new ResizeObserver(stage).observe(bar); if ($("x94Main")) new ResizeObserver(stage).observe($("x94Main")); }
+      new ResizeObserver(function () { if (SG.on && Date.now() - SG.in < 1200 && !(ST.follow && ST.follow.on)) yTo(yMax()); }).observe($("remyChatMessages")); ["touchstart", "wheel", "keydown"].forEach(function (k) { s.addEventListener(k, function () { SG.in = 0; }, { passive: true, capture: true }); }); var bar = q("header.topbar"); if (bar) new ResizeObserver(stageSoon).observe(bar); if ($("x94Main")) new ResizeObserver(stageSoon).observe($("x94Main")); }
     var v = window.visualViewport; if (v) { v.addEventListener("resize", stage); v.addEventListener("scroll", stage); } addEventListener("resize", stage); addEventListener("orientationchange", function () { setTimeout(stage, 300); });
     D.addEventListener("focusout", function () { setTimeout(function () { if (SG.on) { stage(); if (scrollY && !/^(TEXTAREA|INPUT)$/.test((D.activeElement || {}).tagName || "")) pageTop(); } }, 120); });
-    new MutationObserver(stage).observe(H, { attributes: true, attributeFilter: ["style", "dir"] });
+    new MutationObserver(stageSoon).observe(H, { attributes: true, attributeFilter: ["style", "dir"] });
     stage();
   }
 
@@ -1127,7 +1148,7 @@
     setTimeout(function () {
       var m = all(".x93-menu").pop(); if (!m || q("[data-rzbg]", m) || typeof openLookAndFeel !== "function") return;
       var b = D.createElement("button"); b.type = "button"; b.className = "x93-mi"; b.setAttribute("role", "menuitem"); b.setAttribute("data-rzbg", "1"); b.innerHTML = svg(I.bg) + "<span>" + esc(T("Background")) + "</span>"; m.appendChild(b);
-      b.addEventListener("click", function () { D.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); m.remove(); openLookAndFeel(); var hands = false; D.addEventListener("pointerdown", function () { hands = true; }, { capture: true, once: true }); [60, 220, 420, 700, 1000].forEach(function (ms) { setTimeout(function () { var g = $("x94Bg"); if (g && !hands && g.getClientRects().length) g.scrollIntoView({ block: "start" }); }, ms); }); });
+      b.addEventListener("click", function () { D.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); m.remove(); openLookAndFeel(); var hands = false; D.addEventListener("pointerdown", function () { hands = true; }, { capture: true, once: true }); [60, 220, 420, 520, 620, 760, 1000].forEach(function (ms) { setTimeout(function () { var g = $("x94Bg"); if (g && !hands && g.getClientRects().length) g.scrollIntoView({ block: "start" }); }, ms); }); });
     }, 0);
   });
 
@@ -1191,7 +1212,7 @@
       var y0 = null; s.addEventListener("touchstart", function (e) { y0 = e.touches[0].clientY; }, { passive: true }); s.addEventListener("touchend", function (e) { if (y0 != null && e.changedTouches[0].clientY - y0 > 50) sheet(false); y0 = null; }, { passive: true }); }
     s.setAttribute("aria-label", T("Add a photo or a file"));
     s.innerHTML = '<div class="rzc-sh-top"><button type="button" class="rzc-round" data-pick="x" aria-label="' + esc(T("Close")) + '">' + svg(I.x) + '</button><i aria-hidden="true"></i></div><div class="rzc-sh-l">' + [["photo", I.photo, "Photos"], ["cam", I.cam, "Camera"], ["file", I.file, "Files"]].map(function (r) { return '<button type="button" data-pick="' + r[0] + '">' + svg(r[1]) + "<span>" + esc(T(r[2])) + "</span></button>"; }).join("") + "</div>";
-    if (D.activeElement === $("remyInput")) $("remyInput").blur(); s.hidden = false; SG.sheet = true; H.classList.add("rzc-sheet-on"); H.style.setProperty("--rzc-sheet", s.offsetHeight + "px"); sizes(); q('[data-pick="photo"]', s).focus({ preventScroll: true }); buzz();
+    if (D.activeElement === $("remyInput")) $("remyInput").blur(); s.hidden = false; SG.sheet = true; H.classList.add("rzc-sheet-on"); setv($("aiComposer"), "--rzc-sheet", s.offsetHeight + "px"); sizes(); q('[data-pick="photo"]', s).focus({ preventScroll: true }); buzz();
   }
   var attach0 = aiAttach; aiAttach = function () { if (!SG.on) return attach0.apply(this, arguments); if (!matchMedia("(pointer: coarse)").matches) return pick("file"); sheet(!SG.sheet); };
   D.addEventListener("focusin", function (e) { if (SG.sheet && e.target === $("remyInput")) sheet(false); });
@@ -1200,6 +1221,9 @@
      Ramz answers the words. They come from the phone's own speech recognition, which costs nothing. Where the phone hears
      none, the recording waits in the box and the person types what it says. */
   var REC = null, AU = null, HOLD0 = null;
+  // while a recording waits for its words, the box says so: also after the app has drawn its own words in it again
+  function holdWords() { var t = $("remyInput"), w = T("Type what it says"), p = t.getAttribute("placeholder") || ""; if (p !== w) { HOLD0 = p; t.setAttribute("placeholder", w); } }
+  if (typeof _aiPaint === "function") { var paint0 = _aiPaint; _aiPaint = function () { var r = paint0.apply(this, arguments); if (ST.voice && $("rzcVoice") && $("remyInput")) holdWords(); return r; }; }
   function vdb(mode, fn) { return new Promise(function (ok, no) { var r = indexedDB.open("academic-home-voice", 1); r.onupgradeneeded = function () { r.result.createObjectStore("v"); }; r.onerror = function () { no(r.error); }; r.onsuccess = function () { var d = r.result, t = d.transaction("v", mode), o = fn(t.objectStore("v")); t.oncomplete = function () { d.close(); ok(o && o.result); }; t.onerror = function () { d.close(); no(t.error); }; }; }); }
   function mmss(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); }
   function canRec() { return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder && window.indexedDB); }
@@ -1249,7 +1273,7 @@
   function voiceBar() {
     var f = $("rzcField"), n = $("rzcVoice"), v = ST.voice; if (!v) { if (n) { n.remove(); sendBtn(); } if (HOLD0 != null && $("remyInput")) { $("remyInput").setAttribute("placeholder", HOLD0); HOLD0 = null; } return; } if (!f) return;
     if (!n) { n = D.createElement("div"); n.id = "rzcVoice"; n.className = "rzc-vw"; f.insertBefore(n, $("remyInput")); n.addEventListener("click", function (e) { if (e.target.closest("[data-vx]")) { vdel(ST.voice); ST.voice = null; voiceBar(); return; } var b = e.target.closest("[data-vp]"); if (b) playV(ST.voice, b.closest(".rzc-vc")); }); }
-    n.innerHTML = '<p role="alert">' + esc(T("No words were heard.")) + "</p><div>" + voiceHtml(v) + '<button type="button" class="rzc-i" data-vx="1" aria-label="' + esc(T("Throw this recording away")) + '">' + svg(I.x) + "</button></div>"; sendBtn(); if (HOLD0 == null) HOLD0 = $("remyInput").getAttribute("placeholder") || ""; $("remyInput").setAttribute("placeholder", T("Type what it says"));
+    n.innerHTML = '<p role="alert">' + esc(T("No words were heard.")) + "</p><div>" + voiceHtml(v) + '<button type="button" class="rzc-i" data-vx="1" aria-label="' + esc(T("Throw this recording away")) + '">' + svg(I.x) + "</button></div>"; sendBtn(); holdWords();
   }
   function vdel(v) { if (v) vdb("readwrite", function (s) { return s.delete(v.id); }).catch(function () {}); }
   function voiceHtml(v) { return '<span class="rzc-vc" data-v="' + v.id + '"><button type="button" class="rzc-vp" data-vp="1" aria-label="' + esc(T("Play the voice message, {t}", { t: mmss(v.d) })) + '">' + svg(I.play) + '</button><span class="rzc-wave" aria-hidden="true">' + (v.w && v.w.length ? v.w : new Array(34).fill(0.1)).map(function (x) { return '<i style="height:' + Math.round(12 + 88 * x) + '%"></i>'; }).join("") + '</span><span class="rzc-vt">' + mmss(v.d) + "</span></span>"; }
