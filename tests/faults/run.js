@@ -349,6 +349,23 @@ const WORK = (extra) => JSON.stringify({ cur: 'w1', works: [{ id: 'w1', way: 'sc
     ok(!page.errors.length, 'Kept writing: no script errors', page.errors.slice(0, 3)); await page.context().close();
   }
 
+  if (want('strip')) {  // 9l (11.7, point 28): pages opened inside the PDF editor fill the screen, with no empty strip where the side list was
+    const page = await open({ w: 1366, h: 768 });
+    const b64 = 'JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA1OTUgODQyXSAvQ29udGVudHMgNCAwIFIgL1Jlc291cmNlcyA8PCAvRm9udCA8PCAvRjEgNSAwIFIgPj4gPj4gPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCA0MiA+PgpzdHJlYW0KQlQgL0YxIDI0IFRmIDcyIDc2MCBUZCAoU2FtcGxlIHBhZ2UpIFRqIEVUCmVuZHN0cmVhbQplbmRvYmoKNSAwIG9iago8PCAvVHlwZSAvRm9udCAvU3VidHlwZSAvVHlwZTEgL0Jhc2VGb250IC9IZWx2ZXRpY2EgPj4KZW5kb2JqCnhyZWYKMCA2CjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDAwOSAwMDAwMCBuIAowMDAwMDAwMDU4IDAwMDAwIG4gCjAwMDAwMDAxMTUgMDAwMDAgbiAKMDAwMDAwMDI0MSAwMDAwMCBuIAowMDAwMDAwMzMzIDAwMDAwIG4gCnRyYWlsZXIKPDwgL1NpemUgNiAvUm9vdCAxIDAgUiA+PgpzdGFydHhyZWYKNDAzCiUlRU9GCg==';   // a one-page PDF made for this check
+    await page.evaluate(async (b64) => { const bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)); await peOpen(new File([bin], 'sample.pdf', { type: 'application/pdf' })); }, b64); await sleep(3500);
+    for (const [n, js] of [['Guide', 'peGuideOpen()'], ['More for this PDF', 'peOpenMore()']]) {
+      await page.evaluate(js); await sleep(900);
+      const r = await page.evaluate(() => { const b = [...document.querySelectorAll('.modal-backdrop')].find((x) => getComputedStyle(x).display !== 'none'); const q = b && b.querySelector('.modal-sheet').getBoundingClientRect(); return q ? { left: Math.round(q.left), width: Math.round(q.width) } : null; });
+      ok(r && r.left === 0 && r.width === 1366, 'PDF editor: ' + n + ' fills the screen', r);
+      await page.evaluate(() => { try { peGuideClose(); } catch (e) {} try { peMoreClose(); } catch (e) {} }); await sleep(400);
+    }
+    await page.evaluate(() => { try { peClose(); } catch (e) {} switchTab('home'); }); await sleep(600);
+    await page.evaluate('openSearch()'); await sleep(900);
+    const s = await page.evaluate(() => Math.round(document.querySelector('#searchBackdrop .modal-sheet').getBoundingClientRect().left));
+    ok(s > 200, 'Search still sits beside the side list', s);
+    ok(!page.errors.length, 'PDF editor pages: no script errors', page.errors.slice(0, 3)); await page.context().close();
+  }
+
   if (want('more')) {   // 10. Ramz's More shows its menu on the screen
     for (const [w, h] of [[1366, 768], [820, 1180], [500, 900], [414, 848]]) {
       const page = await open({ w, h });

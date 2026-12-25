@@ -38,10 +38,16 @@
     });
     // pages sit beside the side list on a laptop, like every other page
     var rail = H.classList.contains("x96-rail") && $("drawer70") && $("drawer70").querySelector(".d70-panel"), left = 0;
-    if (rail) { var r = rail.getBoundingClientRect(); if (r.width && r.left < 40) left = Math.round(r.right); }
+    // 11.7: only when the side list can be seen; a full-screen tool (the PDF editor, Slide Studio) lies over it and its pages
+    // then fill the screen, with no empty strip
+    function seen(el, x, y) {
+      var hit = (D.elementsFromPoint ? D.elementsFromPoint(x, y) : []).filter(function (e) { return !e.closest(".modal-backdrop, .x99-page, dialog[open], .x88-sheet"); })[0];
+      return !!(hit && el.contains(hit));
+    }
+    if (rail) { var r = rail.getBoundingClientRect(); if (r.width && r.left < 40 && seen($("drawer70"), r.left + r.width / 2, Math.min(innerHeight - 4, r.top + 40))) left = Math.round(r.right); }
     var lv = left + "px"; if (H.style.getPropertyValue("--x99-left") !== lv) H.style.setProperty("--x99-left", lv);
     var tb = D.querySelector("header.topbar"), tv = "0px";
-    if (innerWidth >= 700 && tb && tb.getClientRects().length) tv = Math.round(tb.getBoundingClientRect().bottom + 8) + "px";
+    if (innerWidth >= 700 && tb && tb.getClientRects().length) { var q = tb.getBoundingClientRect(); if (seen(tb, q.left + q.width / 2, q.top + q.height / 2)) tv = Math.round(q.bottom + 8) + "px"; }
     if (H.style.getPropertyValue("--x99-top") !== tv) H.style.setProperty("--x99-top", tv);
     // "Same as phone" means the device you're on
     D.querySelectorAll("button, label, span").forEach(function (b) {
