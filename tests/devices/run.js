@@ -41,7 +41,8 @@ function judge(engine, prof, res, errors) {
     await page.goto(WEB + '/', { waitUntil: 'load' }); await page.waitForTimeout(3000);
     for (const [n, code, wait] of SCREENS) {
       cur = n;
-      const t = await page.evaluate(async ([prep, code]) => { try { eval(prep); } catch (e) {} await new Promise((r) => setTimeout(r, 250)); try { eval(code); } catch (e) { return { err: String(e.message || e) }; } return {}; }, [prep, code]);
+      await page.evaluate((prep) => { try { eval(prep); } catch (e) {} }, prep); await page.waitForTimeout(250); // two calls: under the live site's headers a page may not eval after a wait
+      const t = await page.evaluate((code) => { try { eval(code); } catch (e) { return { err: String(e.message || e) }; } return {}; }, code);
       await page.waitForTimeout(wait || 1200); res.push(Object.assign({ name: n, open: t }, await page.evaluate(CHECK)));
     }
     judge('Chrome engine', prof, res, errors);
