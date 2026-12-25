@@ -316,6 +316,24 @@ const WORK = (extra) => JSON.stringify({ cur: 'w1', works: [{ id: 'w1', way: 'sc
     ok(!page.errors.length, 'Library: no script errors', page.errors.slice(0, 3)); await page.context().close();
   }
 
+  if (want('sidepress')) {  // 9j (11.7, point 30): with a page over the window, the first press on the side list or top bar works
+    const page = await open({ w: 1366, h: 768 });
+    for (const js of ['openSearch()', 'openExamDates()', 'openChats()', 'openResearchWords()']) {
+      await page.evaluate(() => switchTab('home')); await sleep(600);
+      await page.evaluate((js) => eval(js), js); await sleep(1000);
+      const p = await page.evaluate(() => { const r = [...document.querySelectorAll('#drawer70 button')].find(x => /^\s*Tools\s*$/.test(x.textContent) && x.offsetHeight); const b = r.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; });
+      await page.mouse.click(p[0], p[1]); await sleep(1200);
+      const r = await page.evaluate(() => ({ layers: [...document.querySelectorAll('.modal-backdrop')].filter(b => getComputedStyle(b).display !== 'none').map(b => b.id).concat([...document.querySelectorAll('dialog')].filter(d => d.open).map(d => d.id)), tools: (() => { const s = document.getElementById('screen-tools'); return !!(s && getComputedStyle(s).display !== 'none' && s.offsetHeight); })() }));
+      ok(r.tools && !r.layers.length, 'One press on Tools in the side list works over ' + js, r);
+    }
+    await page.evaluate(() => openSearch()); await sleep(900);
+    const q = await page.evaluate(() => { const b = document.getElementById('bellBtn').getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; });
+    await page.mouse.click(q[0], q[1]); await sleep(1200);
+    const n = await page.evaluate(() => ({ search: getComputedStyle(document.getElementById('searchBackdrop')).display !== 'none', notif: [...document.querySelectorAll('[id*=otif]')].some(e => e.offsetHeight > 100 && getComputedStyle(e).display !== 'none') }));
+    ok(!n.search && n.notif, 'One press on the bell works over Search', n);
+    ok(!page.errors.length, 'Side list over pages: no script errors', page.errors.slice(0, 3)); await page.context().close();
+  }
+
   if (want('more')) {   // 10. Ramz's More shows its menu on the screen
     for (const [w, h] of [[1366, 768], [820, 1180], [500, 900], [414, 848]]) {
       const page = await open({ w, h });

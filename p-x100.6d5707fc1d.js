@@ -177,6 +177,39 @@
   function watch() { var l = D.getElementById("lbPapers"); if (!l || watched) return; watched = true; new MutationObserver(function () { var b = D.getElementById("x100LbNone"); if (b) b.hidden = !!l.children.length; }).observe(l, { childList: true }); }
   var n2 = 0, iv2 = setInterval(function () { watch(); if (watched || ++n2 > 80) clearInterval(iv2); }, 250);
 })();
+/* 11.7 (signed-in point 30): on a laptop, pages such as Search, Exam dates, Your chats or Research words lie over the whole window,
+   so the side list and the top bar looked usable but the first press only closed the page.
+   A press that lands on a side list row or a top bar button now closes the page and does what was pressed. */
+(function () {
+  var D = document;
+  function shown(el) { if (!el) return false; if (el.tagName === "DIALOG") return el.open; var cs = getComputedStyle(el); return cs.display !== "none" && cs.visibility !== "hidden"; }
+  function closeIt(b) {
+    var c = b.querySelector(".modal-close, .x96-back, [aria-label='Back'], [aria-label='Close']");
+    if (c) c.click();
+    if (shown(b) && b.tagName === "DIALOG") try { b.close(); } catch (e) {}
+    if (shown(b) && b.id) { var f = window["close" + b.id.replace(/Backdrop$/, "").replace(/^./, function (m) { return m.toUpperCase(); })]; if (typeof f === "function") try { f(); } catch (e) {} }
+    return !shown(b);
+  }
+  function ctlAt(x, y) {
+    var side = D.getElementById("drawer70"), list = [];
+    if (side && shown(side)) list = list.concat([].slice.call(side.querySelectorAll("button, a")));
+    var top = D.querySelector("header.topbar"); if (top) list = list.concat([].slice.call(top.querySelectorAll("button, a")));
+    for (var i = 0; i < list.length; i++) { var r = list[i].getBoundingClientRect(); if (r.width && r.height && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return list[i]; }
+    return null;
+  }
+  D.addEventListener("click", function (e) {
+    var b = e.target; if (!b || !b.classList) return;
+    var isLayer = b.classList.contains("modal-backdrop") || (b.tagName === "DIALOG" && b.open);
+    if (!isLayer || (e.clientX === 0 && e.clientY === 0)) return;
+    var sheet = b.querySelector(".modal-sheet");   // a press inside the page itself is the page's own
+    if (sheet) { var q = sheet.getBoundingClientRect(); if (e.clientX >= q.left && e.clientX <= q.right && e.clientY >= q.top && e.clientY <= q.bottom) return; }
+    var ctl = ctlAt(e.clientX, e.clientY); if (!ctl || b.contains(ctl)) return;
+    if (b.tagName === "DIALOG") { var k = [].slice.call(b.children).some(function (c) { var r = c.getBoundingClientRect(); return r.width && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; }); if (k) return; }
+    e.stopPropagation(); e.preventDefault();
+    if (!closeIt(b)) return;   // a page that asks first (for instance to keep what was typed) stays as it is
+    setTimeout(function () { ctl.click(); }, 0);
+  }, true);
+})();
 
 /* 11.6 accounts: what the app does with the server's safer sign-in (live on the server since Dec 24, 18:59).
    1. Logging out ends the sign-in on the server too, from every way out (Log out, "remove my things", a guest's Sign out,
