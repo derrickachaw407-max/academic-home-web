@@ -18,7 +18,9 @@ html.x100-scan body #sc63 { z-index: 60 !important; }
    right behind the words, most on phones, and turned dark mode mid grey. It stays a choice in Look and feel, now as a
    faint texture: navy in dark, near white in light. */
 /* the page's own colour at its top was a strong patch behind the title and the first rows on phones: now a soft tint */
-html.x96-way.x96-way body::before { background: radial-gradient(130% 60% at 10% 0%, color-mix(in srgb, var(--d-brass) 12%, transparent) 0%, color-mix(in srgb, var(--d-brass) 4%, transparent) 45%, transparent 75%), var(--w-wash), var(--w-photo) center/cover !important; }
+html[data-x94-bg=app][data-x94-bg=app]:not([data-theme=light]):not([data-preset]):not(.x100-z) { --w-wash: linear-gradient(rgba(24, 35, 58, .93), rgba(24, 35, 58, .9)) !important; }
+html[data-x94-bg=app][data-x94-bg=app][data-theme=light]:not([data-preset]):not(.x100-z) { --w-wash: linear-gradient(rgba(245, 246, 250, .95), rgba(245, 246, 250, .92)) !important; }
+html.x96-way.x96-way body::before { background: radial-gradient(130% 60% at 10% 0%, color-mix(in srgb, var(--x96-way) 20%, transparent) 0%, color-mix(in srgb, var(--x96-way) 6%, transparent) 45%, transparent 75%), var(--w-wash), var(--w-photo) center/cover !important; }
 /* New as a full page */
 #screen-new .x100-new-body { max-width: 760px; margin: 0 auto; padding: 4px 16px calc(32px + env(safe-area-inset-bottom, 0px)); }
 #screen-new .x100-new-h { font: 700 14px var(--sans); color: var(--ash); margin: 18px 4px 8px; }
@@ -54,37 +56,18 @@ html body .wn-icon.x100-wn::before { display: none !important; }
 .x100-lock { display: inline-flex; vertical-align: -2px; margin-inline-start: 6px; width: 15px; height: 15px; color: var(--x96-muted, currentColor); opacity: .75; }
 .x100-lock svg { width: 100%; height: 100%; }
 
-/* ================================================================ 11.7: one design for the whole app
-   The same rule as Ramz's pages (academic-home/ramz-chat/colours-and-fonts.md): one page colour (--d-base), one surface
-   (--d-surface), one quiet colour made from the brass for other buttons and choices (--rz-quiet), one main colour for the
-   one thing to do next and where you are (--d-main). The four older, cooler names point at these, so the person's
-   looks, accents and backgrounds still change everything together. Page titles: one heading font and one size. */
-html { --rz-quiet: color-mix(in srgb, var(--d-brass) 11%, var(--d-surface)); --rz-quiet-2: color-mix(in srgb, var(--d-brass) 22%, var(--d-surface)); }
-html:not([data-theme=light]) { --rz-quiet: var(--d-raised); --rz-quiet-2: color-mix(in srgb, var(--d-brass) 30%, var(--d-surface)); }
-html:root { --obsidian: var(--d-base) !important; --charcoal: var(--d-surface) !important; --steel: var(--rz-quiet) !important; --wash: var(--rz-quiet) !important; }
-/* the page behind takes the page colour, warm like the side list, not a cool wash */
-html[data-x94-bg=app][data-x94-bg=app]:not([data-theme=light]):not([data-preset]):not(.x100-z) { --w-wash: linear-gradient(color-mix(in srgb, var(--d-base) 93%, transparent), color-mix(in srgb, var(--d-base) 90%, transparent)) !important; }
-html[data-x94-bg=app][data-x94-bg=app][data-theme=light]:not([data-preset]):not(.x100-z) { --w-wash: linear-gradient(color-mix(in srgb, var(--d-base) 95%, transparent), color-mix(in srgb, var(--d-base) 92%, transparent)) !important; }
-/* page titles: AH Caslon, one size, on screens and on full pages alike */
+/* ================================================================ 11.7: page titles and empty pages
+   Page titles: AH Caslon, one size, on screens and on full pages alike. */
 html body :is(.screen .s70-title, .screen.mini .mini-title, .mini-title, .x99-page .modal-title, .x99-page .x88-sheet-title):not(.x100z) { font-family: "AH Caslon", Georgia, serif !important; font-weight: 600 !important; font-size: clamp(24px, 6.2vw, 31px) !important; line-height: 1.15 !important; letter-spacing: -.01em; }
-/* the chosen row in Search, the groups' dots in Tools, Convert's drop circle, the chosen days on Exam dates */
-html body .s72-sel:is(.s72-sel, .s72-still) { background: var(--rz-quiet) !important; }
-html body #screen-tools .home-h > i { background: var(--d-main) !important; }
-html body .s70-pill::before { background: var(--d-main) !important; }
-html body #cvDrop .cv-drop-ic { background: var(--d-main) !important; color: var(--d-main-ink, #fff) !important; }
-html body #examDatesBackdrop .on:is(.on, .on) { background: var(--d-main) !important; color: var(--d-main-ink, #fff) !important; }
 /* Your payments' empty picture: the thin line receipt, like every other icon */
 html body :is(.ic59, .x99-ic)[data-ic="receipt"] { --x99-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h12v18l-3-2-3 2-3-2-3 2z'/%3E%3Cpath d='M9 8h6M9 12h6M9 16h3'/%3E%3C/svg%3E"); }
-/* white words on the brass can be read in the light look: the same brass one step deeper, as on Ramz's pages */
-html[data-theme=light] { --d-main: color-mix(in srgb, var(--d-brass) 75%, #4a2a00); }   /* 85% still gave 4.4 to 1 under white words */
 /* empty pages (no payments yet, no chats yet...): the thin line icon at a larger size, not the old coloured drawing */
-html body :is(.e76-ic, .n71-empty-ic).ic59[data-ic]:not(#x100z) { position: relative !important; display: grid !important; place-items: center; width: 52px !important; height: 52px !important; margin-inline: auto; background: var(--rz-quiet) !important; border-radius: 16px !important; box-shadow: none !important; border: 0 !important; color: var(--d-text) !important; transform: none !important; }
+html body :is(.e76-ic, .n71-empty-ic).ic59[data-ic]:not(#x100z) { position: relative !important; display: grid !important; place-items: center; width: 52px !important; height: 52px !important; margin-inline: auto; background: color-mix(in srgb, var(--d-text) 7%, transparent) !important; border-radius: 16px !important; box-shadow: none !important; border: 0 !important; color: var(--d-text) !important; transform: none !important; }
 html body :is(.e76-ic, .n71-empty-ic).ic59[data-ic]:not(#x100z) > svg { visibility: hidden !important; }
 html body :is(.e76-ic, .n71-empty-ic).ic59[data-ic]:not(#x100z)::before { display: none !important; content: none !important; }
 html body :is(.e76-ic, .n71-empty-ic).ic59[data-ic]:not(#x100z)::after { content: "" !important; display: block !important; position: absolute !important; inset: 0 !important; background: currentColor !important; -webkit-mask: var(--x99-ic) center / 26px 26px no-repeat; mask: var(--x99-ic) center / 26px 26px no-repeat; opacity: .85 !important; }
-html body #cvDrop.cv-drop { background: var(--rz-quiet) !important; border-color: color-mix(in srgb, var(--d-brass) 30%, transparent) !important; }
-/* light look: chosen pills and gold words take the deeper gold, so they can be read (4.5 to 1) */
-html[data-theme=light] body :is(#schPicker, .mq-seg, .sch-picker) button:is([aria-pressed=true], [aria-checked=true], .on, .selected) { background: var(--d-main) !important; color: #fff !important; }
+/* light look: words on the gold can be read (4.5 to 1): the chosen pill takes a deeper gold, small gold words the text colour */
+html[data-theme=light] body :is(#schPicker, .mq-seg, .sch-picker) button:is([aria-pressed=true], [aria-checked=true], .on, .selected) { background: color-mix(in srgb, var(--d-brass) 75%, #4a2a00) !important; color: #fff !important; }
 html[data-theme=light] body .s72-chip:is(.chip, .s72-chip) { color: var(--d-text) !important; }
 html[data-theme=light] body .c87-day { color: var(--d-text) !important; }
 html[data-theme=light] body .x88-qb-q > span { color: var(--d-text) !important; }
