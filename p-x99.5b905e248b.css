@@ -593,7 +593,7 @@ html.x99-rzfix body #x94Main > #screen-ai.active::-webkit-scrollbar, html.x99-rz
 html.x99-rzfix.x99-rzkb body #x94Main > #screen-ai.active, html.x99-rzfix.x99-rzkb body #screen-ai.active { top: var(--rzv-top, 0px) !important; bottom: auto !important; height: var(--rzv-h, 100%) !important; }
 html.x99-rzfix body #screen-ai.active > * { flex-shrink: 0; }
 html.x99-rzfix body #screen-ai.active > #aiComposer { margin-top: auto; }
-html.x99-rzfix body #screen-ai.active .ai-composer { bottom: 0 !important; padding-bottom: max(8px, calc(env(safe-area-inset-bottom, 0px) - 12px)) !important; background: var(--obsidian); }
+html.x99-rzfix body #screen-ai.active .ai-composer { bottom: 0 !important; padding-bottom: max(8px, calc(env(safe-area-inset-bottom, 0px) - 12px)) !important; background-color: var(--d-base, var(--obsidian, #f4f3ef)) !important; }
 html.x99-rzfix.x99-rzkb body #screen-ai.active .ai-composer { padding-bottom: 8px !important; }
 html.x99-rzfix body #screen-ai.active .ai-composer::after { height: 0 !important; display: none !important; }
 html.x99-rzfix body #screen-ai.active > #aiComposer { box-shadow: 0 -14px 14px -2px var(--obsidian), -4px 0 0 var(--obsidian), 4px 0 0 var(--obsidian); }
@@ -621,6 +621,11 @@ html body :is(#screen-ai .ai-top, #screen-ai .ai-composer, .mini-top, .mini-head
 html body :is(#screen-ai .ai-top, #screen-ai .ai-composer, .mini-top, .mini-head, .x96-bar, .x88-sheet-head, .modal-head, header.topbar)::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 html body :is(.x96-bar, .x96-full .x88-sheet-head, .x96-full .modal-head) { background: var(--d-base, var(--obsidian)) !important; }
 html.contrast-high body #screen-ai .ai-top::before, html.contrast-high body #screen-ai .ai-composer::before { background: var(--obsidian) !important; -webkit-mask-image: none !important; mask-image: none !important; }
+
+/* 11.5.3: in the layout with the side list (iPad, laptop) Ramz's box also sits on the bottom edge, with no gap under it
+   where messages showed through */
+html.rz-tab body #screen-ai.active > #aiComposer { bottom: 0 !important; background-color: var(--d-base, var(--obsidian, #f4f3ef)) !important; }
+html.rz-tab:not(.x99-rzfix) body #screen-ai.active > #aiComposer { padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important; }
 
 /* 11.5: Research, one place */
 .x99-rw { display: grid; gap: 14px; padding-bottom: 40px; }

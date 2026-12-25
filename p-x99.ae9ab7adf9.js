@@ -1309,7 +1309,7 @@
    the server once (with the version), and puts it back. */
 (function () {
   var W = window, D = document, de = D.documentElement, vv = W.visualViewport;
-  var NSCROLL = W.scrollTo, on = false, told = false, BUILD = "11.5.2", SHELL = "";
+  var NSCROLL = W.scrollTo, on = false, told = false, BUILD = "11.5.3", SHELL = "";
   function scr() { return D.getElementById("screen-ai"); }
   function wanted() { return de.classList.contains("rz-tab") && !de.classList.contains("x96-rail") && !!scr() && scr().classList.contains("active"); }
   function px(n) { return Math.round(n * 10) / 10 + "px"; }
@@ -1327,6 +1327,7 @@
     var typing = D.activeElement && D.activeElement.closest && D.activeElement.closest("#screen-ai") && /^(INPUT|TEXTAREA)$/.test(D.activeElement.tagName);
     if (!typing && !kb && (W.scrollY || 0) !== 0) { try { NSCROLL.call(W, 0, 0); } catch (e) {} }
     if (why) check(why);
+    onScreenScroll();
   }
   function start() {
     if (on) return; on = true;
@@ -1353,7 +1354,7 @@
     if (typeof o.top === "number" && o.top >= de.scrollHeight - 2 && o.top > 0) o.top = s.scrollHeight;
     try { s.scrollTo(o); } catch (e) { try { s.scrollTop = o.top || 0; } catch (x) {} }
   };
-  if (vv) { vv.addEventListener("resize", function () { sync("visible part changed"); }); vv.addEventListener("scroll", function () { sync(); }); }
+  if (vv) { vv.addEventListener("resize", function () { sync("visible part changed"); onScreenScroll(); }); vv.addEventListener("scroll", function () { sync(); }); }
   W.addEventListener("resize", function () { sync(); });
   W.addEventListener("orientationchange", function () { setTimeout(function () { sync("turned"); }, 350); });
   D.addEventListener("focusout", function () { setTimeout(function () { sync("keyboard closed"); }, 320); }, true);
@@ -1431,13 +1432,16 @@
   try {
     var J0 = W._j76Sync;
     if (typeof J0 === "function") W._j76Sync = function () {
-      if (!on) return J0.apply(this, arguments);
-      try { J76.tick = 0; } catch (e) { return; }
+      try { J76.tick = 0; } catch (e) { return J0.apply(this, arguments); }
       var s = scr(), box = D.getElementById("aiComposer"), a = D.getElementById("remyChatMessages"), show = false, bottom = 0, left = 0, fl = 0, fw = 0;
       try {
         if (s && box && a && a.childElementCount > 0 && !D.querySelector(".modal-backdrop[style*='flex'], .sh70.in, .rzp.open")) {
-          var rest = s.scrollHeight - s.clientHeight - s.scrollTop, c = box.getBoundingClientRect(), l = s.getBoundingClientRect();
+          // what is still below: in Ramz's own messages when its page is pinned, else in the app's page (measured by the
+          // page's own height, not by the part you can see, which the keyboard makes smaller)
+          var rest = on ? s.scrollHeight - s.clientHeight - s.scrollTop : de.scrollHeight - de.clientHeight - (de.scrollTop || W.scrollY || 0), c = box.getBoundingClientRect(), l = s.getBoundingClientRect();
           show = rest > 260 && c.height > 0; bottom = Math.max(12, de.clientHeight - layoutY(c.top) + 10); left = c.left + c.width / 2;
+          // never over a button: if one sits just above the box, the round button goes above it
+          if (show) { var hit = D.elementFromPoint(left, c.top - 32), btn = hit && hit.closest && hit.closest("button, a, [role=button]"); if (btn && !btn.closest("#rz76Down") && !box.contains(btn)) { var br = btn.getBoundingClientRect(); bottom = Math.max(bottom, de.clientHeight - layoutY(br.top) + 10); } }
           fl = Math.max(0, l.left); fw = Math.min(W.innerWidth, l.right) - fl;
         }
       } catch (e) {}
