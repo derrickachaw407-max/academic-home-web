@@ -510,7 +510,7 @@
   };
 })();
 
-window.AH_BG118={"groups": [{"id": "nature", "name": "Nature", "items": [{"id": "t-bright", "name": "Test bright", "tone": "", "full": "/img/bg/test-bright.3c73faa602.webp", "thumb": "/img/bg/test-bright-t.cf469904cf.webp"}]}, {"id": "portraits", "name": "Portraits", "items": [{"id": "t-dark", "name": "Test dark", "tone": "", "full": "/img/bg/test-dark.514ba1bd00.webp", "thumb": "/img/bg/test-dark-t.c2cbc670a3.webp"}]}, {"id": "designs", "name": "Designs", "items": [{"id": "t-busy", "name": "Test busy", "tone": "", "full": "/img/bg/test-busy.207b541aaf.webp", "thumb": "/img/bg/test-busy-t.5fb1610cba.webp"}]}]};
+window.AH_BG118={"groups": [{"id": "nature", "name": "Nature", "items": [{"id": "hills", "name": "Hills", "at": {"p": "50% 45%", "l": "50% 70%"}, "light": {"thumb": "/img/bg/hills-light-t.4f6532d21b.webp", "p": "/img/bg/hills-light-p.de0468a1b4.webp", "l": "/img/bg/hills-light-l.f6721c6187.webp", "top-p": "#e8dccf", "top-l": "#e9ddd1"}, "dark": {"thumb": "/img/bg/hills-dark-t.9c7d29fea3.webp", "p": "/img/bg/hills-dark-p.18f7475c74.webp", "l": "/img/bg/hills-dark-l.3d3f87ca3a.webp", "top-p": "#3c3842", "top-l": "#3c3842"}}, {"id": "dunes", "name": "Dunes", "at": {"p": "50% 55%", "l": "50% 60%"}, "light": {"thumb": "/img/bg/dunes-light-t.4636f5a352.webp", "p": "/img/bg/dunes-light-p.a08809e9fc.webp", "l": "/img/bg/dunes-light-l.bfee509ccb.webp", "top-p": "#e2dad2", "top-l": "#e6ded5"}, "dark": {"thumb": "/img/bg/dunes-dark-t.b5f0c478ce.webp", "p": "/img/bg/dunes-dark-p.c29474bb9e.webp", "l": "/img/bg/dunes-dark-l.62b6cca184.webp", "top-p": "#353742", "top-l": "#363943"}}, {"id": "sea", "name": "Sea", "at": {"p": "50% 35%", "l": "50% 40%"}, "light": {"thumb": "/img/bg/sea-light-t.47b28d7494.webp", "p": "/img/bg/sea-light-p.eabd9b5b18.webp", "l": "/img/bg/sea-light-l.6a32525fa0.webp", "top-p": "#eeddd0", "top-l": "#f0ded1"}, "dark": {"thumb": "/img/bg/sea-dark-t.3f83acf98b.webp", "p": "/img/bg/sea-dark-p.0f3e32ef5d.webp", "l": "/img/bg/sea-dark-l.104b01d505.webp", "top-p": "#3a3942", "top-l": "#3b3a43"}}, {"id": "clouds", "name": "Clouds", "at": {"p": "50% 50%", "l": "50% 60%"}, "light": {"thumb": "/img/bg/clouds-light-t.cdcf84199e.webp", "p": "/img/bg/clouds-light-p.4a8df4d87c.webp", "l": "/img/bg/clouds-light-l.2750c2242e.webp", "top-p": "#d0d1d3", "top-l": "#d7d8da"}, "dark": {"thumb": "/img/bg/clouds-dark-t.c7eb832a09.webp", "p": "/img/bg/clouds-dark-p.18124e707b.webp", "l": "/img/bg/clouds-dark-l.3582662fd3.webp", "top-p": "#2c3340", "top-l": "#2f3644"}}, {"id": "forest", "name": "Forest", "at": {"p": "50% 65%", "l": "50% 80%"}, "light": {"thumb": "/img/bg/forest-light-t.cf4fde7d87.webp", "p": "/img/bg/forest-light-p.3f2ff60590.webp", "l": "/img/bg/forest-light-l.e507f8acca.webp", "top-p": "#e4e0db", "top-l": "#e4e0db"}, "dark": {"thumb": "/img/bg/forest-dark-t.85dd07e1d7.webp", "p": "/img/bg/forest-dark-p.856ff966d8.webp", "l": "/img/bg/forest-dark-l.e36331f8a4.webp", "top-p": "#373c45", "top-l": "#373c45"}}, {"id": "leaves", "name": "Leaves", "at": {"p": "50% 40%", "l": "50% 50%"}, "light": {"thumb": "/img/bg/leaves-light-t.543209b7fd.webp", "p": "/img/bg/leaves-light-p.098595d896.webp", "l": "/img/bg/leaves-light-l.44b1caf4ad.webp", "top-p": "#dacec6", "top-l": "#ded2ca"}, "dark": {"thumb": "/img/bg/leaves-dark-t.7e6e40b8f7.webp", "p": "/img/bg/leaves-dark-p.764bcc3d54.webp", "l": "/img/bg/leaves-dark-l.2d43099c19.webp", "top-p": "#2c303b", "top-l": "#2e323d"}}]}, {"id": "people", "name": "People", "items": [{"id": "reader", "name": "Reader", "at": {"p": "60% 75%", "l": "85% 75%"}, "light": {"thumb": "/img/bg/reader-light-t.83bbef5de3.webp", "p": "/img/bg/reader-light-p.c8e0902f3b.webp", "l": "/img/bg/reader-light-l.403f228fff.webp", "top-p": "#ebddcf", "top-l": "#ecded1"}, "dark": {"thumb": "/img/bg/reader-dark-t.8b3fe4f1e9.webp", "p": "/img/bg/reader-dark-p.531c4f878a.webp", "l": "/img/bg/reader-dark-l.8f8d93d884.webp", "top-p": "#3a3942", "top-l": "#3b3a43"}}, {"id": "friends", "name": "Friends", "at": {"p": "55% 72%", "l": "90% 80%"}, "light": {"thumb": "/img/bg/friends-light-t.f01723a28f.webp", "p": "/img/bg/friends-light-p.82cd126415.webp", "l": "/img/bg/friends-light-l.579409b0bf.webp", "top-p": "#ebdacd", "top-l": "#eddbce"}, "dark": {"thumb": "/img/bg/friends-dark-t.dfda97bcb1.webp", "p": "/img/bg/friends-dark-p.348c265704.webp", "l": "/img/bg/friends-dark-l.dd199ec5e6.webp", "top-p": "#393741", "top-l": "#3a3942"}}, {"id": "walker", "name": "Walker", "at": {"p": "60% 48%", "l": "80% 55%"}, "light": {"thumb": "/img/bg/walker-light-t.648e6bb67f.webp", "p": "/img/bg/walker-light-p.9225fb3579.webp", "l": "/img/bg/walker-light-l.23771f9220.webp", "top-p": "#e2dad1", "top-l": "#e6ded5"}, "dark": {"thumb": "/img/bg/walker-dark-t.9d1f9985ce.webp", "p": "/img/bg/walker-dark-p.d2e8722282.webp", "l": "/img/bg/walker-dark-l.5e1a839ba2.webp", "top-p": "#353842", "top-l": "#373a44"}}]}, {"id": "designs", "name": "Designs", "items": [{"id": "waves", "name": "Waves", "at": {"p": "50% 50%", "l": "50% 50%"}, "light": {"thumb": "/img/bg/waves-light-t.7444bbad02.webp", "p": "/img/bg/waves-light-p.6f65829214.webp", "l": "/img/bg/waves-light-l.5d37a2e3bd.webp", "top-p": "#ece5de", "top-l": "#ebe4dd"}, "dark": {"thumb": "/img/bg/waves-dark-t.bf2f6928ba.webp", "p": "/img/bg/waves-dark-p.802633bf96.webp", "l": "/img/bg/waves-dark-l.ea8f1f7675.webp", "top-p": "#393c47", "top-l": "#383c46"}}, {"id": "circles", "name": "Circles", "at": {"p": "50% 50%", "l": "50% 50%"}, "light": {"thumb": "/img/bg/circles-light-t.2079e55451.webp", "p": "/img/bg/circles-light-p.add527aa45.webp", "l": "/img/bg/circles-light-l.c068c498ac.webp", "top-p": "#e6ded7", "top-l": "#e4dbd5"}, "dark": {"thumb": "/img/bg/circles-dark-t.5ae6705f71.webp", "p": "/img/bg/circles-dark-p.cd7d5abf79.webp", "l": "/img/bg/circles-dark-l.df34bd658c.webp", "top-p": "#363843", "top-l": "#353742"}}, {"id": "lines", "name": "Lines", "at": {"p": "50% 50%", "l": "50% 50%"}, "light": {"thumb": "/img/bg/lines-light-t.b533ceec08.webp", "p": "/img/bg/lines-light-p.4725afd6b6.webp", "l": "/img/bg/lines-light-l.ea98fdc5e2.webp", "top-p": "#dededf", "top-l": "#dfdfe1"}, "dark": {"thumb": "/img/bg/lines-dark-t.b57e9f0f48.webp", "p": "/img/bg/lines-dark-p.0457cae962.webp", "l": "/img/bg/lines-dark-l.cd1aff0fb7.webp", "top-p": "#333842", "top-l": "#343943"}}]}]};
 /* 11.8 backgrounds: a short set to choose from under Look and feel, in every one of the four looks, light and dark.
    Plain (the look's own page), pictures in three groups (nature, portraits, designs) and your own photo.
    The choice shows at once, stays after the app is closed, and lies behind every screen, the pages opened over it and
@@ -518,7 +518,7 @@ window.AH_BG118={"groups": [{"id": "nature", "name": "Nature", "items": [{"id": 
    cards, boxes and bubbles keep their own solid colour in front of it. */
 (function () {
   var W = window, D = document, H = D.documentElement;
-  var LIST = W.AH_BG118 || { groups: [] };   // written by the build: [{ id, name, items: [{ id, name, full, thumb, tone }] }]
+  var LIST = W.AH_BG118 || { groups: [] };   // written by the build: groups of { id, name, at: {p, l}, light: {thumb, p, l, top-p, top-l}, dark: {...} }
   var KEY = "ah94_bg";
   function T(s) { try { return (W.x95 && W.x95.t && W.x95.t(s)) || s; } catch (e) { return s; } }
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -548,11 +548,14 @@ window.AH_BG118={"groups": [{"id": "nature", "name": "Nature", "items": [{"id": 
         }).catch(function () { ls(KEY, null); apply(); });
         return;
       }
-      prop("--ah-bg-img", "url(" + mineUrl + ")"); set("data-x94-bg", "pic"); set("data-ah-bg", "pic"); set("data-ah-bg-tone", null);
+      prop("--ah-bg-img", "url(" + mineUrl + ")"); set("data-x94-bg", "pic"); set("data-ah-bg", "mine"); set("data-pic", "1");
     } else if (it) {
-      prop("--ah-bg-img", "url(" + it.full + ")"); set("data-x94-bg", "pic"); set("data-ah-bg", "pic"); set("data-ah-bg-tone", it.tone || null);
+      var at = it.at || {};
+      [["l", "light"], ["d", "dark"]].forEach(function (t) { var v = it[t[1]]; prop("--pic-" + t[0] + "p", "url(" + v.p + ")"); prop("--pic-" + t[0] + "l", "url(" + v.l + ")"); prop("--pic-top-" + t[0] + "p", v["top-p"] || "transparent"); prop("--pic-top-" + t[0] + "l", v["top-l"] || "transparent"); });
+      prop("--pic-at-p", at.p || "50% 50%"); prop("--pic-at-l", at.l || "50% 50%");
+      set("data-x94-bg", "pic"); set("data-ah-bg", "pic"); set("data-pic", "1");
     } else {
-      set("data-x94-bg", "plain"); set("data-ah-bg", null); set("data-ah-bg-tone", null);   // the backgrounds from before 11.8 stay off
+      set("data-x94-bg", "plain"); set("data-ah-bg", null); set("data-pic", null);   // the backgrounds from before 11.8 stay off
     }
     paint();
   }
@@ -590,7 +593,7 @@ window.AH_BG118={"groups": [{"id": "nature", "name": "Nature", "items": [{"id": 
   /* the choice under Look and feel */
   function tile(id, name, thumb, extra) {
     return '<button type="button" role="radio" class="bg118-o' + (extra || "") + '" data-bg118="' + esc(id) + '" aria-label="' + esc(name) + '">' +
-      '<i class="bg118-t" aria-hidden="true"' + (thumb ? ' style="background-image:url(' + esc(thumb) + ')"' : "") + '><b></b></i><span>' + esc(name) + "</span></button>";
+      '<i class="bg118-t" aria-hidden="true"' + (thumb ? ' style="' + (typeof thumb === "string" ? "--t-l:url(" + esc(thumb) + ");--t-d:url(" + esc(thumb) + ")" : "--t-l:url(" + esc(thumb.light.thumb) + ");--t-d:url(" + esc(thumb.dark.thumb) + ")") + '"' : "") + '><b></b></i><span>' + esc(name) + "</span></button>";
   }
   function html() {
     var h = '<legend>' + esc(T("Background")) + '</legend><div class="bg118-row" role="radiogroup" aria-label="' + esc(T("Background")) + '">' +
@@ -598,7 +601,7 @@ window.AH_BG118={"groups": [{"id": "nature", "name": "Nature", "items": [{"id": 
     LIST.groups.forEach(function (g) {
       if (!g.items.length) return;
       h += '<p class="bg118-g">' + esc(T(g.name)) + '</p><div class="bg118-row" role="radiogroup" aria-label="' + esc(T(g.name)) + '">' +
-        g.items.map(function (it) { return tile(it.id, T(it.name), it.thumb, ""); }).join("") + "</div>";
+        g.items.map(function (it) { return tile(it.id, T(it.name), it, ""); }).join("") + "</div>";
     });
     if (mineUrl) h += '<button type="button" class="bg118-new" data-bg118-new="1">' + esc(T("Choose another photo")) + "</button>";
     return h;
