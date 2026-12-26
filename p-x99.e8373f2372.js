@@ -1808,7 +1808,11 @@
   // goes the way they came: moving along the steps is one place, so it never walks back through each of them.
   var VIEW = { at: "home", stage: "" }, TRAIL = [];
   function top() { try { $("rwPage").scrollTop = 0; window.scrollTo(0, 0); } catch (e) {} }
-  function go(at, x, stay) { if (!stay) TRAIL.push(VIEW); VIEW = Object.assign({ at: at, stage: "" }, x || {}); draw(); top(); }
+  function go(at, x, stay) {
+    if (!stay) TRAIL.push(VIEW); VIEW = Object.assign({ at: at, stage: at === "write" ? "write" : "" }, x || {});
+    if (at !== "home" && at !== "file" && !cur()) VIEW = { at: "home", stage: "" };   // nothing begun yet: the start
+    draw(); top();
+  }
   function goStage(k, stay) { var w = cur(); if (!w) return; if (k !== "write") { w.stage = k; save(); } go(k === "write" ? "write" : "stage", { stage: k }, stay || VIEW.at === "stage" || VIEW.at === "write"); }
   function open(where) {
     if (!screen()) return;
