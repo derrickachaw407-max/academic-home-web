@@ -12,7 +12,7 @@
     tools: function () { switchTab("tools"); },
     start: function () { rwOpen(); },
     work: function () { rwOpen("work"); },
-    stage: async function () { rwOpen("work"); await wait(200); press('[data-rw="stage"][data-v="' + (q.get("st") || "aim") + '"]'); }
+    stage: async function (v) { rwOpen("work"); await wait(200); press('[data-rw="stage"][data-v="' + (v || "aim") + '"]'); }
   };
   var DOC = "Statement of the problem\nMany first-year students fail at least one course.\n\nObjectives\n1. To describe how often students join study groups.\n2. To compare the marks of those who join and those who don’t.\n\nMethodology\nStudy design\nDescriptive cross-sectional survey\n\nTarget population\nFirst-year undergraduate students\n\nSample size\n384\n";
   var CSV = "Age,Hours of study a week,Study group,Mark\n19,12,Yes,68\n20,8,No,55\n18,15,Yes,71\n21,6,No,49\n19,11,Yes,63\n";
