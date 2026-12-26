@@ -670,6 +670,7 @@ html body :is(#screen-rw, #x99RwSheet) .x99-rw-card { box-sizing: border-box; ma
 #screen-rw .mini-top { flex-wrap: wrap !important; }
 html body #screen-rw .mini-top .mini-title { flex: 1 1 0 !important; min-width: 0 !important; } #screen-rw .mini-top .mini-gap { display: none !important; }
 #screen-rw .mini-top .x99-guide-btn { flex: 0 0 auto; margin-inline-start: 0; }
+.mini-top .x99-guide-btn { min-height: 44px; padding: 8px 17px; background: var(--lk-box); color: var(--lk-ink); }
 .x99-rw-strip { flex: 1 0 100%; order: 9; min-width: 0; padding: 4px 4px 2px; box-sizing: border-box; }
 .x99-rw-strip[hidden] { display: none !important; }
 .x99-rw-steps.is-strip { display: flex; justify-content: space-between; }
