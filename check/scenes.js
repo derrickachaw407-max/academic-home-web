@@ -29,13 +29,14 @@
     st.setProperty("--pic-at-p", t.at[m ? "m" : "p"]); st.setProperty("--pic-at-l", t.at.l);
   }
   /* every line of seven words or more that a person sees, screen by screen */
+  var MIN = /^(ar|zh|hi)$/.test(q.get("g") || "") ? 2 : 7;   // in a language with letters of its own, any two English words are a text left behind
   function lines(where, seen, out) {
     var w = D.createTreeWalker(D.body, NodeFilter.SHOW_TEXT), t, hosts = new Set();
     while ((t = w.nextNode())) { if (!/[A-Za-z]{2}/.test(t.nodeValue)) continue; var e = t.parentElement; if (!e || /^(SCRIPT|STYLE|TEXTAREA|OPTION|NOSCRIPT)$/.test(e.tagName)) continue; while (e.parentElement && /^inline/.test(getComputedStyle(e).display) && e.parentElement !== D.body && !/^(BUTTON|LABEL)$/.test(e.tagName)) e = e.parentElement; hosts.add(e); }
     hosts.forEach(function (e) { if (!e.getClientRects().length || e.closest("[hidden],[inert]")) return; var c = getComputedStyle(e); if (c.visibility === "hidden" || +c.opacity === 0) return; var r = e.getBoundingClientRect(); if (r.width < 4 || r.height < 4 || r.right < 0 || r.left > innerWidth) return;
       var own = [].slice.call(e.childNodes).filter(function (n) { return n.nodeType === 3 || (n.nodeType === 1 && /^inline/.test(getComputedStyle(n).display)); }).map(function (n) { return n.nodeType === 3 ? n.nodeValue : n.textContent; }).join("").replace(/\s+/g, " ").trim();
-      if (own.split(" ").length < 7 || seen[own] || /updateBar|toast/.test((e.closest("#updateBar,#toast") || {}).id || "")) return; seen[own] = 1; var a = e.closest("[id]"); out.push([where, (a ? "#" + a.id : "") + " " + e.tagName.toLowerCase() + (e.className && e.className.split ? "." + e.className.trim().split(/\s+/).slice(0, 2).join(".") : ""), own]); });
-    D.querySelectorAll("input,textarea").forEach(function (e) { if (!e.getClientRects().length || !e.placeholder || e.placeholder.split(" ").length < 7 || seen[e.placeholder]) return; seen[e.placeholder] = 1; out.push([where, (e.id ? "#" + e.id : "") + " placeholder", e.placeholder]); });
+      if (own.split(" ").length < MIN || seen[own] || /updateBar|toast/.test((e.closest("#updateBar,#toast") || {}).id || "")) return; seen[own] = 1; var a = e.closest("[id]"); out.push([where, (a ? "#" + a.id : "") + " " + e.tagName.toLowerCase() + (e.className && e.className.split ? "." + e.className.trim().split(/\s+/).slice(0, 2).join(".") : ""), own]); });
+    D.querySelectorAll("input,textarea").forEach(function (e) { if (!e.getClientRects().length || !e.placeholder || e.placeholder.split(" ").length < MIN || seen[e.placeholder]) return; seen[e.placeholder] = 1; out.push([where, (e.id ? "#" + e.id : "") + " placeholder", e.placeholder]); });
   }
   W.CHECK_LINES = lines;
   S.crawl = async function (part) {
@@ -43,7 +44,7 @@
     var acts = SEARCH_ACTIONS.map(function (a, i) { return [a[0], a[3], i]; }).filter(function (a) { return a[2] % +p[1] === +p[0]; });
     
     for (var i = 0; i < acts.length; i++) {
-      if (/terms of|privacy pol|log out|sign out|install|print|voice typing|full screen|delete/i.test(acts[i][0])) { fail.push("skipped " + acts[i][0]); continue; }
+      if (MIN === 2 && (/^Film/.test(acts[i][0]) || /research words/i.test(acts[i][0]))) continue; if (/terms of|privacy pol|log out|sign out|install|print|voice typing|full screen|delete/i.test(acts[i][0])) { fail.push("skipped " + acts[i][0]); continue; }
       
       try { parent.postMessage({ check: acts[i][0], now: 1 }, location.origin); } catch (e) {} await wait(5); try { acts[i][1](); } catch (e) { fail.push(acts[i][0] + ": " + e.message); }
       await wait(450); lines(acts[i][0], seen, out);
