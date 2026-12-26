@@ -14,4 +14,4 @@ var P = decodeURIComponent(location.hash.slice(1)).split("/"), SHA = P[0], W = d
     W.appendChild(d);
   });
 })();
-addEventListener("message", function (e) { if (e.origin !== location.origin || !e.data || !e.data.check) return; var p = document.createElement("div"); p.textContent = e.data.check; out.appendChild(p); if (e.data.done && --left <= 0) document.title = "Check done"; });
+addEventListener("message", function (e) { if (e.origin !== location.origin || !e.data || !e.data.check) return; var p = document.createElement("div"); p.textContent = e.data.check; out.appendChild(p); if (e.data.done && --left <= 0) { document.title = "Check done"; if (W.style.visibility === "hidden") W.innerHTML = ""; } });
