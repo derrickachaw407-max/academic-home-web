@@ -53,7 +53,8 @@
    "{0} points a day, so a lost phone can’t use up a pass. The count starts again at midnight.",
    "Up to {0} minutes on Free ({1} hours with Scholar). Up to {2} people.",
    "Up to {0} h on Free ({1} hours with Scholar). Up to {2} people.",
-   "Research: up to {0} of the {1} points. Every point works on the rest of Ramz."
+   "Research: up to {0} of the {1} points. Every point works on the rest of Ramz.",
+   "A full research by itself: GH₵{0} for {1} research points that never end."
   ],
   "errors and help": [
    "This drawing couldn’t load. Check your connection and open the part again.",
