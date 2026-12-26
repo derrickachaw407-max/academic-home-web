@@ -52,7 +52,7 @@ const VISIBLE_TEXT = () => {
     ok(subs === 0, 'Home tiles show titles only, with no side comments (' + subs + ' shown)');
     ok(await page.evaluate(() => { const b = document.getElementById('x98Search'); return !!b && b.getClientRects().length > 0; }), '11.2: Search is in the top bar on Home');
     const vers = await page.evaluate(() => [...document.querySelectorAll('#appVersionLabel, #d70Foot')].map((e) => e.textContent.trim()).filter(Boolean));
-    const SHIPS = 'Academic-Home ' + (fs.readFileSync(path.join(__dirname, '..', '..', 'sw.js'), 'utf8').match(/VERSION = 'ah-shell-(\d+\.\d+)/) || [])[1];
+    const SHIPS = 'Academic-Home ' + (fs.readFileSync(path.join(__dirname, '..', '..', 'sw.js'), 'utf8').match(/VERSION = 'ah-shell-(\d+(?:\.\d+)+)/) || [])[1];
     ok(vers.length && vers.every((v) => v === SHIPS), 'the menus show the version that ships (' + SHIPS + '): ' + vers.join(', '));
     ok(quiet(errors).length === 0, 'no errors on the main screens ' + quiet(errors).join(' | '));
     await browser.close();
@@ -65,22 +65,23 @@ const VISIBLE_TEXT = () => {
     await browser.close();
   }
 
-  // 2. Looks: a ready-made look, and light or dark following the phone
+  // 2. The four looks (Dec 25: "Yes, all as choices"), and light or dark following the phone
   {
-    const { browser, page, ctx } = await open({ ls: { mc_theme: 'dark' } });
+    // someone who had an older look opens in Simple, dark as they had it, with their own spacing kept and nothing asked
+    const { browser, page, ctx } = await open({ ls: { mc_theme: 'dark', ah92_preset: 'emerald', ah88_look: '{"accent":"clay","density":"roomy"}', ah94_bg: 'plain' } });
     await page.evaluate(START);
+    const see = () => page.evaluate(() => { const h = document.documentElement, cs = getComputedStyle(h); return { d: h.getAttribute('data-design'), t: h.getAttribute('data-theme') || 'dark', page: cs.getPropertyValue('--lk-page').trim(), old: [h.getAttribute('data-preset'), h.getAttribute('data-accent'), localStorage.getItem('ah92_preset')].filter(Boolean).join(), sp: h.getAttribute('data-density'), kept: localStorage.getItem('ah_design') }; });
+    const was = await see(); ok(was.d === 'simple' && was.t === 'dark' && was.page === '#2a2f3d' && !was.old && was.sp === 'roomy' && was.kept === 'simple', 'an older look opens in Simple, dark as it was, with the spacing kept ' + JSON.stringify(was));
     await page.evaluate(() => openLookAndFeel()); await page.waitForTimeout(500);
-    await page.click('[data-x92-preset="cover"]'); await page.waitForTimeout(300);
-    // the page colour is the --obsidian setting (the body itself is see-through over the photo layer, which Midnight turns off)
-    const mid = await page.evaluate(() => { const cs = getComputedStyle(document.documentElement); return { p: document.documentElement.getAttribute('data-preset'), bg: cs.getPropertyValue('--obsidian').trim(), photo: cs.getPropertyValue('--w-photo').trim(), on: document.querySelector('[data-x92-preset="cover"]').getAttribute('aria-checked') }; });
-    ok(mid.p === 'cover' && mid.bg.toLowerCase() === '#1a2440' && mid.on === 'true', '10.0: Book Navy turns the page a clear navy (no black) and shows as chosen ' + JSON.stringify(mid));
-    await page.click('[data-bg="plain"]'); await page.waitForTimeout(300);
-    const plain = await page.evaluate(() => ({ bg: document.documentElement.getAttribute('data-x94-bg'), on: document.querySelector('[data-bg="plain"]').getAttribute('aria-checked'), img: getComputedStyle(document.body, '::before').backgroundImage }));
-    ok(plain.bg === 'plain' && plain.on === 'true' && !/url\(/.test(plain.img), '9.4: the Plain background takes the photo away ' + JSON.stringify(plain).slice(0, 160));
-    await page.click('[data-bg="photo"]'); await page.waitForTimeout(200);
-    await page.click('[data-x92-preset="paper"]'); await page.waitForTimeout(300);
-    const pap = await page.evaluate(() => ({ t: document.documentElement.getAttribute('data-theme'), p: document.documentElement.getAttribute('data-preset'), a: document.documentElement.getAttribute('data-accent') }));
-    ok(pap.t === 'light' && pap.p === 'paper' && pap.a === 'clay', 'Paper is light, warm and clay coloured ' + JSON.stringify(pap));
+    const four = await page.evaluate(() => ({ n: [...document.querySelectorAll('#x92Presets [data-lk] .lk-n')].map((e) => e.textContent).join(), old: document.querySelectorAll('#x88Look [data-x92-preset], #x88Look [data-look="accent"], #x88Look [data-bg="glow"], #x88Look [data-bg="plain"]').length }));
+    ok(four.n === 'Simple,Folders,Highlighter,Book cover' && !four.old, 'Look and feel holds the four looks, and no colour or background that would only repeat them ' + JSON.stringify(four));
+    const seen = []; for (const id of ['folders', 'highlighter', 'cover']) { await page.click('#x88Look [data-lk="' + id + '"]'); await page.waitForTimeout(250); const s = await see(); seen.push(s.d === id && s.kept === id && await page.evaluate((i) => [...document.querySelectorAll('#x88Look [aria-checked="true"][data-lk]')].map((b) => b.dataset.lk).join() === i, id)); }
+    ok(seen.every(Boolean), 'each one shows at once, is kept and shows as chosen ' + JSON.stringify(seen));
+    const bar = await page.evaluate(() => [[...document.querySelectorAll('meta[name="theme-color"]')].find((m) => !m.media || matchMedia(m.media).matches).content, getComputedStyle(document.documentElement).getPropertyValue('--lk-bar').trim()]); ok(bar[0] === bar[1], 'the strip a phone paints at the top goes with it ' + bar);
+    const first = await page.evaluate(() => { const b = document.querySelector('#x88Look [data-bg118]:not([data-bg118="plain"]):not([data-bg118="mine"])'); return b && b.dataset.bg118; });
+    await page.click('#x88Look [data-bg118="' + first + '"]'); await page.waitForTimeout(300); const pic = () => page.evaluate(() => /url\(/.test(getComputedStyle(document.body, '::before').backgroundImage)); const ph = await pic(); const keptBg = await page.evaluate(() => localStorage.getItem('ah94_bg'));
+    await page.click('#x88Look [data-bg118="plain"]'); await page.waitForTimeout(300); ok(ph && keptBg === first && !(await pic()), 'a background picture shows behind the page and is kept, and Plain takes it away ' + first);
+    await page.click('#x88LookReset'); await page.waitForTimeout(250); ok((await see()).d === 'simple', 'Go back to the app\'s own look opens Simple');
     await page.click('[data-x92-theme="auto"]'); await page.waitForTimeout(300);
     await page.emulateMedia({ colorScheme: 'dark' }); await page.waitForTimeout(300);
     const d1 = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
@@ -392,7 +393,7 @@ const VISIBLE_TEXT = () => {
     const dark = await page.evaluate(() => { const lum = (c) => { const m = c.match(/[\d.]+/g); if (!m || (m[3] !== undefined && +m[3] < .5)) return 1; const [r, g, b] = m.slice(0, 3).map(Number); return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255; };
       const out = []; ['body', '#screen-ai', '.ai-box', '#drawer70 .d70-panel'].forEach((s) => { const e = document.querySelector(s); if (e) { const bg = getComputedStyle(e).backgroundColor, l = lum(bg); if (l < 0.07) out.push(s + ' ' + bg); } });
       const cs = getComputedStyle(document.documentElement); return { black: out, base: cs.getPropertyValue('--d-base').trim(), card: cs.getPropertyValue('--charcoal').trim(), plain: cs.getPropertyValue('--obsidian').trim() }; });
-    ok(!dark.black.length && dark.base === '#18233a' && /22304b/i.test(dark.card) && /18233a/i.test(dark.plain), '10.0: pages, cards and the plain background are navy, not black ' + JSON.stringify(dark));
+    ok(!dark.black.length && dark.base === '#2a2f3d' && dark.card === '#4b5165' && dark.plain === '#2a2f3d', '10.0: pages, cards and the plain background are a soft slate, not black ' + JSON.stringify(dark));
     await page.evaluate(() => switchTab('home')); await page.waitForTimeout(700);
     const yt = await page.evaluate(() => ({ pages: document.querySelectorAll('.x96-page').length, rows: [...document.querySelectorAll('.x96-page')][0].querySelectorAll('.x96-trow').length, cut: [...document.querySelectorAll('.x96-tt small')].slice(0, 6).filter((e) => e.scrollHeight > e.clientHeight + 2).length }));
     ok(yt.pages >= 6 && yt.rows === 3 && yt.cut === 0, '10.0: Your tools on Home shows three tools a page, with no description cut off ' + JSON.stringify(yt));
@@ -569,7 +570,7 @@ const VISIBLE_TEXT = () => {
     ok(fe, '11.2: Your files with nothing in it says so and offers Start something new');
     await page.evaluate(() => switchTab('home')); await page.waitForTimeout(800);
     const hs = await page.evaluate(() => ({ starter: [...document.querySelectorAll('#homeContinue .n70-s')].filter((e) => e.getClientRects().length).length, films: !!(document.getElementById('films70') && document.getElementById('films70').getClientRects().length), bg: document.documentElement.getAttribute('data-x94-bg') }));
-    ok(hs.starter === 0 && !hs.films && hs.bg === 'app', '11.2: Home shows no getting-started rows or film card, and its background is the app itself ' + JSON.stringify(hs));
+    ok(hs.starter === 0 && !hs.films && hs.bg === 'plain', '11.8: Home shows no getting-started rows or film card, and its background is the look\'s own plain page ' + JSON.stringify(hs));
     // 11.2.1: eight films of the whole app in See it at work, and no guide sends anyone to the bottom bar
     await page.evaluate(() => { const a = SEARCH_ACTIONS.find((x) => x[0] === 'See it at work'); a[3](); }); await page.waitForTimeout(1200);
     const fl = await page.evaluate(() => ({ n: [...document.querySelectorAll('.x98-films .f70-card')].length, old: [...document.querySelectorAll('#filmsPage .f70-card')].length }));
@@ -707,9 +708,10 @@ const VISIBLE_TEXT = () => {
       const al = document.getElementById('activityList') || box; const row = document.createElement('div'); row.className = 'act-row'; row.innerHTML = '<div class="act-txt"><strong>A very long file name that goes on and on past the edge.pptx</strong><small>Slide Studio deck</small></div>'; al.appendChild(row);
       const sn = getComputedStyle(box.querySelector('.snackbar')).backgroundColor; const open = getComputedStyle(box.querySelector('[data-sch=open]'), '::after').display; const shut = getComputedStyle(box.querySelector('[data-sch="1"]'), '::after').display;
       const ws = getComputedStyle(row.querySelector('strong')).whiteSpace; showToast('10 things fewer to look at now'); const t = (document.querySelector('.toast') || {}).textContent || '';
-      row.remove(); box.remove(); return { sn, open, shut, ws, t };
+      const ink = document.createElement('div'); ink.style.background = 'var(--lk-ink)'; box.appendChild(ink); const lk = getComputedStyle(ink).backgroundColor;
+      row.remove(); box.remove(); return { sn, lk, open, shut, ws, t };
     });
-    ok(v115.sn === 'rgb(31, 45, 85)', '11.5: the Undo pop-up in Slide Studio is navy like every other pop-up ' + v115.sn);
+    ok(v115.sn === v115.lk, '11.8: the Undo pop-up in Slide Studio has the look\'s ink colour like every other pop-up ' + v115.sn + ' ' + v115.lk);
     ok(v115.open === 'none' && v115.shut !== 'none', '11.5: designs you can already use show no lock, designs you can\'t keep theirs ' + JSON.stringify([v115.open, v115.shut]));
     ok(v115.ws === 'normal', '11.5: Your files shows a file\'s whole name ' + v115.ws);
     ok(!/things fewer/.test(v115.t) && /10/.test(v115.t), '11.5: the Humanizer message reads plainly in French: ' + v115.t);

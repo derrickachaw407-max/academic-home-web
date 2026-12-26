@@ -14,11 +14,12 @@
    - Off switch: publishing a sw.js whose KILL is true removes the saved copies and unregisters itself on
      every phone at its next update.
    SHELL, FILES and VERSION are written by the build (patches/split311.py). */
-const VERSION = 'ah-shell-11.7-4f8f350e19';
+const VERSION = 'ah-shell-11.8-2499f178ba';
 const KILL = false;
 const NET_TIMEOUT_MS = 4000;
-const SHELL = ["/", "/manifest.webmanifest", "/app-8.7.f084d18c95.js", "/app-8.7.f16a45ff8a.css", "/p-x88.09c30e288f.js", "/p-x88.5d3eb02e0f.css", "/p-x89.a0f2d972c3.js", "/p-x89.a192e3d454.css", "/p-x90.37dfbf22ce.js", "/p-x90.5a61128a40.css", "/p-x91.8ea8518efc.js", "/p-x91.a3de8dc092.css", "/p-x92.8ed8175d56.css", "/p-x92.c0306a3fad.js", "/p-x93.474e797843.css", "/p-x93.3b9dcacef7.js", "/p-x94.64a2e5fa59.css", "/p-x94.c7e8e23c0c.js", "/p-x95.e9f19f536e.css", "/p-x95.d45dd7c6e5.js", "/p-x96.55819eb7d0.css", "/p-x96.6cf705caa7.js", "/p-r11.b5773e6627.css", "/p-r11.e5bb6d5423.js", "/p-x97.1a73930d35.css", "/p-x97.6a0790b299.js", "/p-x98.dc9619a113.css", "/p-x98.af18f76b6b.js", "/p-x99.4fd355b31e.css", "/p-x99.b39736566f.js", "/p-x100.16a2460de9.css", "/p-x100.6bcf26c378.js", "/p-x100q.5ec67a8739.js", "/fonts/manrope-latin.b42951014c.woff2", "/survey.html", "/p-rzc.4188efdd5c.js", "/p-rzc.596756bc5d.css"];
-const FILES = ["/app-8.7.f084d18c95.js", "/app-8.7.f16a45ff8a.css", "/p-x88.09c30e288f.js", "/p-x88.5d3eb02e0f.css", "/p-x89.a0f2d972c3.js", "/p-x89.a192e3d454.css", "/p-x90.37dfbf22ce.js", "/p-x90.5a61128a40.css", "/p-x91.8ea8518efc.js", "/p-x91.a3de8dc092.css", "/p-x92.8ed8175d56.css", "/p-x92.c0306a3fad.js", "/p-x93.474e797843.css", "/p-x93.3b9dcacef7.js", "/p-x94.64a2e5fa59.css", "/p-x94.c7e8e23c0c.js", "/p-x95.e9f19f536e.css", "/p-x95.d45dd7c6e5.js", "/p-x96.55819eb7d0.css", "/p-x96.6cf705caa7.js", "/p-x95w-es.bbc59267df.js", "/p-x95w-fr.a3e96ee2b7.js", "/p-x95w-pt.aef6508e58.js", "/p-x95w-ar.6ea5ebcf7b.js", "/p-x95w-zh.4ace4601b9.js", "/p-x95w-hi.35ff2bb472.js", "/p-r11.b5773e6627.css", "/p-r11.e5bb6d5423.js", "/p-x97.1a73930d35.css", "/p-x97.6a0790b299.js", "/p-x98.dc9619a113.css", "/p-x98.af18f76b6b.js", "/p-x99.4fd355b31e.css", "/p-x99.b39736566f.js", "/p-x100.16a2460de9.css", "/p-x100.6bcf26c378.js", "/p-x100q.5ec67a8739.js", "/p-r11es.cfebd738c5.js", "/p-r11fr.db8069511c.js", "/p-r11pt.aff6c66533.js", "/p-r11ar.090bf9f26c.js", "/p-r11zh.cc70651f55.js", "/p-r11hi.f31948b42f.js", "/fonts/caslon-OFL.txt", "/fonts/caslon-latin-400.ce4653dcbd.woff2", "/fonts/caslon-latin-400i.f9fcb1b0fc.woff2", "/fonts/caslon-latin-700.3ddbe22355.woff2", "/fonts/caslon-latin-ext-400.5fcdbec1db.woff2", "/fonts/caslon-latin-ext-400i.5c60312117.woff2", "/fonts/caslon-latin-ext-700.1ab04b3e09.woff2", "/fonts/manrope-cyrillic-ext.5d8e0798a8.woff2", "/fonts/manrope-cyrillic.d8fc94bf7a.woff2", "/fonts/manrope-greek.1cb6f3caae.woff2", "/fonts/manrope-latin-ext.1f62546fa0.woff2", "/fonts/manrope-latin.b42951014c.woff2", "/fonts/manrope-vietnamese.89cd8db6d2.woff2", "/fonts/sig-caveat.95b77c08e6.woff2", "/fonts/sig-dancing-script.b3c76332c9.woff2", "/fonts/sig-great-vibes.710b16b18f.woff2", "/fonts/signature-fonts-OFL.txt", "/img/app-blur.0898b81847.webp", "/img/app-blur-p.1a95c1221d.webp", "/img/desk-dark-l.c841721e76.jpg", "/img/desk-dark-p.fe0bfc0513.jpg", "/img/desk-light-l.414c501860.jpg", "/img/desk-light-p.6bd3540969.jpg", "/img/favicon.3ea1fad4be.png", "/img/favicon.69f77abd72.svg", "/img/feather.6fd7e606dc.png", "/img/tpl-academic.a4bfd916d5.webp", "/img/tpl-bold.1b4aee708e.webp", "/img/tpl-classic.63046e4253.webp", "/img/tpl-minimal.8226d449a5.webp", "/img/tpl-plain.6b155fee85.webp", "/img/word-academic.7f84efba71.webp", "/img/word-clean.0cbf340044.webp", "/img/word-compact.10c67b82fa.webp", "/img/word-report.4709cdf611.webp", "/img/word-same.171b8a4e50.webp", "/lk-2.22.4.js", "/lk-e2ee-2.22.4.js", "/p-legal.b4de530c5d.js", "/p-legal.8da565d483.css", "/p-listen.abe29a16b4.js", "/p-listen.b16509a95b.css", "/p-meet.2cca970d3d.css", "/p-meet.ce4bc2e5c5.js", "/p-pdf.93ab96b134.js", "/p-pdf.cb74e27f71.css", "/p-proof.0c84f13352.js", "/p-proof.bb411cb91d.css", "/p-scan.18b3e77d04.css", "/p-scan.fd556ef69e.js", "/p-slides.7aa0831d30.css", "/p-slides.f8347c3715.js", "/p-studio.6d04dbadd4.css", "/p-studio.0ae639fee2.js", "/p-study.6dcc5ee9a3.js", "/p-study.98a0be6863.css", "/p-word.039cf04d06.css", "/p-word.77e41a234f.js", "/pdfjs/pdf.min.a4641a2626.js", "/pdfjs/pdf.worker.min.49162d546a.js", "/pl-1.17.1.js", "/vendor/qrcode.4c79be1679.js", "/p-rzc.4188efdd5c.js", "/p-rzc.596756bc5d.css", "/p-rzcw.296cf1cbb2.js"];
+const SHELL = ["/", "/manifest.webmanifest", "/app-8.7.f084d18c95.js", "/app-8.7.f16a45ff8a.css", "/p-x88.09c30e288f.js", "/p-x88.5d3eb02e0f.css", "/p-x89.a0f2d972c3.js", "/p-x89.a192e3d454.css", "/p-x90.37dfbf22ce.js", "/p-x90.5a61128a40.css", "/p-x91.8ea8518efc.js", "/p-x91.a3de8dc092.css", "/p-x92.8ed8175d56.css", "/p-x92.c56a6467bc.js", "/p-x93.474e797843.css", "/p-x93.3b9dcacef7.js", "/p-x94.64a2e5fa59.css", "/p-x94.c7e8e23c0c.js", "/p-x95.e9f19f536e.css", "/p-x95.d45dd7c6e5.js", "/p-x96.55819eb7d0.css", "/p-x96.6cf705caa7.js", "/p-r11.b5773e6627.css", "/p-r11.e5bb6d5423.js", "/p-x97.1a73930d35.css", "/p-x97.6a0790b299.js", "/p-x98.dc9619a113.css", "/p-x98.af18f76b6b.js", "/p-x99.4fd355b31e.css", "/p-x99.b39736566f.js", "/p-x100.dd5ca88ce1.css", "/p-x100.6e8faaa617.js", "/p-x100q.5ec67a8739.js", "/fonts/manrope-latin.b42951014c.woff2", "/survey.html", "/p-rzc.af056fd4d8.js", "/p-rzc.09d2ff85a0.css", "/p-look.8cd3e7295b.js", "/p-look.fed69562ef.css"];
+const FILES = ["/app-8.7.f084d18c95.js", "/app-8.7.f16a45ff8a.css", "/p-x88.09c30e288f.js", "/p-x88.5d3eb02e0f.css", "/p-x89.a0f2d972c3.js", "/p-x89.a192e3d454.css", "/p-x90.37dfbf22ce.js", "/p-x90.5a61128a40.css", "/p-x91.8ea8518efc.js", "/p-x91.a3de8dc092.css", "/p-x92.8ed8175d56.css", "/p-x92.c56a6467bc.js", "/p-x93.474e797843.css", "/p-x93.3b9dcacef7.js", "/p-x94.64a2e5fa59.css", "/p-x94.c7e8e23c0c.js", "/p-x95.e9f19f536e.css", "/p-x95.d45dd7c6e5.js", "/p-x95w-es.da1ba2d43f.js", "/p-x95w-fr.7aa3ec7a92.js", "/p-x95w-pt.ae0e50bcc5.js", "/p-x95w-ar.8cceed4b34.js", "/p-x95w-zh.73649ae75a.js", "/p-x95w-hi.55c8b51346.js", "/p-x96.55819eb7d0.css", "/p-x96.6cf705caa7.js", "/p-r11.b5773e6627.css", "/p-r11.e5bb6d5423.js", "/p-x97.1a73930d35.css", "/p-x97.6a0790b299.js", "/p-x98.dc9619a113.css", "/p-x98.af18f76b6b.js", "/p-x99.4fd355b31e.css", "/p-x99.b39736566f.js", "/p-x100.dd5ca88ce1.css", "/p-x100.6e8faaa617.js", "/p-x100q.5ec67a8739.js", "/p-r11es.cfebd738c5.js", "/p-r11fr.db8069511c.js", "/p-r11pt.aff6c66533.js", "/p-r11ar.090bf9f26c.js", "/p-r11zh.cc70651f55.js", "/p-r11hi.f31948b42f.js", "/fonts/caslon-OFL.txt", "/fonts/caslon-latin-400.ce4653dcbd.woff2", "/fonts/caslon-latin-400i.f9fcb1b0fc.woff2", "/fonts/caslon-latin-700.3ddbe22355.woff2", "/fonts/caslon-latin-ext-400.5fcdbec1db.woff2", "/fonts/caslon-latin-ext-400i.5c60312117.woff2", "/fonts/caslon-latin-ext-700.1ab04b3e09.woff2", "/fonts/manrope-cyrillic-ext.5d8e0798a8.woff2", "/fonts/manrope-cyrillic.d8fc94bf7a.woff2", "/fonts/manrope-greek.1cb6f3caae.woff2", "/fonts/manrope-latin-ext.1f62546fa0.woff2", "/fonts/manrope-latin.b42951014c.woff2", "/fonts/manrope-vietnamese.89cd8db6d2.woff2", "/fonts/sig-caveat.95b77c08e6.woff2", "/fonts/sig-dancing-script.b3c76332c9.woff2", "/fonts/sig-great-vibes.710b16b18f.woff2", "/fonts/signature-fonts-OFL.txt", "/img/app-blur.0898b81847.webp", "/img/app-blur-p.1a95c1221d.webp", "/img/desk-dark-l.c841721e76.jpg", "/img/desk-dark-p.fe0bfc0513.jpg", "/img/desk-light-l.414c501860.jpg", "/img/desk-light-p.6bd3540969.jpg", "/img/favicon.3ea1fad4be.png", "/img/favicon.69f77abd72.svg", "/img/feather.6fd7e606dc.png", "/img/tpl-academic.a4bfd916d5.webp", "/img/tpl-bold.1b4aee708e.webp", "/img/tpl-classic.63046e4253.webp", "/img/tpl-minimal.8226d449a5.webp", "/img/tpl-plain.6b155fee85.webp", "/img/word-academic.7f84efba71.webp", "/img/word-clean.0cbf340044.webp", "/img/word-compact.10c67b82fa.webp", "/img/word-report.4709cdf611.webp", "/img/word-same.171b8a4e50.webp", "/lk-2.22.4.js", "/lk-e2ee-2.22.4.js", "/p-legal.b4de530c5d.js", "/p-legal.8da565d483.css", "/p-listen.abe29a16b4.js", "/p-listen.b16509a95b.css", "/p-meet.2cca970d3d.css", "/p-meet.ce4bc2e5c5.js", "/p-pdf.93ab96b134.js", "/p-pdf.cb74e27f71.css", "/p-proof.0c84f13352.js", "/p-proof.bb411cb91d.css", "/p-scan.18b3e77d04.css", "/p-scan.fd556ef69e.js", "/p-slides.7aa0831d30.css", "/p-slides.f8347c3715.js", "/p-studio.6d04dbadd4.css", "/p-studio.0ae639fee2.js", "/p-study.6dcc5ee9a3.js", "/p-study.98a0be6863.css", "/p-word.039cf04d06.css", "/p-word.77e41a234f.js", "/pdfjs/pdf.min.a4641a2626.js", "/pdfjs/pdf.worker.min.49162d546a.js", "/pl-1.17.1.js", "/vendor/qrcode.4c79be1679.js", "/p-rzc.af056fd4d8.js", "/p-rzc.09d2ff85a0.css", "/p-look.8cd3e7295b.js", "/p-look.fed69562ef.css", "/p-rzcw.559e9f6afe.js"];
+const SIZES = {"/app-8.7.f16a45ff8a.css": 684479, "/p-legal.8da565d483.css": 273, "/p-listen.b16509a95b.css": 1560, "/p-look.fed69562ef.css": 42198, "/p-meet.2cca970d3d.css": 16527, "/p-pdf.cb74e27f71.css": 15472, "/p-proof.bb411cb91d.css": 3835, "/p-r11.b5773e6627.css": 8078, "/p-rzc.09d2ff85a0.css": 69464, "/p-scan.18b3e77d04.css": 43729, "/p-slides.7aa0831d30.css": 293, "/p-studio.6d04dbadd4.css": 88998, "/p-study.98a0be6863.css": 23461, "/p-word.039cf04d06.css": 113488, "/p-x100.dd5ca88ce1.css": 27636, "/p-x88.5d3eb02e0f.css": 12887, "/p-x89.a192e3d454.css": 7128, "/p-x90.5a61128a40.css": 2959, "/p-x91.a3de8dc092.css": 2020, "/p-x92.8ed8175d56.css": 11861, "/p-x93.474e797843.css": 16457, "/p-x94.64a2e5fa59.css": 11398, "/p-x95.e9f19f536e.css": 2854, "/p-x96.55819eb7d0.css": 47046, "/p-x97.1a73930d35.css": 11184, "/p-x98.dc9619a113.css": 9705, "/p-x99.4fd355b31e.css": 96248};
 const KEPT = 'ah-files';
 const NAMED = /(\.[0-9a-f]{10}\.(js|css|woff2|webp|png|jpg|svg)|\/(lk|pl)-[a-z0-9.-]+\.js)$/;
 
@@ -33,6 +34,42 @@ async function shut() {
   return names.length > 0 && names.every((n) => SHUT.includes(n));
 }
 
+
+// 11.7.1: a file is kept only when it is whole and of the right kind. A style file that came empty, cut off on a weak
+// connection or as a web page instead made the app open without its design, and a saved copy is used for good.
+function kindOk(path, res) {
+  const ext = path.split('?')[0].split('.').pop().toLowerCase(), ct = (res.headers.get('content-type') || '').toLowerCase();
+  if (ext === 'css') return ct.includes('css');
+  if (ext === 'js') return ct.includes('javascript') || ct.includes('ecmascript');
+  if (/^(webp|png|jpg|jpeg|svg)$/.test(ext)) return ct.startsWith('image/');
+  return !ct.includes('text/html');
+}
+async function whole(path, res) {
+  if (!res || res.status !== 200 || (res.type !== 'basic' && res.type !== 'default') || !kindOk(path, res)) return null;
+  let buf; try { buf = await res.clone().arrayBuffer(); } catch (e) { return null; }
+  if (!buf.byteLength) return null;
+  const len = +(res.headers.get('content-length') || 0), enc = res.headers.get('content-encoding');
+  if (len && !enc && buf.byteLength < len) return null;   // fewer bytes than promised: cut off (a compressed answer promises fewer, never more)
+  if (/\.(css|js)$/.test(path)) {
+    const head = new TextDecoder().decode(buf.slice(0, 200)).replace(/^\uFEFF/, '').trimStart();
+    if (head.startsWith('<')) return null;
+  }
+  // a style file must be exactly the size it was built at, and end where its rules end: a copy cut short is not whole
+  const p = path.split('?')[0];
+  if (/\.css$/.test(p)) {
+    if (typeof SIZES === 'object' && SIZES[p] && buf.byteLength !== SIZES[p]) return null;
+    const t = new TextDecoder().decode(buf).replace(/\/\*[\s\S]*?\*\//g, '').trimEnd();
+    let open = 0; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); if (c === 123) open++; else if (c === 125) open--; }
+    if (open !== 0 || (t.length && !t.endsWith('}') && !t.endsWith(';'))) return null;
+  }
+  return new Response(buf, { status: 200, statusText: 'OK', headers: res.headers });
+}
+async function keepWhole(kept, path, res) {
+  const good = await whole(path, res);
+  if (good) await kept.put(path, good).catch(() => {});
+  return !!good;
+}
+
 self.addEventListener('install', (event) => {
   if (KILL) { event.waitUntil(self.skipWaiting()); return; }
   event.waitUntil((async () => {
@@ -40,22 +77,29 @@ self.addEventListener('install', (event) => {
     // a file already saved under the same name is the same file: only what's new is downloaded
     const named = SHELL.filter((u) => NAMED.test(u)), others = SHELL.filter((u) => !NAMED.test(u));
     const missing = [];
-    for (const u of named) if (!(await kept.match(u))) missing.push(u);
+    let bad = false;
+    for (const u of named) { const r = await kept.match(u); if (!r || !(await whole(u, r))) { missing.push(u); if (r && /\.css$/.test(u)) bad = true; } }
     // the page fresh from the server (a copy the browser kept might be the version before)
-    await Promise.all([kept.addAll(missing), page.addAll(others.map((u) => new Request(u, { cache: 'no-cache' })))]);
+    // 11.7.1: each file fetched fresh and kept only when whole; one that can't be had whole fails the install, as before
+    const getOne = async (u) => { const r = await fetch(new Request(u, { cache: 'reload' })); if (!(await keepWhole(kept, u, r))) throw new Error('not whole: ' + u); };
+    await Promise.all([Promise.all(missing.map(getOne)), page.addAll(others.map((u) => new Request(u, { cache: 'no-cache' })))]);
     // 11.5: the new version takes over at once only when the app isn't open. While it's open, the new version waits:
     // the app (11.5 on) asks for it with Update now once everything typed is saved; an older version of the app, which
     // would lose what's being typed, simply gets the new version the next time it's opened fresh.
     const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     // 11.6.2: the first 11.6 opened as "This browser is too old" everywhere. That page holds nothing anyone typed, so this
     // version takes over from it at once
-    if (!open.length || (await shut())) await self.skipWaiting();
+    // 11.7.1: a style file saved bad means the open page shows without its design; nothing typed can be kept on such a
+    // page, so this version takes over at once and opens it again whole
+    if (bad) await page.put('/__ah-healed', new Response('1')).catch(() => {});
+    if (!open.length || bad || (await shut())) await self.skipWaiting();
   })());           // any failure fails the install: the version already here keeps working, and the browser tries again later
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
-    const again = await shut(), names = await caches.keys();
+    const healed = !!(await (await caches.open(VERSION)).match('/__ah-healed')), again = healed || (await shut()), names = await caches.keys();
+    if (healed) await (await caches.open(VERSION)).delete('/__ah-healed');
     await Promise.all(names.filter((n) => KILL || (n !== VERSION && n !== KEPT)).map((n) => caches.delete(n)));
     if (KILL) {
       await self.registration.unregister();
@@ -65,7 +109,9 @@ self.addEventListener('activate', (event) => {
     const kept = await caches.open(KEPT), keep = new Set(FILES);
     for (const req of await kept.keys()) {
       const p = new URL(req.url).pathname;
-      if (!keep.has(p)) await kept.delete(req);
+      if (!keep.has(p)) { await kept.delete(req); continue; }
+      // 11.7.1: a copy saved empty, cut off or of the wrong kind goes; the next opening fetches it again
+      if (/\.(css|js)$/.test(p)) { const r = await kept.match(req); if (!(await whole(p, r))) await kept.delete(req); }
     }
     await self.clients.claim();
     if (again) for (const c of await self.clients.matchAll({ type: 'window' })) c.navigate(c.url).catch(() => {});   // not waited for: the page is only served once this has ended
@@ -143,7 +189,7 @@ self.addEventListener('fetch', (event) => {
       const saved = await kept.match(url.pathname);
       if (saved) return saved;
       const res = await fetch(req);
-      if (res && res.ok && res.type === 'basic') await kept.put(url.pathname, res.clone()).catch(() => {});
+      if (res && res.ok && res.type === 'basic') await keepWhole(kept, url.pathname, res);
       return res;
     })());
     return;
