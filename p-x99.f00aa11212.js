@@ -1739,11 +1739,11 @@
 
   // each stage: key, name, the Research Book's part, its groups of boxes, and its fields [key, label, kind, options, hint]
   var STAGES = [
-    { k: "topic", t: "Topic", part: 3, g: [["Topic", ["topic", "title", "field"]], ["Setting", ["setting", "population"]], ["Work", ["level", "work"]]], f: [
+    { k: "topic", t: "Topic", part: 3, g: [["", ["topic", "title", "field"]], ["Setting", ["setting", "population"]], ["Work", ["level", "work"]]], f: [
       ["topic", "Research topic", "area", null, "For example: Phone use in bed and sleep quality"], ["title", "Working title", "area"],
       ["field", "Field of study", "text", null, "For example: Nursing"], ["setting", "Research setting", "area", null, "For example: a teaching hospital in a large city"],
       ["population", "Population", "area", null, "Who or what is studied"], ["level", "Level", "select", LEVELS], ["work", "Type of work", "select", WORKS]] },
-    { k: "aim", t: "Aim", part: 5, g: [["Problem", ["problem"]], ["Objectives", ["main", "specific", "questions", "hypotheses"]], ["Scope", ["significance", "scope", "terms"]]], f: [
+    { k: "aim", t: "Aim", part: 5, g: [["", ["problem"]], ["Objectives", ["main", "specific", "questions", "hypotheses"]], ["Scope", ["significance", "scope", "terms"]]], f: [
       ["problem", "Problem statement", "area"], ["main", "Main objective", "area"], ["specific", "Specific objectives", "list"],
       ["questions", "Research questions", "list"], ["hypotheses", "Hypotheses", "list"], ["significance", "Significance of the study", "area"],
       ["scope", "Scope of the study", "area"], ["terms", "Key terms and their meaning", "list"]] },
@@ -1831,7 +1831,7 @@
   function steps(w, how) {
     var one = function (k, i, st, c) {
       var at = VIEW.stage === k && VIEW.at !== "home" && VIEW.at !== "work", n = tr(stageName(k));
-      return '<li class="x99-st-' + st + (at ? " at" : "") + '"><button type="button" class="x99-rw-st" data-rw="stage" data-v="' + k + '"' + (at ? ' aria-current="step"' : "") + ' aria-label="' + esc((i < 8 ? i + 1 + ". " : "") + n + (st === "done" ? ", " + tr("Done") : c ? ", " + c[0] + "/" + c[1] : "")) + '"><span class="x99-rw-n" style="--p:' + (c ? Math.round(100 * c[0] / c[1]) : 0) + '">' + (k === "write" ? ic("manualwrite") : st === "done" ? "✓" : i + 1) + '</span><span class="x99-rw-t">' + esc(n) + "</span>" + (c && c[0] && st !== "done" ? '<span class="x99-rw-s">' + c[0] + "/" + c[1] + "</span>" : "") + "</button></li>";
+      return '<li class="x99-st-' + st + (at ? " at" : "") + '"><button type="button" class="x99-rw-st" data-rw="stage" data-v="' + k + '"' + (at ? ' aria-current="step"' : "") + ' aria-label="' + esc((i < 8 ? i + 1 + ". " : "") + n + (st === "done" ? ", " + tr("Done") : c ? ", " + c[0] + "/" + c[1] : "")) + '"><span class="x99-rw-n" style="--p:' + (c ? Math.round(100 * c[0] / c[1]) : 0) + '">' + (k === "write" ? ic("manualwrite") : st === "done" && !at ? "✓" : i + 1) + '</span><span class="x99-rw-t">' + esc(n) + "</span>" + (c && c[0] && st !== "done" ? '<span class="x99-rw-s">' + c[0] + "/" + c[1] + "</span>" : "") + "</button></li>";
     };
     return '<ol class="x99-rw-steps is-' + how + '">' + STAGES.map(function (s, i) { var c = w ? count(w, s) : null; return one(s.k, i, w ? stageState(w, s) : "empty", c); }).join("") + one("write", 8, "last", null) + "</ol>";
   }
