@@ -186,6 +186,12 @@ html[data-design]:not([data-design=cover]):not(#a#b#c#d) body :is(.topbar, .top-
 html:not(#x) body .btn.btn-secondary { box-shadow: inset 0 0 0 1px var(--lk-line); }
 html:not(#x) #x94Bg.bg118 .bg118-mine:not(.has) .bg118-t { border: 1.5px dashed var(--lk-line); box-shadow: none; }
 /* 11.8: a background picture shows on pages opened over the app too; each group on such a page sits on its own card */
-html[data-pic][data-design]:not(#a#b#c#d) body dialog.x88-sheet.x96-full:not(.ah-solid) .x88-sheet-in { background: transparent !important; box-shadow: none !important; }
-html[data-pic][data-design]:not(#a#b#c#d) body dialog.x88-sheet.x96-full:not(.ah-solid) .x88-sheet-body > :is(fieldset, .x88-set, section, .x88-group) { background: var(--lk-box) !important; border-radius: 16px; box-shadow: inset 0 0 0 1px var(--lk-line); border: 0 !important; padding-left: 14px !important; padding-right: 14px !important; padding-bottom: 14px !important; }
+html[data-pic][data-design]:not(#a#b#c#d) body dialog.x88-sheet:is(.x96-full, .x99-page):not(.ah-solid) .x88-sheet-in { background: transparent !important; box-shadow: none !important; }
+html[data-pic][data-design]:not(#a#b#c#d) body dialog.x88-sheet:is(.x96-full, .x99-page):not(.ah-solid) .x88-sheet-body > :is(fieldset, .x88-set, section, .x88-group) { background: var(--lk-box) !important; border-radius: 16px; box-shadow: inset 0 0 0 1px var(--lk-line); border: 0 !important; padding-left: 14px !important; padding-right: 14px !important; padding-bottom: 14px !important; }
 html[data-pic][data-design]:not(#a#b#c#d) body #notifBackdrop.notif-page { background: var(--pic) var(--pic-at, 50% 50%) / cover no-repeat, var(--lk-page) !important; }
+/* titles are crisp in every look: the old light halo meant for photo backgrounds is off (the 11.8 pictures need none) */
+html[data-design]:not(#x) body :is(.home-h, .s70-title, .s70-head > p, .sch-lead, .page-title, .place-head p, .ra-hello h2, .ai-empty-title) { text-shadow: none !important; }
+/* with a background picture, a group's heading sits fully inside its card */
+html[data-pic][data-design]:not(#a#b#c#d) body dialog.x88-sheet:is(.x96-full, .x99-page):not(.ah-solid) .x88-sheet-body > :is(fieldset, .x88-set) { padding-top: 14px !important; }
+html[data-pic][data-design]:not(#a#b#c#d) body dialog.x88-sheet:is(.x96-full, .x99-page):not(.ah-solid) .x88-sheet-body > :is(fieldset, .x88-set) > legend { float: left; width: 100%; padding: 0 !important; margin: 0 0 10px !important; }
+html[data-pic][data-design]:not(#a#b#c#d) body dialog.x88-sheet:is(.x96-full, .x99-page):not(.ah-solid) .x88-sheet-body > :is(fieldset, .x88-set) > legend ~ * { clear: both; }

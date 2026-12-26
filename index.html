@@ -144,7 +144,7 @@
   var D = document, H = D.documentElement;
   function path(l) { return "/" + (l.getAttribute("href") || "").replace(/^\//, "").split("?")[0]; }
   /* the start of each style file's last rule, letters and digits only (written by the build): a file cut short ends elsewhere */
-  var LAST = {"/app-8.7.f16a45ff8a.css": "htmlbodyx91holink", "/p-x88.5d3eb02e0f.css": "x88note", "/p-x89.a192e3d454.css": "x89QuickNew", "/p-x90.5a61128a40.css": "x90hocardhiddenx90HoRowh", "/p-x91.a3de8dc092.css": "mediaprefersreducedtrans", "/p-x92.8ed8175d56.css": "x92rtag", "/p-x93.474e797843.css": "x93orn", "/p-x94.64a2e5fa59.css": "htmllangzhbodyhtmllangzh", "/p-x95.e9f19f536e.css": "htmldirrtlthemeToggleBtn", "/p-x96.55819eb7d0.css": "screenhomex89twrite", "/p-r11.b5773e6627.css": "htmldirrtlss80stepsli", "/p-x97.1a73930d35.css": "mediamaxwidth420px", "/p-x98.dc9619a113.css": "filmsPagef70gridf85widef", "/p-x99.4fd355b31e.css": "htmlnotdatathemelightbod", "/p-x100.dd5ca88ce1.css": "htmldatapicdatadesignnot", "/p-rzc.09d2ff85a0.css": "htmlrzcstagebodyquizOutp", "/p-look.fed69562ef.css": "htmldatadesignnotabcx88s"};
+  var LAST = {"/app-8.7.f16a45ff8a.css": "htmlbodyx91holink", "/p-x88.5d3eb02e0f.css": "x88note", "/p-x89.a192e3d454.css": "x89QuickNew", "/p-x90.5a61128a40.css": "x90hocardhiddenx90HoRowh", "/p-x91.a3de8dc092.css": "mediaprefersreducedtrans", "/p-x92.8ed8175d56.css": "x92rtag", "/p-x93.474e797843.css": "x93orn", "/p-x94.64a2e5fa59.css": "htmllangzhbodyhtmllangzh", "/p-x95.e9f19f536e.css": "htmldirrtlthemeToggleBtn", "/p-x96.55819eb7d0.css": "screenhomex89twrite", "/p-r11.b5773e6627.css": "htmldirrtlss80stepsli", "/p-x97.1a73930d35.css": "mediamaxwidth420px", "/p-x98.dc9619a113.css": "filmsPagef70gridf85widef", "/p-x99.4fd355b31e.css": "htmlnotdatathemelightbod", "/p-x100.a1c7da375a.css": "htmldatapicdatadesignnot", "/p-rzc.09d2ff85a0.css": "htmlrzcstagebodyquizOutp", "/p-look.fed69562ef.css": "htmldatadesignnotabcx88s"};
   function norm(t) { return String(t || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 24); }
   function count(l) { try { return l.sheet ? l.sheet.cssRules.length : -1; } catch (e) { return -1; } }
   function ends(l) { var w = LAST[path(l)]; if (!w) return true; try { var r = l.sheet.cssRules, t = r[r.length - 1]; return !!t && norm(t.selectorText || t.cssText).indexOf(w) === 0; } catch (e) { return false; } }
@@ -203,7 +203,7 @@
   <link rel="stylesheet" href="p-x97.1a73930d35.css">
   <link rel="stylesheet" href="p-x98.dc9619a113.css">
   <link rel="stylesheet" href="p-x99.4fd355b31e.css">
-  <link rel="stylesheet" href="p-x100.dd5ca88ce1.css">
+  <link rel="stylesheet" href="p-x100.a1c7da375a.css">
   <link rel="stylesheet" href="p-rzc.09d2ff85a0.css">
   <link rel="stylesheet" href="p-look.fed69562ef.css">
 
@@ -235,6 +235,8 @@ var l="en";try{l=localStorage.getItem("ah95_lang")||"";}catch(e){}if(!T[l]){var 
 var t=T[l],rtl=l==="ar";
 document.write('<style>body>*:not(#ahOld){display:none!important}#ahOld{display:block!important;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:520px;margin:12vh auto 0;padding:0 24px;color:#16181f;text-align:'+(rtl?'right':'left')+'}#ahOld h1{font-size:26px;line-height:1.2;margin:0 0 12px;color:#1b2440}#ahOld p{font-size:17px;line-height:1.5;margin:0}</style><div id="ahOld" role="alert"'+(rtl?' dir="rtl"':'')+'><h1>'+t[0]+'</h1><p>'+t[1]+'</p></div>');})();</script>
 <noscript><div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:520px;margin:12vh auto 0;padding:0 24px;color:#16181f"><h1 style="font-size:26px;color:#1b2440">Turn on JavaScript</h1><p style="font-size:17px;line-height:1.5">Academic-Home needs JavaScript. Turn it on in this browser’s settings, then open the app again.</p></div></noscript>
+
+
 
 
 
