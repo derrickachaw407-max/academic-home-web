@@ -47,17 +47,17 @@
   /* the guides, one after another, and the tour */
   S.guides = async function () {
     var out = [], seen = {};
-    for (var i = 0; i < GUIDES.length; i++) { try { (W.gdOpen || W.openGuide || W.gdShow)(GUIDES[i].id); } catch (e) { say("guide " + GUIDES[i].id + ": " + e.message); } await wait(250); lines("guide " + GUIDES[i].id, seen, out); }
+    for (var i = 0; i < GUIDES.length; i++) { try { openGuides(); await wait(60); gdShow(GUIDES[i].id); } catch (e) { say("guide " + GUIDES[i].id + ": " + e.message); } await wait(250); lines("guide " + GUIDES[i].id, seen, out); }
     say(GUIDES.length + " guides"); say(JSON.stringify(out.map(function (o) { return o.join(" | "); })));
   };
   /* research writing, each step of each kind, with a piece begun */
   S.flows = async function () {
     var out = [], seen = {}, bad = [];
-    var kinds = { question: "Research with Ramz", auto: "Automatic research writing", manual: "Manual research writing" };
+    var kinds = { manual: "Manual research writing", auto: "Automatic research writing", question: "Research with Ramz" }, keep = null;
     for (var k in kinds) {
       try { var a = SEARCH_ACTIONS.filter(function (x) { return x[0] === kinds[k]; })[0]; if (k === "question") openResearch(); else a[3](); } catch (e) { bad.push(k + " " + e.message); } await wait(500);
       for (var pc of (k === "question" ? [""] : ["essay", "proposal"])) for (var s of ["who", "topic", "help", "details", "study", "aims", "tools", "cover", "plan", "sources", "template", "look", "review", "confirm"]) {
-        try { BRIEF50.kind = k; if (!BRIEF50.cur) { bad.push(k + " none"); break; } var u = BRIEF50.cur; u.who = u.who || "student"; u.level = u.level || "undergrad"; u.levelGroup = u.levelGroup || "undergrad"; u.topic = "Study groups and marks"; if (pc) { u.piece = pc; u.pieceSet = true; } BRIEF50.step = s; _b50Paint(); } catch (e) { bad.push(k + "/" + pc + "/" + s + " " + e.message.slice(0, 60)); }
+        try { BRIEF50.kind = k; if (BRIEF50.cur && !keep) keep = JSON.parse(JSON.stringify(BRIEF50.cur)); BRIEF50.cur = Object.assign({}, keep); var u = BRIEF50.cur; if (!keep) { bad.push(k + " none"); break; } u.who = u.who || "student"; u.level = u.level || "undergrad"; u.levelGroup = u.levelGroup || "undergrad"; u.topic = "Study groups and marks"; if (pc) { u.piece = pc; u.pieceSet = true; } BRIEF50.step = s; _b50Paint(); } catch (e) { bad.push(k + "/" + pc + "/" + s + " " + e.message.slice(0, 60)); }
         await wait(60); lines(k + "/" + pc + "/" + s, seen, out);
       }
     }
