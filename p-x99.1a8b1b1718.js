@@ -1845,7 +1845,7 @@
     $("screen-rw").dataset.at = at; strip.hidden = !(at === "stage" || at === "write"); strip.innerHTML = strip.hidden ? "" : steps(w, "strip");
     var g = $("rwGuide"); g.hidden = at !== "stage"; g.dataset.v = VIEW.stage; g.textContent = tr("Guide");
     $("rwTitle").textContent = tr(at === "home" ? "Research" : at === "file" ? way(VIEW.way)[1] : at === "work" ? "Your research" : stageName(VIEW.stage));
-    p.innerHTML = at === "home" ? homeHtml() : at === "file" ? fileHtml() : '<div class="x99-rw-two"><aside class="x99-rw-rail">' + railHtml(w, at === "work") + '</aside><div class="x99-rw-main">' + (at === "work" ? workHtml(w) : at === "write" ? writeHtml(w) : stageHtml(w)) + "</div></div>";
+    p.innerHTML = at === "home" ? homeHtml() : at === "file" ? fileHtml() : '<div class="x99-rw-two"><aside class="x99-rw-rail' + (at === "work" ? "" : " aside") + '">' + railHtml(w, at === "work") + '</aside><div class="x99-rw-main">' + (at === "work" ? workHtml(w) : at === "write" ? writeHtml(w) : stageHtml(w)) + "</div></div>";
   }
   function way(k) { return WAYS.filter(function (x) { return x[0] === k; })[0] || WAYS[0]; }
   function goOn(w, id) { var n = nextStage(w); return '<button type="button" class="btn btn-primary x99-rw-go" data-rw="goon"' + (id ? ' data-v="' + esc(id) + '"' : "") + "><span>" + esc(tr("Continue")) + "</span><b>" + esc(tr(stageName(n))) + "</b></button>"; }
