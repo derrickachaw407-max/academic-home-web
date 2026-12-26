@@ -44,6 +44,7 @@
     }
     say(JSON.stringify(out.map(function (o) { return o.join(" | "); }), null, 0)); if (fail.length) say("did not open: " + fail.join("; ")); say(acts.length + " opened, " + out.length + " lines");
   };
+  S.go = async function (v) { SEARCH_ACTIONS.filter(function (x) { return x[0] === v; })[0][3](); await wait(900); };
   /* the guides, one after another, and the tour */
   S.guides = async function () {
     var out = [], seen = {};
