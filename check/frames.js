@@ -3,6 +3,7 @@ var P = decodeURIComponent(location.hash.slice(1)).split("/"), SHA = P[0], W = d
 (async function () {
   var all = await (await fetch(/^[0-9a-f]{40}$/.test(SHA) ? "https://raw.githubusercontent.com/derrickachaw407-max/academic-home-web/" + SHA + "/check/sets.json" : "/check/sets.json")).json();
   var C = all[P.slice(1).join("/")] || { f: [] }; left = C.f.length; if (C.bg) document.body.style.background = C.bg;
+  if (C.txt) W.style.visibility = "hidden";
   C.f.forEach(function (f, i) {
     f = Object.assign({}, C.all || {}, f);
     var s = f.s || C.s || 1, w = f.w || 390, h = f.h || 844, cut = f.cut || h, y = f.y || 0;

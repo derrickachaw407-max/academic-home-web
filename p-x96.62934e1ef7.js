@@ -255,15 +255,15 @@
   /* Your tools on Home: the tools you use most, three to a page; swipe for the next page, Show more for all of them */
   var TOOL_WORDS = {
     ramz: "Ask, explain, write", autowrite: "From real papers",
-    path: "Topic to defence", survey: "Put a questionnaire online.",
+    path: "Topic to defence", survey: "Questionnaires online",
     interviews: "Answers and themes", sample: "How many people",
     analyse: "Tests and charts", results: "Chapters 4 and 5",
-    quiz: "From your notes", footnotes: "Citations and references matched.",
+    quiz: "From your notes", footnotes: "Citations matched",
     tidy: "Grammar and flow", grammar: "Spelling and slips",
     library: "Papers and PDFs", convert: "Word, PDF, pictures, slides",
     pdf: "Merge, split, sign", scan: "Paper to PDF", word: "Essays and reports",
     slides: "From a design or topic", meet: "Notes and actions",
-    askfile: "With a file", exam: "A plan for each day", focus: "Time and calm sounds",
+    askfile: "Word, PDF, slides, photos", exam: "A plan for each day", focus: "Time and calm sounds",
     files: "Everything you made"
   };
   var FIRST = ["ramz", "autowrite", "convert", "pdf", "word", "slides", "quiz", "analyse", "scan", "path", "survey", "sample", "library", "exam", "results", "footnotes", "tidy", "grammar", "interviews", "focus", "askfile", "meet", "files"];
@@ -427,14 +427,14 @@
     var add = [
       { id: "look", group: "Start here", icon: "map", tint: "hi-files", title: "Look and feel, and your language", line: "Colours, background, letters and language", steps: ["Open Look and feel", "Pick a look, a background and Movement. Easier reading is in Your account.", "Choose your language"], try: ["Open Look and feel", function () { try { openLookAndFeel(); } catch (e) {} }] },
       { id: "projects", group: "Plan and focus", icon: "plan", tint: "hi-music", title: "Projects", line: "Keep each piece of work together", steps: ["Name it and set a due date", "Draft, steps, sources and files together", "Tick each step as you go"], try: ["Open Projects", toolRow("Projects")] },
-      { id: "path", group: "Research, step by step", icon: "research", tint: "hi-cite", title: "Research path", line: "From your topic to your defence, step by step", steps: ["Choose numbers, words or both", "Each step shows whether it is done", "Recommended and Optional steps can wait"], try: ["Open Research path", function () { try { rpOpen(); } catch (e) {} }] },
+      { id: "path", group: "Research, step by step", icon: "research", tint: "hi-cite", title: "Research path", line: "Topic to defence", steps: ["Choose numbers, words or both", "Each step shows whether it is done", "Recommended and Optional steps can wait"], try: ["Open Research path", function () { try { rpOpen(); } catch (e) {} }] },
       { id: "sample", group: "Research, step by step", icon: "research", tint: "hi-cite", title: "Sample size", line: "How many people to ask", steps: ["Choose the kind of study", "Fill in the figures", "Get the number, the formula and the steps"], try: ["Open Sample size", function () { try { ssOpen(); } catch (e) {} }] },
       { id: "surveys", group: "Research, step by step", icon: "research", tint: "hi-cite", title: "Survey links", line: "A questionnaire people answer by link", steps: ["From your proposal, or your own questions", "Share the link. No account needed.", "Answers go to Results and discussion", "Kept in your account until you delete them"], try: ["Open Survey links", function () { try { v75Open(); } catch (e) {} }] },
-      { id: "interviews", group: "Research, step by step", icon: "research", tint: "hi-cite", title: "Interviews", line: "Write each interview down, then find the themes", steps: ["Add your questions, one to a line", "Write each answer as it happens", "Kept on this device until you ask for the themes"], try: ["Open Interviews", function () { try { ivOpen(); } catch (e) {} }] },
-      { id: "analyse", group: "Research, step by step", icon: "research", tint: "hi-cite", title: "Analyse my data", line: "The right test, worked out and written up", steps: ["Choose your spreadsheet: a row for each person", "Say what to find out", "Get the result in APA style, with charts. Free."], try: ["Open Analyse my data", function () { try { azOpen(); } catch (e) {} }] },
+      { id: "interviews", group: "Research, step by step", icon: "research", tint: "hi-cite", title: "Interviews", line: "Answers and themes", steps: ["Add your questions, one to a line", "Write each answer as it happens", "Kept on this device until you ask for the themes"], try: ["Open Interviews", function () { try { ivOpen(); } catch (e) {} }] },
+      { id: "analyse", group: "Research, step by step", icon: "research", tint: "hi-cite", title: "Analyse my data", line: "Tests and charts", steps: ["Choose your spreadsheet: a row for each person", "Say what to find out", "Get the result in APA style, with charts. Free."], try: ["Open Analyse my data", function () { try { azOpen(); } catch (e) {} }] },
       { id: "words", group: "Research, step by step", icon: "library", tint: "hi-files", title: "Research words", line: "What research words mean, with examples", steps: ["Type a word, or scroll", "A meaning and an example for each word"], try: ["Open Research words", toolRow("Research words")] },
       { id: "handout", group: "Research, step by step", icon: "library", tint: "hi-files", title: "Research Book", line: "From first idea to finished study", steps: ["22 Parts, templates, practice data, glossary", "GH₵98.90 once, yours to keep"], try: ["Open Research Book", toolRow("Research Book")] },
-      { id: "cites", group: "Write and present", icon: "cite", tint: "hi-cite", title: "Check my citations", line: "Each reference and each cited sentence checked", steps: ["Paste your writing and references", "Ramz checks each reference and cited sentence", "It uses 3 points."], try: ["Open Check my citations", function () { try { ccOpen(); } catch (e) {} }] },
+      { id: "cites", group: "Write and present", icon: "cite", tint: "hi-cite", title: "Check my citations", line: "References and cited sentences", steps: ["Paste your writing and references", "Ramz checks each reference and cited sentence", "It uses 3 points."], try: ["Open Check my citations", function () { try { ccOpen(); } catch (e) {} }] },
       { id: "correct", group: "Write and present", icon: "word", tint: "hi-word", title: "Correct my work", line: "Your Word file, marked", steps: ["Choose your Word file and its type", "Choose changes marked, or already made", "Choose what to correct"], try: ["Open Correct my work", function () { var f = (typeof SEARCH_ACTIONS !== "undefined") && SEARCH_ACTIONS.filter(function (x) { return x[0] === "Correct my work"; })[0]; if (f) f[3](); }] },
       { id: "proof", group: "Write and present", icon: "word", tint: "hi-word", title: "Proofread, rewrite and translate", line: "Quick checks as you type, free", steps: ["Paste your writing.", "Quick checks as you type, free", "Rewrite, Translate, or a deeper check for 1 point"], try: ["Open Proofread", function () { try { proofOpen({}); } catch (e) {} }] },
       { id: "natural", group: "Write and present", icon: "word", tint: "hi-word", title: "Natural writing", line: "Make your writing read naturally", steps: ["Paste it, then Check my writing", "Facts, figures, names and citations stay", "Editing help, not a guarantee. Your school’s rules still apply."], try: ["Open Natural writing", toolRow("Natural writing")] }
