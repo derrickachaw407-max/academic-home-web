@@ -1993,12 +1993,12 @@
   ];
   var LISTS = { specific: 1, questions: 1, hypotheses: 1, terms: 1, include: 1, exclude: 1, recommend: 1, limits: 1 };
   function fromText(w, text) {
-    var lines = String(text).replace(/\r/g, "").split("\n").map(function (l) { return l.trim(); }), at = null, buf = {}, n = 0, first = "";
+    var lines = String(text).replace(/\r/g, "").split("\n").map(function (l) { return l.trim(); }), at = null, buf = {}, n = 0, first = "", begun = false;   // the title is a line before the first heading, never a heading
     lines.forEach(function (l) {
-      if (!l) return; if (!first && l.length > 8 && l.length < 220) first = l;
-      if (/^chapter\s+(\w+)\s*[:.\-–]?\s*[A-Za-z ]{0,60}$/i.test(l) && !HEADS.some(function (x) { return x[0].test(l.replace(/^chapter\s+\w+[:.\s\-–]*/i, "")); })) { at = null; return; }
+      if (!l) return; var may = !begun && !first && l.length > 8 && l.length < 220; if (may) first = l;
+      if (/^chapter\s+(\w+)\s*[:.\-–]?\s*[A-Za-z ]{0,60}$/i.test(l) && !HEADS.some(function (x) { return x[0].test(l.replace(/^chapter\s+\w+[:.\s\-–]*/i, "")); })) { at = null; begun = true; if (may) first = ""; return; }
       var h = l.replace(/^(chapter\s+\w+[:.\s\-–]*)?(\d+(\.\d+)*\.?\s*)?/i, "").replace(/[:.]$/, "").trim();
-      if (h.length < 70) { for (var i = 0; i < HEADS.length; i++) if (HEADS[i][0].test(h)) { at = HEADS[i][1]; buf[at] = buf[at] || []; return; } }
+      if (h.length < 70) { for (var i = 0; i < HEADS.length; i++) if (HEADS[i][0].test(h)) { at = HEADS[i][1]; buf[at] = buf[at] || []; begun = true; if (may) first = ""; return; } }
       if (at) buf[at].push(l);
     });
     Object.keys(buf).forEach(function (k) {
