@@ -65,23 +65,24 @@ const VISIBLE_TEXT = () => {
     await browser.close();
   }
 
-  // 2. The four looks (Dec 25: "Yes, all as choices"), and light or dark following the phone
+  // 2. The two looks (Dec 26: Simple and Highlighter came out), and light or dark following the phone
   {
-    // someone who had an older look opens in Simple, dark as they had it, with their own spacing kept and nothing asked
+    // someone who had an older look, or one of the two that came out, opens in Folders, dark as they had it, with their own spacing kept and nothing asked
     const { browser, page, ctx } = await open({ ls: { mc_theme: 'dark', ah92_preset: 'emerald', ah88_look: '{"accent":"clay","density":"roomy"}', ah94_bg: 'plain' } });
     await page.evaluate(START);
     const see = () => page.evaluate(() => { const h = document.documentElement, cs = getComputedStyle(h); return { d: h.getAttribute('data-design'), t: h.getAttribute('data-theme') || 'dark', page: cs.getPropertyValue('--lk-page').trim(), old: [h.getAttribute('data-preset'), h.getAttribute('data-accent'), localStorage.getItem('ah92_preset')].filter(Boolean).join(), sp: h.getAttribute('data-density'), kept: localStorage.getItem('ah_design') }; });
-    const was = await see(); ok(was.d === 'simple' && was.t === 'dark' && was.page === '#2a2f3d' && !was.old && was.sp === 'roomy' && was.kept === 'simple', 'an older look opens in Simple, dark as it was, with the spacing kept ' + JSON.stringify(was));
+    const was = await see(); ok(was.d === 'folders' && was.t === 'dark' && was.page === '#2a2f3d' && !was.old && was.sp === 'roomy' && was.kept === 'folders', 'an older look opens in Folders, dark as it was, with the spacing kept ' + JSON.stringify(was));
+    for (const gone of ['simple', 'highlighter']) { const o = await open({ ls: { mc_theme: 'light', ah_design: gone, ah94_bg: 'sea' } }); const g = await o.page.evaluate(() => [document.documentElement.getAttribute('data-design'), document.documentElement.getAttribute('data-theme'), localStorage.getItem('ah_design'), localStorage.getItem('ah94_bg')].join()); ok(g === 'folders,light,folders,sea', 'someone who had ' + gone + ' opens in Folders, light and with their background kept: ' + g); await o.browser.close(); }
     await page.evaluate(() => openLookAndFeel()); await page.waitForTimeout(500);
     const four = await page.evaluate(() => ({ n: [...document.querySelectorAll('#x92Presets [data-lk] .lk-n')].map((e) => e.textContent).join(), old: document.querySelectorAll('#x88Look [data-x92-preset], #x88Look [data-look="accent"], #x88Look [data-bg="glow"], #x88Look [data-bg="plain"]').length }));
-    ok(four.n === 'Simple,Folders,Highlighter,Book cover' && !four.old, 'Look and feel holds the four looks, and no colour or background that would only repeat them ' + JSON.stringify(four));
-    const seen = []; for (const id of ['folders', 'highlighter', 'cover']) { await page.click('#x88Look [data-lk="' + id + '"]'); await page.waitForTimeout(250); const s = await see(); seen.push(s.d === id && s.kept === id && await page.evaluate((i) => [...document.querySelectorAll('#x88Look [aria-checked="true"][data-lk]')].map((b) => b.dataset.lk).join() === i, id)); }
+    ok(four.n === 'Folders,Book cover' && !four.old, 'Look and feel holds the two looks, and no colour or background that would only repeat them ' + JSON.stringify(four));
+    const seen = []; for (const id of ['cover', 'folders', 'cover']) { await page.click('#x88Look [data-lk="' + id + '"]'); await page.waitForTimeout(250); const s = await see(); seen.push(s.d === id && s.kept === id && await page.evaluate((i) => [...document.querySelectorAll('#x88Look [aria-checked="true"][data-lk]')].map((b) => b.dataset.lk).join() === i, id)); }
     ok(seen.every(Boolean), 'each one shows at once, is kept and shows as chosen ' + JSON.stringify(seen));
     const bar = await page.evaluate(() => [[...document.querySelectorAll('meta[name="theme-color"]')].find((m) => !m.media || matchMedia(m.media).matches).content, getComputedStyle(document.documentElement).getPropertyValue('--lk-bar').trim()]); ok(bar[0] === bar[1], 'the strip a phone paints at the top goes with it ' + bar);
     const first = await page.evaluate(() => { const b = document.querySelector('#x88Look [data-bg118]:not([data-bg118="plain"]):not([data-bg118="mine"])'); return b && b.dataset.bg118; });
     await page.click('#x88Look [data-bg118="' + first + '"]'); await page.waitForTimeout(300); const pic = () => page.evaluate(() => /url\(/.test(getComputedStyle(document.body, '::before').backgroundImage)); const ph = await pic(); const keptBg = await page.evaluate(() => localStorage.getItem('ah94_bg'));
     await page.click('#x88Look [data-bg118="plain"]'); await page.waitForTimeout(300); ok(ph && keptBg === first && !(await pic()), 'a background picture shows behind the page and is kept, and Plain takes it away ' + first);
-    await page.click('#x88LookReset'); await page.waitForTimeout(250); ok((await see()).d === 'simple', 'Go back to the app\'s own look opens Simple');
+    await page.click('#x88LookReset'); await page.waitForTimeout(250); ok((await see()).d === 'folders', 'Go back to the app\'s own look opens Folders');
     await page.click('[data-x92-theme="auto"]'); await page.waitForTimeout(300);
     await page.emulateMedia({ colorScheme: 'dark' }); await page.waitForTimeout(300);
     const d1 = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
