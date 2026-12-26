@@ -34,11 +34,11 @@
   S.crawl = async function (part) {
     var p = (part || "0/1").split("/"), out = [], seen = {}, fail = [];
     var acts = SEARCH_ACTIONS.map(function (a, i) { return [a[0], a[3], i]; }).filter(function (a) { return a[2] % +p[1] === +p[0]; });
-    say("list: " + acts.map(function (a) { return a[2] + " " + a[0]; }).join("; "));
+    
     for (var i = 0; i < acts.length; i++) {
       if (/terms of|privacy pol|log out|sign out|install|print|voice typing|full screen|delete/i.test(acts[i][0])) { fail.push("skipped " + acts[i][0]); continue; }
-      if (i % 6 === 5) { say(JSON.stringify(out.splice(0).map(function (o) { return o.join(" | "); }))); }
-      say("> " + acts[i][0]); await wait(5); try { acts[i][1](); } catch (e) { fail.push(acts[i][0] + ": " + e.message); }
+      
+      try { parent.postMessage({ check: acts[i][0], now: 1 }, location.origin); } catch (e) {} await wait(5); try { acts[i][1](); } catch (e) { fail.push(acts[i][0] + ": " + e.message); }
       await wait(450); lines(acts[i][0], seen, out);
       try { D.querySelectorAll(".modal-backdrop").forEach(function (b) { b.style.display = "none"; }); switchTab("home"); } catch (e) {} await wait(120);
     }
@@ -49,6 +49,19 @@
     var out = [], seen = {};
     for (var i = 0; i < GUIDES.length; i++) { try { (W.gdOpen || W.openGuide || W.gdShow)(GUIDES[i].id); } catch (e) { say("guide " + GUIDES[i].id + ": " + e.message); } await wait(250); lines("guide " + GUIDES[i].id, seen, out); }
     say(GUIDES.length + " guides"); say(JSON.stringify(out.map(function (o) { return o.join(" | "); })));
+  };
+  /* research writing, each step of each kind, with a piece begun */
+  S.flows = async function () {
+    var out = [], seen = {}, bad = [];
+    var kinds = { question: "Research with Ramz", auto: "Automatic research writing", manual: "Manual research writing" };
+    for (var k in kinds) {
+      try { var a = SEARCH_ACTIONS.filter(function (x) { return x[0] === kinds[k]; })[0]; if (k === "question") openResearch(); else a[3](); } catch (e) { bad.push(k + " " + e.message); } await wait(500);
+      for (var pc of (k === "question" ? [""] : ["essay", "proposal"])) for (var s of ["who", "topic", "help", "details", "study", "aims", "tools", "cover", "plan", "sources", "template", "look", "review", "confirm"]) {
+        try { BRIEF50.kind = k; if (!BRIEF50.cur) { bad.push(k + " none"); break; } var u = BRIEF50.cur; u.who = u.who || "student"; u.level = u.level || "undergrad"; u.levelGroup = u.levelGroup || "undergrad"; u.topic = "Study groups and marks"; if (pc) { u.piece = pc; u.pieceSet = true; } BRIEF50.step = s; _b50Paint(); } catch (e) { bad.push(k + "/" + pc + "/" + s + " " + e.message.slice(0, 60)); }
+        await wait(60); lines(k + "/" + pc + "/" + s, seen, out);
+      }
+    }
+    say(JSON.stringify(out.map(function (o) { return o[0] + " | " + o[2]; }))); say("no step: " + bad.join("; "));
   };
   (W.CHECK_SCENES || []).forEach(function (f) { f(S, { wait: wait, press: press, type: type, say: say, put: put }); });
   W.CHECK = { S: S, wait: wait, press: press, type: type, say: say, put: put };
