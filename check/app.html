@@ -1,22 +1,6 @@
 <!DOCTYPE html>
 <!-- Check page: the app with made-up answers instead of the server, for looking at signed-in screens on a preview.
-     Nothing here is real and nothing is sent anywhere. Never merged; it goes with research-demo.html. -->
+     Nothing here is real and nothing is sent anywhere. Never merged; it goes with frames.html. -->
 <html><head><meta charset="utf-8"><script>
-(function () {
-  function get(u) { var x = new XMLHttpRequest(); x.open("GET", u, false); x.send(); if (x.status !== 200) throw new Error(u + " " + x.status); return x.responseText; }
-  var q = new URLSearchParams(location.search), sha = /^[0-9a-f]{40}$/.test(q.get("sha") || "") ? q.get("sha") : "";
-  var RAW = sha ? "https://raw.githubusercontent.com/derrickachaw407-max/academic-home-web/" + sha + "/" : "/";
-  var html = get("/index.html"), S = function (s) { return "<script>" + s.replace(/<\/script/gi, "<\\/script") + "<\/script>"; };
-  html = html.replace(/<head>/i, function () { return '<head><base href="/">' + S(get(RAW + "check/mock.js")); });
-  // before: the app as it stands on this branch's base; after: with the new layer (from the same commit as the check files)
-  var L = /<!-- x103 -->[\s\S]*?<!-- \/x103 -->/g, tags = html.match(L) || [];
-  html = html.replace(L, "");
-  if (q.get("layer") !== "0" && sha) {
-    var list = JSON.parse(get(RAW + "check/layer.json"));
-    list.css.forEach(function (f) { var c = get(RAW + f); html = html.replace(/<\/head>/i, function () { return "<style>" + c + "</style></head>"; }); });
-    list.js.forEach(function (f) { var c = get(RAW + f); var at = html.lastIndexOf("</body>"); html = html.slice(0, at) + S(c) + html.slice(at); });
-  } else if (q.get("layer") !== "0") { var at = html.lastIndexOf("</body>"); html = html.slice(0, at) + tags.join("\n") + html.slice(at); }
-  var at2 = html.lastIndexOf("</body>"); html = html.slice(0, at2) + S(get(RAW + "check/scenes.js")) + html.slice(at2);
-  document.open(); document.write(html); document.close();
-})();
+(function () { var s = new URLSearchParams(location.search).get("sha") || "", x = new XMLHttpRequest(); x.open("GET", (/^[0-9a-f]{40}$/.test(s) ? "https://raw.githubusercontent.com/derrickachaw407-max/academic-home-web/" + s : "") + "/check/load.js", false); x.send(); var e = document.createElement("script"); e.textContent = x.responseText; document.head.appendChild(e); })();
 </script></head><body></body></html>

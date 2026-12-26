@@ -1,12 +1,6 @@
-<!DOCTYPE html>
-<!-- Check page: several sizes of the app side by side. Never merged: tests/check.js fails while a *-demo.html is here. -->
-<html lang="en"><head><meta charset="utf-8"><title>Check</title><meta name="viewport" content="width=device-width">
-<style>html,body{margin:0;background:#fff;font:700 15px/1.2 system-ui,sans-serif;color:#111}#w{display:flex;flex-wrap:wrap;gap:16px;padding:8px;align-items:flex-start}
-.f{flex:none}.c{height:22px;overflow:hidden;white-space:nowrap}.b{overflow:hidden;position:relative;background:#ddd}iframe{border:0;position:absolute;left:0;top:0;transform-origin:0 0}#o{font:12px/1.35 monospace;white-space:pre-wrap;padding:8px}</style></head>
-<body><div id="w"></div><div id="o" role="log"></div><script>
-// address: /research-demo.html#<commit>/<set>: the set is a list of frames in check/sets.json at that commit
+// address: /check/frames.html#<commit>/<set>: the set is a list of frames in check/sets.json at that commit
 var P = decodeURIComponent(location.hash.slice(1)).split("/"), SHA = P[0], W = document.getElementById("w"), out = document.getElementById("o"), left = 0;
-setTimeout(async function () {
+(async function () {
   var all = await (await fetch(/^[0-9a-f]{40}$/.test(SHA) ? "https://raw.githubusercontent.com/derrickachaw407-max/academic-home-web/" + SHA + "/check/sets.json" : "/check/sets.json")).json();
   var C = all[P.slice(1).join("/")] || { f: [] }; left = C.f.length; if (C.bg) document.body.style.background = C.bg;
   C.f.forEach(function (f, i) {
@@ -18,6 +12,5 @@ setTimeout(async function () {
     F.src = "/check/app.html?" + new URLSearchParams({ sha: SHA, layer: f.l === 0 ? "0" : "1", n: f.n || "", d: f.d || "", m: f.m || "", g: f.g || "", ls: f.ls ? JSON.stringify(f.ls) : "", a: f.a || "", i: i });
     W.appendChild(d);
   });
-}, 3500);
+})();
 addEventListener("message", function (e) { if (e.origin !== location.origin || !e.data || !e.data.check) return; var p = document.createElement("div"); p.textContent = e.data.check; out.appendChild(p); if (e.data.done && --left <= 0) document.title = "Check done"; });
-</script></body></html>

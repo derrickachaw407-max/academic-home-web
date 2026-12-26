@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<!-- Check page: several sizes of the app side by side. Never merged. -->
+<html lang="en"><head><meta charset="utf-8"><title>Check</title><meta name="viewport" content="width=device-width">
+<style>html,body{margin:0;background:#fff;font:700 15px/1.2 system-ui,sans-serif;color:#111}#w{display:flex;flex-wrap:wrap;gap:16px;padding:8px;align-items:flex-start}
+.f{flex:none}.c{height:22px;overflow:hidden;white-space:nowrap}.b{overflow:hidden;position:relative;background:#ddd}iframe{border:0;position:absolute;left:0;top:0;transform-origin:0 0}#o{font:12px/1.35 monospace;white-space:pre-wrap;padding:8px}</style></head>
+<body><div id="w"></div><div id="o" role="log"></div><script>
+setTimeout(async function () { var s = decodeURIComponent(location.hash.slice(1)).split("/")[0]; var r = await fetch(/^[0-9a-f]{40}$/.test(s) ? "https://raw.githubusercontent.com/derrickachaw407-max/academic-home-web/" + s + "/check/frames.js" : "/check/frames.js"); var e = document.createElement("script"); e.textContent = await r.text(); document.body.appendChild(e); }, 3000);
+</script></body></html>
