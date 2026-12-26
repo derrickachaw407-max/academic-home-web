@@ -20,7 +20,8 @@
   W.CALLS = []; W.ERRS = [];
   try { parent.document.getElementById("w").setAttribute("aria-hidden", "true"); } catch (e) {}
   // a phone and a tablet show no scroll bars
-  if (innerWidth < 1100) document.write("<style>html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:none}html,*{scrollbar-width:none}</style>");
+  if (innerWidth < 1100) addEventListener("DOMContentLoaded", function () { var s = document.createElement("style"); s.textContent = "html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}html,html *{scrollbar-width:none!important}"; document.documentElement.appendChild(s); });
+  W.XMLHttpRequest = undefined;
   // the phone's own file picker: a made-up file when the scene has one, or closed again with nothing chosen
   W.PICKS = 0; var click0 = HTMLInputElement.prototype.click;
   HTMLInputElement.prototype.click = function () {
