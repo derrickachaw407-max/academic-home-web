@@ -18,6 +18,15 @@
   Object.defineProperty(W, "sessionStorage", { value: box({}), configurable: true });
   try { Object.defineProperty(navigator, "serviceWorker", { value: { controller: null, ready: new Promise(function () {}), register: function () { return Promise.resolve({ addEventListener: function () {}, update: function () { return Promise.resolve(); } }); }, getRegistration: function () { return Promise.resolve(undefined); }, getRegistrations: function () { return Promise.resolve([]); }, addEventListener: function () {}, removeEventListener: function () {} }, configurable: true }); } catch (e) {}
   W.CALLS = []; W.ERRS = [];
+  try { parent.document.getElementById("w").setAttribute("aria-hidden", "true"); } catch (e) {}
+  // a phone and a tablet show no scroll bars
+  if (innerWidth < 1100) document.write("<style>html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:none}html,*{scrollbar-width:none}</style>");
+  // the phone's own file picker: a made-up file when the scene has one, or closed again with nothing chosen
+  W.PICKS = 0; var click0 = HTMLInputElement.prototype.click;
+  HTMLInputElement.prototype.click = function () {
+    if (this.type !== "file") return click0.apply(this, arguments); W.PICKS++; var f = W.CHECK_FILE, me = this; if (!f) return;
+    setTimeout(function () { var dt = new DataTransfer(); dt.items.add(f); me.files = dt.files; me.dispatchEvent(new Event("change", { bubbles: true })); }, 60);
+  };
   addEventListener("error", function (e) { if (e.message) W.ERRS.push(e.message + " " + (e.filename || "").split("/").pop() + ":" + e.lineno); });
   addEventListener("unhandledrejection", function (e) { W.ERRS.push("promise: " + (e.reason && e.reason.message || e.reason)); });
   var A = {

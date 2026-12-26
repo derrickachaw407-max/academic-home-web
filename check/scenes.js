@@ -14,6 +14,31 @@
     work: function () { rwOpen("work"); },
     stage: async function () { rwOpen("work"); await wait(200); press('[data-rw="stage"][data-v="' + (q.get("st") || "aim") + '"]'); }
   };
+  var DOC = "Statement of the problem\nMany first-year students fail at least one course.\n\nObjectives\n1. To describe how often students join study groups.\n2. To compare the marks of those who join and those who don’t.\n\nMethodology\nStudy design\nDescriptive cross-sectional survey\n\nTarget population\nFirst-year undergraduate students\n\nSample size\n384\n";
+  var CSV = "Age,Hours of study a week,Study group,Mark\n19,12,Yes,68\n20,8,No,55\n18,15,Yes,71\n21,6,No,49\n19,11,Yes,63\n";
+  S.way = async function (v) { rwOpen(); await wait(200); if (q.get("file") !== "0" && q.get("a") !== "cancel") W.CHECK_FILE = v === "data" ? new File([CSV], "answers.csv", { type: "text/csv" }) : new File([DOC], "proposal.docx"); W.CHECK_DOC = DOC; press('[data-rw="way"][data-v="' + v + '"]'); await wait(900); };
+  S.book = function () { return S.way("proposal"); };
+  S.end = function () { D.scrollingElement.scrollTop = 1e6; };
+  /* every line of seven words or more that a person sees, screen by screen */
+  function lines(where, seen, out) {
+    var w = D.createTreeWalker(D.body, NodeFilter.SHOW_TEXT), t, hosts = new Set();
+    while ((t = w.nextNode())) { if (!/[A-Za-z]{2}/.test(t.nodeValue)) continue; var e = t.parentElement; if (!e || /^(SCRIPT|STYLE|TEXTAREA|OPTION|NOSCRIPT)$/.test(e.tagName)) continue; while (e.parentElement && /^inline/.test(getComputedStyle(e).display) && e.parentElement !== D.body && !/^(BUTTON|LABEL)$/.test(e.tagName)) e = e.parentElement; hosts.add(e); }
+    hosts.forEach(function (e) { if (!e.getClientRects().length || e.closest("[hidden],[inert]")) return; var c = getComputedStyle(e); if (c.visibility === "hidden" || +c.opacity === 0) return; var r = e.getBoundingClientRect(); if (r.width < 4 || r.height < 4 || r.right < 0 || r.left > innerWidth) return;
+      var own = [].slice.call(e.childNodes).filter(function (n) { return n.nodeType === 3 || (n.nodeType === 1 && /^inline/.test(getComputedStyle(n).display)); }).map(function (n) { return n.nodeType === 3 ? n.nodeValue : n.textContent; }).join("").replace(/\s+/g, " ").trim();
+      if (own.split(" ").length < 7 || seen[own]) return; seen[own] = 1; var a = e.closest("[id]"); out.push([where, (a ? "#" + a.id : "") + " " + e.tagName.toLowerCase() + (e.className && e.className.split ? "." + e.className.trim().split(/\s+/).slice(0, 2).join(".") : ""), own]); });
+    D.querySelectorAll("input,textarea").forEach(function (e) { if (!e.getClientRects().length || !e.placeholder || e.placeholder.split(" ").length < 7 || seen[e.placeholder]) return; seen[e.placeholder] = 1; out.push([where, (e.id ? "#" + e.id : "") + " placeholder", e.placeholder]); });
+  }
+  W.CHECK_LINES = lines;
+  S.crawl = async function (part) {
+    var p = (part || "0/1").split("/"), out = [], seen = {}, fail = [];
+    var acts = SEARCH_ACTIONS.map(function (a, i) { return [a[0], a[3], i]; }).filter(function (a) { return a[2] % +p[1] === +p[0]; });
+    for (var i = 0; i < acts.length; i++) {
+      try { acts[i][1](); } catch (e) { fail.push(acts[i][0] + ": " + e.message); }
+      await wait(650); lines(acts[i][0], seen, out);
+      try { D.querySelectorAll(".modal-backdrop").forEach(function (b) { b.style.display = "none"; }); switchTab("home"); } catch (e) {} await wait(120);
+    }
+    say(JSON.stringify(out.map(function (o) { return o.join(" | "); }), null, 0)); if (fail.length) say("did not open: " + fail.join("; ")); say(acts.length + " opened, " + out.length + " lines");
+  };
   (W.CHECK_SCENES || []).forEach(function (f) { f(S, { wait: wait, press: press, type: type, say: say, put: put }); });
   W.CHECK = { S: S, wait: wait, press: press, type: type, say: say, put: put };
   addEventListener("load", async function () {
