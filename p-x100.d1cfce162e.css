@@ -167,3 +167,7 @@ html:not(#x) #x94Bg.bg118 .bg118-o[aria-checked=true] .bg118-t { box-shadow: ins
 html:not(#x) #x94Bg.bg118 .bg118-o[aria-checked=true] span { font-weight: 700; }
 html:not(#x) #x94Bg.bg118 .bg118-o:focus-visible { outline: 2px solid var(--lk-mark); outline-offset: 3px; border-radius: 14px; }
 html:not(#x) #x94Bg.bg118 .bg118-new { margin-top: 12px; min-height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: var(--lk-quiet); color: var(--lk-ink); box-shadow: inset 0 0 0 1px var(--lk-line); font: 600 14px/1 var(--sans, system-ui); }
+/* the round buttons in the top bar stand out from it (Folders and Highlighter put them on a bar of nearly their colour) */
+html[data-design]:not([data-design=cover]):not(#a#b#c#d) body :is(.topbar, .top-bar, header) :is(.icon-btn, #menuBtn, #x98Search, #bellBtn, #x98Back) { background: var(--lk-box) !important; color: var(--lk-ink) !important; box-shadow: inset 0 0 0 1px var(--lk-line) !important; }
+html:not(#x) body .btn.btn-secondary { box-shadow: inset 0 0 0 1px var(--lk-line); }
+html:not(#x) #x94Bg.bg118 .bg118-mine:not(.has) .bg118-t { border: 1.5px dashed var(--lk-line); box-shadow: none; }
