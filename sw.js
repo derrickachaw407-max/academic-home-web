@@ -54,6 +54,14 @@ async function whole(path, res) {
     const head = new TextDecoder().decode(buf.slice(0, 200)).replace(/^\uFEFF/, '').trimStart();
     if (head.startsWith('<')) return null;
   }
+  // a style file must be exactly the size it was built at, and end where its rules end: a copy cut short is not whole
+  const p = path.split('?')[0];
+  if (/\.css$/.test(p)) {
+    if (typeof SIZES === 'object' && SIZES[p] && buf.byteLength !== SIZES[p]) return null;
+    const t = new TextDecoder().decode(buf).replace(/\/\*[\s\S]*?\*\//g, '').trimEnd();
+    let open = 0; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); if (c === 123) open++; else if (c === 125) open--; }
+    if (open !== 0 || (t.length && !t.endsWith('}') && !t.endsWith(';'))) return null;
+  }
   return new Response(buf, { status: 200, statusText: 'OK', headers: res.headers });
 }
 async function keepWhole(kept, path, res) {
