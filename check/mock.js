@@ -48,3 +48,6 @@
     return new Promise(function (ok) { setTimeout(function () { ok(new Response(JSON.stringify(r), { status: r.__status || 200, headers: { "Content-Type": "application/json" } })); }, 30); });
   };
 })();
+
+/* no camera or microphone on the check page */
+try { Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: function () { return Promise.reject(new DOMException('no camera', 'NotFoundError')); }, enumerateDevices: function () { return Promise.resolve([]); }, addEventListener: function () {} } }); } catch (e) {}

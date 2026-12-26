@@ -13,6 +13,8 @@
     if (!re.test(html)) return; t = get(RAW + f);
     html = html.replace(re, function () { return /css$/.test(f) ? "<style>" + t + "</style>" : S(t); });
   });
+  // files the app opens later (Write, Scan, Study …) come from the same commit too
+  if (after) html = html.replace("</head>", function () { return S("(function(){var L=" + get(RAW + "check/layer.json") + ",R=" + JSON.stringify(RAW) + ";['appendChild','insertBefore'].forEach(function(k){var o=Node.prototype[k];Node.prototype[k]=function(n){if(n&&n.tagName==='SCRIPT'){var f=(n.getAttribute('src')||'').split('/').pop();if(L.indexOf(f)>=0){var x=new XMLHttpRequest();x.open('GET',R+f,false);x.send();n.removeAttribute('src');n.textContent=x.responseText;var r=o.apply(this,arguments);setTimeout(function(){n.dispatchEvent(new Event('load'))},0);return r}}return o.apply(this,arguments)}})})();") + "</head>"; });
   var at = html.lastIndexOf("</body>"); html = html.slice(0, at) + S(get(RAW + "check/scenes.js")) + html.slice(at);
   document.open(); document.write(html); document.close();
 })();
