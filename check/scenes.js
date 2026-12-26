@@ -54,6 +54,8 @@
     say(JSON.stringify(out.map(function (o) { return o.join(" | "); }), null, 0)); if (fail.length) say("did not open: " + fail.join("; ")); say(acts.length + " opened, " + out.length + " lines");
   };
   S.go = async function (v) { SEARCH_ACTIONS.filter(function (x) { return x[0] === v; })[0][3](); await wait(900); };
+  S.studio = async function () { openSlideStudio(); await wait(1500); try { studioNewDeck(); } catch (e) { say(e.message); } await wait(2500); };
+  S.nat = async function () { S.go("Humanizer"); await wait(1200); var b = [].filter.call(D.querySelectorAll("textarea"), function (e) { return e.getClientRects().length; })[0]; b.value = "Moreover, this groundbreaking study plays a pivotal role in the field. Furthermore, it is worth noting that experts say peer tutoring is not only effective but also transformative. Additionally, it showcases a rich tapestry of learning, highlighting its importance. In conclusion, the future looks bright."; b.dispatchEvent(new Event("input", { bubbles: true })); await wait(300); [].filter.call(D.querySelectorAll("button"), function (e) { return e.getClientRects().length && /stiff/.test(e.textContent); })[0].click(); await wait(1500); };
   /* the guides, one after another, and the tour */
   S.guides = async function () {
     var out = [], seen = {};
