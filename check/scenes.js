@@ -32,9 +32,12 @@
   S.crawl = async function (part) {
     var p = (part || "0/1").split("/"), out = [], seen = {}, fail = [];
     var acts = SEARCH_ACTIONS.map(function (a, i) { return [a[0], a[3], i]; }).filter(function (a) { return a[2] % +p[1] === +p[0]; });
+    say("list: " + acts.map(function (a) { return a[2] + " " + a[0]; }).join("; "));
     for (var i = 0; i < acts.length; i++) {
+      if (/tour|log out|sign out|install|print|scan|photo|camera|voice|meeting|full screen|delete/i.test(acts[i][0])) { fail.push("skipped " + acts[i][0]); continue; }
+      if (i % 6 === 5) { say(JSON.stringify(out.splice(0).map(function (o) { return o.join(" | "); }))); }
       try { acts[i][1](); } catch (e) { fail.push(acts[i][0] + ": " + e.message); }
-      await wait(650); lines(acts[i][0], seen, out);
+      await wait(450); lines(acts[i][0], seen, out);
       try { D.querySelectorAll(".modal-backdrop").forEach(function (b) { b.style.display = "none"; }); switchTab("home"); } catch (e) {} await wait(120);
     }
     say(JSON.stringify(out.map(function (o) { return o.join(" | "); }), null, 0)); if (fail.length) say("did not open: " + fail.join("; ")); say(acts.length + " opened, " + out.length + " lines");
