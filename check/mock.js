@@ -6,7 +6,7 @@
   var FREE = q.get("a") === "free";
   var USER = { id: 7, name: "Ama Mensah", email: "ama.test@example.com", plan: FREE ? "free" : "half", plan_name: FREE ? "Free" : "Scholar Half year", scholar: !FREE, special: !FREE, points: FREE ? 2 : 220, pass_points: FREE ? 0 : 60, bought_points: 0, trial_points_left: FREE ? 2 : 0, free_points_month: 2, free_chapter_left: 1, free_chapter_month: 1, free_research_left: FREE ? 0 : 9, research_open: !FREE, free_research_month: 0, research_full: !FREE, research_points_left: FREE ? 0 : 60, research_points_given: FREE ? 0 : 73, bonus_research_left: 0, invite: { points: 10, research: 5, month_max: 10 }, friend_code_counted: true, points_today_left: 150, points_day_cap: 150, points_given: 73, points_period: "p", kept_on: false,
     plans: { month: { amount_ghs: 75.6, days: 30, points: 24, research_points: 0, name: "Scholar Month" }, half: { amount_ghs: 226.8, days: 182, points: 73, research_points: 73, name: "Scholar Half year" }, year: { amount_ghs: 450, days: 365, points: 146, research_points: 100, name: "Scholar Year" } }, packs: {}, research_full_points: 105, handout_ready: true, is_owner: false, free_for_good: false, plan_expires_at: "2027-05-30T00:00:00", memory_enabled: true, has_password: true, two_step: false, plan_source: "paystack", referral_code: "AMA0000", email_verified: true, verify_email_required: false, remy_messages_limit: 0 };
-  var seed = { mc_auth_token: "check", mc_user: JSON.stringify(USER), mc_theme: q.get("m") === "dark" ? "dark" : "light", ah_design: q.get("d") || "cover", mc_whatsnew_8_7: "1", ah94_tour_done: "1", mc_orient_v2: "1", mc_moved: "1", mc_arrived: "1", mc_bg_asked: "1", mc_install_dismissed: "1", ah95_lang: q.get("g") || "en" };
+  var seed = { mc_auth_token: "check", mc_user: JSON.stringify(USER), mc_theme: q.get("m") === "dark" ? "dark" : "light", ah_design: q.get("d") || "cover", mc_whatsnew_8_7: "1", ah94_tour_done: "1", mc_orient_v2: "1", mc_bg_asked: "1", mc_install_dismissed: "1", ah95_lang: q.get("g") || "en" };
   ["11.3", "11.4", "11.5", "11.6", "11.7", "11.8"].forEach(function (v) { seed["mc_whatsnew_" + v] = "1"; });
   try { Object.assign(seed, JSON.parse(q.get("ls") || "{}")); } catch (e) {}
   // a made-up study, part of the way through
@@ -16,7 +16,7 @@
   if (W.CHECK_SEED) Object.assign(seed, W.CHECK_SEED);
   Object.defineProperty(W, "localStorage", { value: box(seed), configurable: true });
   Object.defineProperty(W, "sessionStorage", { value: box({}), configurable: true });
-  try { Object.defineProperty(navigator, "serviceWorker", { value: undefined, configurable: true }); } catch (e) {}
+  try { Object.defineProperty(navigator, "serviceWorker", { value: { controller: null, ready: new Promise(function () {}), register: function () { return Promise.resolve({ addEventListener: function () {}, update: function () { return Promise.resolve(); } }); }, getRegistration: function () { return Promise.resolve(undefined); }, getRegistrations: function () { return Promise.resolve([]); }, addEventListener: function () {}, removeEventListener: function () {} }, configurable: true }); } catch (e) {}
   W.CALLS = []; W.ERRS = [];
   addEventListener("error", function (e) { if (e.message) W.ERRS.push(e.message + " " + (e.filename || "").split("/").pop() + ":" + e.lineno); });
   addEventListener("unhandledrejection", function (e) { W.ERRS.push("promise: " + (e.reason && e.reason.message || e.reason)); });
