@@ -18,8 +18,9 @@
   var DOC = "Statement of the problem\nMany first-year students fail at least one course.\n\nObjectives\n1. To describe how often students join study groups.\n2. To compare the marks of those who join and those who don’t.\n\nMethodology\nStudy design\nDescriptive cross-sectional survey\n\nTarget population\nFirst-year undergraduate students\n\nSample size\n384\n";
   var CSV = "Age,Hours of study a week,Study group,Mark\n19,12,Yes,68\n20,8,No,55\n18,15,Yes,71\n21,6,No,49\n19,11,Yes,63\n";
   S.way = async function (v) { rwOpen(); await wait(200); if (q.get("file") !== "0" && q.get("a") !== "cancel") W.CHECK_FILE = v === "data" ? new File([CSV], "answers.csv", { type: "text/csv" }) : new File([DOC], "proposal.docx"); W.CHECK_DOC = DOC; press('[data-rw="way"][data-v="' + v + '"]'); await wait(900); };
+  S.guide = async function () { await S.stage("methods"); await wait(300); press("#rwGuide"); };
   S.book = function () { return S.way("proposal"); };
-  S.end = function () { D.scrollingElement.scrollTop = 1e6; };
+  S.end = function () { D.scrollingElement.scrollTop = 1e6; var p = D.getElementById("rwPage"); if (p) p.scrollTop = 1e6; };
   /* every line of seven words or more that a person sees, screen by screen */
   function lines(where, seen, out) {
     var w = D.createTreeWalker(D.body, NodeFilter.SHOW_TEXT), t, hosts = new Set();
@@ -48,7 +49,7 @@
   addEventListener("load", async function () {
     for (var i = 0; i < 60 && !(W.switchTab && D.querySelector("#appShell, #x94Main") ); i++) await wait(100);
     await wait(1500);
-    try { var a = n.split(":"); await (S[a[0]] || S.home)(a[1]); } catch (e) { say("scene " + n + " failed: " + e.message); }
+    try { var a = n.split(":"); await (S[a[0]] || S.home)(a[1]); if (q.get("a") === "end") { await wait(300); S.end(); } } catch (e) { say("scene " + n + " failed: " + e.message); }
     await wait(900);
     say((q.get("i") || "") + " " + n + (W.ERRS.length ? " errors: " + W.ERRS.slice(0, 4).join(" | ") : " ready"), true);
   });

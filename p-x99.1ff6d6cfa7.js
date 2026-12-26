@@ -1767,7 +1767,7 @@
   // the ways in: key, name, icon, and for a file: which kinds it can be
   var WAYS = [["scratch", "New topic", "idea"], ["proposal", "My proposal", "doc", "Word, PDF or text"], ["data", "My data", "sheet", "Excel or CSV"], ["chapters", "My chapters", "files", "Word, PDF or text"]];
   var TOOLROWS = [["rs", "Research a question", "research"], ["lib", "Your library", "library"], ["ss", "Sample size", "sample"], ["survey", "Survey links", "survey"], ["iv", "Interviews", "interviews"],
-    ["az", "Analyse my data", "analyse"], ["res", "Results and discussion", "results"], ["cc", "Check my citations", "footnotes"], ["rp", "Research path", "path"], ["book", "Research Book", "book"]];
+    ["az", "Analyse my data", "analyse"], ["res", "Results and discussion", "results"], ["cc", "Check my citations", "footnotes"], ["rp", "Research path", "path"], ["book", "Research Book", "paper"]];
   var WRITES = [["proposal", "Proposal", "Chapters 1 to 3", "doc"], ["auto", "Full research", "All chapters", "autowrite"], ["res", "Results and discussion", "Chapters 4 and 5", "results"], ["manual", "Write it myself", "Headings and statements", "manualwrite"]];
 
   /* ------------------------------------------------------------------ kept on this device as it's typed */
@@ -1797,10 +1797,10 @@
     if ($("screen-rw")) return true;
     var near = $("screen-proof") || $("screen-handout"); if (!near) return false;
     var s = D.createElement("section"); s.className = "screen mini"; s.id = "screen-rw"; s.setAttribute("aria-label", "Research"); s.dataset.mini = "rw";
-    s.innerHTML = '<div class="mini-top"><button type="button" class="ai-round mini-x" id="rwX" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="mini-title" id="rwTitle">Research</h1><span class="mini-gap" aria-hidden="true"></span><div class="x99-rw-strip" id="rwStrip" hidden></div></div><div class="mini-list x99-rw x99-nokeep" id="rwPage"></div>';
+    s.innerHTML = '<div class="mini-top"><button type="button" class="ai-round mini-x" id="rwX" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="mini-title" id="rwTitle">Research</h1><span class="mini-gap" aria-hidden="true"></span><button type="button" class="x99-guide-btn" id="rwGuide" data-rw="guide" hidden></button><div class="x99-rw-strip" id="rwStrip" hidden></div></div><div class="mini-list x99-rw x99-nokeep" id="rwPage"></div>';
     near.parentNode.insertBefore(s, near.nextSibling);
     $("rwX").addEventListener("click", back);
-    $("rwPage").addEventListener("click", click); $("rwStrip").addEventListener("click", click); $("rwPage").addEventListener("input", input); $("rwPage").addEventListener("change", input);
+    $("rwPage").addEventListener("click", click); $("rwStrip").addEventListener("click", click); $("rwGuide").addEventListener("click", click); $("rwPage").addEventListener("input", input); $("rwPage").addEventListener("change", input);
     try { if (typeof MINI !== "undefined") MINI.rw = "Research"; if (typeof BAR_OF !== "undefined") BAR_OF.rw = "home"; } catch (e) {}
     return true;
   }
@@ -1843,6 +1843,7 @@
     var p = $("rwPage"); if (!p) return; var w = cur(), at = VIEW.at, strip = $("rwStrip");
     if (at !== "home" && at !== "file" && !w) at = VIEW.at = "home";
     $("screen-rw").dataset.at = at; strip.hidden = !(at === "stage" || at === "write"); strip.innerHTML = strip.hidden ? "" : steps(w, "strip");
+    var g = $("rwGuide"); g.hidden = at !== "stage"; g.dataset.v = VIEW.stage; g.textContent = tr("Guide");
     $("rwTitle").textContent = tr(at === "home" ? "Research" : at === "file" ? way(VIEW.way)[1] : at === "work" ? "Your research" : stageName(VIEW.stage));
     p.innerHTML = at === "home" ? homeHtml() : at === "file" ? fileHtml() : '<div class="x99-rw-two"><aside class="x99-rw-rail">' + railHtml(w, at === "work") + '</aside><div class="x99-rw-main">' + (at === "work" ? workHtml(w) : at === "write" ? writeHtml(w) : stageHtml(w)) + "</div></div>";
   }
@@ -1853,8 +1854,7 @@
     var w = cur() || ST.works[0], h = "";
     if (w) h += card("Your research", '<div class="x99-rw-now"><strong>' + esc(name(w)) + "</strong>" + goOn(w, w.id) + "</div>" + (ST.works.length > 1 ? '<div class="home-list">' + ST.works.filter(function (x) { return x !== w; }).map(function (x) { return '<button type="button" class="home-row x99-rw-row" data-rw="work" data-v="' + esc(x.id) + '"><span class="hr-txt"><strong>' + esc(name(x)) + "</strong><small>" + esc(new Date(x.at).toLocaleDateString()) + '</small></span><span class="x99-rw-s">' + done(x) + "</span></button>"; }).join("") + "</div>" : ""));
     h += card("Start with", '<div class="x99-rw-tiles">' + WAYS.map(function (x) { return tile("way", x[0], x[2], x[1]); }).join("") + "</div>");
-    h += card("Steps", steps(null, "grid"));
-    return h + tools();
+    return h + (w ? "" : card("Steps", steps(null, "grid"))) + tools();   // nothing begun yet: what a study goes through
   }
   function done(w) { return STAGES.filter(function (s) { return stageState(w, s) === "done"; }).length + "/" + STAGES.length; }
   function tools() { return card("Tools", '<div class="x99-rw-tools">' + TOOLROWS.map(function (t) { return '<button type="button" class="x99-rw-tool" data-rw="tool" data-v="' + t[0] + '">' + ic(t[2]) + "<span>" + esc(tr(t[1])) + "</span></button>"; }).join("") + "</div>"); }
@@ -1906,10 +1906,9 @@
     if (s.k === "data") acts.push(["tool", "Survey links", "survey", "survey"], ["tool", "Interviews", "interviews", "iv"], ["toaz", "Analyse my data", "analyse"]);
     if (s.k === "results") acts.push(["toaz", "Analyse my data", "analyse"], ["tores", "Chapters 4 and 5", "results"]);
     if (s.k === "refs") acts.push(["tool", "Check my citations", "footnotes", "cc"], ["tool", "Your library", "library", "lib"]);
-    acts.push(["guide", "Guide", "help"]);
     var used = {}, groups = s.g.map(function (g) { g[1].forEach(function (k) { used[k] = 1; }); return g; });
     var rest = s.f.filter(function (f) { return !used[f[0]]; }).map(function (f) { return f[0]; }); if (rest.length) groups = groups.concat([["", rest]]);   // a box in no group still shows
-    return '<div class="x99-rw-help">' + acts.map(function (a) { return '<button type="button" class="x99-rw-aid" data-rw="' + a[0] + '" data-v="' + (a[3] || s.k) + '">' + ic(a[2]) + "<span>" + esc(tr(a[1])) + "</span></button>"; }).join("") + "</div>" +
+    return (acts.length ? '<div class="x99-rw-help">' + acts.map(function (a) { return '<button type="button" class="x99-rw-aid" data-rw="' + a[0] + '" data-v="' + (a[3] || s.k) + '">' + ic(a[2]) + "<span>" + esc(tr(a[1])) + "</span></button>"; }).join("") + "</div>" : "") +
       groups.map(function (g) { return card(g[0], '<div class="x99-rw-fs">' + g[1].map(function (k) { return fieldHtml(w, F[k]); }).join("") + "</div>"); }).join("") + nav(s.k);
   }
 

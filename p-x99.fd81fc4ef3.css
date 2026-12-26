@@ -638,7 +638,7 @@ html body #screen-home .h70-off, html body #screen-home.x96-desk .x96-side .h70-
 .x99-rw { display: grid; gap: 14px; padding-bottom: 40px; }
 .x99-rw, .x99-rw-card, .x99-rw-f, .x99-rw-two, .x99-rw-main { min-width: 0; max-width: 100%; }
 .x99-rw-two, .x99-rw-main { display: grid; gap: 14px; align-content: start; }
-html body :is(#screen-rw, #x99RwSheet) .x99-rw-card { box-sizing: border-box; padding: 18px !important; border: 0 !important; border-radius: 20px !important; box-shadow: none !important; background: var(--lk-box) !important; color: var(--lk-ink); }
+html body :is(#screen-rw, #x99RwSheet) .x99-rw-card { box-sizing: border-box; margin: 0 !important; padding: 18px !important; border: 0 !important; border-radius: 20px !important; box-shadow: none !important; background: var(--lk-box) !important; color: var(--lk-ink); }
 .x99-rw-h { font-size: 17px; line-height: 1.25; margin: 0 0 14px; color: var(--lk-ink); }
 .x99-rw .home-list { margin: 0; }
 .x99-rw button { cursor: pointer; }
@@ -650,7 +650,7 @@ html body :is(#screen-rw, #x99RwSheet) .x99-rw-card { box-sizing: border-box; pa
 .x99-rw-n { --in: var(--lk-box); position: relative; z-index: 1; flex: 0 0 32px; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 750; font-variant-numeric: tabular-nums; color: var(--lk-ink); background: radial-gradient(closest-side, var(--in) calc(100% - 3.5px), transparent calc(100% - 3px)), conic-gradient(var(--lk-mark) calc(var(--p, 0) * 1%), var(--lk-quiet) 0); }
 .x99-rw-n .x99-ic { transform: scale(.86) !important; }
 .x99-st-done .x99-rw-n { color: var(--lk-ok); background: radial-gradient(closest-side, var(--in) calc(100% - 3.5px), transparent calc(100% - 3px)), linear-gradient(var(--lk-ok), var(--lk-ok)); }
-.at .x99-rw-n { background: var(--lk-chosen); color: var(--lk-chosen-ink); box-shadow: 0 0 0 2px var(--lk-mark); }
+.at .x99-rw-n { background: var(--lk-main); color: var(--lk-main-ink); }
 .x99-rw-t { min-width: 0; font-weight: 650; font-size: 16px; line-height: 1.2; overflow-wrap: anywhere; }
 .x99-rw-s { flex: 0 0 auto; margin-inline-start: auto; font-size: 14px; font-variant-numeric: tabular-nums; color: var(--lk-soft); }
 /* down the page: a list joined by a line */
@@ -675,6 +675,9 @@ html body :is(#screen-rw, #x99RwSheet) .x99-rw-card { box-sizing: border-box; pa
 .is-strip > li:not(:last-child)::after { content: ""; position: absolute; top: 50%; margin-top: -1px; inset-inline-start: 50%; width: 100%; height: 2px; background: var(--lk-line); }
 .is-strip :is(.x99-rw-t, .x99-rw-s) { display: none; }
 .is-strip .x99-rw-st { justify-content: center; }
+html[data-design]:not(#x#y) body #rwStrip .x99-rw-st { background: none !important; box-shadow: none !important; }
+html[data-design]:not(#x#y) body #rwStrip .x99-rw-n .x99-ic { color: inherit !important; }
+.is-strip .at .x99-rw-n { transform: scale(1.14); }
 .is-strip .x99-rw-n { flex-basis: 30px; width: 30px; height: 30px; }
 
 /* tiles: the ways in, the ways to write */
