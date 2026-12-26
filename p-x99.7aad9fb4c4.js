@@ -1747,7 +1747,7 @@
       ["problem", "Problem statement", "area"], ["main", "Main objective", "area"], ["specific", "Specific objectives", "list"],
       ["questions", "Research questions", "list"], ["hypotheses", "Hypotheses", "list"], ["significance", "Significance of the study", "area"],
       ["scope", "Scope of the study", "area"], ["terms", "Key terms and their meaning", "list"]] },
-    { k: "lit", t: "Literature", part: 4, g: [["Background", ["background", "figures"]], ["Literature review", ["review", "gap", "framework"]]], f: [
+    { k: "lit", t: "Literature", part: 4, g: [["", ["background", "figures"]], ["", ["review", "gap", "framework"]]], f: [
       ["background", "Background", "area"], ["figures", "Key figures", "figures"], ["review", "Literature review notes", "area"],
       ["gap", "Gap in what is known", "area"], ["framework", "Theory or framework", "area"]] },
     { k: "methods", t: "Methods", part: 6, g: [["Design", ["approach", "design", "area"]], ["Sample", ["sampling", "size", "include", "exclude"]], ["Tools", ["tools", "validity", "pilot"]], ["Ethics and analysis", ["ethics", "plan"]]], f: [
