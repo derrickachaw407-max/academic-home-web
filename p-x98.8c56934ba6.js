@@ -168,14 +168,14 @@
   function subLine() {
     var el = $("wgListSub"), g = null; try { g = _wg(); } catch (e) {} if (!el || !g || !g.items) return;
     var n = g.items.filter(function (x) { return x.added; }).length;
-    var want = T("In your page") + ": " + n + ". " + T("Check the paper before you rely on it.");
+    var want = T("In your page") + ": " + n + ". " + T("Read the paper first");
     if (el.textContent !== want) el.textContent = want;
     el.classList.add("x98-sub");
     // "Added" is said on the statement itself, inside the panel, not in a pop-up over the text
     D.querySelectorAll("#wgItems .x98-added").forEach(function (x) { x.remove(); });
     if (GA.at && Date.now() - GA.at < 5900 && GA.i >= 0) {
       var card = D.querySelectorAll("#wgItems .we-guide-item")[GA.i];
-      if (card) { var p = D.createElement("p"); p.className = "x98-added"; p.setAttribute("role", "status"); p.textContent = T("Added to your page, with its citation and reference."); card.appendChild(p); }
+      if (card) { var p = D.createElement("p"); p.className = "x98-added"; p.setAttribute("role", "status"); p.textContent = T("Added, with its reference"); card.appendChild(p); }
     }
   }
   function guide() {
@@ -299,8 +299,8 @@
     if (k === "copy") { try { navigator.clipboard.writeText(t).then(function () { showToast("Copied"); }, function () { D.execCommand("copy"); showToast("Copied"); }); } catch (e) { D.execCommand("copy"); } sbHide(); return; }
     if (k === "plain") {
       var nw = window.NW88, out = nw && nw.fixSimple ? nw.fixSimple(t) : null;
-      if (!out || !out.changed || out.text.trim() === t) { showToast("Nothing to change here: it already reads plainly."); sbHide(); return; }
-      sbPut(out.text); showToast("Changed to plainer words. Undo puts it back."); sbHide(); return;
+      if (!out || !out.changed || out.text.trim() === t) { showToast("Nothing to change"); sbHide(); return; }
+      sbPut(out.text); showToast("Changed. Undo puts it back."); sbHide(); return;
     }
     sbHide();
     try { window.getSelection().removeAllRanges(); } catch (e) {}
@@ -336,7 +336,7 @@
         if (go) { go.textContent = "Open " + f.open; go.setAttribute("onclick", ""); go.onclick = function () { try { v && v.pause(); } catch (e) {} g98Run(f.open); }; }
         pg.querySelectorAll(".f70-card.on").forEach(function (c) { c.classList.remove("on"); c.removeAttribute("aria-current"); });
       }
-      var sub = pg.querySelector(".s70-sub"); if (sub) sub.textContent = "The people and the work in them are made up.";
+      var sub = pg.querySelector(".s70-sub"); if (sub) sub.textContent = "People and work are made up";
       var oh = $("f70H"); if (oh) oh.textContent = "The tools at work";
       var sec = D.createElement("section"); sec.className = "home-group x98-films"; sec.setAttribute("aria-labelledby", "x98FilmsH");
       sec.innerHTML = '<h2 class="home-h" id="x98FilmsH"></h2><div class="f70-grid x98-grid"></div>';

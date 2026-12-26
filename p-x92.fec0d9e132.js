@@ -42,7 +42,7 @@ window.AH_BUILD = "11.7";   // the version the app names (x99 reads it); this la
   }
 
   /* ================================================================ 1. Help on screens */
-  var GUIDE = [["new", "Beginner", "Short explanations under titles and on each step"], ["some", "Some experience", "Titles and buttons only"], ["sure", "Confident", "Also no suggestions on Home"]];
+  var GUIDE = [["new", "Beginner", "Hints on each step"], ["some", "Some experience", "Titles and buttons only"], ["sure", "Confident", "Also no suggestions on Home"]];
   function guide() { var g = ls("ah92_guide"); return g === "new" || g === "sure" ? g : "some"; }
   function guideApply() { H.setAttribute("data-guide", guide()); }
   function guideSet(g) { ls("ah92_guide", g); guideApply(); paintLook(); toast(g === "new" ? "Explanations are back on the screens" : g === "sure" ? "Screens show titles and buttons only, with no suggestions" : "Screens show titles and buttons only"); }
@@ -407,7 +407,7 @@ window.AH_BUILD = "11.7";   // the version the app names (x99 reads it); this la
     allSources().then(function (all) {
       var withSrc = all.list.filter(function (p) { return (p.research || []).some(function (r) { return (r.refs || []).length; }); });
       if (!withSrc.length) {
-        body.innerHTML = '<p class="x92-empty">No sources yet. Sources you keep in a project from Research or from Ramz’s answers appear here.</p><button type="button" class="btn btn-primary btn-block x92-full" id="x92SrcFind">Find sources in Research</button>';
+        body.innerHTML = '<p class="x92-empty">No sources yet.</p><button type="button" class="btn btn-primary btn-block x92-full" id="x92SrcFind">Find sources in Research</button>';
         $("x92SrcFind").onclick = function () { srcToggle(false); try { weClose(); } catch (e) {} setTimeout(function () { try { openManualResearch(); } catch (e) {} }, 150); };
         return;
       }

@@ -140,7 +140,7 @@ window.AID97MODEL={"keys":["sl_mean","sl_cv","sl_short","sl_long","mattr","wlen"
   }
   if (NW && !NW._fixSimple97) { NW._fixSimple97 = NW.fixSimple; NW.fixSimple = humanize; }
 
-  var HUM = { lead: "Paste your writing. The Humanizer finds stiff, stock patterns, explains each one, and rewrites them in plain words that sound like you. Your meaning, facts, names and citations stay as they are.", note: "This is editing help. It can’t promise what any checker will say about your work, and your school’s rules on writing tools still apply to you." };
+  var HUM = { lead: "Your facts, names and citations stay as they are.", note: "Editing help, not a guarantee. Your school’s rules still apply." };
   function humanizerScreen() {
     var s = $("screen-natural"); if (!s || s.dataset.x97) return;
     s.dataset.x97 = "1"; s.setAttribute("aria-label", "Humanizer");
@@ -184,10 +184,10 @@ window.AID97MODEL={"keys":["sl_mean","sl_cv","sl_short","sl_long","mattr","wlen"
     lex: ["Word choice: words that AI writing favours", "Word choice: everyday words people use more than AI does"],
     nw_puffed: ["Puffed-up importance or advert words", ""], nw_tail: ["Vague endings, such as “…, highlighting the importance of…”", ""],
     nw_stock: ["Overused words, such as “delve” or “foster”", ""], nw_link: ["Stock linking words and summaries, such as “Moreover” or “In conclusion”", ""],
-    open_tr: ["Many sentences open with a linking word", "Sentences rarely open with linking words"], nw_notonly: ["“Not only… but also” shapes", ""],
+    open_tr: ["Many linking words", "Sentences rarely open with linking words"], nw_notonly: ["“Not only… but also” shapes", ""],
     nw_vague: ["Claims with no source, such as “studies show”", ""], nw_filler: ["Filler phrases and doubled hedges", ""],
-    sl_cv: ["Sentences are all about the same length", "Sentence lengths vary, as people’s usually do"],
-    contr: ["", "Contractions, such as “don’t” or “it’s”"], first: ["", "Writing in the first person"], typo: ["", "Small typing slips, which AI rarely makes"],
+    sl_cv: ["Sentences of the same length", "Sentence lengths vary"],
+    contr: ["", "Contractions, such as “don’t” or “it’s”"], first: ["", "Writing in the first person"], typo: ["", "Small typing slips"],
     semi: ["", "Semicolons"], comma: ["", "Commas used the way people often use them"]
   };
   function score(text) {
@@ -203,9 +203,9 @@ window.AID97MODEL={"keys":["sl_mean","sl_cv","sl_short","sl_long","mattr","wlen"
   }
   function verdict(r) {
     if (r.words < MIN) return { k: "short", h: "Too short to judge", s: "Paste at least " + MIN + " words for an overall result. The lines that show common AI patterns are still marked below." };
-    if (r.p >= 0.85) return { k: "ai", h: "Many signs of AI writing", s: "The style has many of the patterns that AI writing tends to have. That is not proof that AI wrote it." };
-    if (r.p <= 0.35) return { k: "human", h: "Reads like a person wrote it", s: "The style is closer to writing by people than to AI writing." };
-    return { k: "mixed", h: "Can’t tell", s: "The style has some signs of each. It could be a person’s writing, AI writing, or AI writing that a person changed." };
+    if (r.p >= 0.85) return { k: "ai", h: "Many signs of AI writing", s: "Many AI patterns. That is not proof that AI wrote it." };
+    if (r.p <= 0.35) return { k: "human", h: "Reads like a person wrote it", s: "Closer to a person’s writing" };
+    return { k: "mixed", h: "Can’t tell", s: "Some signs of each" };
   }
   function aidScreen() {
     if ($("screen-aid")) return;
@@ -214,15 +214,15 @@ window.AID97MODEL={"keys":["sl_mean","sl_cv","sl_short","sl_long","mattr","wlen"
     s.className = "screen mini"; s.id = "screen-aid"; s.setAttribute("aria-label", "AI detector"); s.dataset.mini = "aid";
     s.innerHTML = '<div class="mini-top"><button type="button" class="ai-round mini-x" aria-label="Close AI detector" id="aidX">' + X + '</button><h1 class="mini-title">AI detector</h1><span class="mini-gap" aria-hidden="true"></span></div>' +
       '<div class="mini-list x88-nw x97-aid" id="aidPage">' +
-      '<p class="x88-lead">Paste a piece of writing. The detector marks the lines that show signs of AI writing, and says why. It runs on your phone and it is free.</p>' +
+      '<p class="x88-lead"></p>' +
       '<label class="rs-label" for="aidIn">The writing to check</label>' +
-      '<textarea id="aidIn" class="rs-q x88-nw-in" rows="9" maxlength="30000" placeholder="Paste an essay, a chapter or a report here."></textarea>' +
+      '<textarea id="aidIn" class="rs-q x88-nw-in" rows="9" maxlength="30000" placeholder="Paste your writing"></textarea>' +
       '<p class="x88-count" id="aidCount" aria-live="polite"></p>' +
       '<button type="button" class="btn btn-primary btn-block" id="aidCheck">Check the writing</button>' +
       '<section id="aidOut" class="x88-nw-out" hidden aria-labelledby="aidVerdict">' +
       '<div class="x88-score x97-score"><h2 class="x88-verdict" id="aidVerdict" tabindex="-1"></h2><div class="x88-meter" aria-hidden="true"><i id="aidMeter"></i></div><p class="x97-num" id="aidNum"></p><p class="x97-sum" id="aidSum"></p></div>' +
       '<div class="x97-why" id="aidWhy"></div>' +
-      '<h3 class="x97-h">Your text, marked</h3><p class="x97-sum">Lines with a common AI pattern are marked. Tap one to see why.</p><div class="x88-text x97-text" id="aidMarks"></div><p class="x88-why" id="aidWhyOne" aria-live="polite" hidden></p>' +
+      '<h3 class="x97-h">Your text, marked</h3><p class="x97-sum">Tap a marked line</p><div class="x88-text x97-text" id="aidMarks"></div><p class="x88-why" id="aidWhyOne" aria-live="polite" hidden></p>' +
       '<div class="x88-acts"><button type="button" class="btn btn-primary" id="aidHum">Open in the Humanizer</button><button type="button" class="btn btn-secondary" id="aidCopy">Copy the result</button></div></section>' +
       "</div>";
     near.parentNode.insertBefore(s, near.nextSibling);
@@ -278,11 +278,11 @@ window.AID97MODEL={"keys":["sl_mean","sl_cv","sl_short","sl_long","mattr","wlen"
     if (nat && !nat.dataset.x97) {
       nat.dataset.x97 = "1";
       var st = nat.querySelector("strong"), sm = nat.querySelector("small");
-      if (st) st.textContent = "Humanizer"; if (sm) sm.textContent = "Make your writing sound like you";
+      if (st) st.textContent = "Humanizer"; if (sm) sm.textContent = "Natural wording";
       nat.addEventListener("click", function (e) { e.stopImmediatePropagation(); openHumanizer(); }, true);
     }
     if (nat && !D.querySelector("#screen-tools .tool-aid")) {
-      nat.insertAdjacentHTML("afterend", '<button type="button" class="home-row tool-aid" id="x97AidRow">' + icon("shield") + '<span class="hr-txt"><strong>AI detector</strong><small>Which lines read like AI, and why</small></span>' + GO + "</button>");
+      nat.insertAdjacentHTML("afterend", '<button type="button" class="home-row tool-aid" id="x97AidRow">' + icon("shield") + '<span class="hr-txt"><strong>AI detector</strong><small>Lines that read like AI</small></span>' + GO + "</button>");
       $("x97AidRow").addEventListener("click", function () { openAid(); });
     }
     var pj = D.querySelector('[data-a="natural"]'), pjW = "Open in the Humanizer"; try { if (window.x95 && window.x95.t) pjW = window.x95.t(pjW) || pjW; } catch (e) {} if (pj && pj.textContent !== pjW) pj.textContent = pjW;
@@ -300,9 +300,9 @@ window.AID97MODEL={"keys":["sl_mean","sl_cv","sl_short","sl_long","mattr","wlen"
     }
     if (typeof GUIDES !== "undefined" && !GUIDES.x97) {
       GUIDES.x97 = 1;
-      GUIDES.forEach(function (g) { if (g.id === "natural") { g.title = "Humanizer"; g.line = "Make your writing sound like you"; g.steps = ["Paste your writing and choose Find what sounds stiff. Each stiff pattern is marked and explained.", "Choose Rewrite on my phone, free, or Rewrite with Ramz. Your facts, figures, names and citations stay as they are.", "Read the new version, then use it. This is editing help: it can’t promise what any checker will say, and your school’s rules still apply."]; g.try = ["Open the Humanizer", function () { openHumanizer(); }]; } });
+      GUIDES.forEach(function (g) { if (g.id === "natural") { g.title = "Humanizer"; g.line = "Natural wording"; g.steps = ["Choose Find what sounds stiff", "Rewrite on your phone, free, or with Ramz", "Read it, then use it. Editing help, not a guarantee: your school’s rules still apply."]; g.try = ["Open the Humanizer", function () { openHumanizer(); }]; } });
       var at = -1; GUIDES.forEach(function (g, i) { if (g.id === "natural") at = i; });
-      if (!GUIDES.some(function (g) { return g.id === "aid"; })) GUIDES.splice(at < 0 ? GUIDES.length : at + 1, 0, { id: "aid", group: "Write and present", icon: "word", tint: "hi-word", title: "AI detector", line: "Which lines read like AI, and why", steps: ["Paste at least 250 words and choose Check the writing.", "You see how many signs of AI writing it has, what points to AI and what points to a person, and the lines that show the signs.", "Tap a marked line to see why it was marked."], try: ["Open the AI detector", function () { openAid(); }] });
+      if (!GUIDES.some(function (g) { return g.id === "aid"; })) GUIDES.splice(at < 0 ? GUIDES.length : at + 1, 0, { id: "aid", group: "Write and present", icon: "word", tint: "hi-word", title: "AI detector", line: "Lines that read like AI", steps: ["Paste at least 250 words", "See the marked lines and why", "Tap a marked line"], try: ["Open the AI detector", function () { openAid(); }] });
     }
   }
 

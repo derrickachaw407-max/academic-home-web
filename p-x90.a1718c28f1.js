@@ -332,7 +332,7 @@
         if (state === "success" && t && mine && t.ref === mine) {
           localStorage.removeItem(REF_KEY);
           var body = $("payBody");
-          if (body) body.innerHTML = '<div class="pay-ok" aria-hidden="true">✓</div><h3>Payment received</h3><p>Your Research Book is ready. It’s yours to keep.</p><p class="pay-ref">Reference: <code>' + esc(t.ref) +
+          if (body) body.innerHTML = '<div class="pay-ok" aria-hidden="true">✓</div><h3>Payment received</h3><p>Your Research Book is ready</p><p class="pay-ref">Reference: <code>' + esc(t.ref) +
             '</code></p><button type="button" class="btn btn-primary btn-block" id="x90OpenHo">Open the Research Book</button>';
           var b = $("x90OpenHo");
           if (b) b.addEventListener("click", function () { try { closePaySheet(); } catch (e) {} HO.data = null; openHandout(); });
@@ -537,13 +537,13 @@
     var t = document.querySelector("#screen-tools .home-group .home-list");
     if (t && !$("x90HoRow")) {
       t.insertAdjacentHTML("afterbegin", '<button type="button" class="home-row tool-handout" id="x90HoRow">' + icon("book") +
-        '<span class="hr-txt"><strong>Research Book</strong><small>A practical guide, from first idea to finished study</small></span>' + GO + "</button>");
+        '<span class="hr-txt"><strong>Research Book</strong><small>From first idea to finished study</small></span>' + GO + "</button>");
       $("x90HoRow").addEventListener("click", function () { openHandout(); });
     }
     var home = $("x89Home");
     if (home && !$("x90HoCard")) {
       home.insertAdjacentHTML("afterend", '<button type="button" class="x90-hocard" id="x90HoCard">' + icon("book") +
-        '<span class="hr-txt"><strong>Research Book</strong><small>A practical guide, from first idea to finished study</small></span>' + GO + "</button>");
+        '<span class="hr-txt"><strong>Research Book</strong><small>From first idea to finished study</small></span>' + GO + "</button>");
       $("x90HoCard").addEventListener("click", function () { openHandout(); });
     }
     hoShow();

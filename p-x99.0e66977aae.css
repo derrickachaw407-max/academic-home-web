@@ -786,3 +786,6 @@ html body :is(#screen-research, #screen-path, #screen-analyse, #screen-results, 
   background: #fff !important; border: 1px solid rgba(20, 22, 30, .08) !important; border-radius: 20px !important; box-shadow: none !important; padding: 18px !important;
 }
 html:not([data-theme=light]) body :is(#screen-research, #screen-path, #screen-analyse, #screen-results, #screen-sample, #screen-surveys, #screen-interviews, #screen-cites, #screen-library) :is(.cw75-card, .r70-card) { background: #1b2440 !important; border-color: rgba(255,255,255,.08) !important; }
+
+/* 11.8: a line whose words were taken out takes no room */
+html body :is(p, small, li):empty:not([role]):not([aria-live]) { display: none; }

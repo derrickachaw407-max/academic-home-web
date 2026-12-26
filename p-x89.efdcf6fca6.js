@@ -136,14 +136,14 @@
   function listView() {
     PJ.cur = null; $("pjTitle").textContent = "Projects"; $("pjX").setAttribute("aria-label", "Close Projects");
     allProjects().then(function (list) {
-      var h = '<p class="x88-lead">One folder for each assignment: its draft, steps, sources, files and notes together. Projects are kept on this phone.</p>' +
+      var h = '<p class="x88-lead">One folder for each assignment</p>' +
         '<form class="x89-new" id="pjNew"><label class="rs-label" for="pjName">New project</label><input id="pjName" class="x88-input" maxlength="120" placeholder="For example: Chapter 3 methodology" autocomplete="off"><button type="submit" class="btn btn-primary btn-block">Start a project</button></form>';
       if (list.length) h += '<h2 class="home-h">Your projects</h2><div class="home-list">' + list.map(function (p) {
         var g = prog(p);
         return '<button type="button" class="home-row x89-card" data-open="' + esc(p.id) + '"><span class="hr-txt"><strong>' + esc(p.name) + "</strong><small>" + esc([p.course, dueWords(p), plural(g.words, "word", "words"), plural(g.sources, "source", "sources"), g.steps ? g.done + " of " + g.steps + " steps" : ""].filter(Boolean).join(" · ")) + "</small>" +
           (g.steps ? '<span class="x89-bar x89-bar-sm" aria-hidden="true"><i style="width:' + g.sPct + '%"></i></span>' : "") + "</span>" + GO + "</button>";
       }).join("") + "</div>";
-      else h += '<p class="x88-lead">No projects yet. Start one for your next assignment.</p>';
+      else h += '<p class="x88-lead">No projects yet.</p>';
       $("pjPage").innerHTML = h;
       $("pjNew").addEventListener("submit", function (e) {
         e.preventDefault(); var n = $("pjName").value.trim(); if (!n) { $("pjName").focus(); return; }
@@ -162,7 +162,7 @@
       '<label><span class="rs-label">Course or module</span><input class="x88-input" data-k="course" maxlength="80" value="' + esc(p.course) + '" placeholder="For example: NUR 301"></label>' +
       '<label><span class="rs-label">Due date</span><input class="x88-input" type="date" data-k="due" value="' + esc(p.due) + '"></label>' +
       '<label><span class="rs-label">Word goal</span><input class="x88-input" type="number" min="0" step="100" inputmode="numeric" data-k="goal" value="' + (p.goal || "") + '" placeholder="For example: 3000"></label></div></details>';
-    h += '<details class="x89-sec" open><summary><h2>Draft</h2></summary><textarea class="rs-q x89-draft" id="pjDraft" data-k="draft" rows="8" placeholder="Write here, or paste your draft. It saves as you type.">' + esc(p.draft) + '</textarea>' +
+    h += '<details class="x89-sec" open><summary><h2>Draft</h2></summary><textarea class="rs-q x89-draft" id="pjDraft" data-k="draft" rows="8" placeholder="Write or paste here">' + esc(p.draft) + '</textarea>' +
       '<p class="x88-count" id="pjWords">' + plural(g.words, "word", "words") + '</p><div class="x88-acts"><button type="button" class="btn btn-primary" data-a="focus">Focus</button><button type="button" class="btn btn-secondary" data-a="natural">Check with Natural writing</button><button type="button" class="btn btn-secondary" data-a="copy">Copy</button></div></details>';
     h += '<details class="x89-sec" open><summary><h2>Steps</h2></summary><ul class="x89-todos">' + (p.todos || []).map(function (t, i) {
       return '<li><label><input type="checkbox" data-todo="' + i + '"' + (t.done ? " checked" : "") + "><span>" + esc(t.t) + '</span></label><button type="button" class="x89-del" data-a="deltodo" data-i="' + i + '" aria-label="Remove ' + esc(t.t) + '">' + X + "</button></li>";
@@ -172,7 +172,7 @@
       return '<div class="x89-src"><strong>' + esc(r.question) + "</strong><small>" + plural((r.refs || []).length, "paper", "papers") + " · " + esc(new Date(r.at || Date.now()).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })) + '</small><button type="button" class="x89-del" data-a="delres" data-i="' + i + '" aria-label="Remove this research">' + X + "</button></div>";
     }).join("") + '<div class="x89-refstyle" role="radiogroup" aria-label="Reference style"><span>References in</span>' + ["apa", "harvard"].map(function (s) { return '<button type="button" role="radio" aria-checked="' + (refStyle() === s) + '" data-style="' + s + '">' + (s === "apa" ? "APA 7" : "Harvard") + "</button>"; }).join("") +
       '</div><ol class="rs-refs x89-refs">' + refsOf(p).map(function (x) { return "<li>" + fmt(x) + "</li>"; }).join("") + '</ol><button type="button" class="btn btn-secondary btn-block" data-a="copyrefs">Copy the reference list</button>'
-      : '<p class="x88-lead">Add a research you ran in Academic-Home. Its papers become this project’s sources, with references ready to copy.</p>') +
+      : '<p class="x88-lead">Its papers become this project’s sources.</p>') +
       '<button type="button" class="btn btn-secondary btn-block" data-a="addres">Add a research</button></details>';
     h += '<details class="x89-sec"><summary><h2>Files</h2></summary><div class="x89-files">' + (p.files || []).map(function (f) {
       return '<div class="x89-file"><button type="button" class="x89-fname" data-a="openfile" data-id="' + esc(f.id) + '">' + esc(f.name) + "</button><small>" + Math.max(1, Math.round((f.size || 0) / 1024)) + ' KB</small><button type="button" class="x89-del" data-a="delfile" data-id="' + esc(f.id) + '" aria-label="Remove ' + esc(f.name) + '">' + X + "</button></div>";
@@ -258,9 +258,9 @@
   function pastResearch() { try { return (typeof _rsGet === "function" ? _rsGet("past", []) : []) || []; } catch (e) { return []; } }
   function pickResearch(p) {
     var past = pastResearch();
-    var d = sheet("x89Pick", "Add a research", past.length ? '<p class="x88-lead">Choose a research you ran. Its papers become this project’s sources.</p><div class="home-list">' + past.map(function (r, i) {
+    var d = sheet("x89Pick", "Add a research", past.length ? '<p class="x88-lead">Its papers become this project’s sources.</p><div class="home-list">' + past.map(function (r, i) {
       return '<button type="button" class="home-row" data-r="' + i + '"><span class="hr-txt"><strong>' + esc(r.question) + "</strong><small>" + plural((r.papers || []).length, "paper", "papers") + "</small></span>" + GO + "</button>";
-    }).join("") + "</div>" : '<p class="x88-lead">You haven’t run a research yet. Open Research, ask your question, then add it here.</p><button type="button" class="btn btn-primary btn-block" data-go="research">Open Research</button>');
+    }).join("") + "</div>" : '<p class="x88-lead">No research yet.</p><button type="button" class="btn btn-primary btn-block" data-go="research">Open Research</button>');
     d.querySelector(".x88-sheet-body").onclick = function (e) {
       if (e.target.closest("[data-go]")) { d.close(); try { openResearch(); } catch (er) { switchTab("research"); } return; }
       var b = e.target.closest("[data-r]"); if (!b) return;
@@ -299,7 +299,7 @@
   }
 
   /* ------------------------------------------------------------------ Home: start from the task */
-  var TILES = [["research", "Research", "Your question, sources and method, step by step", "path"], ["write", "Write", "Documents saved as Word files", "word"], ["convert", "Convert a file", "Word, PDF, PowerPoint, Excel", "convert"], ["projects", "Projects", "Each assignment in one place", "files"]];
+  var TILES = [["research", "Research", "Your question, sources and method, step by step", "path"], ["write", "Write", "Documents saved as Word files", "word"], ["convert", "Convert a file", "Word, PDF, PowerPoint, Excel", "convert"], ["projects", "Projects", "Each assignment", "files"]];
   function homeBlock() {
     var home = $("screen-home"); if (!home) return;
     var hero = home.querySelector(".hero"); if (!hero) return;
@@ -351,7 +351,7 @@
       var bar = '<div class="x89-refstyle" role="radiogroup" aria-label="Reference style"><span>References in</span>' + ["apa", "harvard"].map(function (s) { return '<button type="button" role="radio" aria-checked="' + (refStyle() === s) + '" data-rsstyle="' + s + '">' + (s === "apa" ? "APA 7" : "Harvard") + "</button>"; }).join("") + '</div><div class="x88-row x89-refacts"><button type="button" class="btn btn-secondary" data-rsa="copy">Copy the list</button><button type="button" class="btn btn-secondary" data-rsa="keep">Keep in a project</button></div>';
       if (refStyle() !== "harvard") return bar + orig.apply(this, arguments);
       var list = (res.papers || []).filter(function (x) { return x.cited !== false; }).sort(function (a, b) { return A.harvard(a).localeCompare(A.harvard(b)); });
-      return bar + '<p class="rs-note rs-style">Harvard (Cite Them Right). Check each one against the paper before you hand it in.</p><ol class="rs-refs">' + list.map(function (x) { return '<li class="rs-ref"><p>' + fmt(x) + "</p></li>"; }).join("") + "</ol>";
+      return bar + '<p class="rs-note rs-style">Harvard (Cite Them Right)</p><ol class="rs-refs">' + list.map(function (x) { return '<li class="rs-ref"><p>' + fmt(x) + "</p></li>"; }).join("") + "</ol>";
     };
     w.x89 = true; window._rsRefsHtml = w;
     document.addEventListener("click", function (e) {
@@ -399,7 +399,7 @@
   function addRows() {
     var t = document.querySelector("#screen-tools .home-group .home-list");
     if (t && !$("x89PjRow")) {
-      t.insertAdjacentHTML("afterbegin", '<button type="button" class="home-row tool-projects" id="x89PjRow">' + icon("files") + '<span class="hr-txt"><strong>Projects</strong><small>Each assignment in one place</small></span>' + GO + "</button>");
+      t.insertAdjacentHTML("afterbegin", '<button type="button" class="home-row tool-projects" id="x89PjRow">' + icon("files") + '<span class="hr-txt"><strong>Projects</strong><small>Each assignment</small></span>' + GO + "</button>");
       $("x89PjRow").addEventListener("click", function () { open(); });
     }
   }

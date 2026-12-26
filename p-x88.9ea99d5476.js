@@ -327,9 +327,9 @@
       });
       h += "</div></fieldset>";
     });
-    h += '<div class="x88-preview" aria-hidden="true"><span class="x88-pv-chip">Chosen</span><span class="x88-pv-line">This is how text and buttons look.</span><span class="btn btn-primary x88-pv-btn">A button</span></div>';
+    h += '<div class="x88-preview" aria-hidden="true"><span class="x88-pv-chip">Chosen</span><span class="x88-pv-line">Text and buttons</span><span class="btn btn-primary x88-pv-btn">A button</span></div>';
     h += '<p class="x88-lead">Text size and see-through panels are in your profile too.</p>';
-    h += '<button type="button" class="btn btn-secondary btn-block" id="x88LookReset">Go back to the app’s own look</button>';
+    h += '<button type="button" class="btn btn-secondary btn-block" id="x88LookReset">Reset look</button>';
     var d = sheet("x88Look", "Look and feel", h);
     if (!d.dataset.bound) {
       d.dataset.bound = "1";
@@ -396,7 +396,7 @@
   function qbPreview() {
     var v = qbValues(), k = QB[qbKind], need = k.f.filter(function (f) { return f !== "cmp" && f !== "where" && !v[f]; });
     var p = $("x88QbOut"), b = $("x88QbUse");
-    if (need.length) { p.textContent = "Fill in the boxes above and your question appears here."; b.disabled = true; return; }
+    if (need.length) { p.textContent = "Your question appears here"; b.disabled = true; return; }
     p.textContent = k.make(v); b.disabled = false;
   }
   function addResearchHelp() {
@@ -527,7 +527,7 @@
       '<div class="mini-list x88-nw" id="nwPage">' +
       '<p class="x88-lead">Paste your writing. Academic-Home finds the stiff, stock patterns that make writing sound automated, explains each one, and helps you put it in plain, natural words that still sound like you.</p>' +
       '<label class="rs-label" for="nwIn">Your writing</label>' +
-      '<textarea id="nwIn" class="rs-q x88-nw-in" rows="9" maxlength="14000" placeholder="Paste a paragraph, an essay or a chapter here."></textarea>' +
+      '<textarea id="nwIn" class="rs-q x88-nw-in" rows="9" maxlength="14000" placeholder="Paste your writing"></textarea>' +
       '<p class="x88-count" id="nwCount" aria-live="polite"></p>' +
       '<button type="button" class="btn btn-primary btn-block" id="nwCheck">Check my writing</button>' +
       '<section id="nwOut" class="x88-nw-out" hidden aria-labelledby="nwVerdict">' +
@@ -546,7 +546,7 @@
       '<button type="button" class="btn btn-secondary" id="nwUse" hidden>Use the new version</button>' +
       '<button type="button" class="btn btn-secondary" id="nwCopy">Copy</button></div>' +
       '<p class="x88-lead" id="nwCost"></p></section>' +
-      '<p class="x88-note">This is editing help, not a guarantee. No tool can promise what a checker will say about your work, and your school’s rules on writing tools still apply to you. Ramz keeps your facts, figures, names and citations as they are.</p>' +
+      '<p class="x88-note">This is editing help, not a guarantee. No tool can promise what a checker will say about your work, and your school’s rules on writing tools still apply to you. Facts, figures, names and citations stay</p>' +
       "</div>";
     near.parentNode.insertBefore(s, near.nextSibling);
     var inp = $("nwIn");
@@ -670,12 +670,12 @@
   function addRows() {
     var after = document.querySelector("#screen-tools .tool-slidesapp");
     if (after && !document.querySelector(".tool-natural")) {
-      after.insertAdjacentHTML("afterend", '<button type="button" class="home-row tool-natural" id="x88NwRow">' + icon("clearer") + '<span class="hr-txt"><strong>Natural writing</strong><small>Make your writing sound like you</small></span>' + GO + "</button>");
+      after.insertAdjacentHTML("afterend", '<button type="button" class="home-row tool-natural" id="x88NwRow">' + icon("clearer") + '<span class="hr-txt"><strong>Natural writing</strong><small>Natural wording</small></span>' + GO + "</button>");
       $("x88NwRow").addEventListener("click", window.openNaturalWriting);
     }
     var sample = document.querySelector("#screen-tools .tool-sample");
     if (sample && !document.querySelector(".tool-words")) {
-      sample.insertAdjacentHTML("afterend", '<button type="button" class="home-row tool-words" id="x88RwRow">' + icon("terms") + '<span class="hr-txt"><strong>Research words</strong><small>What validity, sampling and the rest mean</small></span>' + GO + "</button>");
+      sample.insertAdjacentHTML("afterend", '<button type="button" class="home-row tool-words" id="x88RwRow">' + icon("terms") + '<span class="hr-txt"><strong>Research words</strong><small>Plain meanings</small></span>' + GO + "</button>");
       $("x88RwRow").addEventListener("click", function () { openWords(""); });
     }
     var mem = document.querySelector('.profile-menu-item[onclick*="openMemory"]');

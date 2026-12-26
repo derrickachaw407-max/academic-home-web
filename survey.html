@@ -286,7 +286,7 @@ textarea.field { min-height: 120px; resize: vertical; line-height: 1.5; }
     lv.addEventListener("contextmenu", function (ev) { ev.preventDefault(); });
     // the phone's Back button doesn't take a participant out of the survey (into the researcher's app)
     try { history.pushState({ sv75: 1 }, ""); } catch (e) {}
-    window.addEventListener("popstate", function () { try { history.pushState({ sv75: 1 }, ""); } catch (e) {} toast("To leave, hold the button at the top for two seconds."); });
+    window.addEventListener("popstate", function () { try { history.pushState({ sv75: 1 }, ""); } catch (e) {} toast("To leave, hold the top button for two seconds."); });
     counts();
   }
 

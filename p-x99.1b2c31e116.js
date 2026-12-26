@@ -508,10 +508,10 @@
     if (field) rect = field.getBoundingClientRect(); else { var rs = range.getClientRects(); rect = rs[rs.length - 1] || range.getBoundingClientRect(); }
     CH.save = { text: text.trim(), plain: function () {
       var nw = window.NW88, out = nw && nw.fixSimple ? nw.fixSimple(text) : null;
-      if (!out || !out.changed || out.text.trim() === text.trim()) { toast(T("Nothing to change here: it already reads plainly.")); return; }
+      if (!out || !out.changed || out.text.trim() === text.trim()) { toast(T("Nothing to change")); return; }
       if (field) { field.focus(); field.setRangeText(out.text, field.selectionStart, field.selectionEnd, "select"); field.dispatchEvent(new Event("input", { bubbles: true })); }
       else { var ss = getSelection(); ss.removeAllRanges(); ss.addRange(range); if (!D.execCommand("insertText", false, out.text)) { range.deleteContents(); range.insertNode(D.createTextNode(out.text)); } }
-      toast(T("Changed to plainer words. Undo puts it back."));
+      toast(T("Changed. Undo puts it back."));
     } };
     CH.el.hidden = false;
     var w = CH.el.offsetWidth, h = CH.el.offsetHeight, vv = window.visualViewport, vh = vv ? vv.height + vv.offsetTop : innerHeight;
@@ -558,7 +558,7 @@
     var lab = now.querySelector(".sch-meter-row > span"); if (lab && lab.textContent !== T("Today’s points left")) lab.textContent = T("Today’s points left");
     if (!now.querySelector(".x99-ffg-line")) {
       var p = D.createElement("p"); p.className = "x99-ffg-line";
-      p.textContent = T("Everything in Academic-Home is open for this account, with no end date. Up to 150 points a day.");
+      p.textContent = T("Everything open, no end date. Up to 150 points a day.");
       now.appendChild(p);
     }
   }
@@ -780,8 +780,8 @@
     close();
     var b = D.createElement("div"); b.id = "x99Ask"; b.className = "x99-ask-bg"; b.setAttribute("role", "alertdialog"); b.setAttribute("aria-modal", "true"); b.setAttribute("aria-labelledby", "x99AskH");
     b.innerHTML = '<div class="x99-ask"><h2 id="x99AskH"></h2><p></p><div class="x99-ask-acts"><button type="button" class="btn btn-primary btn-block" data-a="out"></button><button type="button" class="btn btn-secondary btn-block" data-a="fill"></button></div></div>';
-    b.querySelector("h2").textContent = "Some parts still show the guide text";
-    b.querySelector("p").textContent = "The parts in [brackets] say what to write there. They would go into your file as they are.";
+    b.querySelector("h2").textContent = "Guide text still inside";
+    b.querySelector("p").textContent = "Parts in [brackets] would go into your file.";
     b.querySelector('[data-a="out"]').textContent = "Leave them out and download";
     b.querySelector('[data-a="fill"]').textContent = "Fill them in first";
     b.addEventListener("click", function (e) {
@@ -1757,7 +1757,7 @@
       ["pilot", "Pilot study", "area"], ["ethics", "Ethics and consent", "area"], ["plan", "Data analysis plan", "area"]] },
     { k: "data", t: "Data", part: 10, g: [["", ["table"]], ["", ["vars"]], ["Sources", ["primary", "secondary", "secondaryNote"]]], f: [
       ["table", "Your data", "table"], ["vars", "Variables", "vars"], ["primary", "Primary data", "multi", PRIMARY], ["secondary", "Secondary data sources", "multi", SECONDARY],
-      ["secondaryNote", "Secondary data details", "area", null, "Name, year, link and what it holds"]] },
+      ["secondaryNote", "Secondary data details", "area", null, "Name, year, link, contents"]] },
     { k: "results", t: "Results", part: 15, g: [["", ["resultsNote"]]], f: [["resultsNote", "Results", "area"]] },
     { k: "discussion", t: "Discussion", part: 17, g: [["", ["discussion", "conclusion"]], ["", ["recommend", "limits"]]], f: [
       ["discussion", "Discussion", "area"], ["conclusion", "Conclusion", "area"], ["recommend", "Recommendations", "list"], ["limits", "Limitations", "list"]] },
@@ -1891,7 +1891,7 @@
     else if (kind === "multi") { var on = Array.isArray(v) ? v : []; h += '<div class="x99-rw-chips" role="group" aria-label="' + esc(lab) + '">' + f[3].map(function (o) { return '<button type="button" class="x99-rw-chip' + (on.indexOf(o) >= 0 ? " on" : "") + '" aria-pressed="' + (on.indexOf(o) >= 0) + '" data-rw="chip" data-k="' + k + '" data-v="' + esc(o) + '">' + esc(tr(o)) + "</button>"; }).join("") + "</div>"; }
     else if (kind === "list") { var l = Array.isArray(v) && v.length ? v : [""]; h += '<div class="x99-rw-list" data-k="' + k + '">' + l.map(function (x, i) { return '<div class="x99-rw-li"><span>' + (i + 1) + '.</span><textarea class="x99-rw-in" rows="1" data-k="' + k + '" data-i="' + i + '" aria-label="' + esc(lab) + " " + (i + 1) + '">' + esc(x) + '</textarea><button type="button" class="x99-rw-del" data-rw="del" data-k="' + k + '" data-i="' + i + '" aria-label="' + esc(tr("Remove")) + '">×</button></div>'; }).join("") + '<button type="button" class="x99-rw-add" data-rw="add" data-k="' + k + '">+ ' + esc(tr("Add")) + "</button></div>"; }
     else if (kind === "figures") { var fg = Array.isArray(v) ? v : []; h += '<div class="x99-rw-figs">' + fg.map(function (x, i) { return '<div class="x99-rw-fig">' + ["n", "what", "place", "year", "src"].map(function (c) { return '<textarea class="x99-rw-in" rows="1" data-k="figures" data-i="' + i + '" data-c="' + c + '" placeholder="' + esc(tr({ n: "Figure, for example 23%", what: "What it measures", place: "Place", year: "Year", src: "Source" }[c])) + '">' + esc(x[c] || "") + '</textarea>'; }).join("") + '<button type="button" class="x99-rw-rm" data-rw="del" data-k="figures" data-i="' + i + '">' + esc(tr("Remove")) + '</button></div>'; }).join("") + '<button type="button" class="x99-rw-add" data-rw="addfig">+ ' + esc(tr("Add a figure")) + "</button></div>"; }
-    else if (kind === "vars") { var vs = Array.isArray(v) ? v : []; h += '<div class="x99-rw-vars">' + vs.map(function (x, i) { return '<div class="x99-rw-var"><input class="x99-rw-in" data-k="vars" data-i="' + i + '" data-c="name" value="' + esc(x.name || "") + '" placeholder="' + esc(tr("Variable")) + '"><select class="x99-rw-in" data-k="vars" data-i="' + i + '" data-c="role"><option value="">' + esc(tr("Role")) + "</option>" + ROLES.map(function (o) { return "<option value=\"" + esc(o) + "\"" + (o === x.role ? " selected" : "") + ">" + esc(tr(o)) + "</option>"; }).join("") + '</select><select class="x99-rw-in" data-k="vars" data-i="' + i + '" data-c="type"><option value="">' + esc(tr("Type")) + "</option>" + TYPES.map(function (o) { return "<option value=\"" + esc(o) + "\"" + (o === x.type ? " selected" : "") + ">" + esc(tr(o)) + "</option>"; }).join("") + '</select><textarea class="x99-rw-in" rows="1" data-k="vars" data-i="' + i + '" data-c="measure" placeholder="' + esc(tr("How it is measured, unit or answers")) + '">' + esc(x.measure || "") + '</textarea><button type="button" class="x99-rw-rm" data-rw="del" data-k="vars" data-i="' + i + '">' + esc(tr("Remove")) + '</button></div>'; }).join("") + '<button type="button" class="x99-rw-add" data-rw="addvar">+ ' + esc(tr("Add a variable")) + "</button></div>"; }
+    else if (kind === "vars") { var vs = Array.isArray(v) ? v : []; h += '<div class="x99-rw-vars">' + vs.map(function (x, i) { return '<div class="x99-rw-var"><input class="x99-rw-in" data-k="vars" data-i="' + i + '" data-c="name" value="' + esc(x.name || "") + '" placeholder="' + esc(tr("Variable")) + '"><select class="x99-rw-in" data-k="vars" data-i="' + i + '" data-c="role"><option value="">' + esc(tr("Role")) + "</option>" + ROLES.map(function (o) { return "<option value=\"" + esc(o) + "\"" + (o === x.role ? " selected" : "") + ">" + esc(tr(o)) + "</option>"; }).join("") + '</select><select class="x99-rw-in" data-k="vars" data-i="' + i + '" data-c="type"><option value="">' + esc(tr("Type")) + "</option>" + TYPES.map(function (o) { return "<option value=\"" + esc(o) + "\"" + (o === x.type ? " selected" : "") + ">" + esc(tr(o)) + "</option>"; }).join("") + '</select><textarea class="x99-rw-in" rows="1" data-k="vars" data-i="' + i + '" data-c="measure" placeholder="' + esc(tr("Measure, unit or answers")) + '">' + esc(x.measure || "") + '</textarea><button type="button" class="x99-rw-rm" data-rw="del" data-k="vars" data-i="' + i + '">' + esc(tr("Remove")) + '</button></div>'; }).join("") + '<button type="button" class="x99-rw-add" data-rw="addvar">+ ' + esc(tr("Add a variable")) + "</button></div>"; }
     else if (kind === "table") { var t = v && v.rows ? v : null; h += '<div class="x99-rw-tbl">' + (t ? '<p class="x99-rw-meta">' + esc(t.file ? t.file + " · " : "") + esc(tr("{r} rows and {c} columns").replace("{r}", t.excel ? (t.n || 0) : t.rows.length).replace("{c}", t.head.length)) + "</p>" + (t.rows.length ? preview(t) : "") : "") + '<p class="x99-rw-note" role="status" hidden></p>' + '<textarea id="' + id + '" class="x99-rw-in" rows="4" data-k="tablePaste" placeholder="' + esc(tr("Paste a table")) + '"></textarea><div class="x99-rw-acts"><button type="button" class="btn btn-secondary" data-rw="bringdata">' + esc(tr("Choose file")) + "</button>" + (t ? '<button type="button" class="btn btn-secondary" data-rw="cleardata">' + esc(tr("Remove the data")) + "</button>" : "") + "</div></div>"; }
     return h + "</div>";
   }
@@ -2053,7 +2053,7 @@
         var have = {}; (w.v.vars || []).forEach(function (x) { have[(x.name || "").toLowerCase()] = 1; });
         w.v.vars = (w.v.vars || []).concat(cols.filter(function (c) { return c.label && !have[c.label.toLowerCase()]; }).map(function (c) { return { name: c.label, type: KIND[c.kind] || "" }; }));
         save(); go("stage", { stage: "data" }, true); note(tr("Your data is in."));
-      }).catch(function (e) { busy(false); save(); go("stage", { stage: "data" }, true); note((e && e.message) || tr("{f} is ready for Analyse my data and Results and discussion.").replace("{f}", f.name)); });
+      }).catch(function (e) { busy(false); save(); go("stage", { stage: "data" }, true); note((e && e.message) || tr("{f} is ready").replace("{f}", f.name)); });
       return;
     }
     var rd = new FileReader(); rd.onload = function () { var t = parseTable(rd.result); if (!t) return note(tr("That file has no table that could be read.")); t.file = f.name; w.v.table = t; addVars(w, t); save(); go("stage", { stage: "data" }, true); note(tr("Your data is in.")); }; rd.readAsText(f);

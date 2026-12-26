@@ -32,17 +32,17 @@
     var off = hoOff();
     var ask = $("rsAsk");
     if (ask && !$("x91RsHo")) {
-      ask.insertAdjacentHTML("afterend", '<button type="button" class="x91-ho-row" id="x91RsHo"><span><strong>New to research?</strong> The Research Book explains every step in plain words.</span>' + GO + "</button>");
+      ask.insertAdjacentHTML("afterend", '<button type="button" class="x91-ho-row" id="x91RsHo"><span><strong>New to research?</strong> Research Book</span>' + GO + "</button>");
       $("x91RsHo").addEventListener("click", openHo);
     }
     var wg = document.querySelector(".x90-wg");
     if (wg && !$("x91WgHo")) {
-      wg.insertAdjacentHTML("afterend", '<button type="button" class="x91-ho-link" id="x91WgHo">Stuck on a part? The Research Book shows how to write each one.</button>');
+      wg.insertAdjacentHTML("afterend", '<button type="button" class="x91-ho-link" id="x91WgHo">See the Research Book</button>');
       $("x91WgHo").addEventListener("click", openHo);
     }
     var card = $("x90HoCard");
     if (card && !$("x91HoNew") && ls("ah91_ho_seen") !== "1") {
-      card.insertAdjacentHTML("beforebegin", '<div class="x91-new" id="x91HoNew" role="note"><span class="x91-new-tag">New</span><span class="x91-new-txt">The Research Book is a practical guide in 22 Parts, from first idea to finished study, with templates, practice data and a glossary.</span>' +
+      card.insertAdjacentHTML("beforebegin", '<div class="x91-new" id="x91HoNew" role="note"><span class="x91-new-tag">New</span><span class="x91-new-txt">Research Book, 22 Parts</span>' +
         '<button type="button" class="x91-new-go" id="x91HoNewGo">Have a look</button><button type="button" class="x91-new-x" id="x91HoNewX" aria-label="Hide this note">×</button></div>');
       $("x91HoNewGo").addEventListener("click", function () { ls("ah91_ho_seen", "1"); var n = $("x91HoNew"); if (n) n.remove(); openHo(); });
       $("x91HoNewX").addEventListener("click", function () { ls("ah91_ho_seen", "1"); var n = $("x91HoNew"); if (n) n.remove(); });
