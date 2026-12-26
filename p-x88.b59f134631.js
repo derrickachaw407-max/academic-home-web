@@ -9,21 +9,21 @@
 
   // What each kind of pattern is, why it reads badly, and what to do instead (shown to the person).
   var KINDS = {
-    puffed: { name: "Puffed-up importance", why: "Big claims about how important or lasting something is, with nothing to back them.", fix: "Say what it did or what happened, plainly. Let the facts show why it matters." },
-    promo: { name: "Advert words", why: "Words from adverts and travel brochures. They praise instead of telling the reader something.", fix: "Describe it in neutral, exact words." },
-    stock: { name: "Overused words", why: "Words that turn up far more in automated writing than in people's writing.", fix: "Use the plain, everyday word that says exactly what you mean." },
-    tail: { name: "Empty ‑ing endings", why: "A sentence that ends with a vague comment such as “, highlighting the importance of…”. It sounds deep but adds nothing.", fix: "Cut the ending, or turn it into its own sentence that says something specific." },
-    notonly: { name: "“Not only… but also” shapes", why: "Set phrases like “not only… but also” or “it’s not X, it’s Y” used for effect.", fix: "Say the two things simply, or say the one thing that matters." },
-    three: { name: "Lists of three", why: "Three words or phrases in a row, used for rhythm more than meaning.", fix: "Keep only the items that add something. Two, or one, is often enough." },
-    vague: { name: "Vague sources", why: "“Experts say”, “studies show” or “it is widely believed” with no source named.", fix: "Name the study or person and cite them, or leave the claim out." },
-    filler: { name: "Filler phrases", why: "Phrases that announce a point instead of making it, or take many words to say a little.", fix: "Delete the phrase and start with the point itself." },
-    link: { name: "Stacked linking words", why: "Sentences that open with Moreover, Furthermore, Additionally and the like, one after another.", fix: "Most can go. Let the order of your ideas do the linking." },
-    wrapup: { name: "Stock summaries", why: "Openers such as “In conclusion” or “Overall” that announce a summary.", fix: "End on your last real point, or write a conclusion that adds something." },
+    puffed: { name: "Puffed-up importance", why: "Big claims with nothing behind them", fix: "Say plainly what happened" },
+    promo: { name: "Advert words", why: "Advert words that only praise", fix: "Describe it in neutral, exact words." },
+    stock: { name: "Overused words", why: "Words common in automated writing", fix: "Use the plain, everyday word that says exactly what you mean." },
+    tail: { name: "Empty ‑ing endings", why: "A sentence that ends with a vague comment such as “, highlighting the importance of…”. It sounds deep but adds nothing.", fix: "Cut the ending, or make it specific" },
+    notonly: { name: "“Not only… but also” shapes", why: "“Not only… but also”, “it’s not X, it’s Y”", fix: "Say the two things simply, or say the one thing that matters." },
+    three: { name: "Lists of three", why: "Threes used for rhythm", fix: "Keep only what adds something" },
+    vague: { name: "Vague sources", why: "“Experts say” with no source named", fix: "Name and cite it, or leave it out" },
+    filler: { name: "Filler phrases", why: "Many words that say little", fix: "Delete the phrase and start with the point itself." },
+    link: { name: "Stacked linking words", why: "Moreover, Furthermore, Additionally in a row", fix: "Most can go. Let the order of your ideas do the linking." },
+    wrapup: { name: "Stock summaries", why: "Openers such as “In conclusion” or “Overall” that announce a summary.", fix: "End on your last real point" },
     serves: { name: "“Serves as” for “is”", why: "“Serves as”, “stands as” or “functions as” where a simple “is” says the same.", fix: "Use “is” or “are”." },
-    chat: { name: "Chat leftovers", why: "Lines from a conversation (“Certainly!”, “I hope this helps”, “Let me know if…”) left in a piece of writing.", fix: "Delete them. They don’t belong in your text." },
+    chat: { name: "Chat leftovers", why: "Chat lines left in the writing", fix: "Delete them. They don’t belong in your text." },
     hedge: { name: "Doubled hedges", why: "Two hedges where one will do, such as “may potentially” or “could possibly”.", fix: "Keep one: “may” or “could”." },
     dash: { name: "Many dashes", why: "Long dashes used again and again to join ideas.", fix: "Use a full stop, a comma, a colon or brackets instead." },
-    marks: { name: "Formatting marks", why: "Leftover marks such as ** or ## that show the text was pasted from somewhere else.", fix: "Remove the marks and use real headings in your document." },
+    marks: { name: "Formatting marks", why: "Leftover marks such as ** or ##", fix: "Remove the marks and use real headings in your document." },
     emoji: { name: "Emoji", why: "Emoji don’t belong in formal or academic writing.", fix: "Remove them." },
     hold: { name: "Placeholders", why: "Gaps such as [Name] or [insert date] left in the text.", fix: "Fill them in with the real details, or remove them." },
     rhythm: { name: "Every sentence the same length", why: "When sentences are all about the same length, writing sounds flat and mechanical.", fix: "Mix short sentences with longer ones." },
@@ -315,7 +315,7 @@
   }
   function openLook() {
     try { if (typeof closeProfile === "function") closeProfile(); } catch (e) {}
-    var h = '<p class="x88-lead">Choose how Academic-Home looks on this device. It changes at once and stays as you set it.</p>';
+    var h = '<p class="x88-lead">The look on this device</p>';
     h += '<fieldset class="x88-set"><legend>Light or dark</legend><div class="x88-seg" role="radiogroup" aria-label="Light or dark">' +
       '<button type="button" role="radio" data-theme-pick="light">Light</button><button type="button" role="radio" data-theme-pick="dark">Dark</button></div></fieldset>';
     Object.keys(LOOK).forEach(function (k) {
@@ -479,12 +479,12 @@
     }
     var full = used.filter(function (p) { return p.read === "paper" || p.read === "part"; }).length;
     if (full * 2 >= n) score += 1;
-    if (used.some(function (p) { return p.read; })) rows.push(["How the papers were read", full ? full + " of " + n + " were read in full, not only their " + term("abstract") + "." : "Only the papers’ abstracts could be read this time, so their methods weren’t checked.", ""]);
+    if (used.some(function (p) { return p.read; })) rows.push(["How the papers were read", full ? full + " of " + n + " were read in full, not only their " + term("abstract") + "." : "Only abstracts were read, so methods weren’t checked", ""]);
     var st = res.stats || {};
     if (st.checked) rows.push(["Checked against the papers", "Every sentence was checked against its papers’ own words" + (st.removed ? ", and " + plural(st.removed, "sentence that they didn’t back was", "sentences that they didn’t back were") + " taken out." : "."), ""]);
-    var level = score >= 4 ? ["Strong", "x88-ev-strong", "Several good studies agree. You can rely on this answer more, but still read the main papers before you cite them."]
+    var level = score >= 4 ? ["Strong", "x88-ev-strong", "Several good studies agree. Read them before you cite."]
       : score >= 2 ? ["Moderate", "x88-ev-mid", "A useful answer with some limits. Mention those " + term("limitations") + " when you write about it."]
-      : ["Limited", "x88-ev-low", "Treat this as a first look. Use it to find papers, and say in your work that the evidence is limited."];
+      : ["Limited", "x88-ev-low", "A first look: the evidence is limited"];
     return '<section class="x88-ev" aria-labelledby="x88EvH"><h3 class="rs-h" id="x88EvH">How strong is this evidence?</h3>' +
       '<p class="x88-ev-level ' + level[1] + '"><strong>' + level[0] + "</strong> " + level[2] + "</p>" +
       '<dl class="x88-ev-rows">' + rows.map(function (r) { return "<div><dt>" + (r[2] ? term(r[2], r[0]) : esc(r[0])) + "</dt><dd>" + r[1] + "</dd></div>"; }).join("") + "</dl>" +
@@ -579,10 +579,10 @@
     $("nwWhy").hidden = true;
   }
   function verdict(sc, n) {
-    if (!n) return ["Reads naturally", "Nothing stood out. Read it aloud once more: if it sounds like you, it’s ready."];
+    if (!n) return ["Reads naturally", "Nothing stood out"];
     if (sc < 25) return ["Mostly natural", "A few things are worth a look."];
     if (sc < 55) return ["Stiff in places", "Some patterns make parts of it sound stock. They’re marked below."];
-    return ["Reads very stock", "Many patterns make it sound automated. Fix the simple ones, then rewrite the rest."];
+    return ["Reads very stock", "Many patterns. Fix, then rewrite."];
   }
   function nwRun(text, focus) {
     text = String(text || "");
@@ -610,10 +610,10 @@
       var info = r.hits.filter(function (x) { return x.k === k && x.info; })[0];
       return '<div class="x88-kind"><h3><span class="x88-dot x88-k-' + k + '" aria-hidden="true"></span>' + esc(K.name) + ' <small>' + r.kinds[k] + "</small></h3><p>" + esc(K.why) + (info ? " (" + esc(info.info) + ")" : "") + '</p><p class="x88-fix"><strong>Instead:</strong> ' + esc(K.fix) + "</p>" + (eg ? "<ul>" + eg + "</ul>" : "") + "</div>";
     }).join("") : '<p class="x88-lead">Nothing to change.</p>';
-    if (!NWS.after) $("nwDiff").innerHTML = '<p class="x88-lead">Fix the simple ones or rewrite with Ramz, and the changes show here, word by word.</p>';
+    if (!NWS.after) $("nwDiff").innerHTML = '<p class="x88-lead">Changes show here</p>';
     $("nwUse").hidden = !NWS.after;
     var words = Math.min(r.words, 2400);
-    $("nwCost").textContent = "Fixing the simple ones is free and happens on your phone. Ramz rewrites the rest for " + plural(Math.max(1, Math.ceil(words / 300)), "point", "points") + " (1 point for each 300 words).";
+    $("nwCost").textContent = "Simple fixes are free. Ramz rewrites the rest for " + plural(Math.max(1, Math.ceil(words / 300)), "point", "points") + " (1 point for each 300 words).";
     nwTab(NWS.after ? "diff" : "marks");
     if (focus) { try { $("nwVerdict").focus({ preventScroll: false }); } catch (e) {} }
   }
@@ -660,7 +660,7 @@
       return r;
     }).then(function (r) {
       if (!r.ok || !r.j.text) { toast(r.j.error || "Ramz couldn’t rewrite this just now. Please try again."); return; }
-      showAfter(r.j.text, "Ramz’s version. Read it through: it should still say exactly what you meant.");
+      showAfter(r.j.text, "Ramz’s version. Read it through.");
     }).catch(function () { toast("The connection dropped. Check your internet and try again."); })
       .then(function () { NWS.busy = false; b.disabled = false; b.textContent = "Rewrite with Ramz"; });
   }

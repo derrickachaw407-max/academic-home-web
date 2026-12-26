@@ -12,7 +12,7 @@
 (function () {
   "use strict";
   var D = document, W = window;
-  var FILES = {"es": "p-r11es.cfebd738c5.js", "fr": "p-r11fr.db8069511c.js", "pt": "p-r11pt.aff6c66533.js", "ar": "p-r11ar.090bf9f26c.js", "zh": "p-r11zh.cc70651f55.js", "hi": "p-r11hi.f31948b42f.js"};
+  var FILES = {"es": "p-r11es.e8654543ef.js", "fr": "p-r11fr.ed626f66e1.js", "pt": "p-r11pt.c938993eaf.js", "ar": "p-r11ar.98b3c689f9.js", "zh": "p-r11zh.bfff31ac9a.js", "hi": "p-r11hi.4a32602c55.js"};
   function $(id) { return D.getElementById(id); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function toast(m, ms) { try { showToast(m, ms || 2600); } catch (e) {} }
@@ -115,8 +115,8 @@
   /* ------------------------------------------------------------------ how sure is this? */
   var LV = { none: 0, low: 1, fair: 2, high: 3 };
   var RULE = {
-    analysis: ["This follows what the American Statistical Association says of p-values: a small p is a sign, not a proof, and it says nothing of how large or useful a difference is.", "https://doi.org/10.1080/00031305.2016.1154108"],
-    research: ["This follows GRADE, the way health guidelines rate evidence: the kind of study sets where it starts, and doubts take it down.", "https://doi.org/10.1136/bmj.39489.470347.AD"]
+    analysis: ["A small p is a sign, not a proof (American Statistical Association)", "https://doi.org/10.1080/00031305.2016.1154108"],
+    research: ["Rated with GRADE, as health guidelines do", "https://doi.org/10.1136/bmj.39489.470347.AD"]
   };
   function sureHtml(s, kind, key) {
     if (!s || !has(LV, s.level)) return "";
@@ -143,7 +143,7 @@
     var h = '<section class="cw75-card r11-look notranslate" aria-label="' + H("Check my file") + '"><h3 class="cw75-h">' + H("Check my file") + "</h3>";
     var n = by("look").length;
     h += '<p class="r11-lead' + (n ? " r11-warn" : "") + '">' + (n ? (n === 1 ? H("1 thing to look at before you go on.") : H("{n} things to look at before you go on.", { n: n }))
-      : use.length ? H("Nothing looks wrong.") : H("Nothing looks wrong: no typing slips, repeated rows or impossible answers were found.")) + "</p>";
+      : use.length ? H("Nothing looks wrong.") : H("No typing slips, repeated rows or impossible answers")) + "</p>";
     var left = o.all ? 99 : 6;
     LEVELS.forEach(function (l) {
       var xs = by(l[0]).slice(0, Math.max(0, left)); left -= xs.length;
@@ -156,7 +156,7 @@
       h += '<p class="r11-asis">' + H("“{q}” is read just as you typed it.", { q: o.names[c] || c }) + ' <button type="button" class="az80-link r11-in" data-r11="' + o.act + '" data-col="' + esc(c) + '">' + H("Put it right again") + "</button></p>";
     });
     if (use.length > 6) h += '<button type="button" class="az80-link" data-r11="look-all">' + (o.all ? H("Show fewer") : H("Show all {n}", { n: use.length })) + "</button>";
-    return h + '<p class="r11-rule">' + H("This finds slips in how the answers were typed. It can’t tell whether an answer is true.") + "</p></section>";
+    return h + '<p class="r11-rule">' + H("Finds typing slips, not untrue answers") + "</p></section>";
   }
   function flip(o, col, name) {                  // read a column as it was typed, or put it right again
     var i = o.asis.indexOf(col);
@@ -197,19 +197,19 @@
     ["meta", "Put several studies together", "What do all the trials say when they are taken as one (a meta-analysis)?"]
   ];
   var WHAT = {
-    raters: "Each rater has a column, each case a row. It shows how far their scores can stand in for one another.",
-    equivalent: "“No significant difference” doesn’t show that two groups are the same. This does: it asks whether the difference is smaller than one that would matter.",
-    ancova: "Groups that began at different scores are compared as if they had all started level.",
-    accuracy: "It counts how many of those who have the condition the test finds, and how many of those without it the test clears.",
-    survival: "People who had not reached the end when you stopped looking still count, up to that day.",
-    meta: "One row for each study: its name in one column, its figures in the others. Every study must have measured the same thing."
+    raters: "One column for each rater, one row for each case",
+    equivalent: "Shows whether two groups are close enough to match",
+    ancova: "Compares groups as if they started level",
+    accuracy: "How often the test finds or clears people correctly",
+    survival: "People still waiting at the end count too",
+    meta: "One row for each study, all measuring the same thing"
   };
   var SLOTS = {
     raters: [["items", "The raters", true, ["number", "scale", "binary", "category"], "Choose two or more. All scores, or all the same choices."]],
     equivalent: [["y", "What do you want to compare?", false, ["number", "scale"], "A score, a number or a rating."], ["group", "Between which two groups?", false, ["binary"], "For example the class they were in."]],
     ancova: [["y", "The outcome", false, ["number", "scale"], "For example the test at the end."], ["group", "The groups", false, ["binary", "category"], "For example the way they were taught."], ["z", "Hold this equal", true, ["number", "scale"], "For example the test before the lessons."]],
     accuracy: [["x", "The test being judged", false, ["binary", "category", "number", "scale"], "Its result, or its score."], ["y", "The truth", false, ["binary"], "What the best check there is found, for example the doctor’s finding."]],
-    survival: [["time", "How long each person was followed", false, ["number", "scale"], "In days, weeks, months or years."], ["event_col", "Did it happen?", false, ["binary"], "Yes if it happened, No if it had not when you stopped looking."], ["group", "Compare groups, if you want to", false, ["binary", "category"], "Leave it empty for everyone together."]],
+    survival: [["time", "How long each person was followed", false, ["number", "scale"], "In days, weeks, months or years."], ["event_col", "Did it happen?", false, ["binary"], "Yes if it happened, No if not yet"], ["group", "Compare groups, if you want to", false, ["binary", "category"], "Leave it empty for everyone together."]],
     meta: []
   };
   var MEAS = [
@@ -298,7 +298,7 @@
       m[2].map(function (k) {
         return '<label class="field-label az80-lab" for="r11F_' + k + '">' + H(FIG[k]) + '</label><select id="r11F_' + k + '" class="input-field az80-sel" data-r11-sel="' + k + '"><option value="">' + H("Choose its column") + "</option>" +
           cs.map(function (c) { return '<option value="' + esc(c.id) + '"' + (t[k] === c.id ? " selected" : "") + ">" + esc(_az80Name(c.id)) + "</option>"; }).join("") + "</select>";
-      }).join("") + '<p class="r11-rule">' + H("Check that each figure points at its own column. The studies’ names are found by themselves.") + "</p></section>";
+      }).join("") + '<p class="r11-rule">' + H("Check each figure’s column") + "</p></section>";
   }
   wrap("_az80SlotCard", function (orig, args) {
     var a = AZ80.aim, t = AZ80.sel;
@@ -306,7 +306,7 @@
     if (a === "meta") return metaCard();
     var f = frag(orig.apply(this, args)), s = f.content.firstElementChild, add = "";
     s.querySelector(".cw75-h").insertAdjacentHTML("afterend", '<p class="r11-lead notranslate">' + H(WHAT[a]) + "</p>");
-    if (a === "equivalent") add = '<div class="notranslate"><label class="field-label az80-lab" for="r11Margin">' + H("The largest difference that would not matter") + '</label><small class="r11-small" id="r11MarginH">' + H("In the score’s own units, for example 2 marks. Choose it before you look at the results, and say why in your methods.") +
+    if (a === "equivalent") add = '<div class="notranslate"><label class="field-label az80-lab" for="r11Margin">' + H("The largest difference that would not matter") + '</label><small class="r11-small" id="r11MarginH">' + H("In the score’s units, chosen before you see results") +
       '</small><input id="r11Margin" class="input-field" inputmode="decimal" autocomplete="off" data-az-text="margin" aria-describedby="r11MarginH" value="' + esc(t.margin == null ? "" : t.margin) + '"></div>';
     if (a === "accuracy") {
       if (t.x && cats(t.x).length === 2) add += choice("r11Exp", "Which result means that the test says yes?", "", t.x, picked(t.x, t.exposed), 'data-r11="exposed"');
@@ -345,7 +345,7 @@
     if (r.suggested === "welch" || r.suggested === "welch_anova") rows.forEach(function (x) {
       if (x[0] !== "t_ind" && x[0] !== "anova") return;
       if (lev && !lev.ok) { x[2] = "limit"; x[3] = "The groups’ spreads differ here, so its p-value may not be right."; }
-      else { x[2] = "also"; x[3] = "It takes for granted that the groups spread alike. When they don’t and one group is larger, it finds differences that aren’t there."; }
+      else { x[2] = "also"; x[3] = "Needs groups that spread alike"; }
     });
     return rows;
   });
@@ -423,8 +423,8 @@
       s += '<g class="r11-row"><title>' + esc(r.label + ": " + txt(r)) + '</title><rect class="r11-hit" x="0" y="' + (y - rh / 2) + '" width="' + Wd + '" height="' + rh + '"/><text x="' + (L - 8) + '" y="' + (y + 4) + '" text-anchor="end">' + esc(cut(r.label, 18)) + '</text><line class="r11-ci" x1="' + X(r.lo).toFixed(1) + '" y1="' + y + '" x2="' + X(r.hi).toFixed(1) + '" y2="' + y + '"/><rect class="r11-sq" x="' + (X(r.est) - q).toFixed(1) + '" y="' + (y - q).toFixed(1) + '" width="' + (2 * q).toFixed(1) + '" height="' + (2 * q).toFixed(1) + '" rx="2"/><text x="' + (Wd - R + 8) + '" y="' + (y + 4) + '">' + esc(txt(r)) + "</text></g>";
     });
     if (all) { var y = top + rows.length * rh + rh / 2; s += '<g class="r11-all"><title>' + esc(T("All together") + ": " + txt(all)) + '</title><text x="' + (L - 8) + '" y="' + (y + 4) + '" text-anchor="end">' + H("All together") + '</text><path d="M' + X(all.lo).toFixed(1) + " " + y + "L" + X(all.est).toFixed(1) + " " + (y - 8) + "L" + X(all.hi).toFixed(1) + " " + y + "L" + X(all.est).toFixed(1) + " " + (y + 8) + 'Z"/><text x="' + (Wd - R + 8) + '" y="' + (y + 4) + '">' + esc(txt(all)) + "</text></g>"; }
-    return '<figure class="r11-chart notranslate"><figcaption>' + H("Each study, and all of them together") + "</figcaption>" + svg(Wd, h, s, T("Each study’s result with its likely range, and the average of all {n} at the bottom. The table below has the same figures.", { n: rows.length })) +
-      '<p class="r11-rule">' + H("A line that crosses the dashed one could be no effect at all ({x}). A larger square counts for more.", { x: c.none }) + "</p></figure>";
+    return '<figure class="r11-chart notranslate"><figcaption>' + H("Each study, and all of them together") + "</figcaption>" + svg(Wd, h, s, T("Each study’s result and range, then the average of all {n}", { n: rows.length })) +
+      '<p class="r11-rule">' + H("Crossing the dashed line: maybe no effect ({x})", { x: c.none }) + "</p></figure>";
   }
   function svg(w, h, body, label) { return '<div class="r11-svg" dir="ltr"><svg viewBox="0 0 ' + w + " " + h + '" role="img" aria-label="' + esc(label) + '">' + body + "</svg></div>"; }
   function steps(c) {
@@ -440,7 +440,7 @@
       s += '<path class="r11-line r11-c' + (i + 1) + '" d="' + d + '"><title>' + esc(l.label || T("Everyone")) + "</title></path>";
     });
     return '<figure class="r11-chart notranslate"><figcaption>' + H("How many had not reached it yet, over time") + "</figcaption>" + (ls.length > 1 ? '<p class="r11-key">' + ls.map(function (l, i) { return '<span><i class="r11-k' + (i + 1) + '"></i>' + esc(l.label) + "</span>"; }).join("") + "</p>" : "") +
-      svg(Wd, Ht, s, T("The share for whom it had not happened yet, from the start to {t}. The table below has the same figures.", { t: short(end) })) + "</figure>";
+      svg(Wd, Ht, s, T("Share for whom it had not happened yet, to {t}", { t: short(end) })) + "</figure>";
   }
 
   /* ------------------------------------------------------------------ results and discussion: the same look at the file */
@@ -529,7 +529,7 @@
         needWords();
         var li = Array.prototype.slice.call(l.children), u = D.createElement("ul"); u.className = "cc66-orphans";
         os.forEach(function (o, i) { if (o.maybe && li[i]) u.appendChild(li[i]); });
-        var p = D.createElement("p"); p.className = "rs-note cc66-note notranslate"; p.textContent = T("These may be citations, or only a year in brackets. Look at each one.");
+        var p = D.createElement("p"); p.className = "rs-note cc66-note notranslate"; p.textContent = T("Look at each: a citation, or only a year");
         h.parentNode.appendChild(p); h.parentNode.appendChild(u);
         if (!l.children.length) { l.previousElementSibling.remove(); l.remove(); h.classList.add("notranslate"); h.textContent = T("To look at yourself"); }
       }
@@ -648,14 +648,14 @@
     if (k === "logistic") return h + _ss80Field("r11_p", "The share with the rarer answer (%)", "30", "From an earlier study, for example 30 if about 30% pass.");
     h += _ss80Choice("r11_es", "How large a difference or link should it be able to show?", [["small", "Small"], ["medium", "Medium"], ["large", "Large"], ["own", "I’ll type it"]], "medium");
     if (v.r11_es === "own") h += _ss80Field("r11_own", "Its size", "", "The effect size (" + SIZE[k][0] + ") from an earlier study.");
-    return h + '<p class="r11-small notranslate">' + H("Take the smallest one that would still matter, not the one you hope for. A smaller one needs more people.") + "</p>";
+    return h + '<p class="r11-small notranslate">' + H("The smallest one that would still matter") + "</p>";
   }
   function canShow(n) {                          // what a sample drawn for percentages can and can't show about links and differences
     var o = { alpha: .05 }, r = P.detect("correlation", n, .8, o), d = P.detect("two_means", Math.floor(n / 2), .8, o); if (!r || !d) return "";
     r = Math.ceil(100 * r - 1e-9) / 100; d = Math.ceil(100 * d - 1e-9) / 100;
-    return '<section class="cw75-card ss80-card r11-can notranslate" aria-label="' + H("What this number can show") + '"><h3 class="cw75-h">' + H("What this number can show") + '</h3><p class="r11-lead">' + H("It tells how close your percentages will be. It doesn’t tell whether you have enough people to find a link or a difference. With {n} people you would very likely find:", { n: n }) + "</p>" +
+    return '<section class="cw75-card ss80-card r11-can notranslate" aria-label="' + H("What this number can show") + '"><h3 class="cw75-h">' + H("What this number can show") + '</h3><p class="r11-lead">' + H("For percentages, not links. With {n} people you would likely find:", { n: n }) + "</p>" +
       '<ul class="r11-l r11-ok"><li>' + H("a link between two scores of r = {r} or stronger ({w});", { r: dot(r), w: sizeWord("correlation", r) }) + "</li><li>" + H("a difference between two equal groups of d = {d} or more ({w}).", { d: dot(d), w: sizeWord("two_means", d) }) + '</li></ul><p class="r11-rule">' +
-      H("Smaller ones could be missed. If your study looks for a link or a difference, choose that kind of study above.") + "</p></section>";
+      H("For a link or a difference, choose that study above") + "</p></section>";
   }
   function addKinds() {
     if (typeof SS80_KINDS === "undefined" || SS80_KINDS.some(function (k) { return k[0] === "paired"; })) return;
@@ -672,9 +672,9 @@
       if (html && h2) h2.insertAdjacentHTML("afterend", html);
       if (out && k !== "qual") { try { a = _ss80Answer(); } catch (e) {} }
       if (a && (k === "known" || k === "large")) out.insertAdjacentHTML("afterend", canShow(a.n));
-      if (a && /^(?:paired|anova|chi2|regression|means|props|corr)$/.test(k)) out.querySelector(".ss80-n").insertAdjacentHTML("afterend", '<ul class="r11-l r11-why notranslate"><li>' + H("If the difference or link is really that large, a study of this size will show it about {p} times in 100.", { p: Math.round(100 * (+SS80.v.power || .8)) }) + "</li><li>" +
-        H("If it is smaller than that, the study may well miss it, and finding nothing won’t mean that nothing is there.") + "</li></ul>");
-      if (a && k === "logistic") out.querySelector(".ss80-n").insertAdjacentHTML("afterend", '<ul class="r11-l r11-why notranslate"><li>' + H("That gives at least 10 people with the rarer answer for each of the {m} things you use to predict it.", { m: whole("r11_m", 1, 60) }) + "</li></ul>");
+      if (a && /^(?:paired|anova|chi2|regression|means|props|corr)$/.test(k)) out.querySelector(".ss80-n").insertAdjacentHTML("afterend", '<ul class="r11-l r11-why notranslate"><li>' + H("If it is that large, you’d see it {p} times in 100", { p: Math.round(100 * (+SS80.v.power || .8)) }) + "</li><li>" +
+        H("If it is smaller, the study may miss it") + "</li></ul>");
+      if (a && k === "logistic") out.querySelector(".ss80-n").insertAdjacentHTML("afterend", '<ul class="r11-l r11-why notranslate"><li>' + H("At least 10 people with the rarer answer for each of {m}", { m: whole("r11_m", 1, 60) }) + "</li></ul>");
       swap(page);
       try { W.scrollTo(0, y); } catch (e) {}
       return r;
@@ -696,7 +696,7 @@
     return '<p class="r11-lead' + (list.length ? " r11-warn" : "") + '">' + (list.length ? (list.length === 1 ? H("1 thing to look at.") : H("{n} things to look at.", { n: list.length })) : H("Nothing stands out in these questions.")) +
       (minutes ? " " + (minutes === 1 ? H("It takes about 1 minute to answer.") : H("It takes about {m} minutes to answer.", { m: minutes })) : "") + "</p>";
   }
-  var LIMIT = "This finds the faults that can be seen in the words. Try the questions on a few people like the ones you will ask before you use them.";
+  var LIMIT = "Try the questions on a few people first";
   var ADV = { b: null, list: null, minutes: 0, busy: false, err: "" };
   function buildForm(b) {                        // the builder's questions, each with its place as its id
     return { title: b.title || "", intro: b.intro || "", consent: b.consentOwn ? b.consent || "" : _v75Consent(b.title), sections: b.parts.map(function (p, i) {
@@ -713,7 +713,7 @@
     var h = '<section class="v75-card r11-adv notranslate" aria-label="' + H("Check my questions") + '"><h3 class="r11-h">' + H("Check my questions") + "</h3>", l = ADV.b === V75.build ? ADV.list : null;
     if (ADV.err) h += '<p class="r11-lead r11-warn" role="alert">' + H(ADV.err) + "</p>";
     if (l) h += '<div role="status">' + verdict(l, ADV.minutes) + "</div>" + (l.length ? '<ul class="r11-tips">' + l.map(function (x, i) { var at = placeOf(x); return tip(x, i, { nr: at && at.nr, fix: canFix(x, at), go: !!at }); }).join("") + "</ul>" : "") + '<p class="r11-rule">' + H(LIMIT) + "</p>";
-    else h += '<p class="r11-lead">' + H("Finds a question that asks two things, one that leans to an answer, and answers that overlap or leave someone out.") + "</p>";
+    else h += '<p class="r11-lead">' + H("Finds double, leading and overlapping questions") + "</p>";
     return h + '<button type="button" class="btn btn-secondary btn-block" data-r11="check"' + (ADV.busy ? " disabled" : "") + ">" + H(ADV.busy ? "Looking…" : l ? "Check again" : "Check my questions") + "</button></section>";
   }
   function advDraw(focus) { var s = D.querySelector("#surveysPage .r11-adv"); if (s) s.outerHTML = advHtml(); if (focus) { var b = D.querySelector("#surveysPage .r11-adv " + focus); if (b) b.focus({ preventScroll: true }); } }

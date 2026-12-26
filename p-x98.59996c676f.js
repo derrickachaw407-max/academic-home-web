@@ -187,7 +187,7 @@
         var list = $("wgItems"), box = list; while (box && box !== D.body && box.scrollHeight <= box.clientHeight + 2) box = box.parentElement;
         var top = box ? box.scrollTop : 0;
         // its own "added" pop-ups would cover the statements: the panel says it instead (see subLine)
-        var st = window.showToast, quiet = function (m) { if (/^(In your page, with its citation|Reference added under References)/.test(String(m || ""))) return; return st.apply(this, arguments); };
+        var st = window.showToast, quiet = function (m) { if (/^(Added, with its citation|Reference added under References)/.test(String(m || ""))) return; return st.apply(this, arguments); };
         window.showToast = quiet;
         var r; try { r = add0.apply(this, arguments); } finally { window.showToast = st; }
         if (it && it.added && !was) {

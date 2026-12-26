@@ -300,7 +300,7 @@ window.AID97MODEL={"keys":["sl_mean","sl_cv","sl_short","sl_long","mattr","wlen"
     }
     if (typeof GUIDES !== "undefined" && !GUIDES.x97) {
       GUIDES.x97 = 1;
-      GUIDES.forEach(function (g) { if (g.id === "natural") { g.title = "Humanizer"; g.line = "Natural wording"; g.steps = ["Choose Find what sounds stiff", "Rewrite on your phone, free, or with Ramz", "Read it, then use it. Editing help, not a guarantee: your school’s rules still apply."]; g.try = ["Open the Humanizer", function () { openHumanizer(); }]; } });
+      GUIDES.forEach(function (g) { if (g.id === "natural") { g.title = "Humanizer"; g.line = "Natural wording"; g.steps = ["Choose Find what sounds stiff", "Rewrite on your phone, free, or with Ramz", "Read it before you use it"]; g.try = ["Open the Humanizer", function () { openHumanizer(); }]; } });
       var at = -1; GUIDES.forEach(function (g, i) { if (g.id === "natural") at = i; });
       if (!GUIDES.some(function (g) { return g.id === "aid"; })) GUIDES.splice(at < 0 ? GUIDES.length : at + 1, 0, { id: "aid", group: "Write and present", icon: "word", tint: "hi-word", title: "AI detector", line: "Lines that read like AI", steps: ["Paste at least 250 words", "See the marked lines and why", "Tap a marked line"], try: ["Open the AI detector", function () { openAid(); }] });
     }
