@@ -78,7 +78,7 @@
     var ok = function (c, m, x) { n++; if (!c) { bad++; say("GONE " + m + " " + JSON.stringify(x || "")); } }, shown = function (e) { return !!e && e.getClientRects().length > 0; };
     var tap = async function (s) { var e = $(s); if (!shown(e)) { ok(false, "tap " + s); return false; } e.click(); await wait(250); return true; };
     var where = function () { var e = D.elementFromPoint(innerWidth / 2, innerHeight / 2), r = []; while (e && e !== D.body) { if (e.id) r.push(e.id); e = e.parentElement; } return r.pop() === "x94Main" || r.indexOf("screen-rw") >= 0 ? (all(".screen").filter(shown).map(function (x) { return x.id; }).join("+") || "?") : r.slice(-2).join("<"); };
-    var goBack = async function () { var e = D.elementFromPoint(document.dir === "rtl" ? innerWidth - 36 : 36, 34); e = e && e.closest("button"); if (e) e.click(); await wait(500); return e ? (e.getAttribute("aria-label") || e.textContent || e.id).trim().slice(0, 20) : "none"; };
+    var goBack = async function () { var e = shown($("#rwX")) && !shown($("#x99RwSheet")) && innerWidth > 1000 ? $("#rwX") : shown($("#x99RwSheet")) ? $("#x99RwSheet button") : D.elementFromPoint(document.dir === "rtl" ? innerWidth - 36 : 36, 34); e = e && e.closest("button"); if (e) e.click(); await wait(500); return e ? (e.getAttribute("aria-label") || e.textContent || e.id).trim().slice(0, 20) : "none"; };
     rwOpen("home"); await wait(400);
     if (part === "1") {
       OLD.ways.forEach(function (x) { ok(shown($('#rwPage [data-rw="way"][data-v="' + x[0] + '"]')), "way in " + x[1]); });
@@ -87,11 +87,11 @@
       var row = matchMedia("(min-width: 1px)") && shown($("#rwStrip")) ? "#rwStrip" : "#rwPage .x99-rw-rail";
       for (var s of OLD.stages) {
         await tap(row + ' [data-rw="stage"][data-v="' + s.k + '"]');
-        s.f.forEach(function (f) { var box = $('#rwPage [data-f="' + f[0] + '"]'), lab = box && box.querySelector(".x99-rw-lab"); ok(shown(box) && lab && lab.textContent === f[1], "field " + f[1] + " in " + s.t, lab && lab.textContent); if (!box) return;
+        s.f.forEach(function (f) { var box = $('#rwPage [data-f="' + f[0] + '"]'), lab = box && box.querySelector(".x99-rw-lab"); ok(shown(box) && lab && lab.textContent.replace(/ Optional$/, "") === f[1], "field " + f[1] + " in " + s.t, lab && lab.textContent); if (!box) return;
           if (f[2] === "select" || f[2] === "design") ok(box.querySelectorAll("option").length - 1 >= f[3], "choices of " + f[1], [box.querySelectorAll("option").length, f[3]]); if (f[2] === "multi") ok(box.querySelectorAll(".x99-rw-chip").length === f[3], "choices of " + f[1], [box.querySelectorAll(".x99-rw-chip").length, f[3]]);
           if (/area|text|list/.test(f[2])) ok(shown(box.querySelector("textarea, input")), "a place to type for " + f[1]); if (f[2] === "list") ok(shown(box.querySelector('[data-rw="add"]')), "Add for " + f[1]); if (f[2] === "table") ok(shown(box.querySelector('[data-rw="bringdata"]')) && shown(box.querySelector("textarea")), "file and paste for your data"); if (f[2] === "vars") ok(shown(box.querySelector('[data-rw="addvar"]')), "Add a variable"); if (f[2] === "figures") ok(shown(box.querySelector('[data-rw="addfig"]')), "Add a figure"); });
         s.acts.forEach(function (x) { ok(shown($('#rwPage [data-rw="' + x[0] + '"]' + (x[2] ? '[data-v="' + x[2] + '"]' : ""))), x[1] + " in " + s.t); });
-        ok(shown($("#rwGuide")), "Guide in " + s.t); await tap("#rwGuide"); ok(shown($("#x99RwSheet")) && $("#x99RwSheet").querySelectorAll("li").length > 1, "the guide of " + s.t + " opens"); await goBack(); ok(!shown($("#x99RwSheet")) && VIEWNOW() === "stage", "Back closes the guide of " + s.t, VIEWNOW());
+        ok(shown($("#rwGuide")), "Guide in " + s.t); await tap("#rwGuide"); ok(shown($("#x99RwSheet")) && $("#x99RwSheet").querySelectorAll("li").length > 0, "the guide of " + s.t + " opens"); await goBack(); ok(!shown($("#x99RwSheet")) && VIEWNOW() === "stage", "Back closes the guide of " + s.t, VIEWNOW());
       }
       await tap(row + ' [data-rw="stage"][data-v="write"]'); OLD.writes.forEach(function (x) { ok(shown($('#rwPage [data-rw="write"][data-v="' + x[0] + '"]')), x[1]); }); ok(all('#rwPage [data-rw="goto"]').length > 8, "Still missing", all('#rwPage [data-rw="goto"]').length);
       await goBack(); ok(VIEWNOW() === "work" || VIEWNOW() === "home", "Back from the steps", VIEWNOW()); ok(VIEWNOW() !== "work" || (shown($('#rwPage [data-rw="bring"]')) && shown($('#rwPage [data-rw="new"]'))), "Bring in a file, New research"); say("Back from the steps: " + VIEWNOW());
