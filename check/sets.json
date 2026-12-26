@@ -1,26 +1,151 @@
 {
- "crawl0": {
-  "s": 0.3,
-  "all": {
-   "d": "cover",
-   "l": 0
-  },
-  "f": [
-   {
-    "n": "crawl:0/2"
-   }
-  ]
- },
- "crawl1": {
-  "s": 0.3,
-  "all": {
-   "d": "cover",
-   "l": 0
-  },
-  "f": [
-   {
-    "n": "crawl:1/2"
-   }
-  ]
- }
+"crawl0": {
+"s": 0.3,
+"all": {
+"d": "cover",
+"l": 0
+},
+"f": [
+{
+"n": "crawl:0/2"
+}
+]
+},
+"crawl1": {
+"s": 0.3,
+"all": {
+"d": "cover",
+"l": 0
+},
+"f": [
+{
+"n": "crawl:1/2"
+}
+]
+},
+"n1": {
+"s": 0.9,
+"all": {
+"d": "folders"
+},
+"f": [
+{
+"w": 390,
+"h": 844,
+"n": "start",
+"t": "start"
+},
+{
+"w": 390,
+"h": 844,
+"n": "list",
+"t": "start, with work"
+},
+{
+"w": 390,
+"h": 844,
+"n": "work",
+"t": "work"
+},
+{
+"w": 390,
+"h": 844,
+"n": "stage:methods",
+"t": "methods"
+}
+]
+},
+"n2": {
+"s": 0.9,
+"all": {
+"d": "cover"
+},
+"f": [
+{
+"w": 390,
+"h": 844,
+"n": "start",
+"t": "start"
+},
+{
+"w": 390,
+"h": 844,
+"n": "stage:aim",
+"t": "aim"
+},
+{
+"w": 390,
+"h": 844,
+"n": "stage:write",
+"t": "write"
+},
+{
+"w": 390,
+"h": 844,
+"n": "way:proposal",
+"t": "file",
+"a": "cancel"
+}
+]
+},
+"w1": {
+"s": 0.7,
+"all": {
+"d": "folders",
+"w": 1280,
+"h": 800
+},
+"f": [
+{
+"w": 1280,
+"h": 800,
+"n": "start",
+"t": "start"
+},
+{
+"w": 1280,
+"h": 800,
+"n": "stage:methods",
+"t": "methods"
+},
+{
+"w": 1280,
+"h": 800,
+"n": "work",
+"t": "work"
+},
+{
+"w": 1280,
+"h": 800,
+"n": "stage:write",
+"t": "write"
+}
+]
+},
+"i1": {
+"s": 0.7,
+"all": {
+"d": "cover"
+},
+"f": [
+{
+"w": 820,
+"h": 1180,
+"n": "start",
+"t": "start"
+},
+{
+"w": 820,
+"h": 1180,
+"n": "stage:aim",
+"t": "aim"
+},
+{
+"w": 820,
+"h": 1180,
+"n": "stage:write",
+"t": "write"
+}
+]
+}
 }

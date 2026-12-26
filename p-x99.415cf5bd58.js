@@ -1705,11 +1705,12 @@
 })();
 
 
-/* 11.5: Research, one place. Every research tool is reached from one page, set out as the path of a study: topic and
-   setting, problem and aim, background and literature, methods, data, analysis and results, discussion, references.
-   Someone can start from scratch, or bring in a proposal, data or chapters they have; the app reads what it can, fills
-   the fields it finds and shows what is missing. Fields have labels, not questions. Everything is kept on this device as
-   it's typed. Ramz suggests where it can; every suggestion can be changed. Nothing here invents a figure or a result:
+/* Research, one place. Every research tool is reached from one page, set out as the steps of a study: topic, aim,
+   literature, methods, data, results, discussion, references, then writing. The steps are always in sight: across the
+   top of a phone, down the side of a tablet or a laptop, each with a ring that fills as its boxes are filled.
+   Someone can start with a topic, a proposal, data or chapters; the app reads what it can, fills the boxes it finds and
+   shows what is missing. Labels, not questions; a word or two, not a sentence. Everything is kept on this device as it's
+   typed. Ramz suggests where it can; every suggestion can be changed. Nothing here invents a figure or a result:
    figures are kept with their source, and results come only from the person's own data or a named source. */
 (function () {
   var D = document, KEY = "x99_rw1", OLD = "ah_rw1";
@@ -1736,33 +1737,38 @@
   var WORKS = ["Research proposal", "Full research (thesis or dissertation)", "Research project", "Term paper", "Journal article", "Report", "Other"];
   var APPROACH = ["Quantitative (numbers)", "Qualitative (words)", "Mixed methods (both)", "Review of studies", "Other"];
 
-  // each stage: key, title, the Research Book's part, and its fields [key, label, kind, options, hint]
+  // each stage: key, name, the Research Book's part, its groups of boxes, and its fields [key, label, kind, options, hint]
   var STAGES = [
-    { k: "topic", t: "Topic and setting", part: 3, f: [
+    { k: "topic", t: "Topic", part: 3, g: [["Topic", ["topic", "title", "field"]], ["Setting", ["setting", "population"]], ["Work", ["level", "work"]]], f: [
       ["topic", "Research topic", "area", null, "For example: Phone use in bed and sleep quality"], ["title", "Working title", "area"],
       ["field", "Field of study", "text", null, "For example: Nursing"], ["setting", "Research setting", "area", null, "For example: a teaching hospital in a large city"],
       ["population", "Population", "area", null, "Who or what is studied"], ["level", "Level", "select", LEVELS], ["work", "Type of work", "select", WORKS]] },
-    { k: "aim", t: "Problem and aim", part: 5, f: [
+    { k: "aim", t: "Aim", part: 5, g: [["Problem", ["problem"]], ["Objectives", ["main", "specific", "questions", "hypotheses"]], ["Scope", ["significance", "scope", "terms"]]], f: [
       ["problem", "Problem statement", "area"], ["main", "Main objective", "area"], ["specific", "Specific objectives", "list"],
       ["questions", "Research questions", "list"], ["hypotheses", "Hypotheses", "list"], ["significance", "Significance of the study", "area"],
       ["scope", "Scope of the study", "area"], ["terms", "Key terms and their meaning", "list"]] },
-    { k: "lit", t: "Background and literature", part: 4, f: [
+    { k: "lit", t: "Literature", part: 4, g: [["Background", ["background", "figures"]], ["Literature review", ["review", "gap", "framework"]]], f: [
       ["background", "Background", "area"], ["figures", "Key figures", "figures"], ["review", "Literature review notes", "area"],
       ["gap", "Gap in what is known", "area"], ["framework", "Theory or framework", "area"]] },
-    { k: "methods", t: "Methods", part: 6, f: [
+    { k: "methods", t: "Methods", part: 6, g: [["Design", ["approach", "design", "area"]], ["Sample", ["sampling", "size", "include", "exclude"]], ["Tools", ["tools", "validity", "pilot"]], ["Ethics and analysis", ["ethics", "plan"]]], f: [
       ["approach", "Approach", "select", APPROACH], ["design", "Study design", "design"], ["area", "Study area", "area"],
       ["include", "Inclusion criteria", "list"], ["exclude", "Exclusion criteria", "list"], ["sampling", "Sampling technique", "select", SAMPLING],
       ["size", "Sample size", "text", null, "For example: 384"], ["tools", "Data collection tools", "multi", TOOLS], ["validity", "Validity and reliability", "area"],
       ["pilot", "Pilot study", "area"], ["ethics", "Ethics and consent", "area"], ["plan", "Data analysis plan", "area"]] },
-    { k: "data", t: "Data", part: 10, f: [
+    { k: "data", t: "Data", part: 10, g: [["", ["table"]], ["", ["vars"]], ["Sources", ["primary", "secondary", "secondaryNote"]]], f: [
       ["table", "Your data", "table"], ["vars", "Variables", "vars"], ["primary", "Primary data", "multi", PRIMARY], ["secondary", "Secondary data sources", "multi", SECONDARY],
       ["secondaryNote", "Secondary data details", "area", null, "Name, year, link and what it holds"]] },
-    { k: "results", t: "Analysis and results", part: 15, f: [["resultsNote", "Results", "area"]] },
-    { k: "discussion", t: "Discussion and conclusion", part: 17, f: [
+    { k: "results", t: "Results", part: 15, g: [["", ["resultsNote"]]], f: [["resultsNote", "Results", "area"]] },
+    { k: "discussion", t: "Discussion", part: 17, g: [["", ["discussion", "conclusion"]], ["", ["recommend", "limits"]]], f: [
       ["discussion", "Discussion", "area"], ["conclusion", "Conclusion", "area"], ["recommend", "Recommendations", "list"], ["limits", "Limitations", "list"]] },
-    { k: "refs", t: "References", part: 19, f: [["style", "Citation style", "select", ["APA 7", "Harvard", "Vancouver", "MLA", "Chicago", "IEEE", "My school’s style"]], ["refs", "References", "area"]] }
+    { k: "refs", t: "References", part: 19, g: [["", ["style", "refs"]]], f: [["style", "Citation style", "select", ["APA 7", "Harvard", "Vancouver", "MLA", "Chicago", "IEEE", "My school’s style"]], ["refs", "References", "area"]] }
   ];
-  var WAYS = [["scratch", "Start from scratch", "topic", "spark"], ["proposal", "I have a proposal", "data", "doc"], ["data", "I have data", "data", "chart"], ["chapters", "Finish my chapters", "", "pages"]];
+  var OPTIONAL = ["hypotheses", "terms", "secondaryNote"];
+  // the ways in: key, name, icon, and for a file: which kinds it can be
+  var WAYS = [["scratch", "New topic", "idea"], ["proposal", "My proposal", "doc", "Word, PDF or text"], ["data", "My data", "sheet", "Excel or CSV"], ["chapters", "My chapters", "files", "Word, PDF or text"]];
+  var TOOLROWS = [["rs", "Research a question", "research"], ["lib", "Your library", "library"], ["ss", "Sample size", "sample"], ["survey", "Survey links", "survey"], ["iv", "Interviews", "interviews"],
+    ["az", "Analyse my data", "analyse"], ["res", "Results and discussion", "results"], ["cc", "Check my citations", "footnotes"], ["rp", "Research path", "path"], ["book", "Research Book", "book"]];
+  var WRITES = [["proposal", "Proposal", "Chapters 1 to 3", "doc"], ["auto", "Full research", "All chapters", "autowrite"], ["res", "Results and discussion", "Chapters 4 and 5", "results"], ["manual", "Write it myself", "Headings and statements", "manualwrite"]];
 
   /* ------------------------------------------------------------------ kept on this device as it's typed */
   // The work follows the account. The app sets each person's things aside when the next person signs in on this device
@@ -1775,111 +1781,136 @@
   var ST = load();
   function save() { if (switching()) return; try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) { toast(tr("This device is full. Remove some files to keep your research.")); } }
   function cur() { for (var i = 0; i < ST.works.length; i++) if (ST.works[i].id === ST.cur) return ST.works[i]; return null; }
-  function newWork(way) { var w = { id: uid(), way: way, at: Date.now(), v: {}, stage: way === "data" || way === "proposal" ? "data" : "topic" }; ST.works.unshift(w); ST.cur = w.id; save(); return w; }
+  function newWork(way) { for (var i = 0; i < ST.works.length; i++) if (!Object.keys(ST.works[i].v).some(function (k) { return filled(ST.works[i].v[k]); })) { ST.works.splice(i, 1); break; }   // an empty one is not left behind
+    var w = { id: uid(), way: way, at: Date.now(), v: {}, stage: way === "data" || way === "proposal" ? "data" : "topic" }; ST.works.unshift(w); ST.cur = w.id; save(); return w; }
   function val(w, k) { var v = w.v[k]; return v == null ? "" : v; }
   function filled(v) { if (Array.isArray(v)) return v.filter(function (x) { return x && (typeof x === "string" ? x.trim() : Object.keys(x).some(function (k) { return String(x[k] || "").trim(); })); }).length > 0; if (v && typeof v === "object") return !!(v.rows && v.rows.length); return !!String(v || "").trim(); }
-  function stageState(w, s) { var n = 0, t = 0; s.f.forEach(function (f) { if (f[0] === "hypotheses" || f[0] === "terms" || f[0] === "secondaryNote") return; t++; if (filled(w.v[f[0]])) n++; }); return n === 0 ? "empty" : n >= t ? "done" : "part"; }
-  function name(w) { return (val(w, "title") || val(w, "topic") || tr("Research without a topic yet")).replace(/\s+/g, " ").slice(0, 120); }
+  function count(w, s) { var n = 0, t = 0; s.f.forEach(function (f) { if (OPTIONAL.indexOf(f[0]) >= 0) return; t++; if (filled(w.v[f[0]])) n++; }); return [n, t]; }
+  function stageState(w, s) { var c = count(w, s); return c[0] === 0 ? "empty" : c[0] >= c[1] ? "done" : "part"; }
+  // where the work goes on: the step last opened while it still has boxes to fill, then the first step that has, then writing
+  function nextStage(w) { var left = STAGES.filter(function (s) { return stageState(w, s) !== "done"; }), l = left.filter(function (s) { return s.k === w.stage; })[0] || left[0]; return l ? l.k : "write"; }
+  function stageName(k) { return k === "write" ? "Write" : STAGES.filter(function (s) { return s.k === k; })[0].t; }
+  function name(w) { return (val(w, "title") || val(w, "topic") || tr("New research")).replace(/\s+/g, " ").slice(0, 120); }
 
   /* ------------------------------------------------------------------ the page */
   function screen() {
     if ($("screen-rw")) return true;
     var near = $("screen-proof") || $("screen-handout"); if (!near) return false;
     var s = D.createElement("section"); s.className = "screen mini"; s.id = "screen-rw"; s.setAttribute("aria-label", "Research"); s.dataset.mini = "rw";
-    s.innerHTML = '<div class="mini-top"><button type="button" class="ai-round mini-x" id="rwX" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="mini-title" id="rwTitle">Research</h1><span class="mini-gap" aria-hidden="true"></span></div><div class="mini-list x99-rw x99-nokeep" id="rwPage"></div>';
+    s.innerHTML = '<div class="mini-top"><button type="button" class="ai-round mini-x" id="rwX" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="mini-title" id="rwTitle">Research</h1><span class="mini-gap" aria-hidden="true"></span><div class="x99-rw-strip" id="rwStrip" hidden></div></div><div class="mini-list x99-rw x99-nokeep" id="rwPage"></div>';
     near.parentNode.insertBefore(s, near.nextSibling);
     $("rwX").addEventListener("click", back);
-    $("rwPage").addEventListener("click", click); $("rwPage").addEventListener("input", input); $("rwPage").addEventListener("change", input);
+    $("rwPage").addEventListener("click", click); $("rwStrip").addEventListener("click", click); $("rwPage").addEventListener("input", input); $("rwPage").addEventListener("change", input);
     try { if (typeof MINI !== "undefined") MINI.rw = "Research"; if (typeof BAR_OF !== "undefined") BAR_OF.rw = "home"; } catch (e) {}
     return true;
   }
-  var VIEW = { at: "home", stage: "" };
+  // where someone is on this page: start, file (a way in that begins with a file), work (all steps), stage, write. Back
+  // goes the way they came: moving along the steps is one place, so it never walks back through each of them.
+  var VIEW = { at: "home", stage: "" }, TRAIL = [];
+  function top() { try { $("rwPage").scrollTop = 0; window.scrollTo(0, 0); } catch (e) {} }
+  function go(at, x, stay) { if (!stay) TRAIL.push(VIEW); VIEW = Object.assign({ at: at, stage: "" }, x || {}); draw(); top(); }
+  function goStage(k, stay) { var w = cur(); if (!w) return; if (k !== "write") { w.stage = k; save(); } go(k === "write" ? "write" : "stage", { stage: k }, stay || VIEW.at === "stage" || VIEW.at === "write"); }
   function open(where) {
     if (!screen()) return;
     try { switchTab("rw"); } catch (e) {}
-    VIEW.at = where || (cur() ? "work" : "home"); draw();
-    try { var p = $("rwPage"); p.scrollTop = 0; window.scrollTo(0, 0); } catch (e) {}
+    TRAIL = []; VIEW = { at: "home", stage: "" }; go(where || (cur() ? "work" : "home"), null, true);
   }
   window.rwOpen = open;
   // the two databases kept here are set aside with each person's things by name too, for browsers that can't list them
   try { if (typeof K78 !== "undefined" && K78.DBS) ["academic-home-projects", "ah-rw-files"].forEach(function (n) { if (K78.DBS.indexOf(n) < 0) K78.DBS.push(n); }); } catch (e) {}
   function back() {
-    if (VIEW.at === "stage") { VIEW.at = "work"; return draw(); }
-    if (VIEW.at === "work" && ST.works.length > 1) { VIEW.at = "home"; return draw(); }
+    if (TRAIL.length) { VIEW = TRAIL.pop(); if (VIEW.at !== "home" && VIEW.at !== "file" && !cur()) VIEW = { at: "home", stage: "" }; draw(); return top(); }
+    if (VIEW.at === "stage" || VIEW.at === "write") return go("work", null, true);
+    if (VIEW.at === "file" || (VIEW.at === "work" && ST.works.length > 1)) return go("home", null, true);
     try { miniClose(); } catch (e) { try { switchTab("home"); } catch (x) {} }
   }
-  function row(act, title, sub, extra, data) {
-    return '<button type="button" class="home-row x99-rw-row" data-rw="' + act + '"' + (data ? ' data-v="' + esc(data) + '"' : "") + '><span class="hr-txt"><strong>' + esc(tr(title)) + "</strong>" + (sub ? "<small>" + esc(sub) + "</small>" : "") + "</span>" + (extra || '<span class="x99-rw-go" aria-hidden="true">›</span>') + "</button>";
+  function ic(n) { return '<span class="x99-ic" data-ic="' + n + '" aria-hidden="true"></span>'; }
+  function tile(act, v, icon, title, sub) { return '<button type="button" class="x99-rw-tile" data-rw="' + act + '" data-v="' + v + '">' + ic(icon) + "<strong>" + esc(tr(title)) + "</strong>" + (sub ? "<small>" + esc(tr(sub)) + "</small>" : "") + "</button>"; }
+  function card(title, inner, cls) { return '<section class="x99-rw-card' + (cls ? " " + cls : "") + '">' + (title ? '<h2 class="x99-rw-h">' + esc(tr(title)) + "</h2>" : "") + inner + "</section>"; }
+  // the steps, in every place they show: a ring that fills, a tick when a step is done, the one that is open marked
+  function steps(w, how) {
+    var one = function (k, i, st, c) {
+      var at = VIEW.stage === k && VIEW.at !== "home" && VIEW.at !== "work", n = tr(stageName(k));
+      return '<li class="x99-st-' + st + (at ? " at" : "") + '"><button type="button" class="x99-rw-st" data-rw="stage" data-v="' + k + '"' + (at ? ' aria-current="step"' : "") + ' aria-label="' + esc((i < 8 ? i + 1 + ". " : "") + n + (st === "done" ? ", " + tr("Done") : c ? ", " + c[0] + "/" + c[1] : "")) + '"><span class="x99-rw-n" style="--p:' + (c ? Math.round(100 * c[0] / c[1]) : 0) + '">' + (k === "write" ? ic("manualwrite") : st === "done" ? "✓" : i + 1) + '</span><span class="x99-rw-t">' + esc(n) + "</span>" + (c && c[0] && st !== "done" ? '<span class="x99-rw-s">' + c[0] + "/" + c[1] + "</span>" : "") + "</button></li>";
+    };
+    return '<ol class="x99-rw-steps is-' + how + '">' + STAGES.map(function (s, i) { var c = w ? count(w, s) : null; return one(s.k, i, w ? stageState(w, s) : "empty", c); }).join("") + one("write", 8, "last", null) + "</ol>";
   }
+  function refresh() { var w = cur(); if (!w) return; D.querySelectorAll("#screen-rw .x99-rw-steps").forEach(function (o) { var how = (o.className.match(/is-(\w+)/) || [])[1], t = D.createElement("div"); if (how === "grid") return; t.innerHTML = steps(w, how); o.innerHTML = t.firstChild.innerHTML; }); }
   function grow(t) { if (!t || t.tagName !== "TEXTAREA") return; t.style.height = "auto"; t.style.height = Math.max(t.scrollHeight + 2, 46) + "px"; }
   function growAll() { try { D.querySelectorAll("#rwPage textarea").forEach(grow); } catch (e) {} }
   function draw() { draw0(); requestAnimationFrame(growAll); }
   function draw0() {
-    var p = $("rwPage"); if (!p) return; var w = cur(); $("rwTitle").textContent = tr("Research");
-    if (VIEW.at === "stage" && w) return drawStage(p, w);
-    if (VIEW.at === "work" && w) return drawWork(p, w);
-    var h = '<div class="x99-rw-card"><h2 class="x99-rw-h">' + esc(tr("Start")) + '</h2><div class="home-list">' +
-      WAYS.map(function (x) { return row("way", x[1], "", "", x[0]); }).join("") + "</div></div>";
-    if (ST.works.length) h += '<div class="x99-rw-card"><h2 class="x99-rw-h">' + esc(tr("Your research")) + '</h2><div class="home-list">' + ST.works.map(function (x) { return row("work", name(x), done(x) + " · " + new Date(x.at).toLocaleDateString(), "", x.id); }).join("") + "</div></div>";
-    h += tools();
-    p.innerHTML = h;
+    var p = $("rwPage"); if (!p) return; var w = cur(), at = VIEW.at, strip = $("rwStrip");
+    if (at !== "home" && at !== "file" && !w) at = VIEW.at = "home";
+    $("screen-rw").dataset.at = at; strip.hidden = !(at === "stage" || at === "write"); strip.innerHTML = strip.hidden ? "" : steps(w, "strip");
+    $("rwTitle").textContent = tr(at === "home" ? "Research" : at === "file" ? way(VIEW.way)[1] : at === "work" ? "Your research" : stageName(VIEW.stage));
+    p.innerHTML = at === "home" ? homeHtml() : at === "file" ? fileHtml() : '<div class="x99-rw-two"><aside class="x99-rw-rail">' + railHtml(w, at === "work") + '</aside><div class="x99-rw-main">' + (at === "work" ? workHtml(w) : at === "write" ? writeHtml(w) : stageHtml(w)) + "</div></div>";
   }
-  function done(w) { var n = STAGES.filter(function (s) { return stageState(w, s) === "done"; }).length; return tr("{n} of {t} stages done").replace("{n}", n).replace("{t}", STAGES.length); }
-  function tools() {
-    return '<div class="x99-rw-card"><h2 class="x99-rw-h">' + esc(tr("Research tools")) + '</h2><div class="home-list">' +
-      row("tool", "Research a question", "", "", "rs") + row("tool", "Your library", "", "", "lib") + row("tool", "Sample size", "", "", "ss") +
-      row("tool", "Survey links", "", "", "survey") + row("tool", "Interviews", "", "", "iv") + row("tool", "Analyse my data", "", "", "az") +
-      row("tool", "Results and discussion", "", "", "res") + row("tool", "Check my citations", "", "", "cc") + row("tool", "Research path", "", "", "rp") +
-      row("tool", "Research Book", "", "", "book") + "</div></div>";
+  function way(k) { return WAYS.filter(function (x) { return x[0] === k; })[0] || WAYS[0]; }
+  function goOn(w, id) { var n = nextStage(w); return '<button type="button" class="btn btn-primary x99-rw-go" data-rw="goon"' + (id ? ' data-v="' + esc(id) + '"' : "") + "><span>" + esc(tr("Continue")) + "</span><b>" + esc(tr(stageName(n))) + "</b></button>"; }
+  /* start: what someone has begun, what they can start with, what comes, the tools */
+  function homeHtml() {
+    var w = cur() || ST.works[0], h = "";
+    if (w) h += card("Your research", '<div class="x99-rw-now"><strong>' + esc(name(w)) + "</strong>" + goOn(w, w.id) + "</div>" + (ST.works.length > 1 ? '<div class="home-list">' + ST.works.filter(function (x) { return x !== w; }).map(function (x) { return '<button type="button" class="home-row x99-rw-row" data-rw="work" data-v="' + esc(x.id) + '"><span class="hr-txt"><strong>' + esc(name(x)) + "</strong><small>" + esc(new Date(x.at).toLocaleDateString()) + '</small></span><span class="x99-rw-s">' + done(x) + "</span></button>"; }).join("") + "</div>" : ""));
+    h += card("Start with", '<div class="x99-rw-tiles">' + WAYS.map(function (x) { return tile("way", x[0], x[2], x[1]); }).join("") + "</div>");
+    h += card("Steps", steps(null, "grid"));
+    return h + tools();
   }
-  function drawWork(p, w) {
-    var h = '<div class="x99-rw-card x99-rw-head"><label class="x99-rw-lab" for="rwName">' + esc(tr("Research topic")) + '</label><textarea id="rwName" class="x99-rw-in" rows="2" data-k="topic" placeholder="' + esc(tr("For example: Phone use in bed and sleep quality")) + '">' + esc(val(w, "topic")) + '</textarea>' +
-      '<div class="x99-rw-acts"><button type="button" class="btn btn-secondary" data-rw="bring">' + esc(tr("Bring in a file")) + '</button><button type="button" class="btn btn-secondary" data-rw="new">' + esc(tr("New research")) + "</button></div></div>";
-    h += '<div class="x99-rw-card"><h2 class="x99-rw-h">' + esc(tr("The path")) + '</h2><ol class="x99-rw-path">' + STAGES.map(function (s, i) {
-      var st = stageState(w, s);
-      return '<li><button type="button" class="x99-rw-st x99-st-' + st + '" data-rw="stage" data-v="' + s.k + '"><span class="x99-rw-n">' + (st === "done" ? "✓" : i + 1) + '</span><span class="x99-rw-t">' + esc(tr(s.t)) + '</span><span class="x99-rw-s">' + esc(tr(st === "done" ? "Done" : st === "part" ? "Started" : "To do")) + "</span></button></li>";
-    }).join("") + "</ol></div>";
+  function done(w) { return STAGES.filter(function (s) { return stageState(w, s) === "done"; }).length + "/" + STAGES.length; }
+  function tools() { return card("Tools", '<div class="x99-rw-tools">' + TOOLROWS.map(function (t) { return '<button type="button" class="x99-rw-tool" data-rw="tool" data-v="' + t[0] + '">' + ic(t[2]) + "<span>" + esc(tr(t[1])) + "</span></button>"; }).join("") + "</div>"); }
+  /* a way in that begins with a file: what is wanted, before the device's own file list opens */
+  function fileHtml() {
+    var x = way(VIEW.way);
+    return card("", '<div class="x99-rw-file">' + ic(x[2]) + '<button type="button" class="btn btn-primary" data-rw="choose">' + esc(tr("Choose file")) + "</button><small>" + esc(tr(x[3])) + '</small></div><button type="button" class="btn btn-secondary btn-block" data-rw="typeit">' + esc(tr(VIEW.way === "data" ? "Paste a table" : "Type it instead")) + "</button>");
+  }
+  /* all steps: down the side on a tablet or a laptop, the first thing on the page on a phone */
+  function railHtml(w, on) { return card("", '<strong class="x99-rw-name">' + esc(name(w)) + "</strong>" + steps(w, "list") + (on ? goOn(w) : "")); }
+  function workHtml(w) {
+    return card("", '<label class="x99-rw-lab" for="rwName">' + esc(tr("Research topic")) + '</label><textarea id="rwName" class="x99-rw-in" rows="2" data-k="topic" placeholder="' + esc(tr("For example: Phone use in bed and sleep quality")) + '">' + esc(val(w, "topic")) + '</textarea>' +
+      '<div class="x99-rw-acts"><button type="button" class="btn btn-secondary" data-rw="bring">' + esc(tr("Bring in a file")) + '</button><button type="button" class="btn btn-secondary" data-rw="new">' + esc(tr("New research")) + "</button></div>") + tools();
+  }
+  /* the end of the steps: the ways to write, and every box still empty, each a tap away */
+  function writeHtml(w) {
     var miss = missing(w);
-    if (miss.length) h += '<div class="x99-rw-card"><h2 class="x99-rw-h">' + esc(tr("Still missing")) + '</h2><p class="x99-rw-miss">' + miss.slice(0, 8).map(function (m) { return esc(tr(m)); }).join(" · ") + (miss.length > 8 ? " · +" + (miss.length - 8) : "") + "</p></div>";
-    h += '<div class="x99-rw-card"><h2 class="x99-rw-h">' + esc(tr("Write")) + '</h2><div class="home-list">' +
-      row("write", "Write the proposal (chapters one to three)", "", "", "proposal") + row("write", "Write a full research piece", "", "", "auto") +
-      row("write", "Write it myself, with headings and statements", "", "", "manual") + row("write", "Write chapters four and five from my data", "", "", "res") + "</div></div>";
-    h += tools();
-    p.innerHTML = h;
+    return card("", '<div class="x99-rw-tiles">' + WRITES.map(function (x) { return tile("write", x[0], x[3], x[1], x[2]); }).join("") + "</div>") +
+      (miss.length ? card("Still missing", '<div class="x99-rw-chips">' + miss.map(function (m) { return '<button type="button" class="x99-rw-chip" data-rw="goto" data-v="' + m[0] + '" data-k="' + m[1] + '">' + esc(tr(m[2])) + "</button>"; }).join("") + "</div>") : "") + nav("write");
   }
-  function missing(w) { var m = []; STAGES.forEach(function (s) { s.f.forEach(function (f) { if (["hypotheses", "terms", "secondaryNote", "resultsNote", "refs", "table", "review", "framework", "pilot", "scope"].indexOf(f[0]) >= 0) return; if (!filled(w.v[f[0]])) m.push(f[1]); }); }); return m; }
+  function nav(k) {
+    var all = STAGES.map(function (s) { return s.k; }).concat("write"), i = all.indexOf(k), a = all[i - 1], b = all[i + 1];
+    return '<div class="x99-rw-nav">' + (a ? '<button type="button" class="btn btn-secondary x99-rw-prev" data-rw="stage" data-v="' + a + '"><span aria-hidden="true">‹</span>' + esc(tr(stageName(a))) + "</button>" : "") + (b ? '<button type="button" class="btn btn-primary x99-rw-go" data-rw="stage" data-v="' + b + '"><span>' + esc(tr("Next")) + "</span><b>" + esc(tr(stageName(b))) + "</b></button>" : "") + "</div>";
+  }
+  function missing(w) { var m = []; STAGES.forEach(function (s) { s.f.forEach(function (f) { if (["hypotheses", "terms", "secondaryNote", "resultsNote", "refs", "table", "review", "framework", "pilot", "scope"].indexOf(f[0]) >= 0) return; if (!filled(w.v[f[0]])) m.push([s.k, f[0], f[1]]); }); }); return m; }
 
   function fieldHtml(w, f) {
     var k = f[0], lab = tr(f[1]), kind = f[2], v = w.v[k], id = "rwf_" + k, ph = f[4] ? ' placeholder="' + esc(tr(f[4])) + '"' : "";
-    var h = '<div class="x99-rw-f" data-f="' + k + '"><label class="x99-rw-lab" for="' + id + '">' + esc(lab) + "</label>";
+    var h = '<div class="x99-rw-f' + (/^(text|select|design)$/.test(kind) ? " short" : "") + '" data-f="' + k + '"><label class="x99-rw-lab" for="' + id + '">' + esc(lab) + (OPTIONAL.indexOf(k) >= 0 ? " <small>" + esc(tr("Optional")) + "</small>" : "") + "</label>";
     if (kind === "text") h += '<input id="' + id + '" class="x99-rw-in" data-k="' + k + '" value="' + esc(v || "") + '"' + ph + ">";
     else if (kind === "area") h += '<textarea id="' + id + '" class="x99-rw-in" rows="3" data-k="' + k + '"' + ph + ">" + esc(v || "") + "</textarea>";
     else if (kind === "select") h += '<select id="' + id + '" class="x99-rw-in" data-k="' + k + '"><option value="">' + esc(tr("Choose")) + "</option>" + f[3].map(function (o) { return "<option value=\"" + esc(o) + "\"" + (o === v ? " selected" : "") + ">" + esc(tr(o)) + "</option>"; }).join("") + "</select>";
     else if (kind === "design") h += '<select id="' + id + '" class="x99-rw-in" data-k="' + k + '"><option value="">' + esc(tr("Choose")) + "</option>" + DESIGNS.map(function (g) { return '<optgroup label="' + esc(tr(g[0])) + '">' + g[1].map(function (o) { return "<option value=\"" + esc(o) + "\"" + (o === v ? " selected" : "") + ">" + esc(tr(o)) + "</option>"; }).join("") + "</optgroup>"; }).join("") + "</select>";
-    else if (kind === "multi") { var on = Array.isArray(v) ? v : []; h += '<div class="x99-rw-chips" role="group" aria-label="' + esc(lab) + '">' + f[3].map(function (o) { return '<button type="button" class="x99-rw-chip' + (on.indexOf(o) >= 0 ? " on" : "") + '" aria-pressed="' + (on.indexOf(o) >= 0) + '" data-rw="chip" data-k="' + k + '" data-v="' + esc(o) + '">' + esc(o) + "</button>"; }).join("") + "</div>"; }
+    else if (kind === "multi") { var on = Array.isArray(v) ? v : []; h += '<div class="x99-rw-chips" role="group" aria-label="' + esc(lab) + '">' + f[3].map(function (o) { return '<button type="button" class="x99-rw-chip' + (on.indexOf(o) >= 0 ? " on" : "") + '" aria-pressed="' + (on.indexOf(o) >= 0) + '" data-rw="chip" data-k="' + k + '" data-v="' + esc(o) + '">' + esc(tr(o)) + "</button>"; }).join("") + "</div>"; }
     else if (kind === "list") { var l = Array.isArray(v) && v.length ? v : [""]; h += '<div class="x99-rw-list" data-k="' + k + '">' + l.map(function (x, i) { return '<div class="x99-rw-li"><span>' + (i + 1) + '.</span><textarea class="x99-rw-in" rows="1" data-k="' + k + '" data-i="' + i + '" aria-label="' + esc(lab) + " " + (i + 1) + '">' + esc(x) + '</textarea><button type="button" class="x99-rw-del" data-rw="del" data-k="' + k + '" data-i="' + i + '" aria-label="' + esc(tr("Remove")) + '">×</button></div>'; }).join("") + '<button type="button" class="x99-rw-add" data-rw="add" data-k="' + k + '">+ ' + esc(tr("Add")) + "</button></div>"; }
-    else if (kind === "figures") { var fg = Array.isArray(v) ? v : []; h += '<div class="x99-rw-figs">' + fg.map(function (x, i) { return '<div class="x99-rw-fig">' + ["n", "what", "place", "year", "src"].map(function (c) { return '<textarea class="x99-rw-in" rows="1" data-k="figures" data-i="' + i + '" data-c="' + c + '" placeholder="' + esc(tr({ n: "Figure (for example 23%)", what: "What it measures", place: "Place", year: "Year", src: "Source (author, year, title or link)" }[c])) + '">' + esc(x[c] || "") + '</textarea>'; }).join("") + '<button type="button" class="x99-rw-rm" data-rw="del" data-k="figures" data-i="' + i + '">' + esc(tr("Remove")) + '</button></div>'; }).join("") + '<button type="button" class="x99-rw-add" data-rw="addfig">+ ' + esc(tr("Add a figure with its source")) + "</button></div>"; }
+    else if (kind === "figures") { var fg = Array.isArray(v) ? v : []; h += '<div class="x99-rw-figs">' + fg.map(function (x, i) { return '<div class="x99-rw-fig">' + ["n", "what", "place", "year", "src"].map(function (c) { return '<textarea class="x99-rw-in" rows="1" data-k="figures" data-i="' + i + '" data-c="' + c + '" placeholder="' + esc(tr({ n: "Figure, for example 23%", what: "What it measures", place: "Place", year: "Year", src: "Source" }[c])) + '">' + esc(x[c] || "") + '</textarea>'; }).join("") + '<button type="button" class="x99-rw-rm" data-rw="del" data-k="figures" data-i="' + i + '">' + esc(tr("Remove")) + '</button></div>'; }).join("") + '<button type="button" class="x99-rw-add" data-rw="addfig">+ ' + esc(tr("Add a figure")) + "</button></div>"; }
     else if (kind === "vars") { var vs = Array.isArray(v) ? v : []; h += '<div class="x99-rw-vars">' + vs.map(function (x, i) { return '<div class="x99-rw-var"><input class="x99-rw-in" data-k="vars" data-i="' + i + '" data-c="name" value="' + esc(x.name || "") + '" placeholder="' + esc(tr("Variable")) + '"><select class="x99-rw-in" data-k="vars" data-i="' + i + '" data-c="role"><option value="">' + esc(tr("Role")) + "</option>" + ROLES.map(function (o) { return "<option value=\"" + esc(o) + "\"" + (o === x.role ? " selected" : "") + ">" + esc(tr(o)) + "</option>"; }).join("") + '</select><select class="x99-rw-in" data-k="vars" data-i="' + i + '" data-c="type"><option value="">' + esc(tr("Type")) + "</option>" + TYPES.map(function (o) { return "<option value=\"" + esc(o) + "\"" + (o === x.type ? " selected" : "") + ">" + esc(tr(o)) + "</option>"; }).join("") + '</select><textarea class="x99-rw-in" rows="1" data-k="vars" data-i="' + i + '" data-c="measure" placeholder="' + esc(tr("How it is measured, unit or answers")) + '">' + esc(x.measure || "") + '</textarea><button type="button" class="x99-rw-rm" data-rw="del" data-k="vars" data-i="' + i + '">' + esc(tr("Remove")) + '</button></div>'; }).join("") + '<button type="button" class="x99-rw-add" data-rw="addvar">+ ' + esc(tr("Add a variable")) + "</button></div>"; }
-    else if (kind === "table") { var t = v && v.rows ? v : null; h += '<div class="x99-rw-tbl">' + (t ? '<p class="x99-rw-meta">' + esc(t.file ? t.file + " · " : "") + esc(tr("{r} rows and {c} columns").replace("{r}", t.excel ? (t.n || 0) : t.rows.length).replace("{c}", t.head.length)) + "</p>" + (t.rows.length ? preview(t) : "") : "") + '<p class="x99-rw-note" role="status" hidden></p>' + '<textarea id="' + id + '" class="x99-rw-in" rows="4" data-k="tablePaste" placeholder="' + esc(tr("Paste your table here, or bring in a CSV or Excel file")) + '"></textarea><div class="x99-rw-acts"><button type="button" class="btn btn-secondary" data-rw="bringdata">' + esc(tr("Bring in a data file")) + "</button>" + (t ? '<button type="button" class="btn btn-secondary" data-rw="cleardata">' + esc(tr("Remove the data")) + "</button>" : "") + "</div></div>"; }
+    else if (kind === "table") { var t = v && v.rows ? v : null; h += '<div class="x99-rw-tbl">' + (t ? '<p class="x99-rw-meta">' + esc(t.file ? t.file + " · " : "") + esc(tr("{r} rows and {c} columns").replace("{r}", t.excel ? (t.n || 0) : t.rows.length).replace("{c}", t.head.length)) + "</p>" + (t.rows.length ? preview(t) : "") : "") + '<p class="x99-rw-note" role="status" hidden></p>' + '<textarea id="' + id + '" class="x99-rw-in" rows="4" data-k="tablePaste" placeholder="' + esc(tr("Paste a table")) + '"></textarea><div class="x99-rw-acts"><button type="button" class="btn btn-secondary" data-rw="bringdata">' + esc(tr("Choose file")) + "</button>" + (t ? '<button type="button" class="btn btn-secondary" data-rw="cleardata">' + esc(tr("Remove the data")) + "</button>" : "") + "</div></div>"; }
     return h + "</div>";
   }
   function preview(t) { var r = t.rows.slice(0, 5); return '<div class="x99-rw-scroll"><table class="x99-rw-table"><thead><tr>' + t.head.map(function (x) { return "<th>" + esc(x) + "</th>"; }).join("") + "</tr></thead><tbody>" + r.map(function (row) { return "<tr>" + t.head.map(function (_, i) { return "<td>" + esc(row[i]) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div>"; }
-  function drawStage(p, w) {
-    var s = STAGES.filter(function (x) { return x.k === VIEW.stage; })[0] || STAGES[0], i = STAGES.indexOf(s);
-    $("rwTitle").textContent = tr(s.t);
-    var h = '<div class="x99-rw-card">' + s.f.map(function (f) { return fieldHtml(w, f); }).join("") + "</div>";
+  function stageHtml(w) {
+    var s = STAGES.filter(function (x) { return x.k === VIEW.stage; })[0] || STAGES[0], F = {}; s.f.forEach(function (f) { F[f[0]] = f; });
     var acts = [];
-    if (s.k === "topic") acts.push(["suggest-topics", "Suggest topics"]);
-    if (s.k === "aim" || s.k === "methods") acts.push(["suggest-plan", s.k === "aim" ? "Suggest a title, objectives and questions" : "Suggest a design, sampling and tools"]);
-    if (s.k === "lit") acts.push(["tool", "Find papers and figures", "rs"]), acts.push(["tool", "Your library", "lib"]);
-    if (s.k === "methods") acts.push(["tool", "Work out the sample size", "ss"]);
-    if (s.k === "data") acts.push(["tool", "Collect answers with a survey link", "survey"]), acts.push(["tool", "Interviews", "iv"]), acts.push(["toaz", "Analyse this data"]);
-    if (s.k === "results") acts.push(["toaz", "Analyse my data"]), acts.push(["tores", "Write chapters four and five from my data"]);
-    if (s.k === "refs") acts.push(["tool", "Check my citations", "cc"]), acts.push(["tool", "Your library", "lib"]);
-    acts.push(["guide", "Guide"]);
-    h += '<div class="x99-rw-card"><div class="home-list">' + acts.map(function (a) { return row(a[0], a[1], "", "", a[2] || s.k); }).join("") + "</div></div>";
-    h += '<div class="x99-rw-nav">' + (i > 0 ? '<button type="button" class="btn btn-secondary" data-rw="stage" data-v="' + STAGES[i - 1].k + '">' + esc(tr("Back")) + "</button>" : "<span></span>") + (i < STAGES.length - 1 ? '<button type="button" class="btn btn-primary" data-rw="stage" data-v="' + STAGES[i + 1].k + '">' + esc(tr("Next")) + "</button>" : '<button type="button" class="btn btn-primary" data-rw="towork">' + esc(tr("Done")) + "</button>") + "</div>";
-    p.innerHTML = h;
+    if (s.k === "topic") acts.push(["suggest-topics", "Suggest", "ramz"]);
+    if (s.k === "aim" || s.k === "methods") acts.push(["suggest-plan", "Suggest", "ramz"]);
+    if (s.k === "lit") acts.push(["tool", "Find papers", "research", "rs"], ["tool", "Your library", "library", "lib"]);
+    if (s.k === "methods") acts.push(["tool", "Sample size", "sample", "ss"]);
+    if (s.k === "data") acts.push(["tool", "Survey links", "survey", "survey"], ["tool", "Interviews", "interviews", "iv"], ["toaz", "Analyse my data", "analyse"]);
+    if (s.k === "results") acts.push(["toaz", "Analyse my data", "analyse"], ["tores", "Chapters 4 and 5", "results"]);
+    if (s.k === "refs") acts.push(["tool", "Check my citations", "footnotes", "cc"], ["tool", "Your library", "library", "lib"]);
+    acts.push(["guide", "Guide", "help"]);
+    var used = {}, groups = s.g.map(function (g) { g[1].forEach(function (k) { used[k] = 1; }); return g; });
+    var rest = s.f.filter(function (f) { return !used[f[0]]; }).map(function (f) { return f[0]; }); if (rest.length) groups = groups.concat([["", rest]]);   // a box in no group still shows
+    return '<div class="x99-rw-help">' + acts.map(function (a) { return '<button type="button" class="x99-rw-aid" data-rw="' + a[0] + '" data-v="' + (a[3] || s.k) + '">' + ic(a[2]) + "<span>" + esc(tr(a[1])) + "</span></button>"; }).join("") + "</div>" +
+      groups.map(function (g) { return card(g[0], '<div class="x99-rw-fs">' + g[1].map(function (k) { return fieldHtml(w, F[k]); }).join("") + "</div>"); }).join("") + nav(s.k);
   }
 
   /* ------------------------------------------------------------------ typing, taps */
@@ -1891,17 +1922,20 @@
     if (i != null && c) { w.v[k] = Array.isArray(w.v[k]) ? w.v[k] : []; w.v[k][+i] = w.v[k][+i] || {}; w.v[k][+i][c] = el.value; }
     else if (i != null) { w.v[k] = Array.isArray(w.v[k]) ? w.v[k] : []; w.v[k][+i] = el.value; }
     else w.v[k] = el.value;
-    w.at = Date.now(); clearTimeout(saveT); saveT = setTimeout(save, 200);
+    w.at = Date.now(); clearTimeout(saveT); saveT = setTimeout(function () { save(); refresh(); }, 200);
   }
   function click(e) {
     var b = e.target.closest("[data-rw]"); if (!b) return; var a = b.dataset.rw, v = b.dataset.v, w = cur();
-    if (a === "way") { var nw = newWork(v); VIEW.at = v === "scratch" ? "stage" : "work"; VIEW.stage = "topic"; draw(); if (v !== "scratch") bring(v === "data" ? "data" : "doc"); return; }
-    if (a === "work") { ST.cur = v; save(); VIEW.at = "work"; return draw(); }
-    if (a === "new") { VIEW.at = "home"; return draw(); }
-    if (a === "stage") { if (w) { w.stage = v; save(); } VIEW.at = "stage"; VIEW.stage = v; draw(); try { $("rwPage").scrollTop = 0; window.scrollTo(0, 0); } catch (x) {} return; }
-    if (a === "towork") { VIEW.at = "work"; return draw(); }
+    if (a === "way") { if (v === "scratch") { newWork(v); return goStage("topic"); } return go("file", { way: v }); }
+    if (a === "choose") return bring(VIEW.way === "data" ? "data" : "doc", VIEW.way);
+    if (a === "typeit") { newWork(VIEW.way); TRAIL.pop(); VIEW = { at: "home", stage: "" }; return goStage(VIEW.way === "data" || cur().way === "data" ? "data" : "topic"); }
+    if (a === "work") { ST.cur = v; save(); return go("work"); }
+    if (a === "goon") { if (v) { ST.cur = v; save(); w = cur(); } return goStage(nextStage(w)); }
+    if (a === "new") return go("home");
+    if (a === "stage") { if (VIEW.at === "home") newWork("scratch"); return goStage(v); }
+    if (a === "goto") { goStage(v); var f = D.querySelector('#rwPage [data-f="' + b.dataset.k + '"]'); if (f) { try { f.scrollIntoView({ block: "center" }); (f.querySelector("input, textarea, select, button") || f).focus({ preventScroll: true }); } catch (x) {} } return; }
     if (!w && a !== "tool") return;
-    if (a === "chip") { var l = Array.isArray(w.v[b.dataset.k]) ? w.v[b.dataset.k] : []; var at = l.indexOf(v); if (at >= 0) l.splice(at, 1); else l.push(v); w.v[b.dataset.k] = l; save(); b.classList.toggle("on"); b.setAttribute("aria-pressed", at < 0); return; }
+    if (a === "chip") { var l = Array.isArray(w.v[b.dataset.k]) ? w.v[b.dataset.k] : []; var at = l.indexOf(v); if (at >= 0) l.splice(at, 1); else l.push(v); w.v[b.dataset.k] = l; save(); refresh(); b.classList.toggle("on"); b.setAttribute("aria-pressed", at < 0); return; }
     if (a === "add") { var k = b.dataset.k; w.v[k] = Array.isArray(w.v[k]) ? w.v[k] : []; if (!w.v[k].length) w.v[k].push(""); w.v[k].push(""); save(); draw(); focusLast(k); return; }
     if (a === "addfig") { w.v.figures = (w.v.figures || []).concat([{}]); save(); return draw(); }
     if (a === "addvar") { w.v.vars = (w.v.vars || []).concat([{}]); save(); return draw(); }
@@ -1924,11 +1958,11 @@
   }
 
   /* ------------------------------------------------------------------ bringing in a file */
-  function bring(kind) {
+  function bring(kind, fresh) {
     var inp = D.createElement("input"); inp.type = "file";
     inp.accept = kind === "data" ? ".csv,.tsv,.txt,.xlsx,.xlsm" : ".docx,.doc,.pdf,.txt,.md,.odt,.rtf";
     inp.style.cssText = "position:fixed;left:-9999px;opacity:0"; D.body.appendChild(inp);   // iPhone drops a file box that isn't on the page
-    inp.onchange = function () { var f = inp.files && inp.files[0]; if (f) (kind === "data" ? readData : readDoc)(f); setTimeout(function () { inp.remove(); }, 1000); };
+    inp.onchange = function () { var f = inp.files && inp.files[0]; if (f) { if (fresh) { newWork(fresh); TRAIL = [{ at: "home", stage: "" }]; } (kind === "data" ? readData : readDoc)(f); } setTimeout(function () { inp.remove(); }, 1000); };
     inp.click();
   }
   function busy(on, msg) { var b = $("x99RwBusy"); if (!b) { b = D.createElement("div"); b.id = "x99RwBusy"; b.setAttribute("role", "status"); D.body.appendChild(b); } b.hidden = !on; b.textContent = msg || ""; }
@@ -1937,8 +1971,8 @@
     busy(true, tr("Reading {f}…").replace("{f}", f.name));
     var fd = new FormData(); fd.append("file", f, f.name); fd.append("limit", "150000");
     authFetch("/api/extract-text", { method: "POST", body: fd }, 90000).then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || ""); return d; }); }).then(function (d) {
-      busy(false); var got = fromText(w, d.text || ""); save(); VIEW.at = "work"; draw();
-      toast(got ? tr("{n} parts filled from {f}. Check them, and fill what is missing.").replace("{n}", got).replace("{f}", f.name) : tr("Nothing could be matched in {f}. You can type or paste it into each part.").replace("{f}", f.name));
+      busy(false); var got = fromText(w, d.text || ""); save(); go("work", null, true);
+      toast(got ? tr("{n} parts filled from {f}").replace("{n}", got).replace("{f}", f.name) : tr("No headings found in {f}. Type or paste each part.").replace("{f}", f.name));
     }).catch(function (e) { busy(false); toast((e && e.message) || tr("That file couldn’t be read. Try a Word or PDF file.")); });
   }
   // the headings people use, matched to the fields
@@ -2019,11 +2053,11 @@
         w.v.table.head = cols.map(function (c) { return c.label; }); w.v.table.n = d.n || 0;
         var have = {}; (w.v.vars || []).forEach(function (x) { have[(x.name || "").toLowerCase()] = 1; });
         w.v.vars = (w.v.vars || []).concat(cols.filter(function (c) { return c.label && !have[c.label.toLowerCase()]; }).map(function (c) { return { name: c.label, type: KIND[c.kind] || "" }; }));
-        save(); VIEW.at = "stage"; VIEW.stage = "data"; draw(); note(tr("Your data is in."));
-      }).catch(function (e) { busy(false); save(); VIEW.at = "stage"; VIEW.stage = "data"; draw(); note((e && e.message) || tr("{f} is ready for Analyse my data and Results and discussion.").replace("{f}", f.name)); });
+        save(); go("stage", { stage: "data" }, true); note(tr("Your data is in."));
+      }).catch(function (e) { busy(false); save(); go("stage", { stage: "data" }, true); note((e && e.message) || tr("{f} is ready for Analyse my data and Results and discussion.").replace("{f}", f.name)); });
       return;
     }
-    var rd = new FileReader(); rd.onload = function () { var t = parseTable(rd.result); if (!t) return note(tr("That file has no table that could be read.")); t.file = f.name; w.v.table = t; addVars(w, t); save(); VIEW.at = "stage"; VIEW.stage = "data"; draw(); note(tr("Your data is in.")); }; rd.readAsText(f);
+    var rd = new FileReader(); rd.onload = function () { var t = parseTable(rd.result); if (!t) return note(tr("That file has no table that could be read.")); t.file = f.name; w.v.table = t; addVars(w, t); save(); go("stage", { stage: "data" }, true); note(tr("Your data is in.")); }; rd.readAsText(f);
   }
   // a short message that sits in the page, under the data, never over the choices
   function note(m) { var n = D.querySelector("#rwPage .x99-rw-note"); if (!n) { toast(m); return; } n.textContent = m; n.hidden = false; clearTimeout(note.t); note.t = setTimeout(function () { n.hidden = true; }, 6000); }
@@ -2065,7 +2099,7 @@
   /* ------------------------------------------------------------------ Ramz's suggestions (the same calls research writing uses) */
   function about(w) { return [val(w, "level"), val(w, "field"), val(w, "work")].filter(Boolean).join(", "); }
   function suggestTopics(w) {
-    var seed = val(w, "topic") || val(w, "field"); if (!seed.trim()) return toast(tr("Type a few words in Research topic or Field of study first."));
+    var seed = val(w, "topic") || val(w, "field"); if (!seed.trim()) return toast(tr("Type a topic or field first."));
     busy(true, tr("Ramz is finding topics…"));
     authFetch("/api/brief/topics", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ interest: seed, kind: "auto", about: about(w) }) }, 50000).then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || ""); return d; }); }).then(function (d) {
       busy(false); var l = (d.topics || []).slice(0, 5); if (!l.length) return toast(tr("No topics came back. Try other words."));
@@ -2087,30 +2121,35 @@
       var tn = { questionnaire: ["Questionnaire"], interview: ["Interview guide"], focus_group: ["Focus group guide"], observation: ["Observation checklist"], records: ["Records review form"], questionnaire_interview: ["Questionnaire", "Interview guide"] }[d.instrument];
       put("tools", tn);
       if (!filled(w.v.approach) && dn) w.v.approach = /mixed/i.test(dn) ? APPROACH[2] : /Phenomenology|Case study/.test(dn) ? APPROACH[1] : APPROACH[0];
-      save(); draw(); toast(tr("Suggestions are in the empty fields. Change anything you like."));
+      save(); draw(); toast(tr("Suggestions added"));
     }).catch(function (e) { busy(false); toast((e && e.message) || tr("Ramz couldn’t draft this just now. Try again.")); });
   }
   function pick(title, items, done) {
-    var s = sheet('<h2>' + esc(title) + '</h2><div class="home-list">' + items.map(function (x, i) { return '<button type="button" class="home-row" data-pick="' + i + '"><span class="hr-txt"><strong>' + esc(x[0]) + "</strong>" + (x[1] ? "<small>" + esc(x[1]) + "</small>" : "") + "</span></button>"; }).join("") + '</div><button type="button" class="btn btn-secondary btn-block" data-pick="x">' + esc(tr("Close")) + "</button>");
-    s.onclick = function (e) { var b = e.target.closest("[data-pick]"); if (!b) { if (e.target === s) s.hidden = true; return; } s.hidden = true; if (b.dataset.pick !== "x") done(items[+b.dataset.pick][0]); };
+    var s = sheet(title, '<div class="home-list">' + items.map(function (x, i) { return '<button type="button" class="home-row" data-pick="' + i + '"><span class="hr-txt"><strong>' + esc(x[0]) + "</strong>" + (x[1] ? "<small>" + esc(x[1]) + "</small>" : "") + "</span></button>"; }).join("") + "</div>");
+    s.onclick = function (e) { var b = e.target.closest("[data-pick], .mini-x"); if (!b) return; s.hidden = true; if (b.dataset.pick) done(items[+b.dataset.pick][0]); };
   }
-  function sheet(html) { var s = $("x99RwSheet"); if (!s) { s = D.createElement("div"); s.id = "x99RwSheet"; s.setAttribute("role", "dialog"); s.setAttribute("aria-modal", "true"); D.body.appendChild(s); } s.innerHTML = '<div class="x99-rws-in">' + html + "</div>"; s.hidden = false; return s; }
+  function sheet(title, html) {
+    var s = $("x99RwSheet"); if (!s) { s = D.createElement("div"); s.id = "x99RwSheet"; s.className = "screen mini active"; s.setAttribute("role", "dialog"); s.setAttribute("aria-modal", "true"); D.body.appendChild(s); }
+    s.setAttribute("aria-label", title); s.innerHTML = '<div class="mini-top"><button type="button" class="ai-round mini-x" aria-label="' + esc(tr("Back")) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="mini-title">' + esc(title) + '</h1><span class="mini-gap" aria-hidden="true"></span></div><div class="mini-list x99-rw"><section class="x99-rw-card">' + html + "</section></div>";
+    s.hidden = false; s.scrollTop = 0; try { s.querySelector(".mini-x").focus({ preventScroll: true }); } catch (e) {} return s;
+  }
+  window.x99Sheet = sheet;
 
   /* ------------------------------------------------------------------ guidance, when it's wanted */
   var GUIDE = {
-    topic: ["Narrow it to one group, one place and one time you can reach.", "Check that free papers exist on it before you settle.", "A working title can change later."],
-    aim: ["Problem statement in four moves: what should be happening, what is happening (with a figure and its source), what is not known, and what it costs.", "One main objective; two to five specific objectives, each starting with a verb you can check: determine, describe, compare, examine, identify, explore, test.", "One research question for each objective. Hypotheses only when you test numbers: a null (H0) and an alternative (H1).", "Frames that help: PICO (does it work?), PEO (is it linked?), SPIDER (views and experiences)."],
-    lit: ["Every figure (prevalence, rate, percentage) is kept with its source: author, year, title or link.", "Go from the world, to the region, to your country, to your setting.", "End with the gap: what is not known that your study will find out."],
-    methods: ["The design follows the objectives: how common or how much needs a survey; is it linked needs a correlational or analytical design; does it work needs an experiment; experiences need words.", "Sample size: use Sample size in the tools.", "Write how you'll check validity and reliability, and run a small pilot first."],
-    data: ["List every variable, with its role, its type and how it is measured.", "Primary data you collect yourself; secondary data someone else collected (say who, what year and where it is).", "Bring in the data as Excel or CSV, or paste the table. The first row holds the names."],
-    results: ["Results come only from your data or a named source. Analyse my data counts every figure itself."],
-    discussion: ["Compare each finding with what others found, and say why it may differ.", "Recommendations follow from the findings."],
-    refs: ["Use one style the whole way through. Check my citations matches every citation with a reference."]
+    topic: ["One group, one place, one time.", "Free papers exist on it.", "The title can change later."],
+    aim: ["Problem: what should happen, what does, what is unknown.", "One main objective, two to five specific ones.", "Start each with a verb: determine, compare, explore, test.", "One question for each objective.", "Hypotheses only for numbers: H0 and H1.", "Frames: PICO, PEO, SPIDER."],
+    lit: ["Every figure with its source.", "From the world down to your setting.", "End with the gap."],
+    methods: ["How common, how much: survey.", "Linked: correlational or analytical.", "Does it work: experiment.", "Experiences: words.", "Pilot first."],
+    data: ["Each variable: role, type, measure.", "Primary: you collect it.", "Secondary: someone else did.", "Names in the first row."],
+    results: ["Only from your data or a named source."],
+    discussion: ["Compare each finding with other studies.", "Recommendations follow the findings."],
+    refs: ["One style throughout."]
   };
   function guide(k) {
     var s = STAGES.filter(function (x) { return x.k === k; })[0]; var g = GUIDE[k] || [];
-    var sh = sheet('<h2>' + esc(tr(s ? s.t : "Guide")) + '</h2><ul class="x99-rw-guide">' + g.map(function (x) { return "<li>" + esc(tr(x)) + "</li>"; }).join("") + '</ul>' + (s ? '<button type="button" class="btn btn-primary btn-block" data-g="book">' + esc(tr("Read this in the Research Book")) + "</button>" : "") + '<button type="button" class="btn btn-secondary btn-block" data-g="x">' + esc(tr("Close")) + "</button>");
-    sh.onclick = function (e) { var b = e.target.closest("[data-g]"); if (!b) { if (e.target === sh) sh.hidden = true; return; } sh.hidden = true; if (b.dataset.g === "book") { try { openHandout(s.part); } catch (x) {} } };
+    var sh = sheet(tr("Guide") + ": " + tr(s ? s.t : "Research"), '<ul class="x99-rw-guide">' + g.map(function (x) { return "<li>" + esc(tr(x)) + "</li>"; }).join("") + '</ul>' + (s ? '<button type="button" class="btn btn-primary btn-block" data-g="book">' + esc(tr("Research Book")) + "</button>" : ""));
+    sh.onclick = function (e) { var b = e.target.closest("[data-g], .mini-x"); if (!b) return; sh.hidden = true; if (b.dataset.g === "book") { try { openHandout(s.part); } catch (x) {} } };
   }
 
   /* ------------------------------------------------------------------ writing, with everything given */
@@ -2128,7 +2167,7 @@
     return L.join("\n").slice(0, 6000);
   }
   function write(w, kind) {
-    if (!val(w, "topic").trim()) { VIEW.at = "stage"; VIEW.stage = "topic"; draw(); return toast(tr("Type the research topic first.")); }
+    if (!val(w, "topic").trim()) { goStage("topic"); return toast(tr("Type the research topic first.")); }
     var seed = { topic: val(w, "topic"), place: val(w, "setting") || val(w, "area"), more: "", field: val(w, "field") };
     // 11.6: "It isn’t about one place" travels as an answer, not as a place
     if (val(w, "setting") === "Not limited to one place") { seed.place = ""; seed.noPlace = true; } else if (seed.place) seed.noPlace = false;
@@ -2245,7 +2284,7 @@
     if (old) old.remove();
     var IC = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/><path d="M8.5 11h5M11 8.5v5"/></svg>';
     var GO = '<svg class="hr-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
-    tl.insertAdjacentHTML("afterbegin", '<button type="button" class="home-row x99-row" id="x99RwTool" data-rw-open="1"><span class="x96-tgi x99-ic" aria-hidden="true" data-ic="research">' + IC + '</span><span class="hr-txt"><strong>' + esc(tr("Research")) + "</strong><small>" + esc(tr("Topic, plan, data and writing, in one place")) + "</small></span>" + GO + "</button>");
+    tl.insertAdjacentHTML("afterbegin", '<button type="button" class="home-row x99-row" id="x99RwTool" data-rw-open="1"><span class="x96-tgi x99-ic" aria-hidden="true" data-ic="research">' + IC + '</span><span class="hr-txt"><strong>' + esc(tr("Research")) + "</strong></span>" + GO + "</button>");
   }, 1500);
 })();
 
@@ -2302,7 +2341,110 @@
 
 
 /* 11.5: no explaining lines on the research screens. The lines that help are kept behind a Guide button in the
-   page's top bar, which shows them in a sheet when someone wants them. Prices and errors stay where they are. */
+   page's top bar, which opens them as a page when someone wants them. Prices and errors stay where they are. */
+(function () {
+  var D = document;
+  var LINES = ["#brief50 p.rs-hint:not(.b50-note)", "#brief50 .b75-funnel-h", "#brief50 .p54-tpl + p.b50-note", "#screen-analyse .az80-p", "#screen-results .r70-fine", ".r11-rule",
+    "#screen-library .rs-hint", "#screen-research p.rs-hint", "#screen-analyse .cw75-hint", "#screen-results .cw75-hint", "#screen-interviews .cw75-p", "#screen-sample .cw75-p", "#screen-path .cw75-p"];
+  var AREAS = ["#brief50", "#screen-research", "#screen-path", "#screen-analyse", "#screen-results", "#screen-sample", "#screen-surveys", "#screen-interviews", "#screen-cites", "#screen-library"];
+  function tr(s) { try { return (window.x95 && window.x95.t && window.x95.t(s)) || s; } catch (e) { return s; } }
+  function lines(root) {
+    var seen = {}, out = [];
+    LINES.forEach(function (sel) { D.querySelectorAll(sel).forEach(function (e) { if (!root.contains(e)) return; var t = (e.textContent || "").replace(/\s+/g, " ").trim(); if (t && !seen[t]) { seen[t] = 1; out.push(t); } }); });
+    return out;
+  }
+  function show(root) {
+    var esc = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+    var s = window.x99Sheet(tr("Guide"), '<ul class="x99-rw-guide">' + lines(root).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + '</ul><button type="button" class="btn btn-primary btn-block" data-g="book">' + esc(tr("Research Book")) + "</button>");
+    s.onclick = function (e) { var b = e.target.closest("[data-g], .mini-x"); if (!b) return; s.hidden = true; if (b.dataset.g === "book") { try { openHandout(); } catch (x) {} } };
+  }
+  function place() {
+    AREAS.forEach(function (sel) {
+      var root = D.querySelector(sel); if (!root || !root.getClientRects().length) return;
+      var bar = sel === "#brief50" ? root.querySelector(".b50-top, .b50-head, header") : root.querySelector(".mini-top"); if (!bar) return;
+      var has = lines(root).length > 0, b = bar.querySelector(".x99-guide-btn");
+      if (!has) { if (b) b.hidden = true; return; }
+      if (!b) {
+        b = D.createElement("button"); b.type = "button"; b.className = "x99-guide-btn"; b.textContent = tr("Guide");
+        b.addEventListener("click", function () { show(root); });
+        var home = bar.querySelector(".x98-home, .mini-gap"); if (home) bar.insertBefore(b, home); else bar.appendChild(b);
+      }
+      b.hidden = false;
+    });
+  }
+  var t = 0; function soon() { clearTimeout(t); t = setTimeout(place, 250); }
+  try { new MutationObserver(soon).observe(D.documentElement, { childList: true, subtree: true }); } catch (e) {}
+  window.x99GuideLines = LINES;
+})();
+
+/* 11.5: "Kept for you" belongs to leaving research writing. If research writing opens again while it shows, it goes,
+   so it never sits over the step counter and points. */
+(function () {
+  var D = document, H = D.documentElement, was = false;
+  function kept(t) { var k = "Kept for you. It will be here when you come back."; var x = window.x95; return t === k || (x && x.t && t === x.t(k)); }
+  try {
+    new MutationObserver(function () {
+      var open = H.classList.contains("b50-open");
+      if (open && !was) { var n = D.getElementById("toast"); if (n && n.classList.contains("show") && kept((n.textContent || "").trim())) { n.classList.remove("show"); clearTimeout(window._toastTimer); } }
+      was = open;
+    }).observe(H, { attributes: true, attributeFilter: ["class"] });
+  } catch (e) {}
+})();
+
+/* 11.5: labels, not questions. On the research screens a prompt that asks ("What should the writing be about?") reads as the
+   label of what goes there ("Research topic"). The label is put in before the words are translated, so every language
+   gets the label too. Example questions and choices that are themselves questions stay as they are. */
+(function () {
+  var L = {
+    "What should the writing be about?": "Research topic", "What are you writing?": "Type of work", "What are you writing about?": "Topic",
+    "Who is this for?": "Level", "Which level?": "Level", "Where is your study set?": "Research setting", "Where will the study be done?": "Research setting",
+    "Who will take part?": "Population", "Who are you studying?": "Population", "Where, and who?": "Setting and population",
+    "Which format should it follow?": "Format", "Which template should it follow?": "Template", "How full should it be?": "Length",
+    "How full should the proposal be?": "Length", "How recent should the papers be?": "Years of papers", "Which papers should Ramz use?": "Papers to use",
+    "How should the Word file look?": "Word file layout", "Is this right?": "Check and confirm", "Anything it must follow?": "Requirements",
+    "Anything your school asks for?": "School requirements", "Which language?": "Language", "What do you want to find out?": "Research question",
+    "What do you most want to find out?": "Main question", "What do you study, work on or care about?": "Field or interest", "What kind of study?": "Study design",
+    "What will your study collect?": "Data collected", "How many interviews?": "Number of interviews", "How many?": "Number",
+    "How many months will it take?": "Duration in months", "Which answer is the outcome you are interested in?": "Outcome answer",
+    "Where is the file?": "File", "What are we studying?": "Study topic", "What are you studying?": "Field of study",
+    "What do you want to compare?": "Groups to compare", "Which score or rating?": "Score or rating",
+    "Can you get a list of everyone in your population?": "List of everyone in the population", "Can you decide by chance who gets the programme or treatment?": "Random assignment possible",
+    "What result do you want to measure?": "Outcome to measure", "What do you want to count?": "What is counted", "What should it focus on?": "Focus",
+    "What should be different?": "Changes wanted", "New to research?": "New to research",
+    "About how long?": "Length", "How long should it be?": "Length", "About how many of them are there in all?": "Total population",
+    "What is it for?": "Purpose", "What is it?": "Type of work", "Who will read it?": "Readers", "When does the work start?": "Start date",
+    "Your subject or field": "Field of study", "Your sector or area of work": "Sector",
+    "The title of your study": "Working title", "What the study set out to do": "Main objective", "Its specific objectives": "Specific objectives",
+    "Who answered": "Population", "Where": "Research setting", "Its title": "Title", "The questions, one to a line": "Questions",
+    "What is not known yet": "Gap in what is known", "How the study will be done": "Methods", "A design that fits": "Study design",
+    "A country, region or setting to focus on": "Research setting", "Your writing and its references": "Writing and references"
+  };
+  var AREAS = "#brief50, #screen-research, #screen-path, #screen-analyse, #screen-results, #screen-sample, #screen-surveys, #screen-interviews, #screen-cites, #screen-library, #screen-rw";
+  var NO = "textarea, input, select, [contenteditable], .ai-msg, .chat-bubble-user, .chat-bubble-assistant, .x99-rw-chip, .b75-opt small, button.b75-opt";
+  function fix(n) {
+    var v = n.nodeValue; if (!v) return; var k = v.trim(), to = L[k] || here()[k]; if (!to || to === k) return;
+    var p = n.parentElement; if (!p || !p.closest(AREAS) || p.closest(NO)) return;
+    n.nodeValue = v.replace(k, to);
+  }
+  /* the same labels once the screen is in another language: the translated question becomes the translated label */
+  var TL = {}, TLang = "", TLn = 0;
+  function here() {
+    var x = window.x95, l = x && x.lang && x.lang(); if (!l || l === "en") return {};
+    if (l !== TLang || !TLn) { TLang = l; TL = {}; TLn = 0; Object.keys(L).forEach(function (q) { var a = x.t(q), b = x.t(L[q]); if (a && a !== q && b && b !== a) { TL[a] = b; TLn++; } else if (a) TLn++; }); }
+    return TL;
+  }
+  function walk(root) { if (!root) return; if (root.nodeType === 3) return fix(root); if (root.nodeType !== 1) return; var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n; while ((n = w.nextNode())) fix(n); }
+  function start() {
+    walk(document.body);
+    try { new MutationObserver(function (ms) { ms.forEach(function (m) { if (m.type === "characterData") fix(m.target); else m.addedNodes.forEach(walk); }); }).observe(document.body, { childList: true, subtree: true, characterData: true }); } catch (e) {}
+  }
+  if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
+  window.x99Labels = L;
+})();
+
+
+/* 11.5: no explaining lines on the research screens. The lines that help are kept behind a Guide button in the
+   page's top bar, which opens them as a page when someone wants them. Prices and errors stay where they are. */
 (function () {
   var D = document;
   var LINES = ["#brief50 p.rs-hint:not(.b50-note)", "#brief50 .b75-funnel-h", "#brief50 .p54-tpl + p.b50-note", "#screen-analyse .az80-p", "#screen-results .r70-fine", ".r11-rule",

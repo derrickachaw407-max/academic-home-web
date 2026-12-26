@@ -10,7 +10,8 @@
   var S = {
     home: function () { switchTab("home"); },
     tools: function () { switchTab("tools"); },
-    start: function () { rwOpen(); },
+    start: function () { rwOpen("home"); },
+    list: function () { rwOpen("home"); },
     work: function () { rwOpen("work"); },
     stage: async function (v) { rwOpen("work"); await wait(200); press('[data-rw="stage"][data-v="' + (v || "aim") + '"]'); }
   };
