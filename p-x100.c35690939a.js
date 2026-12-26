@@ -618,8 +618,8 @@ window.AH_BG118={"groups": [{"id": "nature", "name": "Nature", "items": [{"id": 
     var s = D.getElementById("x88Look"); if (!s) return;
     var f = s.querySelector("#x94Bg");
     if (f && !f.classList.contains("bg118")) draw();
-    if (!s.dataset.bg118) {
-      s.dataset.bg118 = "1";
+    if (!s.dataset.bgHooked) {
+      s.dataset.bgHooked = "1";
       s.addEventListener("click", function (e) {
         var n = e.target.closest("[data-bg118-new]"); if (n) { e.stopPropagation(); return pickMine(true); }
         var b = e.target.closest("[data-bg118]"); if (!b) return;

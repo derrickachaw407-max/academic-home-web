@@ -78,7 +78,9 @@ const VISIBLE_TEXT = () => {
     const seen = []; for (const id of ['folders', 'highlighter', 'cover']) { await page.click('#x88Look [data-lk="' + id + '"]'); await page.waitForTimeout(250); const s = await see(); seen.push(s.d === id && s.kept === id && await page.evaluate((i) => [...document.querySelectorAll('#x88Look [aria-checked="true"][data-lk]')].map((b) => b.dataset.lk).join() === i, id)); }
     ok(seen.every(Boolean), 'each one shows at once, is kept and shows as chosen ' + JSON.stringify(seen));
     const bar = await page.evaluate(() => [[...document.querySelectorAll('meta[name="theme-color"]')].find((m) => !m.media || matchMedia(m.media).matches).content, getComputedStyle(document.documentElement).getPropertyValue('--lk-bar').trim()]); ok(bar[0] === bar[1], 'the strip a phone paints at the top goes with it ' + bar);
-    await page.click('[data-bg="photo"]'); await page.waitForTimeout(200); const pic = () => page.evaluate(() => /url\(/.test(getComputedStyle(document.body, '::before').backgroundImage)); const ph = await pic(); await page.click('[data-bg="app"]'); await page.waitForTimeout(200); ok(ph && !(await pic()), 'the desk photo shows behind the page, and "The app" takes it away');
+    const first = await page.evaluate(() => { const b = document.querySelector('#x88Look [data-bg118]:not([data-bg118="plain"]):not([data-bg118="mine"])'); return b && b.dataset.bg118; });
+    await page.click('#x88Look [data-bg118="' + first + '"]'); await page.waitForTimeout(300); const pic = () => page.evaluate(() => /url\(/.test(getComputedStyle(document.body, '::before').backgroundImage)); const ph = await pic(); const keptBg = await page.evaluate(() => localStorage.getItem('ah94_bg'));
+    await page.click('#x88Look [data-bg118="plain"]'); await page.waitForTimeout(300); ok(ph && keptBg === first && !(await pic()), 'a background picture shows behind the page and is kept, and Plain takes it away ' + first);
     await page.click('#x88LookReset'); await page.waitForTimeout(250); ok((await see()).d === 'simple', 'Go back to the app\'s own look opens Simple');
     await page.click('[data-x92-theme="auto"]'); await page.waitForTimeout(300);
     await page.emulateMedia({ colorScheme: 'dark' }); await page.waitForTimeout(300);
@@ -568,7 +570,7 @@ const VISIBLE_TEXT = () => {
     ok(fe, '11.2: Your files with nothing in it says so and offers Start something new');
     await page.evaluate(() => switchTab('home')); await page.waitForTimeout(800);
     const hs = await page.evaluate(() => ({ starter: [...document.querySelectorAll('#homeContinue .n70-s')].filter((e) => e.getClientRects().length).length, films: !!(document.getElementById('films70') && document.getElementById('films70').getClientRects().length), bg: document.documentElement.getAttribute('data-x94-bg') }));
-    ok(hs.starter === 0 && !hs.films && hs.bg === 'app', '11.2: Home shows no getting-started rows or film card, and its background is the app itself ' + JSON.stringify(hs));
+    ok(hs.starter === 0 && !hs.films && hs.bg === 'plain', '11.8: Home shows no getting-started rows or film card, and its background is the look\'s own plain page ' + JSON.stringify(hs));
     // 11.2.1: eight films of the whole app in See it at work, and no guide sends anyone to the bottom bar
     await page.evaluate(() => { const a = SEARCH_ACTIONS.find((x) => x[0] === 'See it at work'); a[3](); }); await page.waitForTimeout(1200);
     const fl = await page.evaluate(() => ({ n: [...document.querySelectorAll('.x98-films .f70-card')].length, old: [...document.querySelectorAll('#filmsPage .f70-card')].length }));
@@ -706,9 +708,10 @@ const VISIBLE_TEXT = () => {
       const al = document.getElementById('activityList') || box; const row = document.createElement('div'); row.className = 'act-row'; row.innerHTML = '<div class="act-txt"><strong>A very long file name that goes on and on past the edge.pptx</strong><small>Slide Studio deck</small></div>'; al.appendChild(row);
       const sn = getComputedStyle(box.querySelector('.snackbar')).backgroundColor; const open = getComputedStyle(box.querySelector('[data-sch=open]'), '::after').display; const shut = getComputedStyle(box.querySelector('[data-sch="1"]'), '::after').display;
       const ws = getComputedStyle(row.querySelector('strong')).whiteSpace; showToast('10 things fewer to look at now'); const t = (document.querySelector('.toast') || {}).textContent || '';
-      row.remove(); box.remove(); return { sn, open, shut, ws, t };
+      const ink = document.createElement('div'); ink.style.background = 'var(--lk-ink)'; box.appendChild(ink); const lk = getComputedStyle(ink).backgroundColor;
+      row.remove(); box.remove(); return { sn, lk, open, shut, ws, t };
     });
-    ok(v115.sn === 'rgb(31, 45, 85)', '11.5: the Undo pop-up in Slide Studio is navy like every other pop-up ' + v115.sn);
+    ok(v115.sn === v115.lk, '11.8: the Undo pop-up in Slide Studio has the look\'s ink colour like every other pop-up ' + v115.sn + ' ' + v115.lk);
     ok(v115.open === 'none' && v115.shut !== 'none', '11.5: designs you can already use show no lock, designs you can\'t keep theirs ' + JSON.stringify([v115.open, v115.shut]));
     ok(v115.ws === 'normal', '11.5: Your files shows a file\'s whole name ' + v115.ws);
     ok(!/things fewer/.test(v115.t) && /10/.test(v115.t), '11.5: the Humanizer message reads plainly in French: ' + v115.t);
