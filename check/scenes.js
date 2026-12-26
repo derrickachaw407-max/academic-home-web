@@ -36,7 +36,7 @@
     var acts = SEARCH_ACTIONS.map(function (a, i) { return [a[0], a[3], i]; }).filter(function (a) { return a[2] % +p[1] === +p[0]; });
     say("list: " + acts.map(function (a) { return a[2] + " " + a[0]; }).join("; "));
     for (var i = 0; i < acts.length; i++) {
-      if (/log out|sign out|install|print|voice typing|full screen|delete/i.test(acts[i][0])) { fail.push("skipped " + acts[i][0]); continue; }
+      if (/terms of|privacy pol|log out|sign out|install|print|voice typing|full screen|delete/i.test(acts[i][0])) { fail.push("skipped " + acts[i][0]); continue; }
       if (i % 6 === 5) { say(JSON.stringify(out.splice(0).map(function (o) { return o.join(" | "); }))); }
       say("> " + acts[i][0]); await wait(5); try { acts[i][1](); } catch (e) { fail.push(acts[i][0] + ": " + e.message); }
       await wait(450); lines(acts[i][0], seen, out);

@@ -202,7 +202,7 @@ window.AID97MODEL={"keys":["sl_mean","sl_cv","sl_short","sl_long","mattr","wlen"
     return { p: p, words: NW ? NW.wordCount(text) : f.words, up: up, down: down, aiWords: words };
   }
   function verdict(r) {
-    if (r.words < MIN) return { k: "short", h: "Too short to judge", s: "Paste at least " + MIN + " words for an overall result. The lines that show common AI patterns are still marked below." };
+    if (r.words < MIN) return { k: "short", h: "Too short to judge", s: "Paste at least " + MIN + " words for an overall result." };
     if (r.p >= 0.85) return { k: "ai", h: "Many signs of AI writing", s: "Many AI patterns. That is not proof that AI wrote it." };
     if (r.p <= 0.35) return { k: "human", h: "Reads like a person wrote it", s: "Closer to a person’s writing" };
     return { k: "mixed", h: "Can’t tell", s: "Some signs of each" };
