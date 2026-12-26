@@ -21,6 +21,13 @@
   S.guide = async function () { await S.stage("methods"); await wait(300); press("#rwGuide"); };
   S.book = function () { return S.way("proposal"); };
   S.end = function () { D.scrollingElement.scrollTop = 1e6; var p = D.getElementById("rwPage"); if (p) p.scrollTop = 1e6; };
+  /* the second set of backgrounds, not in the app's files yet */
+  var BG = {"hills": {"at": {"p": "50% 40%", "m": "50% 50%", "l": "50% 40%"}, "l": ["#8ec7f4", "#93caf4", "#b0dbf6"], "d": ["#212e5a", "#23305d", "#283869"]}, "clouds": {"at": {"p": "50% 50%", "m": "50% 50%", "l": "50% 50%"}, "l": ["#4fa1ee", "#5eaaf0", "#8bc5f5"], "d": ["#252a59", "#282b5b", "#3c3563"]}, "forest": {"at": {"p": "50% 60%", "m": "50% 60%", "l": "60% 70%"}, "l": ["#9bd5e5", "#a4d9e5", "#b5dfe4"], "d": ["#142748", "#192f4d", "#223d57"]}, "friends": {"at": {"p": "58% 85%", "m": "66% 85%", "l": "92% 85%"}, "l": ["#cdabbd", "#d2acb9", "#f3b7ab"], "d": ["#2b234e", "#2f2550", "#47315c"]}};
+  function newPictures() {
+    var b = localStorage.getItem("ah94_bg"), t = BG[b]; if (!t) return; var R = "https://raw.githubusercontent.com/derrickachaw407-max/academic-home-web/" + q.get("sha") + "/check/bg/" + b + "-", m = innerWidth >= 700 && innerHeight > innerWidth, st = D.documentElement.style;
+    [["l", "light"], ["d", "dark"]].forEach(function (x) { st.setProperty("--pic-" + x[0] + "p", "url(" + R + x[1] + (m ? "-m" : "-p") + ".webp)"); st.setProperty("--pic-" + x[0] + "l", "url(" + R + x[1] + "-l.webp)"); st.setProperty("--pic-top-" + x[0] + "p", t[x[0]][m ? 1 : 0]); st.setProperty("--pic-top-" + x[0] + "l", t[x[0]][2]); });
+    st.setProperty("--pic-at-p", t.at[m ? "m" : "p"]); st.setProperty("--pic-at-l", t.at.l);
+  }
   /* every line of seven words or more that a person sees, screen by screen */
   function lines(where, seen, out) {
     var w = D.createTreeWalker(D.body, NodeFilter.SHOW_TEXT), t, hosts = new Set();
@@ -92,7 +99,7 @@
   addEventListener("load", async function () {
     for (var i = 0; i < 60 && !(W.switchTab && D.querySelector("#appShell, #x94Main") ); i++) await wait(100);
     await wait(1500);
-    try { var a = n.split(":"); await (S[a[0]] || S.home)(a[1]); if (q.get("a") === "end") { await wait(300); S.end(); } } catch (e) { say("scene " + n + " failed: " + e.message); }
+    newPictures(); try { var a = n.split(":"); await (S[a[0]] || S.home)(a[1]); if (q.get("a") === "end") { await wait(300); S.end(); } } catch (e) { say("scene " + n + " failed: " + e.message); }
     await wait(900);
     say((q.get("i") || "") + " " + n + (W.ERRS.length ? " errors: " + W.ERRS.slice(0, 4).join(" | ") : " ready"), true);
   });
