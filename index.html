@@ -15,7 +15,7 @@
 <link rel="canonical" href="https://acadhome.vercel.app/">
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-<script>/* the look: Simple, Folders, Highlighter or Book cover, set before the page shows. Anyone with an older look opens in Simple, light or dark as they had it */(function(){var H=document.documentElement,K="ah_design",d="simple";try{var S=localStorage,s=S.getItem(K);if(/^(simple|folders|highlighter|cover)$/.test(s||""))d=s;else{var o={};try{o=JSON.parse(S.getItem("ah88_look")||"{}")||{}}catch(e){}delete o.accent;if(S.getItem("ah92_preset")==="paper"&&o.font==="classic")delete o.font;S.setItem("ah88_look",JSON.stringify(o));S.removeItem("ah92_preset");if(/^(glow|plain)$/.test(S.getItem("ah94_bg")||""))S.removeItem("ah94_bg");S.setItem(K,d)}}catch(e){}H.setAttribute("data-design",d)})()</script>
+<script>/* the look: Folders or Book cover, set before the page shows. Anyone with an older look opens in Folders, light or dark as they had it */(function(){var H=document.documentElement,K="ah_design",d="folders";try{var S=localStorage,s=S.getItem(K);if(/^(folders|cover)$/.test(s||""))d=s;else{var o={};try{o=JSON.parse(S.getItem("ah88_look")||"{}")||{}}catch(e){}delete o.accent;if(S.getItem("ah92_preset")==="paper"&&o.font==="classic")delete o.font;S.setItem("ah88_look",JSON.stringify(o));S.removeItem("ah92_preset");if(/^(glow|plain)$/.test(S.getItem("ah94_bg")||""))S.removeItem("ah94_bg");S.setItem(K,d)}}catch(e){}H.setAttribute("data-design",d)})()</script>
 <script>/* 8.8: Look and feel, set before the page shows */try{var L=JSON.parse(localStorage.getItem("ah88_look")||"{}"),D=document.documentElement,V={accent:"gold",font:"modern",density:"standard",corners:"round",motion:"on"};for(var k in V)if(typeof L[k]==="string"&&/^[a-z]{2,10}$/.test(L[k])&&L[k]!==V[k])D.setAttribute("data-"+k,L[k]);}catch(e){}</script>
 <script>try { var ts = "standard", d = document.documentElement;   /* 7.8: the app at its own size, larger and sharper (the owner, 4 Dec 2026) */
   var z = { smaller: 0.92, large: 1.12, larger: 1.25, largest: 1.38 }[ts];
@@ -144,7 +144,7 @@
   var D = document, H = D.documentElement;
   function path(l) { return "/" + (l.getAttribute("href") || "").replace(/^\//, "").split("?")[0]; }
   /* the start of each style file's last rule, letters and digits only (written by the build): a file cut short ends elsewhere */
-  var LAST = {"/app-8.7.f16a45ff8a.css": "htmlbodyx91holink", "/p-x88.5d3eb02e0f.css": "x88note", "/p-x89.a192e3d454.css": "x89QuickNew", "/p-x90.5a61128a40.css": "x90hocardhiddenx90HoRowh", "/p-x91.a3de8dc092.css": "mediaprefersreducedtrans", "/p-x92.8ed8175d56.css": "x92rtag", "/p-x93.474e797843.css": "x93orn", "/p-x94.64a2e5fa59.css": "htmllangzhbodyhtmllangzh", "/p-x95.e9f19f536e.css": "htmldirrtlthemeToggleBtn", "/p-x96.55819eb7d0.css": "screenhomex89twrite", "/p-r11.b5773e6627.css": "htmldirrtlss80stepsli", "/p-x97.1a73930d35.css": "mediamaxwidth420px", "/p-x98.dc9619a113.css": "filmsPagef70gridf85widef", "/p-x99.4fd355b31e.css": "htmlnotdatathemelightbod", "/p-x100.a1c7da375a.css": "htmldatapicdatadesignnot", "/p-rzc.09d2ff85a0.css": "htmlrzcstagebodyquizOutp", "/p-look.fed69562ef.css": "htmldatadesignnotabcx88s"};
+  var LAST = {"/app-8.7.f16a45ff8a.css": "htmlbodyx91holink", "/p-x88.5d3eb02e0f.css": "x88note", "/p-x89.a192e3d454.css": "x89QuickNew", "/p-x90.5a61128a40.css": "x90hocardhiddenx90HoRowh", "/p-x91.a3de8dc092.css": "mediaprefersreducedtrans", "/p-x92.8ed8175d56.css": "x92rtag", "/p-x93.474e797843.css": "x93orn", "/p-x94.64a2e5fa59.css": "htmllangzhbodyhtmllangzh", "/p-x95.e9f19f536e.css": "htmldirrtlthemeToggleBtn", "/p-x96.55819eb7d0.css": "screenhomex89twrite", "/p-r11.b5773e6627.css": "htmldirrtlss80stepsli", "/p-x97.1a73930d35.css": "mediamaxwidth420px", "/p-x98.dc9619a113.css": "filmsPagef70gridf85widef", "/p-x99.4fd355b31e.css": "htmlnotdatathemelightbod", "/p-x100.a1c7da375a.css": "htmldatapicdatadesignnot", "/p-rzc.09d2ff85a0.css": "htmlrzcstagebodyquizOutp", "/p-look.36d9eccc6f.css": "mediaminwidth900px"};
   function norm(t) { return String(t || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 24); }
   function count(l) { try { return l.sheet ? l.sheet.cssRules.length : -1; } catch (e) { return -1; } }
   function ends(l) { var w = LAST[path(l)]; if (!w) return true; try { var r = l.sheet.cssRules, t = r[r.length - 1]; return !!t && norm(t.selectorText || t.cssText).indexOf(w) === 0; } catch (e) { return false; } }
@@ -205,7 +205,7 @@
   <link rel="stylesheet" href="p-x99.4fd355b31e.css">
   <link rel="stylesheet" href="p-x100.a1c7da375a.css">
   <link rel="stylesheet" href="p-rzc.09d2ff85a0.css">
-  <link rel="stylesheet" href="p-look.fed69562ef.css">
+  <link rel="stylesheet" href="p-look.36d9eccc6f.css">
 
 
 
@@ -3044,6 +3044,6 @@ document.write('<style>body>*:not(#ahOld){display:none!important}#ahOld{display:
   <script src="p-x100.6e8faaa617.js"></script>
   <script id="rzcload">window.RZCF="/p-rzcw.559e9f6afe.js";if(window.x95&&x95.lang()!=="en")document.write('<script src="'+RZCF+'"><\/script>')</script>
   <script src="p-rzc.af056fd4d8.js"></script>
-  <script src="p-look.8cd3e7295b.js"></script>
+  <script src="p-look.aa6055fa2f.js"></script>
 </body>
 </html>
