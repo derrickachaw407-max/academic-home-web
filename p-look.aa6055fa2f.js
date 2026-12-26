@@ -1,16 +1,14 @@
-/* The four looks: Simple (the one the app opens in), Folders, Highlighter and Book cover, each in light and dark. The colours are in p-look's styles; this
-   keeps the choice (the short script in the page's head sets it before the page shows) and puts the four in Look and feel and in the tour */
+/* The two looks: Folders (the one the app opens in) and Book cover, each in light and dark. The colours are in p-look's styles; this
+   keeps the choice (the short script in the page's head sets it before the page shows) and puts the two in Look and feel and in the tour */
 (function () {
   "use strict";
-  var D = document, H = D.documentElement, KEY = "ah_design", IDS = ["simple", "folders", "highlighter", "cover"];
+  var D = document, H = D.documentElement, KEY = "ah_design", IDS = ["folders", "cover"];
   var NAME = {
-    simple: ["Simple", "Sencillo", "Simple", "Simples", "بسيط", "简洁", "सरल"],
     folders: ["Folders", "Carpetas", "Dossiers", "Pastas", "مجلدات", "文件夹", "फ़ोल्डर"],
-    highlighter: ["Highlighter", "Resaltador", "Surligneur", "Marca-texto", "قلم تمييز", "荧光笔", "हाइलाइटर"],
     cover: ["Book cover", "Portada de libro", "Couverture de livre", "Capa de livro", "غلاف كتاب", "书的封面", "किताब का कवर"]
   }, LEGEND = ["Looks", "Estilos", "Styles", "Estilos", "المظاهر", "外观", "रूप"];
   function say(w) { var l = "en"; try { l = window.x95 ? x95.lang() : "en"; } catch (e) {} return w[Math.max(0, ["en", "es", "fr", "pt", "ar", "zh", "hi"].indexOf(l))]; }
-  function now() { var d = H.getAttribute("data-design"); return IDS.indexOf(d) < 0 ? "simple" : d; }
+  function now() { var d = H.getAttribute("data-design"); return IDS.indexOf(d) < 0 ? "folders" : d; }
   function theme() { return H.getAttribute("data-theme") === "light" ? "light" : "dark"; }
   function set(id) { if (IDS.indexOf(id) < 0) return; H.setAttribute("data-design", id); try { localStorage.setItem(KEY, id); } catch (e) {} }
 
@@ -40,7 +38,7 @@
   }
   D.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("[data-lk]"); if (b) return set(b.dataset.lk);
-    if (e.target.closest && e.target.closest("#x88LookReset")) set("simple");
+    if (e.target.closest && e.target.closest("#x88LookReset")) set("folders");
   });
 
   /* the strip a phone paints round the page has the colour of the page, or of the cover in Book cover */
