@@ -51,14 +51,14 @@ const WORK = (extra) => JSON.stringify({ cur: 'w1', works: [{ id: 'w1', way: 'sc
 
   if (want('kept')) {   // 2. Write the proposal, opened again, keeps what was answered; Research learns it too
     const page = await open({ ls: { x99_rw1: WORK() } });
-    await page.evaluate(() => { rwOpen('work'); }); await sleep(800);
+    await page.evaluate(() => { rwOpen('write'); }); await sleep(800);
     await page.evaluate(() => { document.querySelector('#rwPage [data-rw="write"][data-v="proposal"]').click(); }); await sleep(1200);
     const first = await page.evaluate(() => { const c = BRIEF50.cur; _b75Place(c, 'A teaching hospital in a large city'); _p54P(c).population = 'Final-year nursing students'; _p54P(c).popSize = '420'; c.lang = c.lang || 'English'; BRIEF50.step = 'study'; _b50Keep(); _b50Paint(); return { id: c.id, step: BRIEF50.step }; });
     await page.evaluate(() => briefClose()); await sleep(700);
     const rwv = await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('x99_rw1')); return s.works[0].v; });
     ok(/teaching hospital/.test(rwv.setting || '') && /nursing/.test(rwv.population || ''), 'after Save and close, Research holds the setting and population answered in the writing pages', { setting: rwv.setting, population: rwv.population });
-    await page.evaluate(() => { rwOpen('work'); }); await sleep(800);
-    const miss = await page.evaluate(() => (document.querySelector('#rwPage .x99-rw-miss') || {}).textContent || '');
+    await page.evaluate(() => { rwOpen('write'); }); await sleep(800);
+    const miss = await page.evaluate(() => [...document.querySelectorAll('#rwPage [data-rw="goto"]')].map((x) => x.textContent).join(', '));
     ok(!/Research setting|Population/.test(miss), 'Research\'s Still missing no longer lists them', miss.slice(0, 160));
     await page.evaluate(() => { document.querySelector('#rwPage [data-rw="write"][data-v="proposal"]').click(); }); await sleep(1200);
     const again = await page.evaluate(() => { const c = BRIEF50.cur, p = _p54P(c); return { id: c.id, place: c.place, pop: p.population, size: p.popSize, step: BRIEF50.step, live: (document.getElementById('b50Live') || {}).textContent }; });
@@ -70,7 +70,7 @@ const WORK = (extra) => JSON.stringify({ cur: 'w1', works: [{ id: 'w1', way: 'sc
 
   if (want('place')) {  // 3. "It isn't about one place" is accepted; the writing goes on
     const page = await open({ ls: { x99_rw1: WORK() } });
-    await page.evaluate(() => { rwOpen('work'); }); await sleep(800);
+    await page.evaluate(() => { rwOpen('write'); }); await sleep(800);
     await page.evaluate(() => { document.querySelector('#rwPage [data-rw="write"][data-v="proposal"]').click(); }); await sleep(1200);
     await page.evaluate(() => { BRIEF50.step = 'where75'; _b50Paint(); }); await sleep(400);
     await page.click('#b75NoPlace'); await sleep(600);
@@ -87,7 +87,7 @@ const WORK = (extra) => JSON.stringify({ cur: 'w1', works: [{ id: 'w1', way: 'sc
 
   if (want('place')) {  // 3b (11.6, points 14c and 14d): a place typed first, then "It isn't about one place": the answer wins and stays
     const page = await open({ ls: { x99_rw1: WORK({ setting: 'A teaching hospital in a large city' }) } });
-    await page.evaluate(() => { rwOpen('work'); }); await sleep(800);
+    await page.evaluate(() => { rwOpen('write'); }); await sleep(800);
     await page.evaluate(() => { document.querySelector('#rwPage [data-rw="write"][data-v="proposal"]').click(); }); await sleep(1200);
     await page.evaluate(() => { BRIEF50.step = 'where75'; _b50Paint(); }); await sleep(400);
     await page.fill('#b75Where', 'Two district hospitals'); await page.click('#b75Next'); await sleep(600);
@@ -100,7 +100,7 @@ const WORK = (extra) => JSON.stringify({ cur: 'w1', works: [{ id: 'w1', way: 'sc
     await page.evaluate(() => briefClose()); await sleep(700);
     const rwv = await page.evaluate(() => JSON.parse(localStorage.getItem('x99_rw1')).works[0].v);
     ok(rwv.setting === 'Not limited to one place', 'after Save and close, Research says the study isn\'t limited to one place', rwv.setting);
-    await page.evaluate(() => { rwOpen('work'); }); await sleep(800);
+    await page.evaluate(() => { rwOpen('write'); }); await sleep(800);
     await page.evaluate(() => { document.querySelector('#rwPage [data-rw="write"][data-v="proposal"]').click(); }); await sleep(1200);
     const c2 = await page.evaluate(() => { BRIEF50.step = 'study'; _b50Paint(); const c = BRIEF50.cur; return { noPlace: c.noPlace, place: c.place, setting: _p54P(c).setting, boxShown: !!document.getElementById('p54-setting') }; });
     await page.screenshot({ path: path.join(SHOTS, 'no-place-kept.png') });
@@ -115,7 +115,7 @@ const WORK = (extra) => JSON.stringify({ cur: 'w1', works: [{ id: 'w1', way: 'sc
   if (want('step8')) {  // 4. the objectives page asks Ramz nothing until something is pressed
     const page = await open({ ls: { x99_rw1: WORK({ setting: 'A teaching hospital in a large city', population: 'Final-year nursing students' }) } });
     await page.evaluate(() => { window.__asked = []; const f = window.fetch; window.fetch = function (u) { window.__asked.push(String(u && u.url || u)); return f.apply(this, arguments); }; });
-    await page.evaluate(() => { rwOpen('work'); }); await sleep(800);
+    await page.evaluate(() => { rwOpen('write'); }); await sleep(800);
     await page.evaluate(() => { document.querySelector('#rwPage [data-rw="write"][data-v="proposal"]').click(); }); await sleep(1200);
     await page.evaluate(() => { window.__asked.length = 0; BRIEF50.step = 'study'; _b50Paint(); }); await sleep(400);
     await page.click('#b50Next'); await sleep(2500);

@@ -63,6 +63,29 @@
     }
     say(JSON.stringify(out.map(function (o) { return o[0] + " | " + o[2]; }))); say("no step: " + bad.join("; "));
   };
+  /* the repairs of earlier rounds, on the new research page (tests/faults, steps 2 to 4) */
+  S.faults = async function (v) {
+    var $ = function (s) { return D.querySelector(s); }, ok = function (c, m, x) { say((c ? "PASS " : "FAIL ") + m + (c ? "" : " " + JSON.stringify(x))); };
+    var write = async function () { rwOpen("write"); await wait(800); $('#rwPage [data-rw="write"][data-v="proposal"]').click(); await wait(1200); };
+    var step = async function (s) { BRIEF50.step = s; _b50Paint(); await wait(400); }, fill = function (s, x) { var e = $(s); e.value = x; e.dispatchEvent(new Event("input", { bubbles: true })); e.dispatchEvent(new Event("change", { bubbles: true })); };
+    var kept = function () { return JSON.parse(localStorage.getItem("x99_rw1")).works[0].v; };
+    if (v === "kept") {
+      await write(); var c = BRIEF50.cur; _b75Place(c, "A teaching hospital in a large city"); _p54P(c).population = "Final-year nursing students"; _p54P(c).popSize = "420"; c.lang = c.lang || "English"; BRIEF50.step = "study"; _b50Keep(); _b50Paint(); var id = c.id;
+      briefClose(); await wait(700); ok(/teaching hospital/.test(kept().setting || "") && /nursing/.test(kept().population || ""), "Research learns the setting and population", kept());
+      rwOpen("write"); await wait(800); var miss = [].map.call(D.querySelectorAll('#rwPage [data-rw="goto"]'), function (x) { return x.textContent; }).join(", "); ok(!/Research setting|Population/.test(miss), "Still missing no longer lists them", miss);
+      $('#rwPage [data-rw="write"][data-v="proposal"]').click(); await wait(1200); c = BRIEF50.cur; var p = _p54P(c); ok(c.id === id && /teaching hospital/.test(c.place || "") && p.population === "Final-year nursing students" && p.popSize === "420", "opened again, it carries on", { id: c.id === id, place: c.place, p: p.population, n: p.popSize }); ok(BRIEF50.step === "study", "on the page where it was left", BRIEF50.step);
+    } else if (v === "place") {
+      await write(); await step("where75"); $("#b75NoPlace").click(); await wait(600); await step("study"); var st = { setting: !!$("#p54-setting"), pop: !!$("#p54-population") }; fill("#p54-population", "Nurses in several hospitals"); $("#b50Next").click(); await wait(900);
+      ok(!st.setting && st.pop, "no place: not asked again", st); ok(BRIEF50.step !== "study", "Next goes on without a place", BRIEF50.step);
+    } else if (v === "place2") {
+      await write(); await step("where75"); fill("#b75Where", "Two district hospitals"); $("#b75Next").click(); await wait(600); await step("where75"); $("#b75NoPlace").click(); await wait(600); await step("study");
+      ok(!$("#p54-setting") && !_p54P(BRIEF50.cur).setting && !BRIEF50.cur.place, "a place typed first gives way", { s: _p54P(BRIEF50.cur).setting, p: BRIEF50.cur.place }); fill("#p54-population", "Nurses in several hospitals"); _b50Read(); _b50Keep(); briefClose(); await wait(700);
+      ok(kept().setting === "Not limited to one place", "Research says it is not limited to one place", kept().setting); await write(); await step("study"); ok(BRIEF50.cur.noPlace === true && !BRIEF50.cur.place && !$("#p54-setting"), "the old place does not come back", { n: BRIEF50.cur.noPlace, p: BRIEF50.cur.place });
+    } else {
+      var asked = [], f0 = W.fetch; W.fetch = function (u) { asked.push(String(u && u.url || u)); return f0.apply(this, arguments); }; await write(); asked.length = 0; await step("study"); $("#b50Next").click(); await wait(2500);
+      ok(BRIEF50.step === "plan" && !asked.filter(function (u) { return /\/api\//.test(u); }).length, "the objectives page asks Ramz nothing", { step: BRIEF50.step, asked: asked });
+    }
+  };
   (W.CHECK_SCENES || []).forEach(function (f) { f(S, { wait: wait, press: press, type: type, say: say, put: put }); });
   W.CHECK = { S: S, wait: wait, press: press, type: type, say: say, put: put };
   addEventListener("load", async function () {

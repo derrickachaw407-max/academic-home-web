@@ -41,7 +41,7 @@ const VISIBLE_TEXT = () => {
       await page.waitForTimeout(700);
       const t = await page.evaluate(VISIBLE_TEXT);
       // Ramz is never called AI. The one exception is the AI detector, the tool Achaw asked for by that name (11.1): its own name and line
-      const t2 = t.replace(/\bAI detector\b/g, '').replace(/Which lines read like AI, and why/g, '');
+      const t2 = t.replace(/\bAI detector\b/g, '').replace(/Lines that read like AI/g, '');
       if (/\bA\.?I\b/.test(t2)) where.push(step + ': ' + (t2.match(/.{0,40}\bA\.?I\b.{0,40}/) || [''])[0]);
       await page.screenshot({ path: path.join(SHOTS, 'screen-' + step.replace(/\W+/g, '') + '.png') });
       await page.keyboard.press('Escape');

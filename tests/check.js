@@ -74,5 +74,8 @@ ok(!fs.readdirSync(ROOT).some((f) => /handout.*\.md$/i.test(f)), 'no handout tex
   }
 }
 
+// 5. Words stay short: a long explanation that comes back fails (tests/words).
+fails += require('./words/run.js').run(console.log);
+
 console.log(fails ? fails + ' FAILED' : 'ALL PASS');
 process.exit(fails ? 1 : 0);
