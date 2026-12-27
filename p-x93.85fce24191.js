@@ -86,8 +86,9 @@
     if (!calm() && st.from && o.animate) {
       try {
         var r = st.from.getBoundingClientRect();
-        o.animate([{ clipPath: inset(r), opacity: .6 }, { clipPath: "inset(0px 0px 0px 0px round 0px)", opacity: 1 }], { duration: 420, easing: "cubic-bezier(.2,.85,.25,1)" });
-        body.animate([{ transform: "scale(.97)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 420, easing: "cubic-bezier(.2,.85,.25,1)" });
+        // 11.8: it grows out of the card without a fade, so it is never see-through for a moment in Safari
+        o.animate([{ clipPath: inset(r) }, { clipPath: "inset(0px 0px 0px 0px round 0px)" }], { duration: 420, easing: "cubic-bezier(.2,.85,.25,1)" });
+        body.animate([{ transform: "scale(.97)" }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(.2,.85,.25,1)" });
       } catch (e) {}
     }
     try { $("x93Shrink").focus({ preventScroll: true }); } catch (e) {}

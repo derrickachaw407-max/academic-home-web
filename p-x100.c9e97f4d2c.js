@@ -552,15 +552,5 @@
     try { e.stopImmediatePropagation(); } catch (er) {}
     goBack();
   }, true);
-  // a page that opens no longer starts fully see-through: on a slow phone that showed as a blank page for a moment
-  try {
-    var an = Element.prototype.animate;
-    Element.prototype.animate = function (k, o) {
-      if (this.classList && this.classList.contains("screen") && Array.isArray(k) && k[0] && k[0].opacity === 0) {
-        k = k.map(function (f, i) { if (i === 0) { var g = {}; for (var x in f) g[x] = f[x]; g.opacity = 0.82; return g; } return f; });
-      }
-      return an.call(this, k, o);
-    };
-  } catch (e) {}
   note(cur());
 })();

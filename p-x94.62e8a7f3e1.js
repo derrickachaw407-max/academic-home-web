@@ -65,14 +65,14 @@
     }).observe(D.head, { childList: true });
   } catch (e) {}
 
-  // a screen that opens fades in and rises a little (opacity and position only, so the phone draws it smoothly)
+  // which screen is open (the entrance itself is in the style sheet)
   var lastScreen = null;
   function screenIn() {
     var s = D.querySelector(".screen.active");
     if (!s || s === lastScreen) return;
     var first = !lastScreen; lastScreen = s;
-    if (first || calm() || !s.animate) return;
-    try { s.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 280, easing: SMOOTH }); } catch (e) {}
+    // 11.8: the one entrance is drawn by the style sheet (x97): a small rise, never a fade
+    void first;
   }
 
   /* ================================================================ 2. backgrounds */
