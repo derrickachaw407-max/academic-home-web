@@ -460,5 +460,7 @@ html body #x93Full #x93Shrink { background-color: var(--d-surface) !important; }
 html:not([data-x94-bg])[data-theme=light], html[data-x94-bg=photo][data-theme=light] { --rzc-under: #b8b0a6; }
 html:not([data-x94-bg]):not([data-theme=light]), html[data-x94-bg=photo]:not([data-theme=light]) { --rzc-under: #04080b; }
 html:not([data-x94-bg]):not([data-theme=light]):not([data-preset]), html[data-x94-bg=photo]:not([data-theme=light]):not([data-preset]) { --rzc-under: #101928; }
-html[data-preset=emerald][data-x94-bg=app]:not([data-theme=light]) { --rzc-under: #062b20; }
+html[data-preset=emerald][data-x94-bg=app]:not([data-theme=light]):not(#x) { --rzc-under: #062b20; }
+html[data-x94-bg=glow][data-theme=light]:not(#x) { --rzc-under: #eceae6; }
+html[data-x94-bg=glow][data-theme=light]:not(#x) { background-color: var(--rzc-under) !important; }
 html:is(:not([data-x94-bg]), [data-x94-bg=photo], [data-x94-bg=app]):not(#x) { background-color: var(--rzc-under) !important; }
