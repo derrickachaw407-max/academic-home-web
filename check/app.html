@@ -1,6 +1,0 @@
-<!DOCTYPE html>
-<!-- Check page: the app with made-up answers instead of the server, for looking at signed-in screens on a preview.
-     Nothing here is real and nothing is sent anywhere. Never merged; it goes with frames.html. -->
-<html><head><meta charset="utf-8"><script>
-(function () { var s = new URLSearchParams(location.search).get("sha") || "", x = new XMLHttpRequest(); x.open("GET", (/^[0-9a-f]{40}$/.test(s) ? "https://raw.githubusercontent.com/derrickachaw407-max/academic-home-web/" + s : "") + "/check/load.js", false); x.send(); var e = document.createElement("script"); e.textContent = x.responseText; document.head.appendChild(e); })();
-</script></head><body></body></html>
