@@ -270,8 +270,8 @@
   var USE_KEY = "ah96_tools_used";
   function used() { try { return JSON.parse(localStorage.getItem(USE_KEY) || "{}"); } catch (e) { return {}; } }
   function count(k) { var u = used(); u[k] = (u[k] || 0) + 1; try { localStorage.setItem(USE_KEY, JSON.stringify(u)); } catch (e) {} }
-  function toolList(noPick) {
-    var G; try { G = D70_GROUPS; } catch (e) { return []; } if (!G) return [];
+  function toolList(noPick, ready) {
+    var G; try { G = D70_GROUPS; } catch (e) { return ready ? null : []; } if (!G || !G.length) return ready ? null : [];
     var all = {}; G.forEach(function (g) { (g[1] || []).forEach(function (t) { if (TOOL_WORDS[t[0]] && typeof t[2] === "function") all[t[0]] = { key: t[0], name: t[1], go: t[2] }; }); });
     if (all.files) all.files.name = "Your files";
     // 11.5.4: what Arrange Home chose (which tools, in which order) is what Home shows
@@ -286,13 +286,16 @@
     var ic = dr && dr.querySelector('.d70-row[onclick*="\'' + key + '\'"] .d70-ic');
     return ic ? ic.innerHTML : "";
   }
+  // 11.8: the line icon is named on the first drawing (it used to be named a moment later, so the old coloured icon showed first)
+  function iconName(html) { var m = String(html).match(/#ic59-([\w-]+)/); return m ? m[1] : ""; }
   var ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
   function yourTools() {
     var s = $("screen-home"); if (!s || !s.classList.contains("active")) return;
-    var box = $("x96Tools"), list = toolList(); if (box) box.hidden = !list.length; if (!list.length) return;
+    // 11.8: a list that isn't ready yet changes nothing; the card hides only when no tool is chosen to show
+    var box = $("x96Tools"), list = toolList(false, true); if (!list) return; if (box && box.hidden !== !list.length) box.hidden = !list.length; if (!list.length) return;
     var anchor = $("x90HoCard"); if (!anchor || anchor.parentNode !== s) anchor = $("x89Home");
     if (box && anchor && anchor.parentNode === s && anchor.nextElementSibling !== box) anchor.after(box);
-    var sig = list.map(function (t) { return t.key; }).join(",");
+    var sig = list.map(function (t) { return t.key + ":" + t.name; }).join(",") + "|" + (D.documentElement.getAttribute("lang") || "en");
     if (box && box.dataset.sig === sig) return;
     if (!box) {
       box = D.createElement("section"); box.id = "x96Tools"; box.className = "x96-tools"; box.setAttribute("aria-labelledby", "x96ToolsH");
@@ -311,13 +314,15 @@
       '<span class="x96-tnav"><button type="button" data-x96page="-1" aria-label="Previous tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" data-x96page="1" aria-label="More tools">' + ARROW + "</button></span></div>" +
       '<div class="x96-track" role="list">' + pages.map(function (p, pi) {
         return '<div class="x96-page" role="presentation">' + p.map(function (t) {
-          return '<div class="x96-trow" role="listitem"><span class="x96-tic" aria-hidden="true">' + iconFor(t.key) + '</span><span class="x96-tt"><strong>' + esc(t.name) + "</strong><small>" + esc(TOOL_WORDS[t.key]) +
+          var ic = iconFor(t.key), nm = iconName(ic);
+          return '<div class="x96-trow" role="listitem"><span class="x96-tic' + (nm ? ' x99-ic" data-ic="' + nm : '') + '" aria-hidden="true">' + ic + '</span><span class="x96-tt"><strong>' + esc(t.name) + "</strong><small>" + esc(TOOL_WORDS[t.key]) +
             '</small></span><button type="button" class="x96-open" data-x96tool="' + t.key + '" aria-label="Open ' + esc(t.name) + '">Open</button></div>';
         }).join("") + "</div>";
       }).join("") + '</div><button type="button" class="x96-more" aria-expanded="false">Show more</button>';
   }
   window.x96ToolKeys = function (noPick) { return toolList(noPick).map(function (t) { return t.key; }); };
-  window.x96ToolsRedo = function () { var b = $("x96Tools"); if (b) b.dataset.sig = ""; yourTools(); };
+  // 11.8: drawn again only when the tools, their names or the language change (it was drawn again on every greeting refresh)
+  window.x96ToolsRedo = function () { yourTools(); };
   try { var _go = window.d70Go; if (typeof _go === "function" && !_go.x96) { window.d70Go = function (g, k) { count(k); return _go.apply(this, arguments); }; window.d70Go.x96 = true; } } catch (e) {}
   /* words: plain, without long dashes, and right for a phone */
   var SAY = [[/\s+—\s+no waiting for a new one\./, ", with no wait for a new one."], [/Saved on this computer only\./, "Saved on this device only."], [/([Kk])ept on this computer/g, "$1ept on this device"], [/\be-mail\b/g, "email"], [/\bE-mail\b/g, "Email"]];

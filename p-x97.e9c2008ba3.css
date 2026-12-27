@@ -46,10 +46,10 @@ html body .modal-body, html body .x88-sheet-body { overscroll-behavior: contain;
 html body #drawer70.d70 .d70-panel { padding-top: env(safe-area-inset-top, 0px); max-height: 100dvh; }
 
 /* ---------------------------------------------------------------- smooth movement */
-/* a page comes in with one soft fade, not pieces one after another */
-html body .screen.active { animation: x97In .24s var(--x94-ease, ease-out) both; }
+/* a page simply appears, whole and in place. 11.8: no fade (in Safari a fade can hold on its first, see-through frame, so a page,
+   Ramz's chat most of all, showed invisible or pale) and no rise (a moving page carries its fixed title bar with it for a moment). */
+html body .screen.active { animation: none; }
 html body .screen.active > *, html body .screen.active .bento > * { animation: none; }
-@keyframes x97In { from { opacity: 0; } to { opacity: 1; } }
 @keyframes x97Pop { from { opacity: 0; transform: translate3d(0, -4px, 0) scale(.98); } to { opacity: 1; transform: none; } }
 .x93-menu { animation: x97Pop .18s var(--x94-ease, ease-out) both; }
 /* scrolling glides, and a scrolled panel doesn't drag the page behind it (the page itself keeps the phone's own scrolling,
@@ -59,10 +59,10 @@ html body .screen.active > *, html body .screen.active .bento > * { animation: n
 /* less movement (the phone's setting, or Calm in Look and feel): nothing slides, grows or bounces; colours and fades still change gently, so the app doesn't feel stiff */
 @media (prefers-reduced-motion: reduce) {
   html body *, html body *::before, html body *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-property: opacity, color, background-color, border-color, box-shadow !important; transition-duration: .12s !important; scroll-behavior: auto !important; }
-  html body .screen.active { animation: x97In .16s ease-out both !important; }
+  html body .screen.active { animation: none !important; }
 }
 html[data-motion=calm] body *, html[data-motion=calm] body *::before, html[data-motion=calm] body *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-property: opacity, color, background-color, border-color, box-shadow !important; transition-duration: .12s !important; scroll-behavior: auto !important; }
-html[data-motion=calm] body .screen.active { animation: x97In .16s ease-out both !important; }
+html[data-motion=calm] body .screen.active { animation: none !important; }
 
 /* ---------------------------------------------------------------- pop-up messages in rich navy, never near-black */
 :root { --x97-navy: #1f2d55; }

@@ -595,7 +595,7 @@
   function followTarget() {
     var max = yMax(), F = ST.follow; if (F.mode === "end") return max;
     var r = row(F.id); if (!r) return max;
-    return Math.max(0, Math.min(max, yOf(r) - headH() - 14));
+    return Math.max(0, Math.min(max, yOf(r) - (sc() ? 0 : headH()) - 8));   // in the chat the scrolling space already starts under the name
   }
   function follow() {
     var F = ST.follow; if (!F || !F.on || !onScreen()) return;
@@ -1164,7 +1164,7 @@
     if (e.cancelable) e.preventDefault(); p.b.click();
   }, { passive: false, capture: true });
   // what an answer opens under the question comes into view by itself
-  function answerIn() { setTimeout(function () { var p = sc(), f = $("qpFeedback"); if (!p || SG.chat || !f || !f.offsetHeight) return; var over = f.getBoundingClientRect().bottom - (p.getBoundingClientRect().bottom - (SG.b || 76) * zoom()) + 10; if (over > 0) p.scrollBy({ top: over / zoom(), behavior: calm() ? "auto" : "smooth" }); }, 60); }
+  function answerIn() { setTimeout(function () { var p = sc(), f = $("qpFeedback"); if (!p || SG.chat || !f || !f.offsetHeight) return; var over = f.getBoundingClientRect().bottom - p.getBoundingClientRect().bottom + 10; if (over > 0) p.scrollBy({ top: over / zoom(), behavior: calm() ? "auto" : "smooth" }); }, 60); }
   function watch() {
     var p = $("aiRemyPanel"), s = $("screen-ai"), c = $("aiComposer"); if (!p || !s || !c || p._rzc) return; p._rzc = 1;
     p.addEventListener("scroll", function () { if (!downBtn.t) downBtn.t = setTimeout(function () { downBtn.t = 0; downBtn(); }, 90); if (SL && !SL.hidden) SL.hidden = true; if (HV && !HV.hidden) hvHide(); }, { passive: true });
