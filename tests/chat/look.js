@@ -1,4 +1,4 @@
-// The four looks (the owner, Dec 25: "Yes, all as choices"): Simple, Folders, Highlighter and Book cover, each light and dark, on Ramz's chat, the quiz,
+// The two looks (the owner, Dec 26: "This interface looks too faded, remove it. I mean the simple one and the highlighter"): Folders and Book cover, each light and dark, on Ramz's chat, the quiz,
 // flashcards and exam mode. Every word can be read on what it stands on (4.5 to 1; big letters 3 to 1); what stands in front never has the colour of
 // what is behind it ("the background does not supposed to have the same color as the front color"); no ground is black; one colour for the one thing to
 // do next; one font for the pages and all that is pressed, the heading font only for a page's title, black Times New Roman on white for what Ramz writes.
@@ -26,7 +26,7 @@ const measure = () => {
     const g = behind(e), f = over(c, g), x = lab(f), y = lab(g), dL = Math.abs(x[0] - y[0]), dE = Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]), name = (e.id || String(e.className)).slice(0, 40); if (x[0] < 14) black.push([name, s.backgroundColor]); if (dE < .5 || parseFloat(s.borderTopWidth) >= 1.5 && P(s.borderTopColor)[3] > .9) continue; if (dL < 8 && dE < 16) sunk.push([dL.toFixed(1), dE.toFixed(1), name]); }
   return { faint, fonts, main, sunk, black };
 };
-const LOOKS = {}; ['simple', 'folders', 'highlighter', 'cover'].forEach((d) => ['light', 'dark'].forEach((s) => { LOOKS[d + ', ' + s] = [s, d]; })); LOOKS['simple with the classic letters'] = ['light', 'simple', 'classic'];
+const LOOKS = {}; ['folders', 'cover'].forEach((d) => ['light', 'dark'].forEach((s) => { LOOKS[d + ', ' + s] = [s, d]; })); LOOKS['folders with the classic letters'] = ['light', 'folders', 'classic'];
 G.look = async (ok) => {
   const part = process.env.LOOK, left = Object.keys(LOOKS).filter((n) => !part || part.split('|').some((x) => n.indexOf(x) === 0)), one = async (name) => {
     const [scheme, design, font] = LOOKS[name], c = await open({ scheme, ls: Object.assign({ ah_design: design }, font ? { ah88_look: JSON.stringify({ font }) } : {}) }), { page } = c, all = { faint: [], fonts: {}, main: new Set(), sunk: [], black: [] };
