@@ -466,8 +466,8 @@
   var W = window, D = document;
   function cur() { try { return currentTab; } catch (e) { var s = D.querySelector(".screen.active"); return s ? s.id.replace(/^screen-/, "") : ""; } }
   function exists(t) { return t === "home" || !!D.getElementById("screen-" + t); }
-  var path = ["home"], backing = false;
-  function note(to) {
+  var path = ["home"], backing = false, own = {}, prog = 0;
+  function note(to, noPush) {
     if (!to) return;
     var n = path.length;
     if (to === "home") { path = ["home"]; return; }
@@ -475,13 +475,17 @@
     if (i >= 0) path = path.slice(0, i + 1); else path.push(to);
     if (path.length > 40) path = ["home"].concat(path.slice(-39));
     // a step further in gets a place in the phone's and browser's history, so their Back stays in the app
-    if (path.length > n) { try { history.pushState({ ahPath: path.length }, ""); } catch (e) {} }
+    if (path.length > n && !noPush) { try { history.pushState({ ahPath: path.length }, ""); } catch (e) {} }
   }
   var sw = W.switchTab;
   if (typeof sw !== "function" || sw.ahBack) return;
   var wrapped = function () {
-    var r = sw.apply(this, arguments);
-    if (!backing) note(cur());
+    var h0 = history.length, r = sw.apply(this, arguments), t = cur(), grew = history.length > h0;
+    // a page that keeps its own place in the history (Ramz) also handles the phone's Back itself
+    if (grew && !(history.state && history.state.ahMini)) own[t] = 1;
+    if (!backing && pend) { var b = pend; pend = null; if (t !== b[b.length - 1] && b.indexOf(t) < 0) path = b; }
+    var popping = false; try { popping = !!(W.event && W.event.type === "popstate"); } catch (e) {}
+    if (!backing) note(t, grew || popping);
     try { _miniStack = path.slice(0, -1); } catch (e) {}   // older code that reads it sees the same way back
     return r;
   };
@@ -499,8 +503,11 @@
     finally { backing = false; }
     try { _miniStack = path.slice(0, -1); } catch (e) {}
   }
-  W.ahGoBack = goBack;
-  if (typeof W.miniClose === "function") { var close = function () { goBack(); }; close.ahBack = true; W.miniClose = close; try { miniClose = close; } catch (e) {} }
+  W.ahGoBack = goBack; W.ahPath = function () { return path.slice(); };
+  // older code also closes a page just before opening another from it (a guide's "Try it"): that is a step forward, so the page it
+  // closed stays on the way back
+  var pend = null;
+  if (typeof W.miniClose === "function") { var close = function () { var was = path.slice(); goBack(); pend = was; setTimeout(function () { pend = null; }, 0); }; close.ahBack = true; W.miniClose = close; try { miniClose = close; } catch (e) {} }
   // the top bar's Back
   D.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("#x98Back"); if (!b) return;
@@ -516,8 +523,31 @@
     try { if (typeof _npOpen !== "undefined" && _npOpen) return true; } catch (e) {}
     return false;
   }
+  // the app's own code also steps back in the history to tidy up after itself (leaving Ramz, closing a sheet): that is not a Back
+  // which entry is on top of the history: when the phone's Back takes off one that Ramz put there, Ramz takes you back itself
+  var top = history.state;
+  ["pushState", "replaceState"].forEach(function (k) {
+    var f = history[k]; if (typeof f !== "function") return;
+    history[k] = function (st) { var r = f.apply(history, arguments); top = st; return r; };
+  });
+  ["back", "go"].forEach(function (k) {
+    var f = history[k]; if (typeof f !== "function") return;
+    history[k] = function () { prog = Date.now(); return f.apply(history, arguments); };
+  });
   W.addEventListener("popstate", function (e) {
+    var left = top; top = e.state;
+    if (prog && Date.now() - prog < 1500) { prog = 0; return; }
+    prog = 0;
     if (overlay()) return;
+    try { _miniHist = false; } catch (er) {}   // the older handler for pages opened over the app would step back a second time
+    // Ramz opens back on the page it was opened from; the way back is the page before Ramz on the list
+    if (left && left.ahAI) {
+      var i = path.lastIndexOf("ai");
+      if (i > 0) { path = path.slice(0, i); var to = path[path.length - 1]; if (cur() !== to && exists(to)) { backing = true; try { sw(to); } catch (er) {} finally { backing = false; } } try { _miniStack = path.slice(0, -1); } catch (er) {} }
+      else note(cur(), true);
+      return;
+    }
+    if (own[cur()]) return;
     if (cur() === "home" || path.length < 2) return;
     try { e.stopImmediatePropagation(); } catch (er) {}
     goBack();

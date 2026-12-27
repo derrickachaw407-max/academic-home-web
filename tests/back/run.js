@@ -1,7 +1,7 @@
 // Back never goes round in a circle: for each pair of pages A and B that can open each other, open A, then B, then A
 // again, then press Back until Home. Back must reach Home, and no page may come up twice on the way.
 // Ways back: the page's own Back (or the top bar's), and the browser's Back (the same path as the iPhone's edge swipe
-// and Android's Back). Usage: WEB=... node tests/back/run.js   (SIZE=390x844, WAY=button|browser|both, PAGES=a,b,c)
+// and Android's Back). Usage: WEB=... node tests/back/run.js   (SIZE=390x844, WAY=button|browser|both, PAGES=a,b,c, FROM=a,b to share the work)
 const { chromium } = require('playwright');
 const API = 'https://masterconvertbackend.onrender.com', LOCAL = 'http://127.0.0.1:5092', WEB = process.env.WEB || 'http://127.0.0.1:8094';
 const [W, H] = (process.env.SIZE || '390x844').split('x').map(Number);
@@ -24,10 +24,11 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL ' + m)
     const have = await page.evaluate((P) => P.filter((p) => document.getElementById('screen-' + p)), PAGES);
     const act = () => page.evaluate(() => { const s = document.querySelector('.screen.active'); return s ? s.id.replace('screen-', '') : ''; });
     const press = async () => {
-      if (way === 'browser') { await page.evaluate(() => history.back()); return; }
-      await page.evaluate(() => { const a = document.querySelector('.screen.active'); const own = a && [...a.querySelectorAll('button[aria-label^="Back"], .mini-x, .x96-back')].find((x) => x.getClientRects().length); const tb = document.getElementById('x98Back'); const btn = own || (tb && !tb.hidden ? tb : null); if (btn) btn.click(); else if (a && a.id !== 'screen-home') history.back(); });
+      if (way === 'browser') { await page.goBack({ timeout: 3000 }).catch(() => {}); return; }
+      await page.evaluate(() => { const a = document.querySelector('.screen.active'); const own = a && [...a.querySelectorAll('button[aria-label^="Back"], .mini-x, .x96-back')].find((x) => x.getClientRects().length); const tb = document.getElementById('x98Back'); const btn = own || (tb && !tb.hidden ? tb : null); if (btn) { btn.click(); return 0; } return a && a.id !== 'screen-home' ? 1 : 0; }).then((h) => h ? page.goBack({ timeout: 3000 }).catch(() => {}) : 0);
     };
-    for (const a of have) for (const c of have) {
+    const FROM = process.env.FROM ? process.env.FROM.split(',') : have;
+    for (const a of have.filter((p) => FROM.includes(p))) for (const c of have) {
       if (a === c) continue;
       await page.evaluate(() => { document.querySelectorAll('dialog[open]').forEach((d) => { try { d.close(); } catch (e) {} }); try { switchTab('home'); } catch (e) {} try { _miniStack = []; } catch (e) {} }); await sleep(250);
       for (const t of [a, c, a]) { await page.evaluate((t) => switchTab(t), t); await sleep(220); }
