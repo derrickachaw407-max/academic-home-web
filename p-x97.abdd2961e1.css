@@ -105,3 +105,34 @@ html body #filePreviewBackdrop .modal-head .modal-close { order: 0 !important; f
 html body #filePreviewBackdrop .modal-head .modal-title { order: 1 !important; }
 html body #filePreviewBackdrop .modal-head .modal-action { order: 2 !important; flex: 0 0 auto; min-height: 40px; }
 @media (max-width: 420px) { html body #filePreviewBackdrop .modal-head .modal-action span { display: none; } }
+
+/* 11.7.3: every box is solid, so no background picture shows through behind words. The same colours as before, each laid over
+   the page's own ground once, here, instead of letting the picture show through */
+html[data-theme=light] body :is(main, .auth-card) { --charcoal: #ffffff; }
+html:not([data-theme=light]) body :is(main, .auth-card) { --charcoal: #161e31; }
+html:not([data-theme=light]) body :is(main, .profile-panel, .auth-card) { --wash: #263047; --wash-hi: #384460; }
+
+/* 11.7.3: the top bar and the strip behind it are one solid shape: the bar reaches the top and the sides of the screen and ends in
+   its own rounded edge, so no flat strip stops in a hard line over the background picture, and the page still slides under it */
+html body header.topbar::before { background: transparent !important; }
+html body header.topbar::after { top: calc(-48px - env(safe-area-inset-top, 0px)) !important; left: calc(-1 * max(12px, env(safe-area-inset-left, 0px))) !important; right: calc(-1 * max(12px, env(safe-area-inset-right, 0px))) !important; bottom: 0 !important; border-radius: 0 0 24px 24px !important; }
+
+/* 11.7.3: when a background picture is behind the page, Research's "Help me choose" link stands in a small solid box of its own,
+   kept clear of the box above it, so the picture never runs behind its words */
+html:not([data-x94-bg=plain]) body #screen-research #rsUnsure { width: fit-content !important; margin-top: 8px !important; padding: 6px 12px !important; border-radius: 12px !important; background: var(--charcoal, #fff) !important; }
+/* the lists and cards that were 95% solid in light and 94% in dark, and Home's Your tools card (94%), are solid too */
+html[data-theme=light] body :is(.home-list, .card, .tool-group, .today-card, .sch-card, .usage-card, .profile-card, .mini-card) { background-color: #ffffff !important; }
+html body .x96-tools { background: var(--d-surface) !important; }
+html:not([data-theme=light]) body :is(.home-list, .card, .tool-group, .today-card) { background-color: rgb(var(--x94-card-rgb, 36, 31, 50)) !important; }
+/* and the small cards that were 84% (light) and 80% (dark): today's study on Home, the Research Book card and its row on Research */
+html[data-theme=light] body :is(.x89-now, .x90-hocard, .x91-ho-row) { background-color: #ffffff !important; }
+html:not([data-theme=light]) body :is(.x89-now, .x90-hocard, .x91-ho-row) { background-color: #161e31 !important; }
+/* Convert's drop box in dark (92%) */
+html:not([data-theme=light]) body #cvDrop.cv-drop { background: var(--d-surface) !important; }
+/* the opening line of the Humanizer and the AI detector, and Scan's three tips, stand on a solid box of their own when a background picture is behind the page */
+html:not([data-x94-bg=plain]) body :is(#screen-natural, #screen-aid) .x88-lead { width: fit-content; max-width: 100%; box-sizing: border-box; padding: 8px 12px !important; border-radius: 12px !important; background: var(--charcoal, #fff) !important; }
+html:not([data-x94-bg=plain]) body #screen-scan .sc-tips { width: fit-content; max-width: 100%; box-sizing: border-box; padding: 10px 16px 10px 32px !important; border-radius: 14px !important; background: var(--charcoal, #fff) !important; }
+html[data-theme=light] body #authScreen[data-view=welcome] .auth-welcome { background: #ffffff !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html:not([data-theme=light]) body #authScreen[data-view=welcome] .auth-welcome { background: #161e31 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+@media (min-width: 960px) { html body #authScreen[data-view=welcome] .auth-welcome { padding: 18px 12px 12px !important; border-radius: 28px !important; } }
+html body .auth-side { background: linear-gradient(160deg, #0b5258, #1f2c47) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }

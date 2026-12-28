@@ -402,7 +402,7 @@
      ["Natural writing", "Ramz", "natural writing humanize humanise human sound rewrite ai checker detector", toolRow("Natural writing")],
      ["Projects", "Study", "projects project folders folder keep work together", toolRow("Projects")],
      ["Research words", "Tools", "research words glossary terms meanings definitions vocabulary", toolRow("Research words")],
-     ["Look and feel", "Appearance", "look feel theme colours colors background letters text size dark light movement", function () { try { openLookAndFeel(); } catch (e) {} }],
+     ["Look and feel", "Appearance", "look feel theme colours colors background letters text size dark light movement help on screens explanations guide beginner experience confident", function () { try { openLookAndFeel(); } catch (e) {} }],
      ["Language", "Appearance", "language languages translate english spanish espanol french francais portuguese portugues arabic chinese hindi", function () { try { openLookAndFeel(); } catch (e) {} setTimeout(function () { var f = $("x95Lang"); if (f) f.scrollIntoView({ block: "center" }); }, 300); }],
      ["Your payments", "Account", "payments payment receipts history paid paystack", function () { try { openPayments(); } catch (e) {} }],
      ["What's new", "Help", "what's new whats new news changes version update", function () { var w = $("whatsNewBackdrop"); if (w) w.style.display = "flex"; }],
