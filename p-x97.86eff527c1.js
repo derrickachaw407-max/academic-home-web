@@ -354,3 +354,25 @@ window.AID97MODEL={"keys":["sl_mean","sl_cv","sl_short","sl_long","mattr","wlen"
   }
   if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", start); else start();
 })();
+
+/* 11.7.3: on iPhone, the strip over the clock and battery takes the colour that is really at the top of the page. The top bar and the
+   strip behind it are now one solid shape drawn by the bar itself, which the strip's colour picker could not see, so it painted the
+   page's ground there and left a line over the bar. When nothing covers the top of the page, the strip takes the bar's own colour. */
+(function () {
+  "use strict";
+  var orig = window._top59Colour; if (typeof orig !== "function" || orig.x1173) return;
+  var mine = function (x, y) {
+    try {
+      var bar = document.querySelector("header.topbar");
+      if (bar && bar.getClientRects().length && getComputedStyle(bar).visibility !== "hidden") {
+        var r = bar.getBoundingClientRect(), after = getComputedStyle(bar, "::after"), c = after.backgroundColor;
+        var top = document.elementsFromPoint(x, y).filter(function (e) { return typeof TOP59 === "undefined" || e !== TOP59.el; })[0];
+        var covered = top && top.closest && top.closest(".modal-backdrop, dialog[open], .x96-full, .x99-page, .screen.mini, #screen-ai, .we58-file, .top59");
+        if (y <= r.bottom && !covered && c && !/rgba\(0, 0, 0, 0\)|transparent/.test(c)) return c;
+      }
+    } catch (e) {}
+    return orig.apply(this, arguments);
+  };
+  mine.x1173 = true; window._top59Colour = mine;
+  try { if (typeof _top59Twice === "function") _top59Twice(); } catch (e) {}
+})();

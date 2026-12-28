@@ -146,10 +146,8 @@ window.AH_BUILD = "11.7";   // the version the app names (x99 reads it); this la
     w.x92 = true; window.openLookAndFeel = w;
     var item = $("x88LookItem");
     if (item && !item.dataset.x92) { item.dataset.x92 = "1"; item.addEventListener("click", function () { setTimeout(function () { var d = $("x88Look"); if (d) lookExtras(d); }, 0); }); }
-    if (item && !$("x92HelpItem")) {
-      item.insertAdjacentHTML("afterend", '<button type="button" class="profile-menu-item" id="x92HelpItem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.4v.6"/><path d="M12 17h.01"/></svg>Help on screens</button>');
-      $("x92HelpItem").addEventListener("click", function () { window.openLookAndFeel(); setTimeout(function () { var f = $("x92Guide"); if (f) f.scrollIntoView({ block: "start" }); }, 80); });
-    }
+    // 11.7.3: "Help on screens" opened this same page, so it is no longer a row of its own; the help choice is on Look and feel
+    var oldHelp = $("x92HelpItem"); if (oldHelp) oldHelp.remove();
   }
 
   /* ================================================================ projects (the device's own store, shared with 8.9) */
@@ -517,7 +515,7 @@ window.AH_BUILD = "11.7";   // the version the app names (x99 reads it); this la
   }
 
   /* The version the app shows is the one that ships (the menu's foot, the side menu, the help email's subject). */
-  var VER = "11.7.2";
+  var VER = "11.7.3";
   function version() {
     ["d70Foot", "appVersionLabel"].forEach(function (id) { var e = $(id); if (e && /^Academic-Home \d/.test(e.textContent) && e.textContent !== "Academic-Home " + VER) e.textContent = "Academic-Home " + VER; });
     if (typeof window.contactSupport === "function" && !window.contactSupport.x92) {

@@ -441,3 +441,7 @@ html:not([data-theme=light]) body #cvDrop.cv-drop { background: color-mix(in srg
 html:not([data-theme=light]) body .switch-track::before { background: #f4f1e8 !important; }
 #screen-home .x89-t-write { --tile2: #0e6b53 !important; }
 /* less movement for everyone who asks for it (the phone's setting, or Movement in Look and feel): nothing slides, bounces or loops */
+
+/* 11.7.3: the two lines under "Ask Ramz anything" were left white from the time Home's card was dark; the card is white in light,
+   so they take the card's own grey, the same as the date above them, in every look, light and dark */
+html body #screen-home .hero.x96-hero .ask-note { color: var(--d-muted) !important; }

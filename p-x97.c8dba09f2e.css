@@ -105,3 +105,21 @@ html body #filePreviewBackdrop .modal-head .modal-close { order: 0 !important; f
 html body #filePreviewBackdrop .modal-head .modal-title { order: 1 !important; }
 html body #filePreviewBackdrop .modal-head .modal-action { order: 2 !important; flex: 0 0 auto; min-height: 40px; }
 @media (max-width: 420px) { html body #filePreviewBackdrop .modal-head .modal-action span { display: none; } }
+
+/* 11.7.3: every box is solid, so no background picture shows through behind words. The same colours as before, each laid over
+   the page's own ground once, here, instead of letting the picture show through */
+html[data-theme=light] body :is(main, .auth-card) { --charcoal: #ffffff; }
+html:not([data-theme=light]) body :is(main, .auth-card) { --charcoal: #161e31; }
+html:not([data-theme=light]) body :is(main, .profile-panel, .auth-card) { --wash: #263047; --wash-hi: #384460; }
+
+/* 11.7.3: the top bar and the strip behind it are one solid shape: the bar reaches the top and the sides of the screen and ends in
+   its own rounded edge, so no flat strip stops in a hard line over the background picture, and the page still slides under it */
+html body header.topbar::before { background: transparent !important; }
+html body header.topbar::after { top: calc(-48px - env(safe-area-inset-top, 0px)) !important; left: calc(-1 * max(12px, env(safe-area-inset-left, 0px))) !important; right: calc(-1 * max(12px, env(safe-area-inset-right, 0px))) !important; bottom: 0 !important; border-radius: 0 0 24px 24px !important; }
+
+/* 11.7.3: when a background picture is behind the page, Research's "Help me choose" link stands in a small solid box of its own,
+   kept clear of the box above it, so the picture never runs behind its words */
+html:not([data-x94-bg=plain]) body #screen-research #rsUnsure { width: fit-content !important; margin-top: 8px !important; padding: 6px 12px !important; border-radius: 12px !important; background: var(--charcoal, #fff) !important; }
+/* the lists and cards that were 95% solid in light, and Home's Your tools card (94%), are solid too */
+html[data-theme=light] body :is(.home-list, .card, .tool-group, .today-card, .sch-card, .usage-card, .profile-card, .mini-card) { background-color: #ffffff !important; }
+html body .x96-tools { background: var(--d-surface) !important; }
