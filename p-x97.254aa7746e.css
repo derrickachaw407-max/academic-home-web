@@ -120,6 +120,15 @@ html body header.topbar::after { top: calc(-48px - env(safe-area-inset-top, 0px)
 /* 11.7.3: when a background picture is behind the page, Research's "Help me choose" link stands in a small solid box of its own,
    kept clear of the box above it, so the picture never runs behind its words */
 html:not([data-x94-bg=plain]) body #screen-research #rsUnsure { width: fit-content !important; margin-top: 8px !important; padding: 6px 12px !important; border-radius: 12px !important; background: var(--charcoal, #fff) !important; }
-/* the lists and cards that were 95% solid in light, and Home's Your tools card (94%), are solid too */
+/* the lists and cards that were 95% solid in light and 94% in dark, and Home's Your tools card (94%), are solid too */
 html[data-theme=light] body :is(.home-list, .card, .tool-group, .today-card, .sch-card, .usage-card, .profile-card, .mini-card) { background-color: #ffffff !important; }
 html body .x96-tools { background: var(--d-surface) !important; }
+html:not([data-theme=light]) body :is(.home-list, .card, .tool-group, .today-card) { background-color: rgb(var(--x94-card-rgb, 36, 31, 50)) !important; }
+/* and the small cards that were 84% (light) and 80% (dark): today's study on Home, the Research Book card and its row on Research */
+html[data-theme=light] body :is(.x89-now, .x90-hocard, .x91-ho-row) { background-color: #ffffff !important; }
+html:not([data-theme=light]) body :is(.x89-now, .x90-hocard, .x91-ho-row) { background-color: #161e31 !important; }
+/* Convert's drop box in dark (92%) */
+html:not([data-theme=light]) body #cvDrop.cv-drop { background: var(--d-surface) !important; }
+/* the opening line of the Humanizer and the AI detector, and Scan's three tips, stand on a solid box of their own when a background picture is behind the page */
+html:not([data-x94-bg=plain]) body :is(#screen-natural, #screen-aid) .x88-lead { width: fit-content; max-width: 100%; box-sizing: border-box; padding: 8px 12px !important; border-radius: 12px !important; background: var(--charcoal, #fff) !important; }
+html:not([data-x94-bg=plain]) body #screen-scan .sc-tips { width: fit-content; max-width: 100%; box-sizing: border-box; padding: 10px 16px 10px 32px !important; border-radius: 14px !important; background: var(--charcoal, #fff) !important; }
