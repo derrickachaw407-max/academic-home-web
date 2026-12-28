@@ -132,3 +132,6 @@ html:not([data-theme=light]) body #cvDrop.cv-drop { background: var(--d-surface)
 /* the opening line of the Humanizer and the AI detector, and Scan's three tips, stand on a solid box of their own when a background picture is behind the page */
 html:not([data-x94-bg=plain]) body :is(#screen-natural, #screen-aid) .x88-lead { width: fit-content; max-width: 100%; box-sizing: border-box; padding: 8px 12px !important; border-radius: 12px !important; background: var(--charcoal, #fff) !important; }
 html:not([data-x94-bg=plain]) body #screen-scan .sc-tips { width: fit-content; max-width: 100%; box-sizing: border-box; padding: 10px 16px 10px 32px !important; border-radius: 14px !important; background: var(--charcoal, #fff) !important; }
+html[data-theme=light] body #authScreen[data-view=welcome] .auth-welcome { background: #ffffff !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html:not([data-theme=light]) body #authScreen[data-view=welcome] .auth-welcome { background: #161e31 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+@media (min-width: 960px) { html body #authScreen[data-view=welcome] .auth-welcome { padding: 18px 12px 12px !important; border-radius: 28px !important; } }
