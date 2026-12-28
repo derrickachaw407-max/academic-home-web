@@ -10,7 +10,7 @@ const SIZES = (process.env.SIZES || '414x896:iphone').split(','), LOOKS = (proce
 const OUT = process.env.OUT || '/tmp/rz/legible'; fs.mkdirSync(OUT, { recursive: true });
 let fails = 0, low = 0, checked = 0, onpic = 0; const seen = {};
 (async () => {
-  const b = await chromium.launch({ executablePath: process.env.CHROME, args: ['--no-sandbox'] });
+  let b = await chromium.launch({ executablePath: process.env.CHROME, args: ['--no-sandbox'] });
   const lg = await (await fetch(LOCAL + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'ama.test@example.com', password: 'violet-river-42' }) })).json();
   for (const sz of SIZES) for (const look of LOOKS) for (const theme of THEMES) for (const lang of LANGS) { try {
     const [wh, dev] = sz.split(':'), [W, H] = wh.split('x').map(Number), [preset, bg] = look.split(':');
@@ -65,7 +65,7 @@ let fails = 0, low = 0, checked = 0, onpic = 0; const seen = {};
     }
     if (errs.length) console.log('NOTE script errors on ' + tag + ': ' + errs.slice(0, 2).join(' / '));
     await ctx.close();
-  } catch (e) { console.log('NOTE stopped early on ' + [sz, look, theme, lang].join(' ') + ': ' + String(e).split('\n')[0].slice(0, 120)); } }
+  } catch (e) { console.log('NOTE stopped early on ' + [sz, look, theme, lang].join(' ') + ': ' + String(e).split('\n')[0].slice(0, 120)); if (!b.isConnected()) { b = await chromium.launch({ executablePath: process.env.CHROME, args: ['--no-sandbox'] }); console.log('NOTE browser started again'); } } }
   console.log((fails ? fails + ' FAILED' : 'ALL PASS') + ' (' + checked + ' lines of words measured; ' + low + ' below the usual reading contrast but readable; ' + onpic + ' readable but standing straight on the picture)');
   await b.close(); process.exit(fails ? 1 : 0);
 })();

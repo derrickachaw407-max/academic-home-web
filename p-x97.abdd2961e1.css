@@ -135,3 +135,4 @@ html:not([data-x94-bg=plain]) body #screen-scan .sc-tips { width: fit-content; m
 html[data-theme=light] body #authScreen[data-view=welcome] .auth-welcome { background: #ffffff !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 html:not([data-theme=light]) body #authScreen[data-view=welcome] .auth-welcome { background: #161e31 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 @media (min-width: 960px) { html body #authScreen[data-view=welcome] .auth-welcome { padding: 18px 12px 12px !important; border-radius: 28px !important; } }
+html body .auth-side { background: linear-gradient(160deg, #0b5258, #1f2c47) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
