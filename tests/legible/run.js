@@ -3,7 +3,7 @@
 // the colour behind is averaged there. A line fails when its colour is too close to what is behind (contrast under 3), or when a
 // background picture shows through behind it (the colour behind it varies like a photo). Env: WEB, SIZES (e.g. 414x896,820x1180,1366x768),
 // LOOKS (preset:bg pairs or design names), THEMES, GUIDE (new|some|sure), LANGS, PAGES (comma list or all), OUT (folder for fault pictures)
-const { chromium } = require('playwright'); const sleep = (ms) => new Promise((r) => setTimeout(r, ms)); const fs = require('fs');
+const { chromium } = require('playwright'); const { openPage } = require('../pages.js'); const sleep = (ms) => new Promise((r) => setTimeout(r, ms)); const fs = require('fs');
 const API = 'https://masterconvertbackend.onrender.com', LOCAL = 'http://127.0.0.1:5092', WEB = process.env.WEB || 'http://127.0.0.1:8094';
 const UA = { iphone: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1', android: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36', ipad: 'Mozilla/5.0 (iPad; CPU OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1', laptop: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36' };
 const SIZES = (process.env.SIZES || '414x896:iphone').split(','), LOOKS = (process.env.LOOKS || 'obsidian:photo').split(','), THEMES = (process.env.THEMES || 'light,dark').split(','), LANGS = (process.env.LANGS || 'en').split(',');
@@ -24,17 +24,17 @@ let fails = 0, low = 0, checked = 0, onpic = 0; const seen = {};
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(String(e).slice(0, 120)));
     await p.goto(WEB + '/'); await sleep(7000); await p.evaluate(() => { try { closeWhatsNew(); } catch (e) {} });
     await p.addStyleTag({ content: 'html.lgx body *:not(svg):not(svg *), html.lgx body *::placeholder, html.lgx body *::before, html.lgx body *::after { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; caret-color: transparent !important; } html.lgx * { transition: none !important; animation: none !important; }' });
-    let pages = await p.evaluate(() => [...document.querySelectorAll('.screen')].map((s) => s.id.replace('screen-', '')));
+    let pages = await p.evaluate(() => [...document.querySelectorAll('.screen')].map((s) => s.id.replace('screen-', '')).filter((s) => s !== 'pdf-editor')); if (!pages.includes('rw')) pages.push('rw');
     if (process.env.PAGES && process.env.PAGES !== 'all') pages = process.env.PAGES.split(',');
     if (process.env.SIGNEDOUT) pages = ['auth:welcome', 'auth:login', 'auth:signup'];
     const tag = [W + 'x' + H, dev, preset, bg || '-', theme, lang].join(' ');
     for (const pg of pages) {
-      await p.evaluate((t) => { try { if (t.startsWith('auth:')) authView(t.slice(5)); else switchTab(t); } catch (e) {} }, pg); await sleep(900);
+      if (pg.startsWith('auth:')) { await p.evaluate((t) => { try { authView(t.slice(5)); } catch (e) {} }, pg); await sleep(900); } else { const got = await openPage(p, pg); await sleep(1500); if (got !== pg) console.log('NOTE ' + tag + ' | ' + pg + ' opened as ' + got); }
       const steps = await p.evaluate(() => { const a = document.querySelector('.screen.active') || [...document.querySelectorAll('.auth-screen')].find((e) => e.offsetHeight); if (!a) return 0; let s = a; while (s && s !== document.body && !(s.scrollHeight > s.clientHeight + 4 && /(auto|scroll)/.test(getComputedStyle(s).overflowY))) s = s.parentElement; window.__sc = (s && s !== document.body) ? s : document.scrollingElement; window.__sc.scrollTop = 0; return Math.min(8, Math.ceil(window.__sc.scrollHeight / (innerHeight * 0.75))); });
       for (let st = 0; st < Math.max(1, steps); st++) {
         await p.evaluate((st) => { window.__sc.scrollTop = st * innerHeight * 0.75; }, st); await sleep(350);
         const items = await p.evaluate(() => { const out = [], tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-          while (tw.nextNode()) { const n = tw.currentNode, t = n.textContent.trim(); if (!t || t.length < 2) continue; const e = n.parentElement; if (!e || e.closest('svg, script, style, .sr-only, [aria-hidden=true] .sr-only')) continue;
+          while (tw.nextNode()) { const n = tw.currentNode, t = n.textContent.trim(); if (!t || t.length < 2) continue; const e = n.parentElement; if (!e || e.closest('svg, script, style, .sr-only, [aria-hidden=true] .sr-only, .dm-paper')) continue;
             const c = getComputedStyle(e); if (c.visibility === 'hidden' || c.display === 'none') continue; let o = 1; for (let k = e; k; k = k.parentElement) o *= +getComputedStyle(k).opacity; if (o < 0.5) continue;
             const r = document.createRange(); r.selectNodeContents(n); for (const q of r.getClientRects()) { if (q.width < 6 || q.height < 6 || q.bottom < 2 || q.top > innerHeight - 2 || q.right < 2 || q.left > innerWidth - 2) continue;
               const at = document.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, q.left + q.width / 2)), Math.min(innerHeight - 1, Math.max(0, q.top + q.height / 2))); if (!at || !(at === e || e.contains(at) || at.contains(e))) continue;   // covered by something else

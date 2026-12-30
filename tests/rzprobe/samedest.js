@@ -1,0 +1,28 @@
+// for every row in the app's lists and menus: where pressing it leads (page, sheet or window, and which part of it comes into view).
+// Two rows in one list that lead to the same place are listed.
+const { chromium } = require('playwright'); const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const API='https://masterconvertbackend.onrender.com', LOCAL='http://127.0.0.1:5092', WEB=process.env.WEB||'http://127.0.0.1:8094', [W,H]=(process.env.SIZE||'414x896').split('x').map(Number);
+(async () => { const b = await chromium.launch({ executablePath: process.env.CHROME, args: ['--no-sandbox'] });
+  const lg = await (await fetch(LOCAL + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'ama.test@example.com', password: 'violet-river-42' }) })).json();
+  const ctx = await b.newContext({ viewport: { width: W, height: H }, isMobile: W < 900, hasTouch: W < 900 });
+  await ctx.route(API + '/**', async (r) => { try { await r.fulfill({ response: await r.fetch({ url: r.request().url().replace(API, LOCAL) }) }); } catch (e) { await r.abort(); } });
+  await ctx.route('**/paystack**', (r) => r.abort()); 
+  await ctx.addInitScript((l) => { if (!sessionStorage.s) { localStorage.setItem('mc_auth_token', l.token); localStorage.setItem('mc_user', JSON.stringify(l.user)); localStorage.setItem('mc_tour4_' + l.user.id, '1'); localStorage.setItem('ah94_tour_done', '1'); localStorage.setItem('mc_orient_v2', '1'); localStorage.setItem('mc_sch_locked', '0'); localStorage.setItem('mc_theme', 'light'); sessionStorage.s = 1; } window.open = () => null; }, lg);
+  const p = await ctx.newPage(); p.on('dialog', (d) => d.dismiss().catch(() => {}));
+  await p.goto(WEB + '/'); await sleep(7000); await p.evaluate(() => { try { closeWhatsNew(); } catch (e) {} });
+  const where = () => p.evaluate(() => { const a = document.querySelector('.screen.active'), dl = [...document.querySelectorAll('dialog[open], .modal-backdrop, [role=dialog], .x99-page, .x96-full')].filter((x) => x.getClientRects().length && getComputedStyle(x).visibility !== 'hidden' && getComputedStyle(x).display !== 'none' && +getComputedStyle(x).opacity > 0.5 && x.offsetHeight > 80);
+    const top = dl[dl.length - 1]; let part = ''; if (top) { const body = top.querySelector('.modal-body, .x88-sheet-body') || top; const kids = [...top.querySelectorAll('fieldset, h2, h3, legend')].filter((k) => { const r = k.getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight * 0.5; }); part = kids.slice(0, 1).map((k) => (k.id || '') + ':' + (k.textContent || '').trim().slice(0, 20)).join(''); }
+    return (a ? a.id : '') + ' > ' + (top ? (top.id || String(top.className).split(' ')[0]) + ' [' + ((top.querySelector('h1, h2, .modal-title, .x88-sheet-title') || {}).textContent || '').trim().slice(0, 30) + '] ' + part : '-'); });
+  const reset = async (tab) => { await p.keyboard.press('Escape').catch(() => {}); await p.evaluate((t) => { document.querySelectorAll('dialog[open]').forEach((d) => { try { d.close(); } catch (e) {} }); document.querySelectorAll('.modal-backdrop').forEach((m) => { m.classList.remove('open', 'show', 'active'); }); try { closeAllModals && closeAllModals(); } catch (e) {} try { switchTab(t); } catch (e) {} }, tab); await sleep(700); };
+  const LISTS = [['you', '#screen-you .profile-section-list, #screen-you .profile-menu, #screen-you [class*=menu]'], ['tools', '#screen-tools .home-list'], ['home', '#screen-home .home-list, #screen-home .x89-tiles, #screen-home .tiles'], ['home', '#drawer70, .x99-side, nav']];
+  for (const [tab, sel] of LISTS) { await reset(tab);
+    if (/drawer|side|nav/.test(sel)) { await p.evaluate(() => { const m = document.querySelector('.topbar button, #menuBtn, [aria-label*=enu]'); m && m.click(); }); await sleep(800); }
+    const rows = await p.evaluate((sel) => { const out = []; document.querySelectorAll(sel).forEach((list, li) => { if (!list.getClientRects().length) return; list.querySelectorAll('button, a[href], [role=button], [data-tab]').forEach((r, ri) => { if (!r.getClientRects().length) return; const t = (r.innerText || r.getAttribute('aria-label') || '').trim().split('\n')[0].slice(0, 40); if (!t) return; r.setAttribute('data-sd', li + '-' + ri); out.push([li + '-' + ri, t, li]); }); }); return out; }, sel);
+    const dest = {};
+    for (const [id, t, li] of rows) { if (/Log ?out|Sign out|Delete|Pay|Buy|Copy|Share/i.test(t)) continue;
+      await reset(tab); if (/drawer|side|nav/.test(sel)) { await p.evaluate(() => { const m = document.querySelector('.topbar button, #menuBtn, [aria-label*=enu]'); m && m.click(); }); await sleep(700); await p.evaluate((sel) => { let i = 0; document.querySelectorAll(sel).forEach((list, li) => { if (!list.getClientRects().length) return; list.querySelectorAll('button, a[href], [role=button], [data-tab]').forEach((r, ri) => { if (r.getClientRects().length) r.setAttribute('data-sd', li + '-' + ri); }); }); }, sel); }
+      else await p.evaluate((sel) => { document.querySelectorAll(sel).forEach((list, li) => { list.querySelectorAll('button, a[href], [role=button], [data-tab]').forEach((r, ri) => r.setAttribute('data-sd', li + '-' + ri)); }); }, sel);
+      const ok = await p.evaluate((id) => { const r = document.querySelector('[data-sd="' + id + '"]'); if (!r) return false; r.click(); return true; }, id); if (!ok) continue; await sleep(1300);
+      const w = await where(); (dest[li + ' ' + w] = dest[li + ' ' + w] || []).push(t); }
+    console.log('== ' + tab + ' ' + sel.slice(0, 50)); for (const k in dest) console.log((dest[k].length > 1 ? 'SAME ' : '     ') + dest[k].join(' + ') + '  ->  ' + k.slice(2)); }
+  await b.close(); })();

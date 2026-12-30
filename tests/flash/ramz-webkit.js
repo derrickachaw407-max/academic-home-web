@@ -19,6 +19,7 @@ const WATCH = `window.__rz = []; window.__rzOn = true; (function loop() { var p 
     await s.go(WEB + '/'); await sleep(7500); await s.js('try{closeWhatsNew()}catch(e){}; switchTab("ramzai"); return 1'); await sleep(2500);
     const name = tag + '-' + design + '-' + theme + '-' + bg; await s.shot(OUT + '/' + name + '-start.png');
     for (const [speed, step] of [['fast', 160], ['slow', 14]]) {
+      await s.js('window.__go = false; return 1'); await sleep(200);   // the fast scroll's loop can still be running when the pictures stop; end it before the next start
       await s.js('var p=document.getElementById("aiRemyPanel"); p.scrollTop=p.scrollHeight; return 1'); await sleep(500);
       await s.js(WATCH.replace(/ 1$/, '') + '; window.__go = true; (function run(){ var p=document.getElementById("aiRemyPanel"); if (!p || !window.__go) return; p.scrollTop = Math.max(0, p.scrollTop - ' + step + '); if (p.scrollTop > 0) requestAnimationFrame(run); else { window.__go = false; } })(); return 1');
       let k = 0; for (let t = 0; t < (speed === 'fast' ? 8 : 40) && (await s.js('return !!window.__go')); t++) { await s.shot(OUT + '/' + name + '-' + speed + '-' + String(k++).padStart(2, '0') + '.png'); }

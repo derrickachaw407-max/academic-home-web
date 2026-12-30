@@ -1,0 +1,10 @@
+const { chromium } = require('playwright'); const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const API='https://masterconvertbackend.onrender.com', LOCAL='http://127.0.0.1:5092', WEB='http://127.0.0.1:8094';
+(async () => { const b = await chromium.launch({ executablePath: process.env.CHROME, args: ['--no-sandbox'] });
+  const lg = await (await fetch(LOCAL + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'ama.test@example.com', password: 'violet-river-42' }) })).json();
+  const ctx = await b.newContext({ viewport: { width: 414, height: 896 }, isMobile: true, hasTouch: true });
+  await ctx.route(API + '/**', async (r) => { try { await r.fulfill({ response: await r.fetch({ url: r.request().url().replace(API, LOCAL) }) }); } catch (e) { await r.abort(); } });
+  await ctx.addInitScript((l) => { if (!sessionStorage.s) { localStorage.setItem('mc_auth_token', l.token); localStorage.setItem('mc_user', JSON.stringify(l.user)); localStorage.setItem('mc_tour4_' + l.user.id, '1'); localStorage.setItem('ah94_tour_done', '1'); localStorage.setItem('mc_orient_v2', '1'); localStorage.setItem('mc_sch_locked', '0'); localStorage.setItem('mc_theme', 'dark'); localStorage.setItem('ah94_bg', 'photo'); localStorage.setItem('ah92_guide', 'new'); sessionStorage.s = 1; } }, lg);
+  const p = await ctx.newPage(); await p.goto(WEB + '/'); await sleep(7000); await p.evaluate(() => { try { closeWhatsNew(); } catch (e) {} });
+  for (let i = 0; i < 3; i++) { console.log(await p.evaluate(() => { const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (tw.nextNode()) if (tw.currentNode.textContent.trim() === 'Ask, explain, write, with sources.') { const e = tw.currentNode.parentElement, c = getComputedStyle(e); return e.tagName + ' color=' + c.color + ' fill=' + c.webkitTextFillColor + ' op=' + c.opacity + ' parent op=' + getComputedStyle(e.parentElement).opacity + ' anim=' + c.animationName + ' trans=' + c.transition.slice(0, 60); } return 'none'; })); await sleep(1500); }
+  await b.close(); })();

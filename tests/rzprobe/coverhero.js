@@ -1,0 +1,12 @@
+const { chromium } = require('playwright'); const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const API='https://masterconvertbackend.onrender.com', LOCAL='http://127.0.0.1:5092', WEB='http://127.0.0.1:8087';
+(async () => { const b = await chromium.launch({ executablePath: process.env.CHROME, args: ['--no-sandbox'] });
+  const lg = await (await fetch(LOCAL + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'ama.test@example.com', password: 'violet-river-42' }) })).json();
+  const ctx = await b.newContext({ viewport: { width: 414, height: 896 }, isMobile: true, hasTouch: true });
+  await ctx.route(API + '/**', async (r) => { try { await r.fulfill({ response: await r.fetch({ url: r.request().url().replace(API, LOCAL) }) }); } catch (e) { await r.abort(); } });
+  await ctx.addInitScript((l) => { if (!sessionStorage.s) { localStorage.setItem('mc_auth_token', l.token); localStorage.setItem('mc_user', JSON.stringify(l.user)); localStorage.setItem('mc_tour4_' + l.user.id, '1'); localStorage.setItem('ah94_tour_done', '1'); localStorage.setItem('mc_orient_v2', '1'); localStorage.setItem('mc_sch_locked', '0'); localStorage.setItem('mc_theme', 'light'); localStorage.setItem('ah_design', 'cover'); localStorage.setItem('ah94_bg', 'hills'); localStorage.setItem('ah92_guide', 'new'); sessionStorage.s = 1; } }, lg);
+  const p = await ctx.newPage(); await p.goto(WEB + '/'); await sleep(7000); await p.evaluate(() => { try { closeWhatsNew(); } catch (e) {} });
+  console.log(await p.evaluate(() => { const n = document.querySelector('#screen-home .ask-note'), out = []; out.push('note ' + JSON.stringify(n.getBoundingClientRect()) + ' color ' + getComputedStyle(n).color + ' parent ' + n.parentElement.className);
+    for (let k = n; k && k !== document.body; k = k.parentElement) { for (const ps of [null, '::before', '::after']) { const c = getComputedStyle(k, ps); if (ps && (c.content === 'none' || c.content === 'normal')) continue; if (c.backgroundColor !== 'rgba(0, 0, 0, 0)' || c.backgroundImage !== 'none') { const r = k.getBoundingClientRect(); out.push(k.tagName + '.' + String(k.className).split(' ').slice(0, 2).join('.') + (ps || '') + ' bg=' + c.backgroundColor + ' img=' + c.backgroundImage.slice(0, 70) + ' top=' + c.top + ' bottom=' + c.bottom + ' h=' + c.height + ' box=' + Math.round(r.top) + '..' + Math.round(r.bottom)); } } }
+    return out.join('\n'); }));
+  await b.close(); })();

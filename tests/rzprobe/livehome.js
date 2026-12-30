@@ -1,0 +1,22 @@
+// on the live version's copy: Home's two lines under Ask Ramz, and Account's list box, with the desk photo (the default) in light
+const { chromium } = require('playwright'); const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const API='https://masterconvertbackend.onrender.com', LOCAL='http://127.0.0.1:5092', WEB=process.env.WEB||'http://127.0.0.1:8094', TAG=process.env.TAG||'before';
+const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1';
+(async () => { const b = await chromium.launch({ executablePath: process.env.CHROME, args: ['--no-sandbox'] });
+  const lg = await (await fetch(LOCAL + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'ama.test@example.com', password: 'violet-river-42' }) })).json();
+  const ctx = await b.newContext({ viewport: { width: 414, height: 896 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, userAgent: UA });
+  await ctx.route(API + '/**', async (r) => { try { await r.fulfill({ response: await r.fetch({ url: r.request().url().replace(API, LOCAL) }) }); } catch (e) { await r.abort(); } });
+  await ctx.addInitScript(([l, process_bg]) => { if (!sessionStorage.s) { localStorage.setItem('mc_auth_token', l.token); localStorage.setItem('mc_user', JSON.stringify(l.user)); localStorage.setItem('mc_tour4_' + l.user.id, '1'); localStorage.setItem('ah94_tour_done', '1'); localStorage.setItem('mc_orient_v2', '1'); localStorage.setItem('mc_sch_locked', '0'); localStorage.setItem('mc_theme', 'light'); if (process_bg) localStorage.setItem('ah94_bg', process_bg); sessionStorage.s = 1; } }, [lg, process.env.BG || 'photo']);
+  const p = await ctx.newPage(); await p.goto(WEB + '/'); await sleep(7000); await p.evaluate(() => { try { closeWhatsNew(); } catch (e) {} });
+  const info = await p.evaluate(() => { const H = document.documentElement; const out = { attrs: ['data-preset', 'data-x94-bg', 'data-theme', 'data-design'].map((a) => a + '=' + H.getAttribute(a)).join(' '), ver: (window.APP_VERSION || '') };
+    const box = document.querySelector('.screen.active .ra-ask, .screen.active #raAsk, .screen.active [class*=ask]');
+    const lines = [...document.querySelectorAll('.screen.active *')].filter((e) => /^(Quick, plain answers|Research gives)/.test((e.textContent || '').trim()) && e.children.length === 0);
+    out.lines = lines.map((e) => { const c = getComputedStyle(e); let k = e, bg = ''; while (k) { const kc = getComputedStyle(k); if (kc.backgroundColor !== 'rgba(0, 0, 0, 0)' || kc.backgroundImage !== 'none') { bg = k.tagName.toLowerCase() + '.' + String(k.className).split(' ').slice(0, 3).join('.') + ' ' + kc.backgroundColor + ' ' + kc.backgroundImage.slice(0, 80); break; } k = k.parentElement; } return { t: e.textContent.trim().slice(0, 30), cls: e.tagName.toLowerCase() + '.' + e.className, color: c.color, op: c.opacity, mix: c.mixBlendMode, under: bg }; });
+    return out; });
+  console.log(JSON.stringify(info, null, 1));
+  await p.screenshot({ path: '/tmp/rz/live/home-' + TAG + '.png' });
+  await p.evaluate(() => switchTab('you')); await sleep(1500);
+  const acc = await p.evaluate(() => { const tw = document.createTreeWalker(document.querySelector('.screen.active'), NodeFilter.SHOW_TEXT); let e = null; while (tw.nextNode()) if (tw.currentNode.textContent.trim() === 'Look and feel') { e = tw.currentNode.parentElement; break; } if (!e) return null; e.scrollIntoView({ block: 'center' }); const out = []; let k = e; while (k && k !== document.body) { const c = getComputedStyle(k); if (c.backgroundColor !== 'rgba(0, 0, 0, 0)' || c.backgroundImage !== 'none' || c.backdropFilter !== 'none') out.push(k.tagName.toLowerCase() + '#' + k.id + '.' + String(k.className).split(' ').slice(0, 3).join('.') + ' bg=' + c.backgroundColor + ' img=' + c.backgroundImage.slice(0, 60) + ' blur=' + c.backdropFilter + ' op=' + c.opacity); k = k.parentElement; } return out; });
+  console.log(JSON.stringify(acc, null, 1)); await sleep(400);
+  await p.screenshot({ path: '/tmp/rz/live/account-' + TAG + '.png' });
+  await b.close(); })();
