@@ -1,0 +1,15 @@
+const { chromium } = require('playwright'); const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const API='https://masterconvertbackend.onrender.com', LOCAL='http://127.0.0.1:5092', WEB=process.env.WEB||'http://127.0.0.1:8087';
+(async () => { const b = await chromium.launch({ executablePath: process.env.CHROME, args: ['--no-sandbox'] });
+  const lg = await (await fetch(LOCAL + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'ama.test@example.com', password: 'violet-river-42' }) })).json();
+  const ctx = await b.newContext({ viewport: { width: 414, height: 896 }, isMobile: true, hasTouch: true });
+  await ctx.route(API + '/**', async (r) => { try { await r.fulfill({ response: await r.fetch({ url: r.request().url().replace(API, LOCAL) }) }); } catch (e) { await r.abort(); } });
+  await ctx.addInitScript((l) => { if (!sessionStorage.s) { localStorage.clear(); localStorage.setItem('mc_auth_token', l.token); localStorage.setItem('mc_user', JSON.stringify(l.user)); localStorage.setItem('mc_tour4_' + l.user.id, '1'); localStorage.setItem('ah94_tour_done', '1'); localStorage.setItem('mc_orient_v2', '1'); sessionStorage.s = 1; } }, lg);
+  const p = await ctx.newPage(); await p.goto(WEB + '/'); await sleep(6500); await p.evaluate(() => { try { closeWhatsNew(); } catch (e) {} });
+  const desc = (e) => e.tagName + ' ' + [...e.attributes].map((a) => a.name + '=' + a.value.slice(0, 50)).join(' ') + ' :: ' + e.textContent.trim().replace(/\s+/g, ' ').slice(0, 50);
+  console.log('SIDE\n' + await p.evaluate((d) => { const desc = eval(d); return [...document.querySelectorAll('.d70-panel .x99-row')].map(desc).join('\n'); }, desc.toString()));
+  await p.evaluate(() => switchTab('tools')); await sleep(1000);
+  console.log('TOOLS\n' + await p.evaluate((d) => { const desc = eval(d); return [...document.querySelectorAll('#screen-tools *')].filter((e) => /Research writing/.test(e.textContent.trim()) && e.querySelectorAll('*').length < 12).map(desc).join('\n'); }, desc.toString()));
+  await p.evaluate(() => switchTab('home')); await sleep(1000);
+  console.log('HOME\n' + await p.evaluate((d) => { const desc = eval(d); return [...document.querySelectorAll('#screen-home *')].filter((e) => /Research writing/.test(e.textContent.trim()) && e.querySelectorAll('*').length < 12).map(desc).join('\n'); }, desc.toString()));
+  await b.close(); })();

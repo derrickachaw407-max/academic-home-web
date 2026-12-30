@@ -41,7 +41,7 @@ const VISIBLE_TEXT = () => {
       await page.waitForTimeout(700);
       const t = await page.evaluate(VISIBLE_TEXT);
       // Ramz is never called AI. The one exception is the AI detector, the tool Achaw asked for by that name (11.1): its own name and line
-      const t2 = t.replace(/\bAI detector\b/g, '').replace(/Which lines read like AI, and why/g, '');
+      const t2 = t.replace(/\bAI detector\b/g, '').replace(/Lines that read like AI/g, '');
       if (/\bA\.?I\b/.test(t2)) where.push(step + ': ' + (t2.match(/.{0,40}\bA\.?I\b.{0,40}/) || [''])[0]);
       await page.screenshot({ path: path.join(SHOTS, 'screen-' + step.replace(/\W+/g, '') + '.png') });
       await page.keyboard.press('Escape');
@@ -65,22 +65,23 @@ const VISIBLE_TEXT = () => {
     await browser.close();
   }
 
-  // 2. Looks: a ready-made look, and light or dark following the phone
+  // 2. The four looks (Dec 25: "Yes, all as choices"), and light or dark following the phone
   {
-    const { browser, page, ctx } = await open({ ls: { mc_theme: 'dark' } });
+    // someone who had an older look, Simple or Highlighter included, opens in Folders, dark as they had it, with their own spacing kept and nothing asked
+    const { browser, page, ctx } = await open({ ls: { mc_theme: 'dark', ah92_preset: 'emerald', ah88_look: '{"accent":"clay","density":"roomy"}', ah94_bg: 'plain', ah_design: 'highlighter' } });
     await page.evaluate(START);
+    const see = () => page.evaluate(() => { const h = document.documentElement, cs = getComputedStyle(h); return { d: h.getAttribute('data-design'), t: h.getAttribute('data-theme') || 'dark', page: cs.getPropertyValue('--lk-page').trim(), old: [h.getAttribute('data-preset'), h.getAttribute('data-accent'), localStorage.getItem('ah92_preset')].filter(Boolean).join(), sp: h.getAttribute('data-density'), kept: localStorage.getItem('ah_design') }; });
+    const was = await see(); ok(was.d === 'folders' && was.t === 'dark' && was.page === '#2c3855' && !was.old && was.sp === 'roomy' && was.kept === 'folders', 'an older look opens in Folders, dark as it was, with the spacing kept ' + JSON.stringify(was));
     await page.evaluate(() => openLookAndFeel()); await page.waitForTimeout(500);
-    await page.click('[data-x92-preset="cover"]'); await page.waitForTimeout(300);
-    // the page colour is the --obsidian setting (the body itself is see-through over the photo layer, which Midnight turns off)
-    const mid = await page.evaluate(() => { const cs = getComputedStyle(document.documentElement); return { p: document.documentElement.getAttribute('data-preset'), bg: cs.getPropertyValue('--obsidian').trim(), photo: cs.getPropertyValue('--w-photo').trim(), on: document.querySelector('[data-x92-preset="cover"]').getAttribute('aria-checked') }; });
-    ok(mid.p === 'cover' && mid.bg.toLowerCase() === '#1a2440' && mid.on === 'true', '10.0: Book Navy turns the page a clear navy (no black) and shows as chosen ' + JSON.stringify(mid));
-    await page.click('[data-bg="plain"]'); await page.waitForTimeout(300);
-    const plain = await page.evaluate(() => ({ bg: document.documentElement.getAttribute('data-x94-bg'), on: document.querySelector('[data-bg="plain"]').getAttribute('aria-checked'), img: getComputedStyle(document.body, '::before').backgroundImage }));
-    ok(plain.bg === 'plain' && plain.on === 'true' && !/url\(/.test(plain.img), '9.4: the Plain background takes the photo away ' + JSON.stringify(plain).slice(0, 160));
-    await page.click('[data-bg="photo"]'); await page.waitForTimeout(200);
-    await page.click('[data-x92-preset="paper"]'); await page.waitForTimeout(300);
-    const pap = await page.evaluate(() => ({ t: document.documentElement.getAttribute('data-theme'), p: document.documentElement.getAttribute('data-preset'), a: document.documentElement.getAttribute('data-accent') }));
-    ok(pap.t === 'light' && pap.p === 'paper' && pap.a === 'clay', 'Paper is light, warm and clay coloured ' + JSON.stringify(pap));
+    const four = await page.evaluate(() => ({ n: [...document.querySelectorAll('#x92Presets [data-lk] .lk-n')].map((e) => e.textContent).join(), old: document.querySelectorAll('#x88Look [data-x92-preset], #x88Look [data-look="accent"], #x88Look [data-bg="glow"], #x88Look [data-bg="plain"]').length }));
+    ok(four.n === 'Folders,Book cover' && !four.old, 'Look and feel holds the two looks, and no colour or background that would only repeat them ' + JSON.stringify(four));
+    const seen = []; for (const id of ['cover', 'folders']) { await page.click('#x88Look [data-lk="' + id + '"]'); await page.waitForTimeout(250); const s = await see(); seen.push(s.d === id && s.kept === id && await page.evaluate((i) => [...document.querySelectorAll('#x88Look [aria-checked="true"][data-lk]')].map((b) => b.dataset.lk).join() === i, id)); }
+    ok(seen.every(Boolean), 'each one shows at once, is kept and shows as chosen ' + JSON.stringify(seen));
+    const bar = await page.evaluate(() => [[...document.querySelectorAll('meta[name="theme-color"]')].find((m) => !m.media || matchMedia(m.media).matches).content, getComputedStyle(document.documentElement).getPropertyValue(document.documentElement.getAttribute('data-design') === 'cover' ? '--lk-bar' : '--lk-page').trim()]); ok(bar[0] === bar[1], 'the strip a phone paints at the top goes with what is at the top of the page (Book cover its bar, Folders its page) ' + bar);
+    const first = await page.evaluate(() => { const b = document.querySelector('#x88Look [data-bg118]:not([data-bg118="plain"]):not([data-bg118="mine"])'); return b && b.dataset.bg118; });
+    await page.click('#x88Look [data-bg118="' + first + '"]'); await page.waitForTimeout(300); const pic = () => page.evaluate(() => /url\(/.test(getComputedStyle(document.body, '::before').backgroundImage)); const ph = await pic(); const keptBg = await page.evaluate(() => localStorage.getItem('ah94_bg'));
+    await page.click('#x88Look [data-bg118="plain"]'); await page.waitForTimeout(300); ok(ph && keptBg === first && !(await pic()), 'a background picture shows behind the page and is kept, and Plain takes it away ' + first);
+    await page.click('#x88LookReset'); await page.waitForTimeout(250); await page.click('#x88Look [data-lk="cover"]'); await page.waitForTimeout(200); await page.click('#x88LookReset'); await page.waitForTimeout(250); ok((await see()).d === 'folders', 'Go back to the app\'s own look opens Folders');
     await page.click('[data-x92-theme="auto"]'); await page.waitForTimeout(300);
     await page.emulateMedia({ colorScheme: 'dark' }); await page.waitForTimeout(300);
     const d1 = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
@@ -365,11 +366,11 @@ const VISIBLE_TEXT = () => {
     await page.evaluate(START); await page.waitForTimeout(900);
     const rail = await page.evaluate(() => { const p = document.querySelector('#drawer70 .d70-panel'), r = p && p.getBoundingClientRect();
       return { on: document.documentElement.classList.contains('x96-rail'), x: r && Math.round(r.left), w: r && Math.round(r.width), five: [...document.querySelectorAll('#drawer70 .x96-fr')].map((b) => b.textContent.trim()).join(' '), groups: [...document.querySelectorAll('#drawer70 .x96-gh span')].map((g) => g.textContent).join(' '), homes: [...document.querySelectorAll('#drawer70 .d70-row')].filter((b) => b.getClientRects().length && b.textContent.trim() === 'Home').length, role: p && p.getAttribute('role'), short: [...document.querySelectorAll('#x99Short .x99-row')].filter((b) => b.getClientRects().length).map((b) => b.textContent.trim()), shown: [...document.querySelectorAll('#drawer70 .d70-group')].filter((g) => g.getClientRects().length).length }; });
-    ok(rail.on && rail.x === 0 && rail.w === 248 && rail.five === 'Home Tools Ramz New Search' && rail.short.length >= 9 && rail.short.length <= 10 && rail.short.includes('All tools') && rail.shown === 0 && rail.homes === 1 && rail.role === 'navigation', '11.3 (' + W + '): the list on the left is short: the five, your tools, All tools and four more, Home once ' + JSON.stringify(rail));
+    ok(rail.on && rail.x === 0 && rail.w === 248 && rail.five === 'Home Tools Ramz New Search' && rail.short.length >= 8 && rail.short.length <= 9 && !rail.short.includes('All tools') && rail.shown === 0 && rail.homes === 1 && rail.role === 'navigation', '11.3 (' + W + '): the list on the left is short: the five, your tools and four more (no All tools: Tools opens the same page, their choice of Dec 28), Home once ' + JSON.stringify(rail));
     await page.click('#x99Short .x99-row[data-screen="convert"]'); await page.waitForTimeout(1200);
     ok(await page.evaluate(() => document.querySelector('.screen.active').id === 'screen-convert' && document.querySelector('#x99Short .x99-row.on').textContent.trim() === 'Convert a file'), '10.0 (' + W + '): a row in the side list opens its page, and the page is marked');
-    await page.click('#x99Short .x99-all'); await page.waitForTimeout(900);
-    ok(await page.evaluate(() => document.querySelector('.screen.active').id === 'screen-tools'), '11.3 (' + W + '): All tools opens Tools, where every tool is');
+    await page.evaluate(() => { const t = [...document.querySelectorAll('#drawer70 .d70-row, #drawer70 .x96-five button, #drawer70 [data-screen="tools"]')].find((b) => b.textContent.trim() === 'Tools'); t && t.click(); }); await page.waitForTimeout(900);
+    ok(await page.evaluate(() => document.querySelector('.screen.active').id === 'screen-tools' && !document.querySelector('#x99Short .x99-all')), '11.3 (' + W + '): Tools in the side list opens Tools, where every tool is, and there is no second All tools row');
     await page.evaluate(() => switchTab('home')); await page.waitForTimeout(600);
     await page.click('#menuBtn'); await page.waitForTimeout(500);
     const off = await page.evaluate(() => [document.documentElement.classList.contains('x96-rail'), getComputedStyle(document.querySelector('#drawer70 .d70-panel')).transform]);
@@ -392,7 +393,7 @@ const VISIBLE_TEXT = () => {
     const dark = await page.evaluate(() => { const lum = (c) => { const m = c.match(/[\d.]+/g); if (!m || (m[3] !== undefined && +m[3] < .5)) return 1; const [r, g, b] = m.slice(0, 3).map(Number); return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255; };
       const out = []; ['body', '#screen-ai', '.ai-box', '#drawer70 .d70-panel'].forEach((s) => { const e = document.querySelector(s); if (e) { const bg = getComputedStyle(e).backgroundColor, l = lum(bg); if (l < 0.07) out.push(s + ' ' + bg); } });
       const cs = getComputedStyle(document.documentElement); return { black: out, base: cs.getPropertyValue('--d-base').trim(), card: cs.getPropertyValue('--charcoal').trim(), plain: cs.getPropertyValue('--obsidian').trim() }; });
-    ok(!dark.black.length && dark.base === '#18233a' && /22304b/i.test(dark.card) && /18233a/i.test(dark.plain), '10.0: pages, cards and the plain background are navy, not black ' + JSON.stringify(dark));
+    ok(!dark.black.length && dark.base === dark.plain && dark.base !== dark.card, 'pages, cards and the plain background are never black, and a card differs from the page behind it ' + JSON.stringify(dark));   // 11.8: the colours themselves are the look's (Folders or Book cover)
     await page.evaluate(() => switchTab('home')); await page.waitForTimeout(700);
     const yt = await page.evaluate(() => ({ pages: document.querySelectorAll('.x96-page').length, rows: [...document.querySelectorAll('.x96-page')][0].querySelectorAll('.x96-trow').length, cut: [...document.querySelectorAll('.x96-tt small')].slice(0, 6).filter((e) => e.scrollHeight > e.clientHeight + 2).length }));
     ok(yt.pages >= 6 && yt.rows === 3 && yt.cut === 0, '10.0: Your tools on Home shows three tools a page, with no description cut off ' + JSON.stringify(yt));
@@ -409,7 +410,7 @@ const VISIBLE_TEXT = () => {
     const rows = await page.evaluate(() => [...document.querySelectorAll('#x99Short .x99-row')].map((b) => b.textContent.trim()));
     await page.evaluate(() => switchTab('tools')); await page.waitForTimeout(900);
     const tl = await page.evaluate(() => document.getElementById('screen-tools').innerText);
-    ok(['Projects', 'Humanizer', 'AI detector', 'Research words', 'Research Book'].every((n) => tl.includes(n)) && ['All tools', 'Your files', 'Your account', 'Look and feel', 'Help'].every((n) => rows.includes(n)), '11.3: Tools holds Projects, the Humanizer, the AI detector, Research words and the Research Book, and the side list reaches Tools, Your files, Your account, Look and feel and Help');
+    ok(['Projects', 'Humanizer', 'AI detector', 'Research words', 'Research Book'].every((n) => tl.includes(n)) && ['Your files', 'Your account', 'Look and feel', 'Help'].every((n) => rows.includes(n)) && !rows.includes('All tools'), '11.3: Tools holds Projects, the Humanizer, the AI detector, Research words and the Research Book, and the side list reaches Tools, Your files, Your account, Look and feel and Help');
     await page.evaluate(() => switchTab('home')); await page.waitForTimeout(500);
     const labs = await page.evaluate(() => SEARCH_ACTIONS.map((a) => a[0]));
     ok(['Research Book', 'Humanizer', 'AI detector', 'Projects', 'Research words', 'Look and feel', 'Your payments', "What's new", 'Flashcards'].every((n) => labs.includes(n)) && labs.filter((n) => /^Delete (my )?account$/.test(n)).length === 1, '10.1: search finds every feature, with no entry twice');
@@ -569,7 +570,7 @@ const VISIBLE_TEXT = () => {
     ok(fe, '11.2: Your files with nothing in it says so and offers Start something new');
     await page.evaluate(() => switchTab('home')); await page.waitForTimeout(800);
     const hs = await page.evaluate(() => ({ starter: [...document.querySelectorAll('#homeContinue .n70-s')].filter((e) => e.getClientRects().length).length, films: !!(document.getElementById('films70') && document.getElementById('films70').getClientRects().length), bg: document.documentElement.getAttribute('data-x94-bg') }));
-    ok(hs.starter === 0 && !hs.films && hs.bg === 'app', '11.2: Home shows no getting-started rows or film card, and its background is the app itself ' + JSON.stringify(hs));
+    ok(hs.starter === 0 && !hs.films && hs.bg === 'plain', '11.8: Home shows no getting-started rows or film card, and its background is the look\'s own plain page ' + JSON.stringify(hs));
     // 11.2.1: eight films of the whole app in See it at work, and no guide sends anyone to the bottom bar
     await page.evaluate(() => { const a = SEARCH_ACTIONS.find((x) => x[0] === 'See it at work'); a[3](); }); await page.waitForTimeout(1200);
     const fl = await page.evaluate(() => ({ n: [...document.querySelectorAll('.x98-films .f70-card')].length, old: [...document.querySelectorAll('#filmsPage .f70-card')].length }));
@@ -707,9 +708,10 @@ const VISIBLE_TEXT = () => {
       const al = document.getElementById('activityList') || box; const row = document.createElement('div'); row.className = 'act-row'; row.innerHTML = '<div class="act-txt"><strong>A very long file name that goes on and on past the edge.pptx</strong><small>Slide Studio deck</small></div>'; al.appendChild(row);
       const sn = getComputedStyle(box.querySelector('.snackbar')).backgroundColor; const open = getComputedStyle(box.querySelector('[data-sch=open]'), '::after').display; const shut = getComputedStyle(box.querySelector('[data-sch="1"]'), '::after').display;
       const ws = getComputedStyle(row.querySelector('strong')).whiteSpace; showToast('10 things fewer to look at now'); const t = (document.querySelector('.toast') || {}).textContent || '';
-      row.remove(); box.remove(); return { sn, open, shut, ws, t };
+      const ink = document.createElement('div'); ink.style.background = 'var(--lk-ink)'; box.appendChild(ink); const lk = getComputedStyle(ink).backgroundColor;
+      row.remove(); box.remove(); return { sn, lk, open, shut, ws, t };
     });
-    ok(v115.sn === 'rgb(31, 45, 85)', '11.5: the Undo pop-up in Slide Studio is navy like every other pop-up ' + v115.sn);
+    ok(v115.sn === v115.lk, '11.8: the Undo pop-up in Slide Studio has the look\'s ink colour like every other pop-up ' + v115.sn + ' ' + v115.lk);
     ok(v115.open === 'none' && v115.shut !== 'none', '11.5: designs you can already use show no lock, designs you can\'t keep theirs ' + JSON.stringify([v115.open, v115.shut]));
     ok(v115.ws === 'normal', '11.5: Your files shows a file\'s whole name ' + v115.ws);
     ok(!/things fewer/.test(v115.t) && /10/.test(v115.t), '11.5: the Humanizer message reads plainly in French: ' + v115.t);

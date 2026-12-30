@@ -23,6 +23,12 @@ async function press(c, sel, ms, slide) {
 }
 const pages = (name) => async (ok) => {
   {
+    // a new quiz when some are saved: the one big line of an empty page has no room, so it must not lie over them (found on Dec 25)
+    const c = await on(name), { page } = c; await quizOn(c); await page.evaluate(() => { const b = [...document.querySelectorAll('#screen-ai .ai-top button')].filter((e) => /^New quiz/.test(e.getAttribute('aria-label') || ''))[0]; if (b) b.click(); }); await page.waitForTimeout(700);
+    const r = await page.evaluate(() => { const vis = (e) => e && e.getClientRects().length ? e.getBoundingClientRect() : null, mine = vis(document.querySelector('#quizMine')), over = [...document.querySelectorAll('#aiHello > *')].map(vis).filter((b) => b && b.height > 1), box = document.querySelector('#rzcField').getBoundingClientRect(); return { mine: !!mine, laid: over.filter((b) => b.top < mine.bottom - 1 && b.bottom > mine.top + 1).length, points: !!vis(document.querySelector('#aiHello .c87-chip')), above: over.every((b) => b.bottom <= box.top + 1) }; });
+    ok(r.mine && !r.laid && r.points && r.above, name + ': a new quiz shows the saved ones with nothing lying over them', r); await c.browser.close();
+  }
+  {
     const c = await on(name), { page } = c; await quizOn(c); if (c.o.w === 390) { await page.evaluate((q) => { quizGeneratedData.questions = q; startQuizPractice(); }, [Q[2]]); await page.waitForTimeout(150); } const p0 = await panel(page); await c.quiz(); ok(p0.more === 0 && p0.page <= 0, name + ': a question that fits the screen leaves nothing to scroll', p0);
     const fb = () => page.evaluate(() => (document.querySelector('#qpFeedback') || {}).innerText || '');
     for (const [ms, sl] of c.o.w ? [[60, 0], [500, 0], [900, 0], [150, 5], [250, 12], [300, -14]] : [[60, 0]]) { await c.quiz(); await press(c, '#qpRevealBtn', ms, sl); ok(/builds within limits/.test(await fb()), name + ': Show answer shows it, held ' + ms + ' ms, sliding ' + sl + ' px', await fb()); }

@@ -1,0 +1,12 @@
+// Does every page open full through tests/pages.js, in this language? Prints the page shown and how many elements a person can see.
+const { chromium } = require('playwright'); const { openPage } = require('../pages.js'); const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const API = 'https://masterconvertbackend.onrender.com', LOCAL = 'http://127.0.0.1:5092', WEB = process.env.WEB || 'http://127.0.0.1:8087';
+(async () => { const b = await chromium.launch({ executablePath: process.env.CHROME, args: ['--no-sandbox'] });
+  const lg = await (await fetch(LOCAL + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'ama.test@example.com', password: 'violet-river-42' }) })).json();
+  const ctx = await b.newContext({ viewport: { width: 414, height: 896 }, isMobile: true, hasTouch: true });
+  await ctx.route(API + '/**', async (r) => { try { await r.fulfill({ response: await r.fetch({ url: r.request().url().replace(API, LOCAL) }) }); } catch (e) { await r.abort(); } });
+  await ctx.addInitScript(([l, lang]) => { if (!sessionStorage.s) { localStorage.setItem('mc_auth_token', l.token); localStorage.setItem('mc_user', JSON.stringify(l.user)); localStorage.setItem('mc_tour_done', '1'); localStorage.setItem('ah94_tour_done', '1'); localStorage.setItem('mc_tour4_' + l.user.id, '1'); localStorage.setItem('ah_design', 'folders'); localStorage.setItem('ah95_lang', lang); sessionStorage.s = 1; } }, [lg, process.env.LANG2 || 'en']);
+  const p = await ctx.newPage(); await p.goto(WEB + '/'); await sleep(7000); await p.evaluate(() => { try { closeWhatsNew(); } catch (e) {} });
+  let pages = await p.evaluate(() => [...document.querySelectorAll('.screen')].map((s) => s.id.replace('screen-', '')).filter((s) => s !== 'pdf-editor')); if (!pages.includes('rw')) pages.push('rw');
+  const line = []; for (const pg of pages) { const got = await openPage(p, pg); await sleep(1500); const n = await p.evaluate(() => { const all = [...document.querySelectorAll('.screen.active')], a = all[all.length - 1]; return a ? [...a.querySelectorAll('*')].filter((e) => e.getClientRects().length).length : 0; }); const act = await p.evaluate(() => [...document.querySelectorAll('.screen.active')].map((x) => x.id.replace('screen-', '')).join('+')); line.push(pg + (got !== pg ? '=>' + got : '') + (act.includes('+') ? '[' + act + ']' : '') + ':' + n); }
+  console.log((process.env.LANG2 || 'en') + ' ' + line.join(' ')); await b.close(); })();

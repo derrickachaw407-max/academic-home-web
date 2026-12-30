@@ -1,0 +1,13 @@
+const { chromium } = require('playwright'); const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const API='https://masterconvertbackend.onrender.com', LOCAL='http://127.0.0.1:5092', WEB=process.env.WEB||'http://127.0.0.1:8087';
+(async () => { const b = await chromium.launch({ executablePath: process.env.CHROME, args: ['--no-sandbox'] });
+  const lg = await (await fetch(LOCAL + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'ama.test@example.com', password: 'violet-river-42' }) })).json();
+  const ctx = await b.newContext({ viewport: { width: 414, height: 896 }, isMobile: true, hasTouch: true });
+  await ctx.route(API + '/**', async (r) => { try { await r.fulfill({ response: await r.fetch({ url: r.request().url().replace(API, LOCAL) }) }); } catch (e) { await r.abort(); } });
+  await ctx.addInitScript((l) => { if (!sessionStorage.s) { localStorage.setItem('mc_auth_token', l.token); localStorage.setItem('mc_user', JSON.stringify(l.user)); localStorage.setItem('mc_tour4_' + l.user.id, '1'); localStorage.setItem('ah94_tour_done', '1'); localStorage.setItem('mc_orient_v2', '1'); sessionStorage.s = 1; } }, lg);
+  const p = await ctx.newPage(); await p.goto(WEB + '/'); await sleep(6500); await p.evaluate(() => { try { closeWhatsNew(); } catch (e) {} });
+  await p.click('#menuBtn'); await sleep(900);
+  console.log(await p.evaluate(() => { const vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+    const box = [...document.querySelectorAll('nav, aside, [role=navigation], [role=dialog], .x94-side, .side, .drawer, #profileBackdrop')].filter(vis);
+    return box.map((e) => e.tagName + '#' + e.id + '.' + String(e.className).replace(/ /g, '.') + ' ' + JSON.stringify(e.getBoundingClientRect()).slice(0, 80) + ' kids:' + [...new Set([...e.querySelectorAll('*')].map((k) => String(k.className).split(' ')[0]).filter(Boolean))].slice(0, 25).join(',')).join('\n'); }));
+  await b.close(); })();

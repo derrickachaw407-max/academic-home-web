@@ -1,0 +1,18 @@
+const { chromium } = require('playwright'); const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const API='https://masterconvertbackend.onrender.com', LOCAL='http://127.0.0.1:5092', WEB=process.env.WEB||'http://127.0.0.1:8094';
+(async () => { const b = await chromium.launch({ executablePath: process.env.CHROME, args: ['--no-sandbox'] });
+  const lg = await (await fetch(LOCAL + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'ama.test@example.com', password: 'violet-river-42' }) })).json();
+  const ctx = await b.newContext({ viewport: { width: 414, height: 896 }, isMobile: true, hasTouch: true });
+  await ctx.route(API + '/**', async (r) => { try { await r.fulfill({ response: await r.fetch({ url: r.request().url().replace(API, LOCAL) }) }); } catch (e) { await r.abort(); } });
+  await ctx.addInitScript((l) => { if (!sessionStorage.s) { localStorage.setItem('mc_auth_token', l.token); localStorage.setItem('mc_user', JSON.stringify(l.user)); localStorage.setItem('mc_tour4_' + l.user.id, '1'); localStorage.setItem('ah94_tour_done', '1'); localStorage.setItem('mc_orient_v2', '1'); localStorage.setItem('mc_sch_locked', '0'); localStorage.setItem('mc_theme', 'light'); sessionStorage.s = 1; } }, lg);
+  const p = await ctx.newPage(); await p.goto(WEB + '/'); await sleep(7000); await p.evaluate(() => { try { closeWhatsNew(); } catch (e) {} switchTab('you'); }); await sleep(1200);
+  const rows = await p.evaluate(() => { const find = (t) => { const tw = document.createTreeWalker(document.querySelector('.screen.active'), NodeFilter.SHOW_TEXT); while (tw.nextNode()) if (tw.currentNode.textContent.trim() === t) return tw.currentNode.parentElement.closest('button, a, [role=button], .profile-row, li'); return null; };
+    return ['Look and feel', 'Help on screens'].map((t) => { const e = find(t); return e ? { t, html: e.outerHTML.slice(0, 400) } : { t, none: true }; }); });
+  console.log(JSON.stringify(rows, null, 1));
+  for (const t of ['Look and feel', 'Help on screens']) {
+    await p.evaluate((t) => { const tw = document.createTreeWalker(document.querySelector('.screen.active'), NodeFilter.SHOW_TEXT); while (tw.nextNode()) if (tw.currentNode.textContent.trim() === t) { tw.currentNode.parentElement.closest('button, a, [role=button], .profile-row, li').click(); return; } }, t); await sleep(1500);
+    const o = await p.evaluate(() => { const d = [...document.querySelectorAll('dialog[open], .modal-backdrop.open, .modal-backdrop.show, [role=dialog]')].filter((x) => x.getClientRects().length && getComputedStyle(x).visibility !== 'hidden'); const top = d[d.length - 1];
+      return { open: d.map((x) => x.id || x.className).join(' | '), title: top ? (top.querySelector('h2, h3, .modal-title') || {}).textContent : '', guide: top ? [...top.querySelectorAll('[data-guide], [data-x92-guide], input[name*=guide], button')].filter((x) => /Beginner|Explanation|experience|Confident|New here/i.test(x.textContent || '')).map((x) => (x.textContent || '').trim().slice(0, 50)) : [], focus: document.activeElement && (document.activeElement.textContent || '').trim().slice(0, 40), scrollTo: top ? Math.round((top.querySelector('.modal-body, .x88-sheet-body') || top).scrollTop) : 0 }; });
+    console.log(t, '=>', JSON.stringify(o)); await p.screenshot({ path: '/tmp/rz/live/open-' + t.replace(/ /g, '-') + '.png' });
+    await p.keyboard.press('Escape'); await sleep(800); await p.evaluate(() => { document.querySelectorAll('dialog[open]').forEach((d) => d.close()); }); await sleep(500); }
+  await b.close(); })();
