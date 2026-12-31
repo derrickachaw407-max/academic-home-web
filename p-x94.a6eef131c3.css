@@ -21,10 +21,10 @@ html[data-theme=light] { --ash: #3d3a35; --ash-dim: #57534b; }
 html:not([data-theme=light]) { --ash-dim: #cfc4ae; }
 html[data-theme=light] .home-list, html[data-theme=light] .card, html[data-theme=light] .tool-group, html[data-theme=light] .today-card,
 html[data-theme=light] .sch-card, html[data-theme=light] .usage-card, html[data-theme=light] .profile-card, html[data-theme=light] .mini-card {
-  background-color: rgba(255, 255, 255, .95) !important;
+  background-color: #fff !important;   /* 11.8 rebuild: solid, as every box */
 }
 html:not([data-theme=light]) .home-list, html:not([data-theme=light]) .card, html:not([data-theme=light]) .tool-group, html:not([data-theme=light]) .today-card {
-  background-color: rgba(var(--x94-card-rgb, 36, 31, 50), .94) !important;
+  background-color: rgb(var(--x94-card-rgb, 36, 31, 50)) !important;   /* 11.8 rebuild: solid, as every box */
 }
 
 /* ---------------------------------------------------------------- 3. colour themes (one picker: Look and feel) */

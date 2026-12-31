@@ -4,7 +4,10 @@
 .cite-refs .ref-note, .cite-refs-h small, .r70-note, .rs-tip, #citeChatMessages > .chat-bubble > .ref-note { display: none !important; }
 
 /* ---------------------------------------------------------------- 2. modern scroll bars, everywhere */
-html, body, * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--d-text, #16181f) 22%, transparent) transparent; }
+/* 11.8 rebuild: Chrome draws the standard thin bar with arrow ends and lets it win over the bar drawn below, so browsers that
+   draw the bar below (Chrome, Edge, Safari, Samsung Internet) use it, and only the others (Firefox) take the standard thin one */
+@supports not selector(::-webkit-scrollbar) { html, body, * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--d-text, #16181f) 22%, transparent) transparent; } }
+@supports selector(::-webkit-scrollbar) { :where(html.studio-desk) :is(.rb-panel, .rb-themes, .studio-strip, .studio-panel), .rzc-tw, .x93-nav-grid { scrollbar-width: auto !important; scrollbar-color: auto !important; } }
 ::-webkit-scrollbar { width: 8px; height: 8px; background: transparent; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--d-text, #16181f) 22%, transparent); border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
@@ -791,11 +794,31 @@ html body :is(#brief50, #screen-research, #screen-path, #screen-analyse, #screen
   background: #f5f6f8 !important; border: 1px solid rgba(22, 24, 31, .16) !important; border-radius: 14px !important; box-shadow: none !important; color: inherit !important;
 }
 html body :is(#brief50, #screen-research, #screen-path, #screen-analyse, #screen-results, #screen-sample, #screen-surveys, #screen-interviews, #screen-cites, #screen-library, #screen-rw) :is(input[type=text], input[type=number], input[type=email], input[type=search], input:not([type]), textarea):not(.x99-rw-in) { padding: 13px 14px !important; }
-html:not([data-theme=light]) body :is(#brief50, #screen-research, #screen-path, #screen-analyse, #screen-results, #screen-sample, #screen-surveys, #screen-interviews, #screen-cites, #screen-library, #screen-rw) :is(input[type=text], input[type=number], input[type=email], input[type=search], input:not([type]), textarea, select) { background: #121a30 !important; border-color: rgba(255,255,255,.14) !important; }
+/* 11.8 rebuild: research cards and typing boxes in dark take the look's own colours (an older navy rule here made them near black) */
 html body :is(#screen-research, #screen-path, #screen-analyse, #screen-results, #screen-sample, #screen-surveys, #screen-interviews, #screen-cites, #screen-library) :is(.cw75-card, .r70-card) {
   background: #fff !important; border: 1px solid rgba(20, 22, 30, .08) !important; border-radius: 20px !important; box-shadow: none !important; padding: 18px !important;
 }
-html:not([data-theme=light]) body :is(#screen-research, #screen-path, #screen-analyse, #screen-results, #screen-sample, #screen-surveys, #screen-interviews, #screen-cites, #screen-library) :is(.cw75-card, .r70-card) { background: #1b2440 !important; border-color: rgba(255,255,255,.08) !important; }
+/* 11.8 rebuild: research cards and typing boxes in dark take the look's own colours (an older navy rule here made them near black) */
+
+/* 11.8 rebuild: Check my citations and Results and discussion sit like every other research page: full width, and the
+   citations page in a card of its own, as Analyse, Sample size and the rest */
+#screen-cites #ccPage.cc66-page { max-width: none; margin: 0 0 calc(18px + env(safe-area-inset-bottom, 0px)); background: var(--charcoal); border-radius: var(--r-card, 22px); box-shadow: var(--e1); padding: 16px 16px 14px; }
+#screen-results #resPage.r70-page { max-width: none; margin-left: 0; margin-right: 0; }
+
+/* 11.8 rebuild: while a full-page sheet is open, the page under it doesn't scroll as well, so only the sheet has a scroll bar
+   (Create an account, then Terms, showed two bars side by side on a laptop) */
+html:has(.modal-backdrop:is([style*="display: flex"], [style*="display:flex"], [style*="display: block"], [style*="display:block"]) > .modal-sheet:is(.x99-page, .x96-full)),
+html:has(dialog[open]:is(.x96-full, .x99-page)) { overflow: hidden !important; }
+
+/* 11.8 rebuild: one gap under every research page's title, the same as Research path and the others (8px); and a text
+   button such as Clear sits on the same line as the boxed button beside it */
+#screen-cites #ccPage.cc66-page { margin-top: 2px; }
+#screen-surveys #surveysPage > .v75-new, #screen-results #resPage > .r70-hero, #screen-handout #hoPage > .x90-cover, #screen-library #lbPage > .home-group:first-of-type, #screen-library #lbPage > .home-group:first-of-type > .home-h:first-child { margin-top: 0; }
+html body .pf-row > .pf-paste { margin-top: 0; }
+#screen-proof #pfPage.pf-page { background: var(--charcoal); border-radius: var(--r-card, 22px); box-shadow: var(--e1); padding: 16px 16px 14px; margin: 0 0 calc(18px + env(safe-area-inset-bottom, 0px)); }
+#screen-library #lbPage .lb-add { background: var(--d-surface) !important; border: 1px solid var(--d-line) !important; }
+#lbPage .x100-lbnone > .btn { margin: 0; }
+@media (max-width: 480px) { #screen-proof .pf-row::before { content: ""; order: 1; flex-basis: 100%; height: 0; } #screen-proof .pf-row > :not(.pf-paste) { order: 2; } }
 
 /* 11.8: a line whose words were taken out takes no room */
 html body :is(p, small, li):empty:not([role]):not([aria-live]) { display: none; }
