@@ -162,3 +162,32 @@ html[data-design][data-theme=light]:not(#a#b#c#d) body .btn.btn-danger-soft, htm
 
 /* 11.8: "A tutor deck" had no line drawing, so its icon showed as a solid square; a board with a person beside it */
 html body :is(.ic59, .x99-ic)[data-ic="tutor"] { --x99-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='3' width='12' height='9' rx='1.5'/%3E%3Ccircle cx='5' cy='9' r='2'/%3E%3Cpath d='M2 21v-4a3 3 0 0 1 6 0v4M8 13l3-3M15 12v3'/%3E%3C/svg%3E"); }
+
+/* 11.8 rebuild, research and its tools: cards and typing boxes in the look's own colours, the same as everywhere else in the app
+   (an older rule gave these pages a navy of their own: cards nearly the ground's colour and typing boxes nearly black in dark) */
+html[data-design]:not(#a#b#c) body :is(#screen-research, #screen-path, #screen-analyse, #screen-results, #screen-sample, #screen-surveys, #screen-interviews, #screen-cites, #screen-library, #screen-rw, #screen-proof) :is(.cw75-card, .r70-card, .x99-rw-card, #ccPage, #pfPage) { background: var(--lk-box) !important; }
+html[data-design]:not(#a#b#c) body :is(#brief50, #screen-research, #screen-path, #screen-analyse, #screen-results, #screen-sample, #screen-surveys, #screen-interviews, #screen-cites, #screen-library, #screen-rw) :is(input[type=text], input[type=number], input[type=email], input[type=search], input:not([type]), textarea, select) { background: var(--lk-quiet) !important; color: var(--lk-ink) !important; }
+
+html[data-design]:not(#a#b#c) body #screen-library #lbPage .lb-add { background: var(--lk-box) !important; }
+/* buttons that stand straight on the page get the same clear box as the lists, chosen ones keep their own colour */
+html[data-design]:not(#a#b#c) body :is(.x90-more, .h70-go, .k70-ask, #screen-activity :is(.chip, .intent-chip), .f70-card):not(.on, .active, .is-on, [aria-pressed="true"], [aria-selected="true"], [aria-checked="true"]) { background: var(--lk-box) !important; border: 1px solid var(--lk-line) !important; }
+html[data-design]:not(#a#b#c) body .f70-card.on { background: var(--lk-box) !important; border: 2px solid var(--lk-mark) !important; }
+/* a chosen row's tick takes the page's own colour, like its row and its main button */
+html[data-design]:not(#a#b#c) body :is(.cw75-kind.on .cw75-mark, .b75-opt.on .b75-mark) { border-color: var(--lk-main) !important; background: var(--lk-main) !important; }
+html[data-design]:not(#a#b#c) body :is(.cw75-kind.on .cw75-mark, .b75-opt.on .b75-mark)::after { border-color: var(--lk-main-ink, #fff) !important; }
+/* example charts in the look's own colour, solid bars */
+html[data-design]:not(#a#b#c) body .x96-pill-n { background: var(--lk-main) !important; color: var(--lk-main-ink) !important; }
+html[data-design]:not(#a#b#c) body .x96-bars i { background: var(--lk-main) !important; }
+/* one-colour charts (how answers spread) in the page's own colour; charts that compare groups keep a colour each */
+html[data-design]:not(#a#b#c) body .x96-chart { background: var(--lk-box) !important; border-color: var(--lk-line) !important; }
+html[data-design]:not(#a#b#c) body .x96-chart rect[fill="#d9ae4f"] { fill: var(--lk-main); }
+html[data-design=cover][data-theme=light]:not(#a#b#c) body .x96-chart rect[fill="#d9ae4f"] { fill: #ab8022; }
+html[data-design=folders]:not([data-theme=light]):not(#a#b#c) body .x96-chart rect[fill="#d9ae4f"] { fill: color-mix(in srgb, var(--lk-main) 55%, #fff); }
+/* charts that compare groups: each group's colour at least 3:1 on its card, light and dark */
+html[data-design][data-theme=light]:not(#a#b#c) body .x96-chart rect[fill="#d29433"] { fill: #a8721c; }
+html[data-design]:not([data-theme=light]):not(#a#b#c) body .x96-chart rect[fill="#2f56c9"] { fill: #8fb0ff; }
+html[data-design]:not([data-theme=light]):not(#a#b#c) body .x96-chart rect[fill="#12896a"] { fill: #4fd1a5; }
+html[data-design]:not([data-theme=light]):not(#a#b#c) body .x96-chart rect[fill="#d29433"] { fill: #f2b552; }
+html[data-design]:not([data-theme=light]):not(#a#b#c) body .x96-chart rect[fill="#8a46a3"] { fill: #d3a2f0; }
+html[data-design]:not([data-theme=light]):not(#a#b#c) body .x96-chart rect[fill="#c2516b"] { fill: #f59ab0; }
+html[data-design]:not([data-theme=light]):not(#a#b#c) body .x96-chart rect[fill="#3b8fb3"] { fill: #7fd0ee; }

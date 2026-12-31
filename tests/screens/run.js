@@ -339,7 +339,7 @@ const VISIBLE_TEXT = () => {
     ok(choice === 'en es fr pt ar zh hi', '10.0: Look and feel offers English and the six languages (' + choice + ')');
     const TAB = { es: /Inicio Herramientas/, fr: /Accueil Outils/, pt: /Início Ferramentas/, ar: /الرئيسية/, zh: /首页/, hi: /होम/ };
     for (const L of ['es', 'fr', 'pt', 'ar', 'zh', 'hi']) {
-      await page.click('#x95Lang [data-x95lang="' + L + '"]'); await page.waitForTimeout(700);
+      await page.click('#x95Lang [data-x95lang="' + L + '"]'); await page.waitForFunction((L) => document.documentElement.lang === L, L, { timeout: 8000 }).catch(() => {}); await page.waitForTimeout(300);   // a language's words are fetched the first time it is chosen
       const st = await page.evaluate(() => [document.documentElement.lang, document.documentElement.dir, [...document.querySelectorAll('.x96-five .x96-fr')].map((b) => b.textContent.trim()).join(' '), document.querySelector('#x95Lang [aria-checked=true]').dataset.x95lang]);
       ok(st[0] === L && st[3] === L && st[1] === (L === 'ar' ? 'rtl' : 'ltr') && TAB[L].test(st[2]), '10.0: ' + L + ' works, ' + (L === 'ar' ? 'right to left' : 'left to right') + ' (' + st[2] + ')');
     }
@@ -627,8 +627,12 @@ const VISIBLE_TEXT = () => {
     await page.evaluate(() => openLookAndFeel()); await page.waitForTimeout(800);
     const lf = await page.evaluate(() => { const d = document.querySelector('dialog.x88-sheet[open]'), r = d.getBoundingClientRect(), tb = document.querySelector('header.topbar').getBoundingClientRect(); return { page: d.classList.contains('x99-page'), left: Math.round(r.left), right: Math.round(innerWidth - r.right), top: Math.round(r.top), tb: Math.round(tb.bottom), same: [...d.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Same as this device'), phone: [...d.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Same as phone') }; });
     ok(lf.page && lf.left === 248 && lf.right === 0 && lf.top >= lf.tb && lf.same && !lf.phone, '11.3: Look and feel opens as a whole page beside the list on a laptop, and says Same as this device ' + JSON.stringify(lf));
-    const sbw = await page.evaluate(() => getComputedStyle(document.querySelector('dialog.x88-sheet[open]')).scrollbarWidth);
-    ok(sbw === 'thin', '11.3: scroll bars are slim (' + sbw + ')');
+    // 11.8: browsers that draw ::-webkit-scrollbar (Chrome, Edge, Safari) get the slim 8px bar with no arrow ends; the others the standard thin one
+    const sbw = await page.evaluate(() => { const d = document.querySelector('dialog.x88-sheet[open]'), cs = getComputedStyle(d);
+      if (!CSS.supports('selector(::-webkit-scrollbar)')) return cs.scrollbarWidth;
+      const w = getComputedStyle(d, '::-webkit-scrollbar').width, btn = getComputedStyle(d, '::-webkit-scrollbar-button').display;
+      return cs.scrollbarWidth === 'auto' && w === '8px' && btn === 'none' ? 'thin' : cs.scrollbarWidth + ' ' + w + ' ' + btn; });
+    ok(sbw === 'thin', '11.3: scroll bars are slim, with no arrow ends (' + sbw + ')');
     await page.evaluate(() => document.querySelector('dialog.x88-sheet[open]').close());
     await page.evaluate(() => { citeChatHistory.push({ content: '# Chapter\n\n' + 'A line of the chapter. '.repeat(40), references: [] }); previewCiteChatMessage(citeChatHistory.length - 1); });
     await page.waitForTimeout(1200);
