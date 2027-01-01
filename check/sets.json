@@ -24,5 +24,16 @@
 "js": "tap(\"#wpMoreBtn\");await wait(500)"
 }
 ]
+},
+"a2": {
+"s": 0.72,
+"f": [
+{
+"dev": "phone",
+"n": "start",
+"t": "open",
+"js": "say(\"rest\");weOpen(new File([\"PK\"],\"rich.docx\")).then(function(){say(\"opened\")},function(e){say(\"fail \"+e)});await wait(3000);say(CALLS.slice(-3));say(ERRS);fixture(\"rich\").then(function(d){say(\"fx \"+d.blocks.length)},function(e){say(\"fx fail \"+e)});await wait(2000)"
+}
+]
 }
 }
