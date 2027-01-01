@@ -27,8 +27,8 @@
   addEventListener("resize", function () { vv.width = innerWidth; vv.height = innerHeight - (kbOn ? O.kb : 0); vv.dispatchEvent(new Event("resize")); });
   function kb(on) { if (!O.kb || on === kbOn) return; kbOn = on; vv.height = innerHeight - (on ? O.kb : 0); tell({ kb: on }); vv.dispatchEvent(new Event("resize")); } W.CKKB = kb;
   var edits = function (e) { return e && (e.isContentEditable && e.inputMode !== "none" || e.tagName === "TEXTAREA" || (e.tagName === "INPUT" && !/^(checkbox|radio|range|color|file|button|submit|date|time)$/.test(e.type))) && !e.readOnly && e.inputMode !== "none"; };
-  addEventListener("focusin", function (e) { clearTimeout(kbT); if (edits(e.target)) kbT = setTimeout(kb, 120, 1); else kbT = setTimeout(kb, 120, 0); }, true);
-  addEventListener("focusout", function () { clearTimeout(kbT); kbT = setTimeout(function () { if (!edits(document.activeElement)) kb(0); }, 160); }, true);
+  addEventListener("focusin", function (e) { if (W.CKHOLD) return; clearTimeout(kbT); if (edits(e.target)) kbT = setTimeout(kb, 120, 1); else kbT = setTimeout(kb, 120, 0); }, true);
+  addEventListener("focusout", function () { if (W.CKHOLD) return; clearTimeout(kbT); kbT = setTimeout(function () { if (!edits(document.activeElement)) kb(0); }, 160); }, true);
   // the phone's own file picker: a made-up file when the scene has one
   W.PICKS = 0; var click0 = HTMLInputElement.prototype.click;
   HTMLInputElement.prototype.click = function () {

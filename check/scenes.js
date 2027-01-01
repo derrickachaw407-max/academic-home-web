@@ -25,10 +25,19 @@
     tpl: async function (id) { await S.start(); weNew(id); await wait(600); },
     open: async function (n) { await S.start(); await weOpen(new File(["PK"], n + ".docx", { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" })); await wait(900); }
   };
+  // for the picture: the words let go of the keyboard, the keyboard stays drawn, and the caret is drawn where it stood
+  async function still() {
+    var a = D.activeElement; if (!a || a === D.body) return; W.CKHOLD = true; var s = getSelection(), r = s.rangeCount ? s.getRangeAt(0) : null, b = null;
+    if (r && a.isContentEditable) { if (r.collapsed) { b = r.getBoundingClientRect(); if (!b.height) { var p = r.startContainer.nodeType === 1 ? r.startContainer : r.startContainer.parentNode; b = p.getBoundingClientRect(); b = { left: b.left, top: b.top, height: Math.min(b.height, 22) }; } } }
+    a.blur(); await wait(60);
+    if (b && b.height) { var c = D.createElement("div"); c.style.cssText = "position:fixed;z-index:2147483647;pointer-events:none;width:2px;background:#2456b8;left:" + b.left + "px;top:" + b.top + "px;height:" + b.height + "px"; D.documentElement.appendChild(c); }
+    else if (r && !r.collapsed) { s.removeAllRanges(); s.addRange(r); }
+  }
   async function go() {
     await wait(900); try { if (W._partNeed) {} } catch (e) {}
     try { var n = (O.n || "").split(";").filter(Boolean); for (var i = 0; i < n.length; i++) { var a = n[i].split(":"); await S[a[0]](a.slice(1).join(":")); } if (W.CKJS) await W.CKJS(); } catch (e) { say("step failed: " + e.message + " " + (e.stack || "").split("\n")[1]); }
-    await wait(300); if (W.ERRS.length) say("errors: " + W.ERRS.slice(0, 6).join(" | ")); say("done", true);
+    await wait(300); await still();
+    if (W.ERRS.length) say("errors: " + W.ERRS.slice(0, 6).join(" | ")); say("done", true);
   }
   if (D.readyState === "complete") go(); else addEventListener("load", go);
 })();
