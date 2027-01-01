@@ -1,0 +1,169 @@
+<!--# wordEd -->
+<header class="wx-top" id="wxTop">
+  <button type="button" class="wx-rb" id="wxBack" onclick="wxBack()" aria-label="Close the document">{{back}}</button>
+  <button type="button" class="wx-name" id="wxName" onclick="we58Rename()" aria-label="Rename"><b id="weNameText"></b><small id="weSaved" role="status" aria-live="polite"></small></button>
+  <div class="wx-tabs" id="wxTabs" role="tablist" aria-label="Tools"></div>
+  <span class="wx-gap"></span>
+  <button type="button" class="wx-tb wx-big" id="wxFind" onclick="wxSearch()" aria-label="Search">{{search}}</button>
+  <button type="button" class="wx-tb" id="weUndo" onclick="weUndo()" aria-label="Undo" disabled>{{undo 23}}</button>
+  <button type="button" class="wx-tb" id="weRedo" onclick="weRedo()" aria-label="Redo" disabled>{{redo 23}}</button>
+  <span class="wx-kept wx-big" id="wxKept"></span>
+  <button type="button" class="wx-bt wx-big" id="wxShare" data-t="share" aria-haspopup="menu" aria-label="Share">{{share 20}}<span>Share</span></button>
+  <button type="button" class="wx-bt wx-go" id="weSaveBtn" onclick="wxDown()" aria-label="Download">{{down 20}}<span>Download</span></button>
+</header>
+<button type="button" class="wx-edge wx-big" id="wxEdge" onclick="wxPeek()" aria-label="Show the tools">{{dn 16}}</button>
+<div class="wx-tools wx-big" id="wxTools" role="toolbar" aria-label="Tools"></div>
+<div class="wx-find" id="weFind" role="search" aria-label="Find and replace" hidden>
+  <div class="wx-fr"><input type="search" id="weFindQ" placeholder="Find in the document" aria-label="Find" autocomplete="off" oninput="weFindRun()" onkeydown="_weFindKey(event)"><span id="weFindN" role="status" aria-live="polite"></span>
+  <button type="button" class="wx-tb" onclick="weFindStep(-1)" aria-label="Previous">{{up 20}}</button><button type="button" class="wx-tb" onclick="weFindStep(1)" aria-label="Next">{{dn 20}}</button><button type="button" class="wx-tb" onclick="weFindClose()" aria-label="Close find">{{x 20}}</button></div>
+  <div class="wx-fr we-repl"><input type="text" id="weReplQ" placeholder="Replace with" aria-label="Replace with" autocomplete="off"><button type="button" class="wx-bt" onclick="weReplaceOne()">Replace</button><button type="button" class="wx-bt" onclick="weReplaceAll()">Replace all</button></div>
+</div>
+<div class="wx-read" id="weReadBar" role="toolbar" aria-label="Read" hidden>
+  <button type="button" class="wx-rb" onclick="weView('back')" aria-label="Back">{{back}}</button><span class="wx-gap"></span>
+  <button type="button" class="wx-tb" onclick="weReadSize(-0.1)" aria-label="Smaller text"><b class="wx-a1">A</b></button><button type="button" class="wx-tb" onclick="weReadSize(0.1)" aria-label="Bigger text"><b class="wx-a2">A</b></button>
+  <button type="button" class="wx-pc" data-pc="white" aria-label="White page" aria-pressed="false" onclick="weReadColor('white')"></button><button type="button" class="wx-pc" data-pc="sepia" aria-label="Sepia page" aria-pressed="false" onclick="weReadColor('sepia')"></button><button type="button" class="wx-pc" data-pc="dark" aria-label="Dark page" aria-pressed="false" onclick="weReadColor('dark')"></button>
+  <button type="button" class="wx-tb" onclick="weReadAloud()" aria-label="Read aloud">{{speak 22}}</button>
+</div>
+<div class="wx-progress" id="weProgress" hidden></div>
+<div class="wx-main">
+  <aside class="wx-side wx-list" id="weNav" aria-label="Contents" hidden><div class="wx-sh"><h2>Contents</h2><button type="button" class="wx-tb" onclick="weNavClose()" aria-label="Close">{{x 20}}</button></div><div class="wx-sb" id="weNavList"></div></aside>
+  <div class="we-scroll" id="weScroll">
+    <div class="we-rbar" id="weRuler" aria-hidden="true" hidden><div class="we-ruler" id="weRulerIn"><canvas></canvas><span class="we-rm we-rm-first" id="weRulFirst" title="First line indent" onpointerdown="_weRulDown(event, 'first')"></span><span class="we-rm we-rm-left" id="weRulLeft" title="Hanging indent" onpointerdown="_weRulDown(event, 'left')"></span><span class="we-rm we-rm-box" id="weRulBox" title="Left indent" onpointerdown="_weRulDown(event, 'box')"></span></div></div>
+    <div class="we-paper" id="wePaper"><div class="we-sheets" id="weSheets" aria-hidden="true"></div><div class="we-doc" id="weDoc" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Document" spellcheck="true" tabindex="0"></div></div>
+  </div>
+  <aside class="wx-side we-ai" id="weAi" aria-label="Ramz" hidden><div class="wx-sh"><h2>Ramz</h2><button type="button" class="wx-tb" onclick="weAiClose()" aria-label="Close">{{x 20}}</button></div><div class="wx-sb">
+<div id="weAiStart">
+<label class="field-label" for="weAiAsk">Ask Ramz to write</label>
+<textarea id="weAiAsk" class="we-ai-ask" rows="3" placeholder="For example: an introduction on how malaria spreads, for first-year nurses" onkeydown="_weAiKey(event)"></textarea>
+<div class="we-ai-row"><button type="button" class="btn btn-primary" onclick="weAiRun('write')">Write</button><button type="button" class="btn btn-secondary" onclick="weAiRun('outline')">Make an outline</button></div>
+<p class="we-ai-what" id="weAiWhat"></p>
+<p class="we-ai-h">With your words</p><p class="we-ai-group">Check</p><div class="we-ai-chips"><button type="button" class="we-ai-chip we-ai-main" onclick="weProofread()">Proofread: show me the mistakes</button><button type="button" class="we-ai-chip" onclick="weAiRun('fix')">Fix spelling and grammar</button></div><p class="we-ai-group">Rewrite</p><div class="we-ai-chips"><button type="button" class="we-ai-chip" onclick="weAiRun('improve')">Improve it</button><button type="button" class="we-ai-chip" onclick="weAiRun('paraphrase')">Paraphrase</button><button type="button" class="we-ai-chip" onclick="weAiRun('simpler')">Simpler</button><button type="button" class="we-ai-chip" onclick="weAiRun('shorter')">Shorter</button><button type="button" class="we-ai-chip" onclick="weAiRun('longer')">Longer</button><button type="button" class="we-ai-chip" onclick="weAiRun('formal')">More formal</button><button type="button" class="we-ai-chip" onclick="weAiRun('friendly')">Friendlier</button><button type="button" class="we-ai-chip" onclick="weAiRun('academic')">Academic</button><button type="button" class="we-ai-chip" onclick="weAiRun('confident')">Confident</button><button type="button" class="we-ai-chip" onclick="weAiRun('plain')">Plain English</button><button type="button" class="we-ai-chip" onclick="weAiRun('bullets')">As bullet points</button><button type="button" class="we-ai-chip" onclick="weAiRun('prose')">As a paragraph</button></div><p class="we-ai-group">More</p><div class="we-ai-chips"><button type="button" class="we-ai-chip" onclick="weAiRun('continue')">Continue writing</button><button type="button" class="we-ai-chip" onclick="weAiRun('summarize')">Summarize</button><button type="button" class="we-ai-chip" onclick="weAiRun('explain')">Explain it</button><button type="button" class="we-ai-chip" data-t="translate">Translate…</button></div>
+<p class="hint">Each request uses 1 point. You see what Ramz wrote before it goes into your page; the proofreader shows each fix for you to accept.</p>
+</div>
+<div id="weAiBusy" class="we-ai-busy" role="status" aria-live="polite" hidden><span class="spin" aria-hidden="true"></span><span id="weAiBusyText">Ramz is writing…</span></div>
+<div class="we-proof" id="weProof" hidden><p class="we-ai-h" id="weProofH"></p><p class="we-guide-sub" id="weProofSum"></p><div class="we-proof-list" id="weProofList"></div><div class="we-ai-acts"><button type="button" class="btn btn-primary" id="weProofAll" onclick="weProofFixAll()">Fix everything</button><button type="button" class="btn btn-secondary" onclick="weProofClose()">Done</button></div></div>
+<div id="weAiResult" hidden>
+<p class="we-ai-h" id="weAiTitle"></p>
+<div class="we-ai-out" id="weAiOut" tabindex="0" aria-label="What Ramz wrote"></div>
+<div class="we-ai-acts">
+<button type="button" class="btn btn-primary" id="weAiReplace" onclick="weAiInsert(true)">Replace</button>
+<button type="button" class="btn btn-primary" id="weAiInsert" onclick="weAiInsert(false)">Insert</button>
+<button type="button" class="btn btn-secondary" onclick="weAiCopy()">Copy</button>
+<button type="button" class="btn btn-secondary" onclick="weAiAgain()">Try again</button>
+<button type="button" class="btn btn-secondary" onclick="weAiBack()">Back</button>
+</div>
+</div>
+</div>
+  </aside>
+  <aside class="wx-side we-guide" id="weGuide" aria-label="Manual research writing" hidden><div class="wx-sh"><h2>Manual research</h2><span class="we-guide-pts" id="wgPts" aria-live="polite"></span><button type="button" class="wx-tb" onclick="weGuideClose()" aria-label="Close">{{x 20}}</button></div>
+<div class="wx-sb" id="wgBody">
+<div id="wgStart">
+<div class="we-guide-gate" id="wgGate" hidden><p id="wgGateText">Manual research writing is part of Scholar. Free accounts get 2 research writings a month, and this month’s are used. Scholar gives you more research.</p><button type="button" class="btn btn-gold" onclick="switchTab('pricing')">See Scholar</button></div>
+<ol class="we-guide-lead we-guide-how"><li>Up to twenty statements from real papers</li><li>Add to my page puts it in, reworded, with its citation.</li><li>Then ask for another batch. You build the page; Ramz doesn’t write it all for you.</li></ol>
+<label class="field-label" for="wgTopic">What are you writing about?</label>
+<textarea id="wgTopic" class="we-ai-ask" rows="2" maxlength="300" placeholder="For example: the effect of sleep on memory in university students" onkeydown="_wgKey(event)"></textarea>
+<span class="field-label" id="wgStyleL">Citation style</span>
+<div class="we-guide-chips" role="radiogroup" aria-labelledby="wgStyleL" id="wgStyle"><button type="button" role="radio" aria-checked="true" data-v="apa" onclick="_wgStyle('apa')">APA 7</button><button type="button" role="radio" aria-checked="false" data-v="harvard" onclick="_wgStyle('harvard')">Harvard</button><button type="button" role="radio" aria-checked="false" data-v="mla" onclick="_wgStyle('mla')">MLA 9</button><button type="button" role="radio" aria-checked="false" data-v="chicago" onclick="_wgStyle('chicago')">Chicago</button><button type="button" role="radio" aria-checked="false" data-v="vancouver" onclick="_wgStyle('vancouver')">Vancouver</button><button type="button" role="radio" aria-checked="false" data-v="ieee" onclick="_wgStyle('ieee')">IEEE</button><button type="button" role="radio" aria-checked="false" data-v="other" id="wgStyleOther" onclick="_wgStyle('other')" hidden></button></div>
+<label class="we-guide-check"><input type="checkbox" id="wgRecent" checked><span>Papers from the last 10 years only</span></label>
+<div class="we-ai-row we-guide-go"><button type="button" class="btn btn-primary" onclick="weGuideStatements()">Suggest statements</button><button type="button" class="btn btn-secondary" onclick="weGuideOutline()">Plan the subtopics first</button></div>
+<p class="hint" id="wgStartHint">A batch of statements is 5 points; a plan is 1 point. Every statement comes from a paper you can download.</p>
+</div>
+<div id="wgBusy" class="we-ai-busy" role="status" aria-live="polite" hidden><span class="spin" aria-hidden="true"></span><span id="wgBusyText">Finding papers…</span></div>
+<div id="wgOutline" hidden>
+<p class="we-ai-h" id="wgOutlineH"></p>
+<p class="we-guide-sub">Tap a subtopic to add it</p>
+<div class="we-guide-list" id="wgSubs"></div>
+<div class="we-ai-acts"><button type="button" class="btn btn-secondary" onclick="weGuideAddHeadings()">Add every heading</button><button type="button" class="btn btn-secondary" onclick="_wgShow('start')">Back</button></div>
+</div>
+<div id="wgList" hidden>
+<p class="we-ai-h" id="wgListH"></p>
+<p class="we-guide-sub" id="wgListSub"></p>
+<div class="we-guide-list" id="wgItems"></div>
+<div class="we-ai-acts"><button type="button" class="btn btn-primary" id="wgRefsAll" onclick="weGuideRefsAll()">Add the references</button><button type="button" class="btn btn-secondary" onclick="weGuideMore()">Another batch</button><button type="button" class="btn btn-secondary" id="wgToOutline" onclick="_wgShow('outline')" hidden>Subtopics</button><button type="button" class="btn btn-secondary" onclick="_wgShow('start')">Change topic</button></div>
+</div>
+</div>
+  </aside>
+</div>
+<button type="button" class="we-guide-back" id="wgBack" onclick="weGuideOpen(true)" hidden>Back to suggestions</button>
+<div class="wx-float" id="weTocBar" role="toolbar" aria-label="Contents" hidden><span id="weTocBarName">Contents</span><button type="button" onclick="weTocUpdate('here')">Update</button><button type="button" onclick="weTocRemove()">Remove</button></div>
+<div class="wx-float" id="weFloat" role="toolbar" aria-label="Picture" hidden></div>
+<div class="wx-foot wx-big" id="wxFoot">
+  <button type="button" class="wx-sb1" id="wxList" onclick="wxDo('contents')" aria-label="Contents list">{{cont 18}}</button>
+  <button type="button" class="wx-sb1" id="wePageNo" onclick="we58GoTo()" hidden></button>
+  <button type="button" class="wx-sb1" id="weWords" onclick="weCountOpen()"></button>
+  <span class="wx-net" id="wxNet" role="status" aria-live="polite" hidden></span>
+  <span class="wx-gap"></span>
+  <button type="button" class="wx-sb1 wx-vw" id="wxView" data-t="view" aria-haspopup="menu">{{pages 18}}<span>View</span>{{up 14}}</button>
+  <span class="wx-zm"><button type="button" onclick="weZoomBy(-0.1)" aria-label="Zoom out">−</button><input type="range" id="weZoom" min="0" max="1000" step="1" value="500" aria-label="Zoom" oninput="wxZoom(this, 1)" onchange="wxZoom(this)"><button type="button" onclick="weZoomBy(0.1)" aria-label="Zoom in">+</button></span>
+  <button type="button" class="wx-sb1" id="weZoomPct" onclick="we58ZoomWin()">100%</button>
+</div>
+<div class="wx-dk" id="wxDock" role="toolbar" aria-label="Tools"></div>
+<div class="wx-plus" id="wxPlus" role="dialog" aria-label="Tools" hidden></div>
+<button type="button" class="wx-rb wx-out" id="wxOut" onclick="weFocusExit()" aria-label="Show the tools">{{x}}</button>
+<div class="wx-pop" id="wxPop" role="menu" hidden></div>
+<div class="wx-mini" id="wxMini" role="toolbar" aria-label="Chosen words" hidden></div>
+<style id="weStyleCss"></style>
+<input type="file" id="wePicInput" accept="image/*" hidden onchange="wePictureChosen(event)">
+<!--# weLinkBackdrop -->
+<div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="weLinkTitle">
+<div class="modal-head"><span class="modal-title" id="weLinkTitle">Link</span><button type="button" class="modal-close" onclick="weLinkClose()" aria-label="Close">{{x 20}}</button></div>
+<div class="modal-body">
+<label class="field-label" for="weLinkUrl">Web address</label>
+<input type="url" id="weLinkUrl" class="input-field" placeholder="https://" autocomplete="url" onkeydown="if(event.key==='Enter') weLinkOk()">
+<div id="weLinkTextRow"><label class="field-label" for="weLinkText">Words to show</label><input type="text" id="weLinkText" class="input-field" placeholder="The web address, if left empty"></div>
+<div class="pe-sheet-btns"><button type="button" class="btn btn-secondary" id="weLinkRemove" onclick="weLinkRemove()">Remove link</button><button type="button" class="btn btn-primary" onclick="weLinkOk()">Done</button></div>
+</div>
+</div>
+<!--# weCountBackdrop -->
+<div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="weCountTitle" tabindex="-1">
+<div class="modal-head"><span class="modal-title" id="weCountTitle">Word count</span><button type="button" class="modal-close" onclick="weCountClose()" aria-label="Close">{{x 20}}</button></div>
+<div class="modal-body"><div id="weCountList"></div><button type="button" class="btn btn-primary btn-block" style="margin-top:14px;" onclick="weCountClose()">Close</button></div>
+</div>
+<!--# weHfBackdrop -->
+<div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="weHfTitle" tabindex="-1">
+<div class="modal-head"><span class="modal-title" id="weHfTitle">Header and footer</span><button type="button" class="modal-close" onclick="weHfClose()" aria-label="Close">{{x 20}}</button></div>
+<div class="modal-body">
+<p class="hint" id="weHfSect" style="margin-top:0;" hidden></p>
+<fieldset class="we-hfset"><legend>Header (the top of each page)</legend>
+<div class="we-hfrow"><label>Left<input type="text" id="weHf-hl" class="input-field" autocomplete="off" onfocus="_weHfFocus(this)"></label>
+<label>Middle<input type="text" id="weHf-hc" class="input-field" autocomplete="off" onfocus="_weHfFocus(this)"></label>
+<label>Right<input type="text" id="weHf-hr" class="input-field" autocomplete="off" onfocus="_weHfFocus(this)"></label></div>
+<p class="hint" id="weHfHNote" hidden>This header has pictures or several lines, so it stays as is.</p>
+</fieldset>
+<fieldset class="we-hfset"><legend>Footer (the bottom of each page)</legend>
+<div class="we-hfrow"><label>Left<input type="text" id="weHf-fl" class="input-field" autocomplete="off" onfocus="_weHfFocus(this)"></label>
+<label>Middle<input type="text" id="weHf-fc" class="input-field" autocomplete="off" onfocus="_weHfFocus(this)"></label>
+<label>Right<input type="text" id="weHf-fr" class="input-field" autocomplete="off" onfocus="_weHfFocus(this)"></label></div>
+<p class="hint" id="weHfFNote" hidden>This footer has pictures or several lines, so it stays as is.</p>
+</fieldset>
+<div class="we-hfadd"><button type="button" class="btn btn-secondary" onclick="weHfToken('{page}')">Add the page number</button>
+<button type="button" class="btn btn-secondary" onclick="weHfToken('{pages}')">Add the number of pages</button></div>
+<p class="hint" style="margin-top:4px;">{page} becomes the page number and {pages} the number of pages.</p>
+<label class="we-check"><input type="checkbox" id="weHfFirst">Different first page (nothing on the first page)</label>
+<div class="pe-sheet-btns"><button type="button" class="btn btn-secondary" onclick="weHfClose()">Cancel</button><button type="button" class="btn btn-primary" onclick="weHfOk()">Done</button></div>
+</div>
+</div>
+<!--# weCapBackdrop -->
+<div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="weCapTitle" tabindex="-1">
+<div class="modal-head"><span class="modal-title" id="weCapTitle">Insert caption</span><button type="button" class="modal-close" onclick="weCaptionClose()" aria-label="Close">{{x 20}}</button></div>
+<div class="modal-body">
+<span class="field-label" id="weCapLabL">Label</span>
+<div class="we-caplabs" id="weCapLabs" role="radiogroup" aria-labelledby="weCapLabL"><button type="button" role="radio" aria-checked="false" data-lab="Table" onclick="_weCapLab('Table')">Table</button><button type="button" role="radio" aria-checked="false" data-lab="Figure" onclick="_weCapLab('Figure')">Figure</button><button type="button" role="radio" aria-checked="false" data-lab="Equation" onclick="_weCapLab('Equation')">Equation</button></div>
+<label class="field-label" for="weCapText">What it shows</label>
+<input type="text" id="weCapText" class="input-field" autocomplete="off" placeholder="For example: Homes visited in each town" oninput="_weCapPreview()" onkeydown="if(event.key==='Enter') weCaptionOk()">
+<p class="we-capsee" id="weCapSee" aria-live="polite"></p>
+<p class="hint">Tables are captioned above, figures below. Numbers count up by themselves.</p>
+<div class="pe-sheet-btns"><button type="button" class="btn btn-secondary" onclick="weCaptionClose()">Cancel</button><button type="button" class="btn btn-primary" onclick="weCaptionOk()">Insert</button></div>
+</div>
+</div>
+<!--# weSavedBackdrop -->
+<div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="weSavedTitle">
+<div class="modal-head"><span class="modal-title" id="weSavedTitle">Saved</span></div>
+<div class="modal-body">
+<div class="pe-saved-file">{{pno 24}}<span><strong id="weSavedName"></strong><small>Downloaded, and kept in Your activity. Your original file is unchanged.</small></span></div>
+<div class="pe-sheet-btns"><button type="button" class="btn btn-secondary" id="weSavedShare">Share</button><button type="button" class="btn btn-secondary" id="weSavedAgain">Download again</button></div>
+<button type="button" class="btn btn-secondary btn-block" id="weSavedPdf">Also make a PDF of it</button>
+<button type="button" class="btn btn-secondary btn-block" id="weSavedRemy">Ask Ramz about it</button>
+<div class="pe-sheet-btns" style="margin-top:10px;"><button type="button" class="btn btn-secondary" onclick="weSavedClose(false)">Keep editing</button><button type="button" class="btn btn-primary" onclick="weSavedClose(true)">Done</button></div>
+</div>
+</div>

@@ -1,0 +1,1 @@
+{ "js": ["icons.js", "template.html", "shim.js", "engine.js", "ui.js"], "css": ["ui.css", "parts.css", "doc.css"] }
