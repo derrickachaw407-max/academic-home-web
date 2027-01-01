@@ -54,7 +54,12 @@
     return Promise.resolve(typeof r === "function" ? r(o) : r).then(function (r) { if (r == null) r = {}; return new Promise(function (ok) { setTimeout(function () { ok(new Response(JSON.stringify(r), { status: r.__status || 200, headers: { "Content-Type": "application/json" } })); }, 30); }); });
   };
   // saving a document goes by XMLHttpRequest: the plan is kept to be looked at, and an empty file comes back
-  W.XMLHttpRequest = function () { var me = this, H = {}; me.upload = {}; me.open = function (m, u) { me.u = u; }; me.setRequestHeader = function () {}; me.getResponseHeader = function () { return null; }; me.abort = function () {};
-    me.send = function (b) { W.CALLS.push([me.u.replace(/^https?:\/\/[^/]+/, ""), "XHR", ""]); setTimeout(function () { if (!W.NET) { me.status = 0; me.onerror && me.onerror(); return; } if (/word\/save/.test(me.u)) { W.LASTSAVE = b; } me.status = 200; me.readyState = 4; me.response = new Blob(["PK"], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }); me.upload.onload && me.upload.onload(); me.onload && me.onload(); }, 60); }; };
+  W.XMLHttpRequest = function () { var me = this, ev = {}; me.upload = { addEventListener: function () {} }; me.responseType = ""; me.open = function (m, u) { me.u = u; }; me.setRequestHeader = function () {}; me.getResponseHeader = function () { return null; }; me.getAllResponseHeaders = function () { return ""; }; me.abort = function () {}; me.addEventListener = function (k, f) { (ev[k] = ev[k] || []).push(f); };
+    function fire(k) { if (me["on" + k]) me["on" + k]({ target: me }); (ev[k] || []).forEach(function (f) { f({ target: me }); }); }
+    me.send = function (b) { var p = me.u.replace(/^https?:\/\/[^/]+/, "").split("?")[0]; W.CALLS.push([p, "XHR", ""]);
+      setTimeout(async function () { if (!W.NET) { me.status = 0; fire("error"); return; } if (me.upload.onload) me.upload.onload(); var out;
+        if (/word\/save/.test(p)) { W.LASTSAVE = b; out = new Blob(["PK"], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }); }
+        else { var r = A[p]; r = typeof r === "function" ? await r({ body: b }) : r; var t = JSON.stringify(r == null ? {} : r); out = me.responseType === "blob" ? new Blob([t], { type: "application/json" }) : t; if (!me.responseType || me.responseType === "text") me.responseText = t; }
+        me.status = 200; me.readyState = 4; me.response = out; fire("load"); fire("loadend"); }, W.SLOW || 60); }; };
   try { Object.defineProperty(navigator, "mediaDevices", { value: { getUserMedia: function () { return Promise.reject(new DOMException("no camera", "NotFoundError")); }, enumerateDevices: function () { return Promise.resolve([]); }, addEventListener: function () {} } }); } catch (e) {}
 })();

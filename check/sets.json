@@ -35,5 +35,45 @@
 "js": "say(\"rest\");weOpen(new File([\"PK\"],\"rich.docx\")).then(function(){say(\"opened\")},function(e){say(\"fail \"+e)});await wait(3000);say(CALLS.slice(-3));say(ERRS);fixture(\"rich\").then(function(d){say(\"fx \"+d.blocks.length)},function(e){say(\"fx fail \"+e)});await wait(2000)"
 }
 ]
+},
+"a3": {
+"s": 0.62,
+"f": [
+{
+"dev": "phone",
+"n": "open:rich",
+"t": "opened"
+},
+{
+"dev": "phone",
+"n": "open:rich",
+"t": "keyboard open",
+"js": "words(\"Study groups\",1)||words(\"Study groups\");$(\"#weDoc\").focus();getSelection().collapseToEnd();await wait(600)"
+},
+{
+"dev": "phone",
+"n": "blank",
+"t": "words chosen",
+"js": "end();type(\"Weekly study groups help first-year students.\\nThey meet on Mondays.\");await wait(300);words(\"study groups\");await wait(900)"
+},
+{
+"dev": "phone",
+"n": "open:rich",
+"t": "table",
+"js": "caret($$(\"#weDoc .we-cell .we-p span\")[3].firstChild,2);$$(\"#weDoc .we-cell\")[3].focus();await wait(900)"
+},
+{
+"dev": "phone",
+"n": "blank",
+"t": "Insert",
+"js": "tap(\"#wpMoreBtn\");await wait(400);tap(\"[role=tab]\",\"Insert\");await wait(500)"
+},
+{
+"dev": "phone",
+"n": "blank",
+"t": "File page",
+"js": "we58File();await wait(700)"
+}
+]
 }
 }
