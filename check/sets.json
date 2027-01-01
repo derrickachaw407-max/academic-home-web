@@ -152,5 +152,28 @@
 "js": "window.MC=0;new MutationObserver(function(l){MC+=l.length}).observe(document,{subtree:true,childList:true,attributes:true,characterData:true});await wait(2000);say('changes in 2 s: '+MC)"
 }
 ]
+},
+"t4": {
+"s": 0.9,
+"f": [
+{
+"dev": "phone",
+"nokb": 1,
+"n": "blank",
+"t": "typed",
+"js": "end();type('Weekly study groups');await wait(300);"
+}
+]
+},
+"t5": {
+"s": 0.9,
+"f": [
+{
+"dev": "phone",
+"n": "blank",
+"t": "typed",
+"js": "CKKB(1);await wait(500)"
+}
+]
 }
 }
