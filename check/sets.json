@@ -1,1 +1,28 @@
-{}
+{
+"a1": {
+"s": 0.72,
+"f": [
+{
+"dev": "phone",
+"n": "start",
+"t": "start"
+},
+{
+"dev": "phone",
+"n": "blank",
+"t": "blank"
+},
+{
+"dev": "phone",
+"n": "open:rich",
+"t": "opened file"
+},
+{
+"dev": "phone",
+"n": "blank",
+"t": "more",
+"js": "tap(\"#wpMoreBtn\");await wait(500)"
+}
+]
+}
+}
