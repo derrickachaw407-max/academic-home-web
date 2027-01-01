@@ -496,7 +496,7 @@
     var a = D.activeElement;
     var inField = a && (a.tagName === "TEXTAREA" || (a.tagName === "INPUT" && /^(text|search|)$/.test(a.type))) && a.selectionStart !== a.selectionEnd && a.type !== "password";
     var s = getSelection(), ed = null;
-    if (!inField && s && !s.isCollapsed && s.rangeCount) { var n = s.anchorNode; n = n && (n.nodeType === 1 ? n : n.parentElement); ed = n && n.closest && n.closest('[contenteditable=""], [contenteditable=true]'); }
+    if (!inField && s && !s.isCollapsed && s.rangeCount) { var n = s.anchorNode; n = n && (n.nodeType === 1 ? n : n.parentElement); ed = n && n.closest && !n.closest("#weDoc") && n.closest('[contenteditable=""], [contenteditable=true]'); }
     if (!inField && !ed) { chipHide(); return; }
     var text = inField ? a.value.slice(a.selectionStart, a.selectionEnd) : s.toString();
     if (text.replace(/\s+/g, "").length < 2) { chipHide(); return; }
