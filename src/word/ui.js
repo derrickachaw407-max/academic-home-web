@@ -486,7 +486,7 @@ function _wePhoneApply() {
 function _wxIndex() {
   const out = [], seen = {}, add = (id, where, old) => {
     if (seen[id]) return; seen[id] = 1; const t = WX_T[id]; out.push({ n: t.n, w: (old + " " + (t.w || "")).toLowerCase(), where: where, i: t.i, g: t.g, f: () => wxDo(id, _wxId("wxFind")) });
-    if (t.m && !/^(table|sym|view|cite)$/.test(t.m)) WX_M[t.m]()[1].forEach((x) => { if (x.n && x.f) out.push({ n: t.n + ": " + x.n, w: old, where: where, i: x.i, g: x.g, f: () => { x.f(); _wxAfter(); }, sub: 1 }); else if (x.sw) x.sw.forEach((c) => out.push({ n: t.n + ": " + c[1], w: old, where: where, i: t.i, g: t.g, f: c[2], sub: 1 })); });
+    if (t.m && !/^(table|sym|view|cite)$/.test(t.m)) WX_M[t.m]()[1].forEach((x) => { if (x.n && x.f) out.push({ n: t.n + ": " + x.n, w: old, where: where, i: x.i || (x.g ? "" : t.i), g: x.g || (x.i ? "" : t.g), f: () => { x.f(); _wxAfter(); }, sub: 1 }); else if (x.sw) x.sw.forEach((c) => out.push({ n: t.n + ": " + c[1], w: old, where: where, i: t.i, g: t.g, f: c[2], sub: 1 })); });
   };
   WX_TABS.forEach((t) => _wxIds(WX_ROWS[t[0]] + " " + (WX_MORE[t[0]] || "")).forEach((id) => id !== "align" && add(id, t[1], t[2])));
   _wxIds(WX_VIEW + " ruler").forEach((id) => add(id, "View", "view")); add("goto", "Check", "find");
@@ -495,7 +495,7 @@ function _wxIndex() {
   return out;
 }
 function _wxScore(x, q, ws) {
-  const n = x.n.toLowerCase(), all = n + " " + x.w, at = (t, w) => new RegExp("(^|[^\\p{L}\\p{N}])" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "u").test(t), cut = (x.sub ? 6 : 0) + n.length / 100;
+  const n = x.n.toLowerCase(), all = n + " " + x.w, at = (t, w) => new RegExp("(^|[^\\p{L}\\p{N}])" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "u").test(t), cut = x.sub ? 6 : n.length / 100;
   return n === q ? 100 : n.indexOf(q) === 0 ? 80 - cut : at(n, q) ? 60 - cut : ws.every((w) => at(all, w)) ? 40 - cut : ws.every((w) => all.indexOf(w) >= 0) ? 20 - cut : 0;
 }
 function wxSearch() {
@@ -505,7 +505,7 @@ function wxSearch() {
   const done = (f) => { box.remove(); _weFocusDoc(); _weBack(); if (f) f(); }, draw = () => {
     const t = q.value.replace(/\s+/g, " ").trim(), l = t.toLowerCase(), ws = l.split(" ");
     hits = !t ? [] : [{ n: "Find “" + t + "” in the document", i: "find", f: () => { weFindOpen(false); const e = _wxId("weFindQ"); e.value = t; weFindRun(); } }].concat(all.map((x) => [x, _wxScore(x, l, ws)]).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 12).map((x) => x[0]), { n: "Look for “" + t + "” in the whole app", i: "search", f: () => { weClose(); setTimeout(_wxApp, 150, t); } });
-    at = hits.length > 1 && at === 0 ? 1 : Math.min(at, hits.length - 1);
+    at = hits.length > 2 && at === 0 ? 1 : Math.min(at, hits.length - 1);
     _wxId("wxHits").innerHTML = hits.map((h, i) => '<button type="button" class="wx-row" role="option" data-hit="' + i + '" aria-selected="' + (i === at) + '">' + _wxMark(h, 20) + "<b>" + _weEsc(h.n) + "</b>" + (h.where ? "<small>" + _weEsc(h.where) + "</small>" : "") + "</button>").join("");
   };
   q.addEventListener("input", () => { at = 0; draw(); });
