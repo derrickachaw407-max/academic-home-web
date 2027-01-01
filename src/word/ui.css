@@ -59,7 +59,9 @@ html[data-design="cover"] #wordEd .wx-tools { margin-top: 10px; }
 #wordEd .wx-style { width: 118px; } #wordEd .wx-font { width: 158px; } #wordEd .wx-font span { font-size: 16px; font-weight: 400; } #wordEd .wx-size { min-width: 58px; }
 @media (hover: hover) { #wordEd .wx-b:not(:disabled):hover, #wordEd .wx-arr:hover, #wordEd .wx-row:not(:disabled):hover, #wordEd .wx-tile:not(:disabled):hover, #wordEd .wx-chs button:hover { background: var(--soft); } #wordEd .wx-tab:not([aria-selected="true"]):hover, #wordEd .wx-top .wx-tb:not(:disabled):hover { background: color-mix(in srgb, currentColor 9%, transparent); } }
 #wordEd .wx-b[aria-pressed="true"], #wordEd .wx-seg [aria-pressed="true"], #wordEd .wx-seg [aria-checked="true"] { background: var(--nv); color: var(--nvk); }
-#wordEd .wx-tile[aria-pressed="true"] { background: var(--soft); }
+#wordEd .wx-tile[aria-pressed="true"], #wordEd .wx-nb[aria-pressed="true"] { background: var(--soft); color: inherit; }
+#wordEd ::-webkit-scrollbar-thumb { background-color: color-mix(in srgb, var(--k) 30%, transparent); } #wordEd ::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--k) 48%, transparent); }
+@supports not selector(::-webkit-scrollbar) { #wordEd * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--k) 34%, transparent) transparent; } }
 #wordEd [aria-expanded="true"].wx-b, #wordEd [aria-expanded="true"].wx-arr { background: var(--on); }
 #wordEd .wx-allrows { max-height: 46vh; overflow: auto; padding: 4px 14px 8px; }
 #wordEd .wx-allrows section { display: flex; align-items: flex-start; gap: 10px; padding: 5px 0; }
@@ -87,7 +89,7 @@ html[data-design="cover"] #wordEd .wx-tools { margin-top: 10px; }
 html:not([data-theme="light"]) #wordEd .wx-look[aria-pressed="true"] .wx-lp { outline-color: #fff; }
 
 /* menus, and the same rows on a phone */
-#wordEd .wx-pop, #wordEd .wx-seek { position: absolute; z-index: 40; background: var(--b); border-radius: 18px; padding: 8px; box-shadow: 0 18px 44px -12px rgba(27, 42, 85, .5), 0 0 0 1px rgba(27, 42, 85, .07); overflow: auto; overscroll-behavior: contain; min-width: 212px; max-width: min(420px, calc(100% - 24px)); scrollbar-width: thin; scrollbar-color: var(--on) transparent; }
+#wordEd .wx-pop, #wordEd .wx-seek { position: absolute; z-index: 40; background: var(--b); border-radius: 18px; padding: 8px; box-shadow: 0 18px 44px -12px rgba(27, 42, 85, .5), 0 0 0 1px rgba(27, 42, 85, .07); overflow: auto; overscroll-behavior: contain; min-width: 212px; max-width: min(420px, calc(100% - 24px)); }
 #wordEd .wx-r { display: flex; align-items: center; }
 #wordEd .wx-row { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; min-height: 40px; padding: 4px 12px; border-radius: 11px; text-align: start; }
 #wordEd .wx-row b { flex: 1; min-width: 0; font-weight: 600; font-size: 14.5px; line-height: 1.3; color: var(--ink, inherit); overflow-wrap: anywhere; }
@@ -142,20 +144,21 @@ html:not([data-theme="light"]) #wordEd .wx-row b { color: inherit; }
 
 /* the page and what stands beside it */
 #wordEd .wx-main { flex: 1; min-height: 0; display: flex; position: relative; }
-#wordEd .we-scroll { flex: 1; min-width: 0; min-height: 0; overflow: auto; overscroll-behavior: contain; overflow-anchor: none; background: none; padding: 8px 0 40px; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--k) 34%, transparent) transparent; }
+#wordEd .we-scroll { flex: 1; min-width: 0; min-height: 0; overflow: auto; overscroll-behavior: contain; overflow-anchor: none; background: none; padding: 8px 0 40px; }
 #wordEd .we-rbar { background: var(--g); }
 #wordEd .wx-side { width: 300px; flex: none; margin: 0 0 12px; background: var(--b); border-radius: 20px; display: flex; flex-direction: column; overflow: hidden; }
 #wordEd .wx-list.wx-side { margin-inline-start: 20px; width: 264px; } #wordEd .we-ai, #wordEd .we-guide { margin-inline-end: 20px; width: 360px; }
 #wordEd .wx-sh { display: flex; align-items: center; gap: 8px; padding: 10px 8px 6px 18px; flex: none; } #wordEd .wx-sh h2 { flex: 1; font: 700 19px/1.2 var(--cn); }
-#wordEd .wx-sb { flex: 1; min-height: 0; overflow: auto; padding: 4px 18px 18px; scrollbar-width: thin; scrollbar-color: var(--on) transparent; }
+#wordEd .wx-sb { flex: 1; min-height: 0; overflow: auto; padding: 4px 18px 18px; }
 
 /* the bottom bar */
 #wordEd .wx-foot { flex: none; display: flex; align-items: center; gap: 20px; height: 44px; padding: 0 24px; box-shadow: 0 -1px 0 color-mix(in srgb, var(--k) 16%, transparent); font-weight: 600; font-size: 14px; }
 #wordEd .wx-sb1 { height: 32px; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; font-weight: 600; } #wordEd #wxList { margin-inline-end: -6px; }
 #wordEd .wx-vw[aria-expanded="true"] { background: var(--nv); color: var(--nvk); border-radius: 16px; padding: 0 12px; margin: 0 -12px; }
 #wordEd .wx-zm { display: inline-flex; align-items: center; gap: 8px; font-size: 19px; } #wordEd .wx-zm button { width: 26px; height: 32px; }
-#wordEd .wx-zm input { -webkit-appearance: none; appearance: none; width: 124px; height: 22px; background: linear-gradient(currentColor, currentColor) center/100% 2px no-repeat; opacity: .9; color: var(--k); margin: 0; cursor: pointer; }
-#wordEd .wx-zm input::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--k); } #wordEd .wx-zm input::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--k); }
+#wordEd .wx-zm input { -webkit-appearance: none; appearance: none; width: 124px; height: 24px; padding: 0; border: 0; background: none !important; margin: 0; cursor: pointer; }
+#wordEd .wx-zm input::-webkit-slider-runnable-track { -webkit-appearance: none; height: 2px; border-radius: 1px; background: var(--k); } #wordEd .wx-zm input::-moz-range-track { height: 2px; border-radius: 1px; background: var(--k); }
+#wordEd .wx-zm input::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -6px; border: 0; border-radius: 50%; background: var(--k); } #wordEd .wx-zm input::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--k); }
 #wordEd #weZoomPct { min-width: 44px; justify-content: flex-end; }
 #wordEd .wx-net { display: inline-flex; align-items: center; gap: 7px; }
 
