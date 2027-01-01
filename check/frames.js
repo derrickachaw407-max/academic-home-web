@@ -9,6 +9,7 @@ var DEV = {
 };
 function el(t, c) { var e = document.createElement(t); if (c) e.style.cssText = c; return e; }
 (async function () {
+  if (NAME.indexOf("look:") === 0) { var lk = document.createElement("script"); lk.textContent = await (await fetch(RAW + "check/look.js")).text(); document.head.appendChild(lk); return LOOK(NAME.slice(5)); }
   var C = NAME[0] === "{" ? JSON.parse(NAME) : (await (await fetch(RAW + "check/sets.json")).json())[NAME] || { f: [] };
   left = C.f.length; if (C.bg) document.body.style.background = C.bg; if (C.txt) W.style.visibility = "hidden";
   C.f.forEach(function (f, i) {
