@@ -46,7 +46,7 @@ html[data-design="cover"] #wordEd .wx-tools { margin-top: 10px; }
 #wordEd .wx-line { display: flex; align-items: center; justify-content: space-between; gap: 2px; padding: 7px 12px; min-height: 52px; overflow: hidden; }
 #wordEd .wx-tools:not([data-tab="text"]) .wx-line { min-height: 68px; padding: 5px 12px; }
 #wordEd .wx-v { width: 1px; height: 24px; background: var(--ln); margin: 0 4px; flex: none; }
-#wordEd .wx-b { min-width: 34px; height: 38px; padding: 0 5px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 2px; flex: none; }
+#wordEd .wx-b { min-width: 33px; height: 38px; padding: 0 4px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 2px; flex: none; }
 #wordEd .wx-b:disabled, #wordEd .wx-tile:disabled, #wordEd .wx-row:disabled, #wordEd .wx-seg button:disabled { opacity: .36; cursor: default; }
 #wordEd .wx-nb { flex-direction: column; gap: 5px; height: 56px; padding: 0 9px; }
 #wordEd .wx-nb b { font-weight: 600; font-size: 12.5px; line-height: 1.1; white-space: nowrap; }
@@ -56,7 +56,7 @@ html[data-design="cover"] #wordEd .wx-tools { margin-top: 10px; }
 #wordEd .wx-ca { border-bottom: 3px solid #b3261e; line-height: .95; display: inline-block; }
 #wordEd .wx-pick { height: 38px; padding: 0 9px 0 12px; border-radius: 12px; background: var(--soft); display: inline-flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 600; font-size: 14.5px; flex: none; }
 #wordEd .wx-pick span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#wordEd .wx-style { width: 126px; } #wordEd .wx-font { width: 172px; } #wordEd .wx-font span { font-size: 16px; font-weight: 400; } #wordEd .wx-size { min-width: 62px; }
+#wordEd .wx-style { width: 118px; } #wordEd .wx-font { width: 158px; } #wordEd .wx-font span { font-size: 16px; font-weight: 400; } #wordEd .wx-size { min-width: 58px; }
 @media (hover: hover) { #wordEd .wx-b:not(:disabled):hover, #wordEd .wx-arr:hover, #wordEd .wx-row:not(:disabled):hover, #wordEd .wx-tile:not(:disabled):hover, #wordEd .wx-chs button:hover { background: var(--soft); } #wordEd .wx-tab:not([aria-selected="true"]):hover, #wordEd .wx-top .wx-tb:not(:disabled):hover { background: color-mix(in srgb, currentColor 9%, transparent); } }
 #wordEd .wx-b[aria-pressed="true"], #wordEd .wx-seg [aria-pressed="true"], #wordEd .wx-seg [aria-checked="true"], #wordEd .wx-tile[aria-pressed="true"] { background: var(--nv); color: var(--nvk); }
 #wordEd [aria-expanded="true"].wx-b, #wordEd [aria-expanded="true"].wx-arr { background: var(--on); }
