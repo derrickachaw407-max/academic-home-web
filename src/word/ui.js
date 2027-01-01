@@ -80,7 +80,7 @@ const WX_T = {
   proof: { n: "Proofread", i: "proof", f: () => weProofread(), c: 1, w: "check grammar mistakes" },
   find: { n: "Find and replace", i: "find", f: () => weFindOpen(true), k: "+H", c: 1, w: "search look for change words" },
   goto: { n: "Go to a page", i: "pno", f: () => we58GoTo(), k: "+G", c: 1 },
-  count: { n: "Word count", i: "num", f: () => weCountOpen(), c: 1, w: "count words characters" },
+  count: { n: "Word count", i: "hash", f: () => weCountOpen(), c: 1, w: "count words characters" },
   speak: { n: "Read aloud", i: "speak", f: () => weReadAloud(), on: () => !!(we && we.aloud), c: 1, w: "listen speak" },
   plain: { n: "Plainer words", i: "plain", f: () => _wxPlain(), c: 1, no: (s) => !s.words, w: "simpler simple words" },
   human: { n: "Humanizer", i: "hum", f: () => _wxSend("openHumanizer"), c: 1, w: "natural writing" },

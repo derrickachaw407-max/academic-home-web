@@ -9,7 +9,7 @@
   --w-bar: var(--g); --w-blue: var(--nv); --w-blue-dk: var(--nv); --w-blue-ink: var(--k); --w-canvas: var(--g); --w-down: var(--on); --w-field: var(--soft); --w-field-line: transparent; --w-hov: var(--soft); --w-ink: var(--k); --w-ink2: var(--k2); --w-ink3: var(--k2); --w-line: var(--ln); --w-menu: var(--b); --w-on: var(--on); --w-rib: var(--b); --we-blue: var(--k); --we-desk: var(--g); --we-red: var(--red);
   background: var(--g); color: var(--k); font: 500 15px/1.35 var(--ui); padding-top: 0; box-shadow: 0 0 0 100vmax var(--g);
 }
-html:not([data-theme="light"]) #wordEd { --g: #28324f; --b: #3f4a69; --k: #f3f5fc; --k2: #c3cadf; --ln: #525d7e; --nv: #121a33; --nvk: #f3f5fc; --ac: #127f5f; --soft: #35405f; --on: #55618a; --panel: #2e3858; --red: #ffb4ab; }
+html:not([data-theme="light"]) #wordEd { --g: #28324f; --b: #3f4a69; --k: #f3f5fc; --k2: #c3cadf; --ln: #525d7e; --nv: #121a33; --nvk: #f3f5fc; --ac: #127f5f; --soft: #35405f; --on: #55618a; --panel: #3f4a69; --red: #ffb4ab; }
 html[data-design="cover"] #wordEd { --g: #c5d0e6; --nv: #1e316c; --ac: #f3b732; --ack: #1b2a55; --top: #1e316c; --topk: #fff; --topk2: #d3dbf1; --rb: #384b8f; }
 html:not([data-theme="light"])[data-design="cover"] #wordEd { --g: #28324f; --nv: #121a33; --top: #121a33; --rb: #33406b; }
 #wordEd [hidden] { display: none !important; }
