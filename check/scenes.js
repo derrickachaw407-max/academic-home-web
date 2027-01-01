@@ -17,6 +17,9 @@
   W.type = function (t) { t.split("\n").forEach(function (l, i) { if (i) D.execCommand("insertParagraph"); if (l) D.execCommand("insertText", false, l); }); };
   W.key = function (k, o) { var t = D.activeElement || D.body, e = Object.assign({ key: k, bubbles: true, cancelable: true }, o || {}); var go = t.dispatchEvent(new KeyboardEvent("keydown", e)); t.dispatchEvent(new KeyboardEvent("keyup", e)); return go; };
   W.send = async function (name, blob) { var b = new Uint8Array(await blob.arrayBuffer()); W.TELL({ px: name, bytes: b }); };
+  // the same save the app sends to the server, handed out so the real engine can write the file from it
+  W.outSave = async function (name) { W.LASTSAVE = null; weSave(); for (var i = 0; i < 80 && !W.LASTSAVE; i++) await wait(100); var f = W.LASTSAVE; if (!f) return say("nothing was sent: " + ERRS.slice(0, 3)); var o = { name: f.get("name") || "", plan: JSON.parse(f.get("plan")), assets: {} }, l = f.getAll("assets"); for (var j = 0; j < l.length; j++) { var b = new Uint8Array(await l[j].arrayBuffer()), t = ""; b.forEach(function (c) { t += String.fromCharCode(c); }); o.assets[l[j].name] = btoa(t); } await W.send(name, new Blob([JSON.stringify(o)])); };
+  W.pic = function (w, h) { return new Promise(function (ok) { var c = D.createElement("canvas"); c.width = w; c.height = h; var x = c.getContext("2d"); x.fillStyle = "#EEF2FA"; x.fillRect(0, 0, w, h); x.fillStyle = "#1F4FA3"; [0.35, 0.55, 0.45, 0.8].forEach(function (k, i) { x.fillRect(w * (0.1 + i * 0.22), h * (1 - k), w * 0.13, h * k - 6); }); c.toBlob(function (b) { ok(new File([b], "chart.png", { type: "image/png" })); }, "image/png"); }); };
   W.part = async function (n) { for (var i = 0; i < 100 && !(W._partIsIn && _partIsIn(n)); i++) await wait(50); };
   var S = W.SCN = {
     home: async function () { switchTab("home"); await wait(600); },

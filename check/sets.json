@@ -643,5 +643,53 @@
 "t": ""
 }
 ]
+},
+"sv1": {
+"s": 0.5,
+"nocap": 1,
+"f": [
+{
+"dev": "laptop",
+"n": "open:rich",
+"js": "var NT=async function(k,t){we58Note(k);await wait(350);var a=$$('#we58NotesList textarea').filter(function(x){return !x.value}).pop();if(a){a.value=t;a.dispatchEvent(new Event('input',{bubbles:true}))}await wait(200);we58NotesClose();await wait(100)};var X=document;var P=function(t){return $$('#weDoc .we-p').filter(function(p){return p.textContent.indexOf(t)>=0})[0]};words('remedy');X.execCommand('insertText',false,'cure');await wait(200);words('few universities');weFormat('bold');await wait(200);words('Describe how often');weFormat('italic');await wait(100);_weCaretAt(P('Ask students what'),false);X.execCommand('insertParagraph');await wait(200);X.execCommand('insertText',false,'Report what the groups did');await wait(200);var c=$$('#weDoc .we-cell')[5];c.focus();_weCaretAt(c.querySelector('.we-p'),false);X.execCommand('insertText',false,'9');await wait(200);_weCaretAt(P('Aims'),true);weAlign('center');await wait(200);words('struck words');weColor('C00000');await wait(200);words('coloured words');getSelection().collapseToEnd();await NT('foot','A note added in the app.');say('errors '+ERRS.length+' '+ERRS.slice(0,3));await outSave('rich-plan');",
+"t": ""
+}
+]
+},
+"sv2": {
+"s": 0.5,
+"nocap": 1,
+"f": [
+{
+"dev": "laptop",
+"n": "blank",
+"js": "var NT=async function(k,t){we58Note(k);await wait(350);var a=$$('#we58NotesList textarea').filter(function(x){return !x.value}).pop();if(a){a.value=t;a.dispatchEvent(new Event('input',{bubbles:true}))}await wait(200);we58NotesClose();await wait(100)};var X=document;var np=function(){X.execCommand('insertParagraph')};end();type('A study of study groups');weSetStyle('Title');await wait(150);np();weSetStyle('Heading1');type('Introduction');np();weSetStyle('Normal');type('Plain words, then ');weFormat('bold');type('bold');weFormat('bold');type(', ');weFormat('italic');type('italic');weFormat('italic');type(' and plain again.');await wait(200);np();type('First point');weList('bullet');np();type('Inner point');weIndent(1);np();type('Second point');weIndent(-1);np();await wait(150);weList('bullet');type('Step one');weList('number');np();type('Step two');np();weList('number');await wait(200);type('After the lists.');await wait(150);weTableInsert(3,3);await wait(300);$$('#weDoc .we-cell').forEach(function(c,i){c.querySelector('.we-p').textContent=['Faculty','Joined','Did not join','Science','64.2','58.1','Arts','61.7','59.9'][i]});end();type('A picture follows.');np();wePictureChosen({target:{files:[await pic(480,270)]}});await wait(1500);end();type('Words with a note');await NT('foot','The first note.');end();type(' and an end note');await NT('end','The end note.');weMargins('Wide');weNumbers('right');weHfOpen('h');await wait(200);$('#weHf-hl').value='Study groups';weHfOk();await wait(200);_weCaretAt($$('#weDoc .we-p')[0],false);weTocInsert('toc');await wait(400);say('errors '+ERRS.length+' '+ERRS.slice(0,3));await outSave('new-plan');",
+"t": ""
+}
+]
+},
+"sv3": {
+"s": 0.5,
+"nocap": 1,
+"f": [
+{
+"dev": "laptop",
+"n": "open:lo",
+"js": "end();type(' Added at the end.');await wait(300);await outSave('lo-plan');",
+"t": ""
+}
+]
+},
+"sv4": {
+"s": 0.5,
+"nocap": 1,
+"f": [
+{
+"dev": "laptop",
+"n": "open:pandoc",
+"js": "end();type(' Added at the end.');await wait(300);await outSave('pandoc-plan');",
+"t": ""
+}
+]
 }
 }
