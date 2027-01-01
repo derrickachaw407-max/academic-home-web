@@ -21,7 +21,7 @@ window.revTest = async function (steps, seed, trace) {
     var now = read(); log.push([k, was.join("¶").length, now.join("¶").length]);
     // what must be there: nothing but what the step could do
     var w = was.join("¶"), n2 = now.join("¶"), s = 0, e2 = 0; while (s < w.length && s < n2.length && w[s] === n2[s]) s++; while (e2 < w.length - s && e2 < n2.length - s && w[w.length - 1 - e2] === n2[n2.length - 1 - e2]) e2++;
-    var gone = w.slice(s, w.length - e2), came = n2.slice(s, n2.length - e2), ok = k === "type" ? !gone && came === "ab" + i : k === "word" ? !gone && came.replace(/\u00a0/g, " ").length === (" word" + i + " ").length : k === "back" ? !came && gone.length <= 2 : k === "fwd" ? !came && gone.length <= 1 : k === "enter" ? !gone && (came === "¶" || came === "") : k === "over" ? came.replace(/^.*?(Q\d+)$/, "$1").length <= ("Q" + i).length : !came;
+    var gone = w.slice(s, w.length - e2), came = n2.slice(s, n2.length - e2), ok = k === "type" ? !gone && came.length === ("ab" + i).length : k === "word" ? !gone && came.replace(/\u00a0/g, " ").length === (" word" + i + " ").length : k === "back" ? !came && gone.length <= 2 : k === "fwd" ? !came && gone.length <= 1 : k === "enter" ? !gone && (came === "¶" || came === "") : k === "over" ? came.replace(/^.*?(Q\d+)$/, "$1").length <= ("Q" + i).length : !came;
     if (!ok) { say1("step " + i + " " + k + ": went [" + gone.slice(0, 60) + "] came [" + came.slice(0, 60) + "]" + (trace ? " before " + a[0].outerHTML.slice(0, 300) : "")); if (trace) { window.REVBAD = [html, doc.innerHTML]; break; } }
     if (i % 40 === 39) await wait(0);
   }

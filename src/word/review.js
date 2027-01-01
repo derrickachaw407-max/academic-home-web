@@ -152,10 +152,10 @@ const _wxParas = (r) => { const a = _weParaOf(r.startContainer), b = _weParaOf(r
 function _wxStrike(r, back) {
   const ps = _wxParas(r); if (!ps.length) return; const box = ps[0].parentNode, one = ps.filter((p) => p.parentNode === box).length === ps.length; let first = null, last = null;
   const cut = ps.map((p) => { const t = _wxTok(p); return [p, t, p.contains(r.startContainer) ? _wxAt(t, r.startContainer, r.startOffset) : 0, p.contains(r.endContainer) ? _wxAt(t, r.endContainer, r.endOffset) : t.length]; });
-  cut.forEach(([p, t, a, b], i) => { const was = b < t.length ? t[b] : null, at = a > 0 ? t[a - 1] : null, m = _wxMarkDel(p, t, a, b); if (i === 0) first = at ? { after: at } : m.first || { in: p }; last = m.last || last || (at ? { after: at } : was ? { before: was } : { in: p }); });
+  cut.forEach(([p, t, a, b], i) => { const was = b < t.length ? t[b] : null, at = a > 0 ? t[a - 1] : null, m = _wxMarkDel(p, t, a, b); if (i === 0) first = at ? { aft: at } : m.first || { inp: p }; last = m.last || last || (at ? { aft: at } : was ? { bef: was } : { inp: p }); });
   if (one) for (let i = ps.length - 2; i >= 0; i--) { const p = ps[i]; if (p.dataset.pins && _wxPair(p.dataset.pins)[0] === _wxMe()) _wxJoin(p); else if (!p.dataset.pdel) p.dataset.pdel = _wxMe() + "|" + _wxStamp(); }
   ps.forEach((p) => p.isConnected && (_weFixEmpty(p)));
-  const x = back ? first : last; if (x.in) _wxCaret2(x.in.isConnected ? x.in : ps.find((p) => p.isConnected) || _weDoc().querySelector(".we-p")); else if (x.after) _wxPlaceBy(x.after, true); else if (x.before) _wxPlaceBy(x.before, false); else if (x.isConnected) _wxCaret(x, !back);
+  const x = back ? first : last; if (x.inp) _wxCaret2(x.inp.isConnected ? x.inp : ps.find((p) => p.isConnected) || _weDoc().querySelector(".we-p")); else if (x.aft) _wxPlaceBy(x.aft, true); else if (x.bef) _wxPlaceBy(x.bef, false); else if (x.isConnected) _wxCaret(x, !back);
 }
 const _wxPlaceBy = (t, after) => { if (t.i < 0) return _wxCaret(t.n, after); const s = getSelection(), r = document.createRange(); r.setStart(t.n, Math.min(t.n.nodeValue.length, after ? t.i + t.c.length : t.i)); r.collapse(true); s.removeAllRanges(); s.addRange(r); };
 const _wxCaret2 = (p) => { const s = getSelection(), r = document.createRange(); r.setStart(p, 0); r.collapse(true); s.removeAllRanges(); s.addRange(r); };
