@@ -9545,60 +9545,6 @@ const WE58_CIC = {
 };
 
 let _we58CiteAt = null;
-function _we58CiteOpen(e) {
-  _we58CiteAt = e;
-  const t = _we58CiteIds(e).filter(function (e) {
-      return _we58SrcGet(e);
-    }),
-    n = document.getElementById("we58CiteMenu"),
-    o = function (e, t, n) {
-      return (
-        '<button type="button" class="we-item" role="menuitem" onmousedown="event.preventDefault()" onclick="' +
-        t +
-        '"' +
-        (n || "") +
-        '><span class="we58-cm-t">' +
-        e +
-        "</span></button>"
-      );
-    },
-    a = 1 === t.length,
-    i = WE58_CST[_we58S().style].num;
-  ((n.innerHTML =
-    '<div class="we58-cm-h">' +
-    _weEsc(
-      t.length
-        ? "Cites " +
-            t
-              .map(function (e) {
-                return _we58SrcLine(_we58SrcGet(e));
-              })
-              .join("; ")
-        : "Its source is no longer in this document",
-    ) +
-    "</div>" +
-    (a ? o(e.dataset.pg ? "Change the page (" + _weEsc(e.dataset.pg) + ")…" : "Add a page…", "_we58CitePage()") : "") +
-    (a
-      ? o(
-          "1" === e.dataset.narr
-            ? i
-              ? "Number only, as [1]"
-              : "In brackets, as (Smith, 2024)"
-            : i
-              ? "Name the author: Smith [1]"
-              : "Name in the sentence: Smith (2024)",
-          "_we58CiteNarr()",
-        )
-      : "") +
-    o("Add another source here", "_we58CiteMore()") +
-    t
-      .map(function (e) {
-        return o("Change the source: " + _weEsc(_we58Short(_we58SrcLine(_we58SrcGet(e)), 6)) + "…", "_we58MenusOff();we58SourceEdit('" + _js(e) + "')");
-      })
-      .join("") +
-    o("Take the citation away", "_we58CiteDel()")),
-    _we58MenuAt(n, e));
-}
 function _we58MenusOff() {
   _weMenusClose();
 }
