@@ -22,7 +22,7 @@ const _wxTag = (cls, m) => '<span class="' + cls + '" role="' + (cls === "we-in"
 function _wxRuns(runs) {
   return (runs || []).map((r) => {
     if (r.cs) { WXR.open.push({ id: r.cs, n: 0 }); return ""; }
-    if (r.ce) { const i = WXR.open.findIndex((x) => x.id === r.ce), o = WXR.open[i]; if (i >= 0) WXR.open.splice(i, 1); return o && !o.n ? '<span class="we-cm we-cm0" data-cm="' + _weEsc(r.ce) + '">\u200b</span>' : ""; }
+    if (r.ce) { const i = WXR.open.findIndex((x) => x.id === r.ce), o = WXR.open[i]; if (i >= 0) WXR.open.splice(i, 1); const re = _wxRv().c.some((c) => c.id === r.ce && c.re); return o && !o.n ? '<span class="we-cm we-cm0' + (re ? " we-cmr" : "") + '" data-cm="' + _weEsc(r.ce) + '">\u200b</span>' : ""; }
     let h = _weRunHtml(r);
     if (r.fc) h = '<span class="we-fc" data-by="' + _weEsc(r.fc[0]) + '" data-at="' + _weEsc(r.fc[1]) + '" data-was="' + _weEsc(JSON.stringify(r.was || {})) + '">' + h + "</span>";
     if (r.del) h = _wxTag("we-out", r.del) + h + "</span>";
@@ -337,7 +337,7 @@ function _wxReply(id) { const rv = _wxRv(), c = rv.c.find((x) => x.id === id), n
 
 /* ---------- beside the page, or under it on a phone ---------- */
 function wxReview(open, one) {
-  const box = _wxId("wxRev"), was = !box.hidden; if (open === undefined) open = !was; if (!open) { box.hidden = true; WXR.edit = null; _wxEd().classList.remove("wx-rev1"); setTimeout(_weFit, 0); wxPaint(); return; }
+  const box = _wxId("wxRev"), was = !box.hidden; if (open === undefined) open = !was; if (!open) { box.hidden = true; WXR.edit = null; _wxEd().classList.remove("wx-rev1", "wx-rev2"); setTimeout(_weFit, 0); wxPaint(); return; }
   weAiClose(); weGuideClose(true); if (_wePhone()) { wxPlusOff(); WXR.mode = one === "all" ? "all" : "one"; } else WXR.mode = "all";
   box.hidden = false; if (!was) setTimeout(_weFit, 0); const l = _wxItems(); if (!l.some((x) => x.key === WXR.at)) WXR.at = (l.find((x) => _wxHas(x)) || l.find((x) => _wxAfterCaret(x.el)) || l[0] || {}).key || null; _wxList(true); wxPaint();
 }
@@ -356,7 +356,7 @@ const _wxCard = (x, one) => {
 };
 function _wxList(go) {
   const box = _wxId("wxRev"); if (!box || box.hidden || !we) { if (we) _wxNowMark(null); return; } const l = _wxItems(), body = _wxId("wxRevB"), one = WXR.mode === "one", ch = l.filter((x) => x.c).length; if (!l.some((x) => x.key === WXR.at)) WXR.at = l.length ? l[0].key : null;
-  const i = l.findIndex((x) => x.key === WXR.at), keep = body.querySelector("[data-ed]"), typed = keep ? [keep.dataset.ed, keep.value] : null, top = body.scrollTop; box.classList.toggle("wx-one", one); _wxEd().classList.toggle("wx-rev1", one);
+  const i = l.findIndex((x) => x.key === WXR.at), keep = body.querySelector("[data-ed]"), typed = keep ? [keep.dataset.ed, keep.value] : null, top = body.scrollTop; box.classList.toggle("wx-one", one); _wxEd().classList.toggle("wx-rev1", one); _wxEd().classList.toggle("wx-rev2", !one);
   const show = _wxShow(), seg = '<div class="wx-seg" role="group" aria-label="Show">' + [["", "Marked"], ["final", "Final"], ["before", "Before"]].map((s) => '<button type="button" data-show="' + s[0] + '" aria-pressed="' + (show === s[0]) + '">' + s[1] + "</button>").join("") + "</div>";
   _wxId("wxRevT").innerHTML = one ? "" : seg + (ch ? '<div class="wx-ra"><button type="button" data-do="all">Accept all</button><button type="button" data-do="none">Reject all</button></div>' : "");
   if (!l.length) body.innerHTML = '<div class="wx-none2">' + wxIc("note", 28) + '<b>No comments or changes</b><button type="button" class="wx-bt wx-go" data-do="new">Comment</button><button type="button" class="wx-bt" data-do="mark">' + (_wxOn() ? "Stop marking changes" : "Mark changes") + "</button></div>";
