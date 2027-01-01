@@ -28,6 +28,36 @@
     tpl: async function (id) { await S.start(); weNew(id); await wait(600); },
     open: async function (n) { await S.start(); await weOpen(new File(["PK"], n + ".docx", { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" })); await wait(900); }
   };
+  // 12.1 scenes: Ramz's chat with a long made-up chat, the quiz in the chat and opened full page, the editor on a phone
+  var CHAT = [
+    ["What is engineering?", "Engineering is the use of science, mathematics and practical experience to design, build and improve things that solve real problems, such as bridges, machines, software, power systems and medical devices.\n\nIts main branches include civil, mechanical, electrical, chemical and computer engineering."],
+    ["Explain more simply", "Engineers take what scientists know and use it to make useful things that work within limits of money, time and safety.\n\nA scientist asks why a bridge holds weight. An engineer builds one that holds a certain weight for a certain cost."],
+    ["Give an example", "A town needs a bridge for lorries of 40 tonnes, with a budget and 18 months to build it.\n\nCivil engineers pick the materials, work out the loads, plan the foundations and check that it stays safe in floods and strong wind."],
+    ["Compare mitosis and meiosis", "The main difference is what each one makes and what it needs.\n\n| | Mitosis | Meiosis |\n|---|---|---|\n| Divisions | One | Two |\n| New cells | 2, the same | 4, all different |\n| Used for | Growth and repair | Eggs and sperm |\n\nIf the question says growth, think mitosis. If it says variation, think meiosis."],
+    ["What is the difference between coding and programming?", "Coding is writing the instructions a computer follows. Programming is the whole job around it: working out what the program must do, planning it, writing the code, testing it and fixing it.\n\nSo coding is one part of programming, the way laying bricks is one part of building a house.", ["Give me a way to remember it", "Quiz me on both", "Put it in an exam answer"]]
+  ];
+  S.chat = async function (n) {
+    var k = (n || "") === "short" ? CHAT.slice(-1) : CHAT, l = [];
+    k.forEach(function (c, i) { l.push({ role: "user", content: c[0] }); var a = { role: "assistant", content: c[1] }; if (c[2]) a.next = c[2]; l.push(a); });
+    try { localStorage.setItem("mc_chats_7", JSON.stringify({ remy: l, cite: [] })); } catch (e) {}
+    setRemySubmode("chat"); await wait(700); try { remyChatHistory.length = 0; restoreChats(); } catch (e) { say("restore: " + e.message); } await wait(1200);
+    var p = D.getElementById("aiRemyPanel"); if (p) p.scrollTop = p.scrollHeight; await wait(600);
+  };
+  // scrolled back a little, so the way down shows
+  S.back = async function (n) { var p = D.getElementById("aiRemyPanel"); if (!p) return; p.scrollTop = Math.max(0, p.scrollHeight - p.clientHeight - (+n || 320)); p.dispatchEvent(new Event("scroll")); dispatchEvent(new Event("scroll")); await wait(300); try { window.rzc && rzc.down && rzc.down(); } catch (e) {} await wait(500); };
+  var QUIZ = [{ question: "A town council hires a professional to design a bridge that must carry a certain load, fit within a fixed budget, and be built within eighteen months. How would this role be distinguished from that of a pure scientist studying the physics of structural loads?", type: "short_answer", options: [], correct_answer: "The engineer builds within limits.", explanation: "Engineering uses science under limits of cost and time.", difficulty: "easy" }, { question: "Which of these is a main branch of engineering?", type: "multiple_choice", options: ["Civil", "History", "Poetry", "Law"], correct_answer: "Civil", explanation: "It deals with bridges and roads.", difficulty: "easy" }, { question: "What does a load mean for a bridge?", type: "short_answer", options: [], correct_answer: "The forces it has to carry.", explanation: "Its own weight and the traffic on it.", difficulty: "medium" }];
+  S.quiz = async function () {
+    openAITool("quiz"); await wait(900); await W.part("study"); await wait(300);
+    try { quizGeneratedData = { questions: JSON.parse(JSON.stringify(QUIZ)), title: "Photosynthesis", audience: "students", kind: "mixed" }; startQuizPractice(); } catch (e) { say("quiz: " + e.message); }
+    await wait(900);
+  };
+  S.quizfull = async function () { var g = D.querySelector("#quizOutput .x93-grow"); if (g) g.click(); else say("no grow button"); await wait(900); };
+  S.ed = async function () { try { openWrite(); } catch (e) {} await wait(700); try { weNew(); } catch (e) { say("weNew: " + e.message); } await wait(1500); var d = D.getElementById("weDoc"); if (d) { d.focus(); D.execCommand("insertText", false, "The first line of my essay"); } await wait(500); };
+  S.edmore = async function () { try { wpMore(); } catch (e) {} await wait(700); };
+  S.edtype = async function () { var d = D.getElementById("weDoc"); d.focus(); var e = new InputEvent("beforeinput", { inputType: "insertText", data: " more", bubbles: true, cancelable: true }); d.dispatchEvent(e); D.execCommand("insertText", false, " more"); await wait(600); };
+  S.edpick = async function () { var d = D.getElementById("weDoc"), r = D.createRange(); r.selectNodeContents(d.querySelector(".we-p") || d); var g = getSelection(); g.removeAllRanges(); g.addRange(r); D.dispatchEvent(new Event("selectionchange")); await wait(900); };
+  S.edfile = async function () { var b = D.elementFromPoint(27, (W.CK.sat || 0) + 27); b = b && b.closest("button"); if (b) b.click(); else try { we58File(); } catch (e) {} await wait(1200); };
+  S.note = async function () { var c = D.querySelector(".x99-chip"); say("chip " + (c && !c.hidden && c.getClientRects().length ? "shown" : "hidden") + ", More " + (D.getElementById("wePhoneMore") && !D.getElementById("wePhoneMore").hidden ? "open" : "closed")); };
   // for the picture: the words let go of the keyboard, the keyboard stays drawn, and the caret is drawn where it stood
   async function still() {
     var a = D.activeElement; if (!a || a === D.body) return; W.CKHOLD = true; var s = getSelection(), r = s.rangeCount ? s.getRangeAt(0) : null, b = null;
