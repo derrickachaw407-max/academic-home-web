@@ -175,5 +175,70 @@
 "js": "CKKB(1);await wait(500)"
 }
 ]
+},
+"f0": {
+"s": 0.9,
+"f": [
+{
+"dev": "phone",
+"n": "open:rich",
+"t": "opened"
+}
+]
+},
+"f1": {
+"s": 0.9,
+"f": [
+{
+"dev": "phone",
+"n": "open:rich",
+"t": "keyboard open",
+"js": "words(\"Study groups\",1)||words(\"Study groups\");$(\"#weDoc\").focus();getSelection().collapseToEnd();await wait(600)"
+}
+]
+},
+"f2": {
+"s": 0.9,
+"f": [
+{
+"dev": "phone",
+"n": "blank",
+"t": "words chosen",
+"js": "end();type(\"Weekly study groups help first-year students.\\nThey meet on Mondays.\");await wait(300);words(\"study groups\");await wait(900)"
+}
+]
+},
+"f3": {
+"s": 0.9,
+"f": [
+{
+"dev": "phone",
+"n": "open:rich",
+"t": "table",
+"js": "caret($$(\"#weDoc .we-cell .we-p span\")[3].firstChild,2);$$(\"#weDoc .we-cell\")[3].focus();await wait(900)"
+}
+]
+},
+"f4": {
+"s": 0.9,
+"f": [
+{
+"dev": "phone",
+"n": "blank",
+"t": "Insert",
+"js": "tap(\"#wpMoreBtn\");await wait(400);tap(\"[role=tab]\",\"Insert\");await wait(500)"
+}
+]
+},
+"f5": {
+"s": 0.9,
+"f": [
+{
+"dev": "phone",
+"n": "blank",
+"t": "File page",
+"js": "we58File();await wait(700)"
+}
+]
 }
 }
