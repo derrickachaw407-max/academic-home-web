@@ -11,7 +11,7 @@
   var S = function (s) { return "<script>" + s.replace(/<\/script/gi, "<\\/script") + "<\/script>"; };
   var L = sha ? JSON.parse(get(RAW + "check/layer.json")) : [], from = function (f) { return (L.indexOf(f) >= 0 ? RAW : "/") + f; };
   function css(t) {
-    t = t.replace(/(url\(["']?)\/?(img\/bg\/)/g, "$1" + RAW + "$2").replace(/env\(\s*safe-area-inset-(top|bottom|left|right)\s*(,[^()]*)?\)/g, function (m, k) { return k === "top" ? (O.sat || 0) + "px" : k === "bottom" ? (O.sab || 0) + "px" : "0px"; });
+    t = t.replace(/(url\(["']?)\/?(img\/bg\/|fonts\/stix)/g, "$1" + RAW + "$2").replace(/env\(\s*safe-area-inset-(top|bottom|left|right)\s*(,[^()]*)?\)/g, function (m, k) { return k === "top" ? (O.sat || 0) + "px" : k === "bottom" ? (O.sab || 0) + "px" : "0px"; });
     if (O.touch) t = t.replace(/\(\s*(any-)?pointer\s*:\s*coarse\s*\)/g, "(min-width:0px)").replace(/\(\s*(any-)?pointer\s*:\s*fine\s*\)/g, "(max-width:0px)").replace(/\(\s*(any-)?hover\s*:\s*none\s*\)/g, "(min-width:0px)").replace(/\(\s*(any-)?hover\s*:\s*hover\s*\)/g, "(max-width:0px)").replace(/\(\s*(any-)?hover\s*\)/g, "(max-width:0px)");
     return t;
   }

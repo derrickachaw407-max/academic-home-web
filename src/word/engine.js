@@ -577,6 +577,7 @@ function _weAtomHtml(e) {
       '"></span>'
     );
   }
+  if ("math" === e.k && e.m) return _wxEqHtml(WXQ.clean(e.m), { a: e.a, line: e.line, keep: !e.e });
   return "note" === e.k
     ? '<span class="we-atom we-note" contenteditable="false" ' + t + ' title="Footnote ' + _weEsc(e.label) + '"><sup>' + _weEsc(e.label) + "</sup></span>"
     : "break" === e.k
@@ -791,7 +792,11 @@ function _weBindDoc() {
       e.preventDefault();
     }),
     e.addEventListener("keydown", _weKeys),
-    e.addEventListener("click", _weClick));
+    e.addEventListener("click", _weClick),
+    e.addEventListener("dblclick", function (e) {
+      const t = e.target.closest(".we-eq");
+      t && we && !t.dataset.keep && (e.preventDefault(), wxEq(t));
+    }));
 }
 function _weKeys(e) {
   if (!we) return;
@@ -1128,7 +1133,7 @@ function _weClick(e) {
     n = e.target.closest(".we-lockp, .we-locked, .we-tbl-locked");
   if ((e.target.closest(".we-toc") || _weTocBarHide(), n && !t && n.classList.contains("we-toc"))) return void _weTocBarShow(n);
   if (n && !t) return void showToast(WE_LOCK_WHY[n.dataset.why] || "This part is kept as it is.");
-  if (t && (t.classList.contains("we-img") || t.classList.contains("we-pic"))) return void _weSelectAtom(t);
+  if (t && /\bwe-(img|pic|eq)\b/.test(t.className)) return void _weSelectAtom(t);
   if (t)
     return void showToast(
       t.classList.contains("we-note") ? "A footnote mark — the footnote itself stays as it is." : "This is kept exactly as it is in the file.",
@@ -1140,7 +1145,7 @@ function _weSelectAtom(atom) {
   _weFloatHide();
   atom.classList.add("sel");
   const bar = document.getElementById("weFloat"), pic = atom.classList.contains("we-pic"), b = (n, f) => '<button type="button" onclick="' + f + '">' + n + "</button>";
-  bar.innerHTML = (pic ? b("Smaller", "wePicSize(0.8)") + b("Bigger", "wePicSize(1.25)") : "") + b("Describe", "we58AltText(document.getElementById('weFloat')._atom)") + b("Caption", "weCaptionOpen()") + b("Remove", "wePicRemove()");
+  bar.innerHTML = atom.classList.contains("we-eq") ? _wxEqBar(atom) : (pic ? b("Smaller", "wePicSize(0.8)") + b("Bigger", "wePicSize(1.25)") : "") + b("Describe", "we58AltText(document.getElementById('weFloat')._atom)") + b("Caption", "weCaptionOpen()") + b("Remove", "wePicRemove()");
   bar.hidden = false;
   bar._atom = atom;
   _wxPlace(bar, atom, true);
@@ -1164,7 +1169,7 @@ function wePicSize(e) {
 }
 function wePicRemove() {
   const e = document.getElementById("weFloat")._atom;
-  e && (_weSnap("picture"), e.parentNode.removeChild(e), _weFloatHide(), _weNormalize(), _weChanged());
+  _wxAtomOut(e);
 }
 function _weSelSave() {
   const e = window.getSelection();
@@ -5099,6 +5104,11 @@ function _we58Inline(e, t, n) {
       /^O:P$/i.test(o.nodeName)
     )
       continue;
+    const own = _wxPasted(o);
+    if (own) {
+      t.appendChild(own);
+      continue;
+    }
     if ("IMG" === e) {
       n.pics++;
       continue;
@@ -5795,6 +5805,16 @@ const WE58_KEYS = [
     ],
   ],
   WE58_FKEYS = [
+    [
+      "Alt+=",
+      "Equation",
+      function (e) {
+        return e.altKey && !e.shiftKey && !e.ctrlKey && !e.metaKey && "Equal" === e.code;
+      },
+      function () {
+        wxEq();
+      },
+    ],
     [
       "Shift+F3",
       "Change case (lower, UPPER, Title)",
@@ -8099,6 +8119,7 @@ _weAtomHtml = (function (e) {
   };
 })(_weAtomHtml);
 _we58AtomPlan = function (e) {
+  if (e.dataset.m) return e.dataset.line ? { eq: e.dataset.m, line: 1 } : { eq: e.dataset.m };
   return e.classList.contains("we58-note") && e.dataset.nk ? { note: "end" === e.dataset.nt ? "end" : "foot", text: e.dataset.ntext || "" } : null;
 };
 _wePlan315 = (function (e) {

@@ -172,6 +172,20 @@ html:not([data-theme="light"]) #wordEd .wx-row b { color: inherit; }
 #wordEd .wx-pgi { display: flex; flex-direction: column; flex: 1; min-width: 0; } #wordEd .wx-pgh { display: flex; align-items: center; gap: 14px; min-height: 68px; padding: env(safe-area-inset-top, 0px) 20px 0; background: var(--top); color: var(--topk); flex: none; } #wordEd .wx-pgh h2 { flex: 1; font: 700 27px/1.1 var(--cn); }
 #wordEd .wx-pgb { flex: 1; min-height: 0; overflow: auto; padding: 14px max(20px, calc((100% - 720px) / 2)) 40px; }
 
+/* the Equation page */
+#wordEd .wx-eqv { height: 150px; border-radius: 22px; background: #fff; color: #000; display: flex; align-items: center; justify-content: center; font-size: 30px; overflow: hidden; cursor: text; } #wordEd .wx-eqv > span { flex: none; }
+#wordEd .wx-eqi { display: block; width: 100%; min-height: 48px; margin-top: 10px; padding: 13px 16px; border: 0; border-radius: 15px; background: var(--b); color: var(--k); font: 500 16px/22px var(--ui); resize: none; outline: none; } #wordEd .wx-eqi::placeholder { color: var(--k2); opacity: .75; }
+#wordEd .wx-eqo, #wordEd .wx-eqs { margin-top: 10px; background: var(--b); } #wordEd .wx-eqo button, #wordEd .wx-eqs button { flex: 1 1 0; height: 36px; font-size: 14px; }
+#wordEd .wx-seg [aria-selected="true"] { background: var(--nv); color: var(--nvk); }
+#wordEd .wx-eqh { display: flex; align-items: center; justify-content: space-between; margin: 12px 0 6px; } #wordEd .wx-eqh h3 { font: 700 16px/1.3 var(--ui); } #wordEd .wx-eqh button { height: 36px; padding: 0 4px; font-weight: 700; font-size: 14.5px; color: var(--k); }
+#wordEd .wx-rdy { display: grid; grid-template-columns: repeat(auto-fit, minmax(164px, 1fr)); gap: 8px; } #wordEd .wx-rdy button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; height: 92px; padding: 0 6px; border-radius: 16px; background: var(--b); min-width: 0; overflow: hidden; }
+#wordEd .wx-rdy span { height: 52px; display: flex; align-items: center; font-size: 17px; } #wordEd .wx-rdy b { font-weight: 600; font-size: 13px; text-align: center; }
+#wordEd .wx-eqk { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 7px; margin-top: 8px; } #wordEd .wx-eqk button { height: 46px; border-radius: 13px; background: var(--b); font: 20px "Wx Math", "STIX Two Math", "Cambria Math", "Times New Roman", serif; display: flex; align-items: center; justify-content: center; }
+#wordEd .wx-eqk.wx-shp { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); } #wordEd .wx-eqk.wx-shp button { height: 64px; font-size: 17px; }
+#wordEd .wx-eqx { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 48px; margin-top: 20px; border-radius: 15px; background: var(--b); color: var(--red); font-weight: 600; font-size: 15px; }
+#wordEd.we-phone .wx-eqt .wx-eqr { display: none; }
+#wordEd .wx-eqp .qb { color: var(--k2); } #wordEd .wx-eqv .qb { color: #6b779c; cursor: pointer; }
+
 /* iPad upright: the tabs have a line of their own */
 @media (min-width: 700px) and (max-width: 1099px) {
   #wordEd .wx-top { flex-wrap: wrap; padding: env(safe-area-inset-top, 0px) 16px 6px; } #wordEd .wx-top > * { order: 1; } #wordEd .wx-name { flex: 1 1 0; } #wordEd .wx-top > :not(.wx-tabs) { margin-top: 8px; }

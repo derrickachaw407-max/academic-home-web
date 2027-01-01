@@ -49,6 +49,7 @@ const WX_T = {
   pic: { n: "Picture", i: "pic", f: () => wePicture(), c: 1, w: "image photo" },
   table: { n: "Table", i: "table", m: "table", c: 1, w: "grid rows columns" },
   link: { n: "Link", i: "link", f: () => weLink(), k: "+K", c: 1, w: "web address" },
+  eq: { n: "Equation", i: "eq", f: () => wxEq(), k: "Alt+=", c: 1, w: "formula maths math fraction root sum" },
   sym: { n: "Symbol", i: "sym", m: "sym", w: "special character omega" },
   date: { n: "Date", i: "date", m: "date", c: 1, w: "today time" },
   foot: { n: "Footnote", i: "foot", f: () => we58Note("foot"), k: "+Alt+F", c: 1, w: "insert note" },
@@ -146,7 +147,7 @@ const WX_TABS = [
 ];
 const WX_ROWS = {
   text: "paste cut:9 copy:9 paint:4 | style font size grow:8 shrink:8 | b i u s:3 sup:7 sub:7 color hl | list num inL:5 inR:5 | al:6 ac:6 ar:6 aj:6 align sp:2",
-  insert: "pic table link sym date foot brk blank pno cover head feet",
+  insert: "pic table link eq sym date foot brk blank pno cover head feet",
   page: "looks | marg ori psize brks indents",
   cite: "cite srcs cstyle bib | foot endn notes | toc cap lof upd manual",
   check: "spell proof plain | human aid | find count speak easy",
