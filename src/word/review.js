@@ -265,9 +265,9 @@ function _wxChanges() {
   };
   go(_weDoc()); return out;
 }
-const _wxEl = (x) => (x.p ? x.p : x);
+const _wxAtEl = (x) => (x.p ? x.p : x);
 function _wxItems() {
-  const out = _wxChanges().map((c, i) => ({ c: c, el: _wxEl(c.parts[0]), key: "c" + i })), seen = new Set(), by = {}; _wxRv().c.forEach((c) => (by[c.id] = c));
+  const out = _wxChanges().map((c, i) => ({ c: c, el: _wxAtEl(c.parts[0]), key: "c" + i })), seen = new Set(), by = {}; _wxRv().c.forEach((c) => (by[c.id] = c));
   _weDoc().querySelectorAll(".we-cm").forEach((e) => e.dataset.cm.split(" ").forEach((id) => { const c = by[id]; if (!c || c.re || seen.has(id)) return; seen.add(id); out.push({ n: c, el: e, key: "n" + id }); }));
   return out.sort((a, b) => { if (a.el === b.el) return a.n ? 1 : -1; const p = a.el.compareDocumentPosition(b.el); return p & 16 ? (a.n ? -1 : 1) : p & 8 ? (b.n ? 1 : -1) : p & 4 ? -1 : 1; });
 }
@@ -311,7 +311,7 @@ const _weScrollKeep = () => { const s = _wxId("weScroll"), t = s.scrollTop; retu
 function wxSettle(yes) {
   const l = _wxItems().filter((x) => x.c); if (!l.length) return void showToast("No changes to settle"); let it = l.find((x) => x.key === WXR.at) || l.find((x) => _wxHas(x)) || l.find((x) => _wxAfterCaret(x.el)) || l[0]; const i = l.indexOf(it); _wxAct(it, yes); const n = _wxItems().filter((x) => x.c); if (n.length) _wxGo(n[Math.min(i, n.length - 1)]);
 }
-const _wxHas = (x) => { const s = getSelection(); return s.rangeCount && x.c && x.c.parts.some((p) => _wxEl(p).contains(s.anchorNode) && !p.p); };
+const _wxHas = (x) => { const s = getSelection(); return s.rangeCount && x.c && x.c.parts.some((p) => _wxAtEl(p).contains(s.anchorNode) && !p.p); };
 const _wxAfterCaret = (el) => { const s = getSelection(); return s.rangeCount && _weDoc().contains(s.anchorNode) ? !!(s.anchorNode.compareDocumentPosition(el) & 4) : true; };
 function wxMark() { _weBack(); const r = _wxRv(); r.on = !r.on; WXR.pre = null; _weChanged(); wxPaint(); _wxList(); showToast(r.on ? "Changes are marked from now on" : "Changes are no longer marked"); }
 
