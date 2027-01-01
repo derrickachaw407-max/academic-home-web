@@ -751,5 +751,54 @@
 "t": ""
 }
 ]
+},
+"tu": {
+"s": 0.5,
+"nocap": 1,
+"f": [
+{
+"dev": "laptop",
+"n": "open:rich",
+"js": "var D0=$('#weDoc'),h=function(){return D0.innerHTML.replace(/ (style|class|data-ui|data-empty)=\"[^\"]*\"/g,'').replace(/\\u200b/g,'')},h0=h(),t0=D0.textContent;var ops=[['bold',function(){words('remedy');return 'bold'},function(){weFormat('bold')}],['style',function(){words('The sample')},function(){weSetStyle('Heading2')}],['align',function(){words('The sample')},function(){weAlign('center')}],['colour',function(){words('students join')},function(){weColor('C00000')}],['bullets',function(){words('A questionnaire')},function(){weList('bullet')}],['symbol',function(){words('confidence')},function(){weSymbol('±')}],['break',function(){words('Methods')},function(){wePageBreak()}],['typed',function(){words('remedy')},function(){type('cure')}],['note',function(){words('questionnaire')},function(){we58Note('foot')}],['case',function(){words('register')},function(){weCase('upper')}],['row',function(){var c=$$('#weDoc .we-cell')[5];_weCaretAt(c.querySelector('.we-p'),true)},function(){weTableOp('row')}]];var bad=[];for(var i=0;i<ops.length;i++){try{ops[i][1]();await wait(90);var b=h();ops[i][2]();await wait(200);if(h()===b)bad.push(ops[i][0]+' did nothing')}catch(e){bad.push(ops[i][0]+': '+e.message)}}var h1=h(),n=we.undo.length;say(n+' steps back to go');for(i=0;i<n;i++){weUndo();await wait(25)}say(h()===h0?'undo all: as it was':'undo all: differs, words '+(D0.textContent===t0?'same':'differ')+' '+h0.length+' '+h().length);if(h()!==h0){var a=h0,c=h(),k=0;while(a[k]===c[k])k++;say(a.slice(k-60,k+80));say(c.slice(k-60,k+80))}for(i=0;i<n;i++){weRedo();await wait(25)}say(h()===h1?'redo all: as it was':'redo all: differs');say(bad.join(' | ')||'every step did something');",
+"t": ""
+}
+]
+},
+"tc": {
+"s": 0.5,
+"nocap": 1,
+"f": [
+{
+"dev": "laptop",
+"n": "open:rich",
+"js": "var S=_we58S();S.list.push({id:'okafor21',type:'article',au:[{f:'Okafor',g:'Chidi'},{f:'Lindqvist',g:'Sara'}],year:'2021',title:'Study groups and first-year marks',cont:'Journal of Learning',vol:'12',iss:'3',pages:'44-61',doi:'10.1000/jl.2021.12'},{id:'menon19',type:'book',au:[{f:'Menon',g:'Ravi'}],year:'2019',title:'How students learn together',pub:'North Press'},{id:'who22',type:'web',au:[{o:'World Health Organization'}],year:'2022',title:'Sleep and learning',url:'https://example.org/sleep',acc:'2027-01-01'});var cit=function(){return $$('#weDoc .we58-cite').map(function(c){return c.textContent}).join(' ; ')},bib=function(){return $$('#weDoc .we-p[data-bib=\"1\"]').map(function(p){return p.textContent}).join(' / ')};var at=function(t){words(t);var r=getSelection().getRangeAt(0);r.collapse(false)};at('few universities');await wait(90);we58Cite('okafor21');await wait(200);at('register');await wait(90);we58Cite('menon19');await wait(200);at('in week six');await wait(90);we58Cite('who22');await wait(200);say('APA: '+cit());end();await wait(90);we58Bib('insert');await wait(300);say('list: '+bib());var st=['harvard','mla','chicago','ieee','vancouver'];for(var i=0;i<st.length;i++){try{we58CiteStyle(st[i]);await wait(200);say(st[i]+': '+cit()+' || '+bib().slice(0,230))}catch(e){say(st[i]+' '+e.message)}}words('Attendance');getSelection().getRangeAt(0).collapse(false);await wait(90);type(' typed first');await wait(90);we58Cite('menon19');await wait(150);weUndo();await wait(150);say('undo after citing keeps the typing: '+($('#weDoc').textContent.indexOf('typed first')>0?'yes':'no, the typing went with it'));",
+"t": ""
+}
+]
+},
+"tk": {
+"s": 0.5,
+"nocap": 1,
+"f": [
+{
+"dev": "phone",
+"n": "open:rich",
+"js": "var toasts=function(){return $$('[class*=toast]').filter(seen).map(function(t){return t.textContent}).join(' | ')||'nothing'};words('remedy');await wait(90);type('cure');await wait(200);NET=false;weSave();await wait(700);say('no connection, it says: '+toasts()+' | still open '+!!we);weClose();await wait(500);say('closed, it says: '+toasts());await SCN.start();say('start page: '+$$('button').filter(seen).map(function(b){return b.textContent.replace(/\\s+/g,' ').trim()}).filter(Boolean).slice(0,14).join(' ; '));weResume();await wait(900);say('back: '+(we?we.name:'nothing')+', words kept '+($('#weDoc').textContent.indexOf('suggested as a cure')>0)+', picture shown '+!!($('#weDoc img')&&$('#weDoc img').naturalWidth)+', undo ready '+we.undo.length);NET=true;LASTSAVE=null;weSave();await wait(1000);say('saved once back: '+!!LASTSAVE);",
+"t": ""
+}
+]
+},
+"ta": {
+"s": 0.5,
+"nocap": 1,
+"f": [
+{
+"dev": "phone",
+"n": "open:rich",
+"js": "var lat=function(r){return [].slice.call(r.querySelectorAll('button,label,h1,h2,h3,small,b,span')).filter(function(b){return seen(b)&&!b.closest('#weDoc')&&!b.children.length&&/[A-Za-z]{3}/.test(b.textContent)}).map(function(b){return b.textContent.trim()})};var all={},add=function(k){lat(document).forEach(function(t){if(!all[t])all[t]=k})};add('editor');if($('#wpMoreBtn')&&seen($('#wpMoreBtn'))){tap('#wpMoreBtn');await wait(450);var tb=$$('#wePhoneMore [role=tab]');for(var i=0;i<tb.length;i++){tb[i].click();await wait(250);add('more '+i)}}var w=innerWidth,over=$$('#wordEd *').filter(function(e){if(!seen(e)||e.closest('#weDoc'))return false;var r=e.getBoundingClientRect();return r.width>0&&(r.right>w+2||r.left<-2)&&!/auto|scroll/.test(getComputedStyle(e.parentNode).overflowX)}).slice(0,6).map(function(e){return (e.id||e.className||e.tagName)+' '+Math.round(e.getBoundingClientRect().left)+'..'+Math.round(e.getBoundingClientRect().right)});say('direction '+document.documentElement.dir+' | English left: '+Object.keys(all).filter(function(t){return !/Ramz|Times|Arial|Calibri|Cambria|Georgia|Aptos|PDF|Word/.test(t)}).join(' ; '));say('past the edge: '+(over.join(' | ')||'none'));",
+"t": "",
+"g": "ar"
+}
+]
 }
 }
