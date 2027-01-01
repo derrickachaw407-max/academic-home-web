@@ -1750,11 +1750,11 @@
     { k: "lit", t: "Literature", part: 4, g: [["", ["background", "figures"]], ["", ["review", "gap", "framework"]]], f: [
       ["background", "Background", "area"], ["figures", "Key figures", "figures"], ["review", "Literature review notes", "area"],
       ["gap", "Gap in what is known", "area"], ["framework", "Theory or framework", "area"]] },
-    { k: "methods", t: "Methods", part: 6, g: [["Design", ["approach", "design", "area"]], ["Sample", ["sampling", "size", "include", "exclude"]], ["Tools", ["tools", "validity", "pilot"]], ["Ethics and analysis", ["ethics", "plan"]]], f: [
+    { k: "methods", t: "Methods", part: 6, g: [["Design", ["approach", "design", "area"]], ["Sample", ["sampling", "size", "include", "exclude"]], ["Tools", ["tools", "validity", "pilot"]], ["Ethics and analysis", ["eth", "ethics", "plan"]]], f: [
       ["approach", "Approach", "select", APPROACH], ["design", "Study design", "design"], ["area", "Study area", "area"],
       ["include", "Inclusion criteria", "list"], ["exclude", "Exclusion criteria", "list"], ["sampling", "Sampling technique", "select", SAMPLING],
       ["size", "Sample size", "text", null, "For example: 384"], ["tools", "Data collection tools", "multi", TOOLS], ["validity", "Validity and reliability", "area"],
-      ["pilot", "Pilot study", "area"], ["ethics", "Ethics and consent", "area"], ["plan", "Data analysis plan", "area"]] },
+      ["pilot", "Pilot study", "area"], ["eth", "Ethics", "ethics"], ["ethics", "Ethics and consent", "area"], ["plan", "Data analysis plan", "area"]] },
     { k: "data", t: "Data", part: 10, g: [["", ["table"]], ["", ["vars"]], ["Sources", ["primary", "secondary", "secondaryNote"]]], f: [
       ["table", "Your data", "table"], ["vars", "Variables", "vars"], ["primary", "Primary data", "multi", PRIMARY], ["secondary", "Secondary data sources", "multi", SECONDARY],
       ["secondaryNote", "Secondary data details", "area", null, "Name, year, link, contents"]] },
@@ -1785,7 +1785,7 @@
     var w = { id: uid(), way: way, at: Date.now(), v: {}, stage: way === "data" || way === "proposal" ? "data" : "topic" }; ST.works.unshift(w); ST.cur = w.id; save(); return w; }
   function val(w, k) { var v = w.v[k]; return v == null ? "" : v; }
   function filled(v) { if (Array.isArray(v)) return v.filter(function (x) { return x && (typeof x === "string" ? x.trim() : Object.keys(x).some(function (k) { return String(x[k] || "").trim(); })); }).length > 0; if (v && typeof v === "object") return !!(v.rows && v.rows.length); return !!String(v || "").trim(); }
-  function count(w, s) { var n = 0, t = 0; s.f.forEach(function (f) { if (OPTIONAL.indexOf(f[0]) >= 0) return; t++; if (filled(w.v[f[0]])) n++; }); return [n, t]; }
+  function count(w, s) { var n = 0, t = 0; s.f.forEach(function (f) { if (OPTIONAL.indexOf(f[0]) >= 0 || f[0] === "eth") return; t++; if (filled(w.v[f[0]])) n++; }); return [n, t]; }
   function stageState(w, s) { var c = count(w, s); return c[0] === 0 ? "empty" : c[0] >= c[1] ? "done" : "part"; }
   // where the work goes on: the step last opened while it still has boxes to fill, then the first step that has, then writing
   function nextStage(w) { var left = STAGES.filter(function (s) { return stageState(w, s) !== "done"; }), l = left.filter(function (s) { return s.k === w.stage; })[0] || left[0]; return l ? l.k : "write"; }
@@ -1902,7 +1902,7 @@
     var all = STAGES.map(function (s) { return s.k; }).concat("write"), i = all.indexOf(k), a = all[i - 1], b = all[i + 1];
     return '<div class="x99-rw-nav">' + (a ? '<button type="button" class="btn btn-secondary x99-rw-prev" data-rw="stage" data-v="' + a + '"><span aria-hidden="true">‹</span>' + esc(tr(stageName(a))) + "</button>" : "") + (b ? '<button type="button" class="btn btn-primary x99-rw-go" data-rw="stage" data-v="' + b + '"><span>' + esc(tr("Next")) + "</span><b>" + esc(tr(stageName(b))) + "</b></button>" : "") + "</div>";
   }
-  function missing(w) { var m = []; STAGES.forEach(function (s) { s.f.forEach(function (f) { if (["hypotheses", "terms", "secondaryNote", "resultsNote", "refs", "table", "review", "framework", "pilot", "scope"].indexOf(f[0]) >= 0) return; if (!filled(w.v[f[0]])) m.push([s.k, f[0], f[1]]); }); }); return m; }
+  function missing(w) { var m = []; STAGES.forEach(function (s) { s.f.forEach(function (f) { if (["hypotheses", "terms", "secondaryNote", "resultsNote", "refs", "table", "review", "framework", "pilot", "scope", "eth"].indexOf(f[0]) >= 0) return; if (!filled(w.v[f[0]])) m.push([s.k, f[0], f[1]]); if (f[0] === "ethics" && ethNeedsApproval(w)) m.push([s.k, "eth", "Ethics approval"]); }); }); return m; }
 
   function fieldHtml(w, f) {
     var k = f[0], lab = tr(f[1]), kind = f[2], v = w.v[k], id = "rwf_" + k, ph = f[4] ? ' placeholder="' + esc(tr(f[4])) + '"' : "";
@@ -1915,6 +1915,7 @@
     else if (kind === "list") { var l = Array.isArray(v) && v.length ? v : [""]; h += '<div class="x99-rw-list" data-k="' + k + '">' + l.map(function (x, i) { return '<div class="x99-rw-li"><span>' + (i + 1) + '.</span><textarea class="x99-rw-in" rows="1" data-k="' + k + '" data-i="' + i + '" aria-label="' + esc(lab) + " " + (i + 1) + '">' + esc(x) + '</textarea><button type="button" class="x99-rw-del" data-rw="del" data-k="' + k + '" data-i="' + i + '" aria-label="' + esc(tr("Remove")) + '">×</button></div>'; }).join("") + '<button type="button" class="x99-rw-add" data-rw="add" data-k="' + k + '">+ ' + esc(tr("Add")) + "</button></div>"; }
     else if (kind === "figures") { var fg = Array.isArray(v) ? v : []; h += '<div class="x99-rw-figs">' + fg.map(function (x, i) { return '<div class="x99-rw-fig">' + ["n", "what", "place", "year", "src"].map(function (c) { return '<textarea class="x99-rw-in" rows="1" data-k="figures" data-i="' + i + '" data-c="' + c + '" placeholder="' + esc(tr({ n: "Figure, for example 23%", what: "What it measures", place: "Place", year: "Year", src: "Source" }[c])) + '">' + esc(x[c] || "") + '</textarea>'; }).join("") + '<button type="button" class="x99-rw-rm" data-rw="del" data-k="figures" data-i="' + i + '">' + esc(tr("Remove")) + '</button></div>'; }).join("") + '<button type="button" class="x99-rw-add" data-rw="addfig">+ ' + esc(tr("Add a figure")) + "</button></div>"; }
     else if (kind === "vars") { var vs = Array.isArray(v) ? v : []; h += '<div class="x99-rw-vars">' + vs.map(function (x, i) { return '<div class="x99-rw-var"><input class="x99-rw-in" data-k="vars" data-i="' + i + '" data-c="name" value="' + esc(x.name || "") + '" placeholder="' + esc(tr("Variable")) + '"><select class="x99-rw-in" data-k="vars" data-i="' + i + '" data-c="role"><option value="">' + esc(tr("Role")) + "</option>" + ROLES.map(function (o) { return "<option value=\"" + esc(o) + "\"" + (o === x.role ? " selected" : "") + ">" + esc(tr(o)) + "</option>"; }).join("") + '</select><select class="x99-rw-in" data-k="vars" data-i="' + i + '" data-c="type"><option value="">' + esc(tr("Type")) + "</option>" + TYPES.map(function (o) { return "<option value=\"" + esc(o) + "\"" + (o === x.type ? " selected" : "") + ">" + esc(tr(o)) + "</option>"; }).join("") + '</select><textarea class="x99-rw-in" rows="1" data-k="vars" data-i="' + i + '" data-c="measure" placeholder="' + esc(tr("Measure, unit or answers")) + '">' + esc(x.measure || "") + '</textarea><button type="button" class="x99-rw-rm" data-rw="del" data-k="vars" data-i="' + i + '">' + esc(tr("Remove")) + '</button></div>'; }).join("") + '<button type="button" class="x99-rw-add" data-rw="addvar">+ ' + esc(tr("Add a variable")) + "</button></div>"; }
+    else if (kind === "ethics") h += ethHtml(w);
     else if (kind === "table") { var t = v && v.rows ? v : null; h += '<div class="x99-rw-tbl">' + (t ? '<p class="x99-rw-meta">' + esc(t.file ? t.file + " · " : "") + esc(tr("{r} rows and {c} columns").replace("{r}", t.excel ? (t.n || 0) : t.rows.length).replace("{c}", t.head.length)) + "</p>" + (t.rows.length ? preview(t) : "") : "") + '<p class="x99-rw-note" role="status" hidden></p>' + '<textarea id="' + id + '" class="x99-rw-in" rows="4" data-k="tablePaste" placeholder="' + esc(tr("Paste a table")) + '"></textarea><div class="x99-rw-acts"><button type="button" class="btn btn-secondary" data-rw="bringdata">' + esc(tr("Choose file")) + "</button>" + (t ? '<button type="button" class="btn btn-secondary" data-rw="cleardata">' + esc(tr("Remove the data")) + "</button>" : "") + "</div></div>"; }
     return h + "</div>";
   }
@@ -1940,6 +1941,7 @@
   function input(e) {
     var el = e.target, w = cur(); grow(el); if (!w || !el.dataset || !el.dataset.k) return;
     var k = el.dataset.k, i = el.dataset.i, c = el.dataset.c;
+    if (k === "eth") { if (c) { w.v.eth = w.v.eth || {}; w.v.eth[c] = el.value; w.at = Date.now(); clearTimeout(saveT); saveT = setTimeout(function () { save(); refresh(); }, 200); } return; }
     if (k === "tablePaste") { if (e.type === "change" || /\n/.test(el.value)) { var t = parseTable(el.value); if (t) { w.v.table = t; el.value = ""; addVars(w, t); save(); draw(); note(tr("Your data is in.")); } } return; }
     if (i != null && c) { w.v[k] = Array.isArray(w.v[k]) ? w.v[k] : []; w.v[k][+i] = w.v[k][+i] || {}; w.v[k][+i][c] = el.value; }
     else if (i != null) { w.v[k] = Array.isArray(w.v[k]) ? w.v[k] : []; w.v[k][+i] = el.value; }
@@ -1965,6 +1967,9 @@
     if (a === "addvar") { w.v.vars = (w.v.vars || []).concat([{}]); save(); return draw(); }
     if (a === "del") { var dk = b.dataset.k; if (Array.isArray(w.v[dk])) { w.v[dk].splice(+b.dataset.i, 1); save(); draw(); } return; }
     if (a === "cleardata") { delete w.v.table; dropFile(w.id); save(); return draw(); }
+    if (a === "eth") return ethTap(w, b);
+    if (a === "ethwrite") return ethWrite(w);
+    if (a === "ethform") return ethForm(w);
     if (a === "bring") return bring("doc");
     if (a === "bringdata") return bring("data");
     if (a === "tool") return tool(v);
@@ -2168,6 +2173,214 @@
   }
   window.x99Sheet = sheet;
 
+  /* ------------------------------------------------------------------ 12.0: ethics, answered once
+     The owner, 31 Dec 2026 18:07: "How can I make the entire research features highly ethical and extremely easy to use?",
+     and 1 Jan 2027 11:12: "Yes do it". A few taps in Methods (who takes part, extra care, how they agree, recording,
+     names, the ethics committee's approval, how long the data are kept, who to contact) write the ethics section and the
+     information sheet and consent form, and they are used by Survey links (what people agree to), Interviews (a
+     permission step before the first question) and the proposal's consent form. Every line can still be changed. A
+     missing approval is a reminder under "Still missing", never a lock. Fits any kind of study, country and committee:
+     nothing here names a country, a law or a number of years the person didn't give. */
+  var ETH = [
+    ["who", "Taking part", 1, [["adults", "Adults"], ["children", "Children, under 18"], ["both", "Adults and children"], ["none", "No people, records only"]]],
+    ["care", "Extra care", 0, [["sensitive", "Sensitive topic"], ["patients", "Patients or people in care"], ["own", "My own students or staff"]]],
+    ["consent", "Agreement", 1, [["written", "Signed"], ["spoken", "Said aloud, recorded"], ["online", "Ticked online"], ["none", "Not needed"]]],
+    ["rec", "Recording", 0, [["audio", "Audio"], ["video", "Video"], ["photos", "Photos"]]],
+    ["names", "Names", 1, [["anon", "Anonymous"], ["codes", "Codes, not names"], ["named", "Named, with permission"]]],
+    ["appr", "Ethics approval", 1, [["approved", "Approved"], ["applied", "Applied"], ["notyet", "Not yet"], ["notneeded", "Not needed"]]]
+  ];
+  var ETH_TEXT = [["body", "Ethics committee", "University ethics committee"], ["num", "Approval number", ""], ["contact", "Researcher contact", "Phone or email"], ["sup", "Supervisor", ""], ["keep", "Data kept for", "For example: five years"]];
+  function eth(w) { return (w && w.v && w.v.eth) || {}; }
+  function people(E) { return E.who && E.who !== "none"; }
+  function ethNeedsApproval(w) { var E = eth(w); return !!E.who && E.appr !== "approved" && E.appr !== "notneeded"; }
+  function ethPlain(E) { var o = {}; ["who", "care", "consent", "rec", "names", "appr", "body", "num", "keep"].forEach(function (k) { if (E[k] && (!Array.isArray(E[k]) || E[k].length)) o[k] = E[k]; }); return o; }
+  function ethRow(E, r) {
+    var on = function (v) { return r[2] ? E[r[0]] === v : (E[r[0]] || []).indexOf(v) >= 0; };
+    return '<div class="x99-eth-row"><span class="x99-eth-lab" id="rwEth_' + r[0] + '">' + esc(tr(r[1])) + '</span><div class="x99-rw-chips" role="' + (r[2] ? "radiogroup" : "group") + '" aria-labelledby="rwEth_' + r[0] + '">' + r[3].map(function (o) {
+      return '<button type="button" class="x99-rw-chip' + (on(o[0]) ? " on" : "") + '" ' + (r[2] ? 'role="radio" aria-checked="' + on(o[0]) + '"' : 'aria-pressed="' + on(o[0]) + '"') + ' data-rw="eth" data-e="' + r[0] + '" data-v="' + o[0] + '">' + esc(tr(o[1])) + "</button>";
+    }).join("") + "</div></div>";
+  }
+  function ethHtml(w) {
+    var E = eth(w), rows = ETH.filter(function (r) { return people(E) || (r[0] !== "consent" && r[0] !== "rec" && r[0] !== "care"); });
+    var txt = ETH_TEXT.filter(function (t) { return (t[0] !== "num" || E.appr === "approved") && (t[0] !== "body" || E.appr !== "notneeded"); });
+    return '<div class="x99-eth">' + rows.map(function (r) { return ethRow(E, r); }).join("") +
+      '<div class="x99-eth-fs">' + txt.map(function (t) { return '<label class="x99-eth-f' + (t[0] === "body" ? " x99-eth-wide" : "") + '"><span class="x99-eth-lab">' + esc(tr(t[1])) + '</span><input class="x99-rw-in" data-k="eth" data-c="' + t[0] + '" value="' + esc(E[t[0]] || "") + '"' + (t[2] ? ' placeholder="' + esc(tr(t[2])) + '"' : "") + "></label>"; }).join("") + "</div>" +
+      (E.who ? '<div class="x99-rw-acts"><button type="button" class="btn btn-primary" data-rw="ethwrite">' + esc(tr("Write the section")) + '</button>' + (people(E) ? '<button type="button" class="btn btn-secondary" data-rw="ethform">' + esc(tr("Consent form")) + "</button>" : "") + "</div>" : "") + "</div>";
+  }
+  function ethTap(w, b) {
+    var E = w.v.eth = w.v.eth || {}, k = b.dataset.e, v = b.dataset.v, r = ETH.filter(function (x) { return x[0] === k; })[0]; if (!r) return;
+    if (r[2]) E[k] = E[k] === v ? "" : v; else { var l = Array.isArray(E[k]) ? E[k] : []; var at = l.indexOf(v); if (at >= 0) l.splice(at, 1); else l.push(v); E[k] = l; }
+    if (k === "who" && E.who === "none" && !E.consent) E.consent = "none";
+    w.at = Date.now(); save(); refresh();
+    var f = D.querySelector('#rwPage [data-f="eth"]'); if (f) { var t = D.createElement("div"); t.innerHTML = fieldHtml(w, ["eth", "Ethics", "ethics"]); f.parentNode.replaceChild(t.firstChild, f); }
+    var again = D.querySelector('#rwPage [data-rw="eth"][data-e="' + k + '"][data-v="' + v + '"]'); if (again) try { again.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function fill(s, o) { s = tr(s); Object.keys(o || {}).forEach(function (k) { s = s.split("{" + k + "}").join(o[k]); }); return s; }
+  function recWords(E) {
+    var l = (E.rec || []).map(function (r) { return tr({ audio: "audio", video: "video", photos: "photos" }[r]); }).filter(Boolean);
+    return l.length < 2 ? l[0] || "" : l.slice(0, -1).join(", ") + " " + tr("and") + " " + l[l.length - 1];
+  }
+  function committee(E) { return E.body || tr("the institution’s ethics committee"); }
+  function approvalLine(E) {
+    if (E.appr === "approved") return fill("Ethical approval was given by {b}.", { b: committee(E) }) + (E.num ? " " + fill("The approval number is {n}.", { n: E.num }) : "");
+    if (E.appr === "applied") return fill("Ethical approval has been sought from {b}, and no data will be collected until it is given.", { b: committee(E) });
+    if (E.appr === "notneeded") return tr("No ethical approval is needed for this study under the institution’s rules.");
+    return fill("Ethical approval will be sought from {b} before any data are collected.", { b: committee(E) });
+  }
+  function ethSection(w) {
+    var E = eth(w); if (!E.who) return "";
+    var care = E.care || [], p = [];
+    if (!people(E)) {
+      p.push(tr("The study uses existing records, and no one is asked to take part."));
+      p.push(tr("Permission to use the records will be obtained from those who hold them, and no report will show who anyone is."));
+      p.push(approvalLine(E));
+    } else {
+      p.push(approvalLine(E) + " " + tr("Permission will also be obtained from the heads of the places where the data are collected."));
+      p.push({ written: tr("Each participant will receive an information sheet and will sign a consent form before taking part."),
+        spoken: tr("The information will be read to each participant, and their agreement will be given aloud and recorded."),
+        online: tr("The survey opens with the information, and participants tick to agree before the first question."),
+        none: tr("Only existing records are used, so no one is asked to take part.") }[E.consent] || tr("Each participant will receive an information sheet and will sign a consent form before taking part."));
+      if (E.who === "children" || E.who === "both") p.push(tr("For participants under 18, a parent or guardian will give written consent, and each child will be asked to agree in words they understand. A child who does not want to take part will not be included."));
+      p.push(tr("Taking part is voluntary. Participants may skip any question or stop at any time, with no penalty."));
+      if ((E.rec || []).length) p.push(fill("With permission, the sessions will be recorded ({r}). Anyone who does not want to be recorded can still take part.", { r: recWords(E) }));
+      if (care.indexOf("sensitive") >= 0) p.push(tr("Some questions touch on personal matters. Participants may skip them, and the researcher will say where to find support."));
+      if (care.indexOf("patients") >= 0) p.push(tr("Taking part or not will not affect anyone’s care."));
+      if (care.indexOf("own") >= 0) p.push(tr("Taking part or not will not affect anyone’s marks, grades or work."));
+      p.push({ anon: tr("No names are collected, and no report will show who took part."),
+        codes: tr("Names will be replaced with codes. The list that links codes to names will be kept apart and seen only by the researcher."),
+        named: tr("A participant is named only with their written permission; otherwise a code is used.") }[E.names] || tr("Answers will be kept confidential, and no report will show who took part."));
+    }
+    p.push(E.keep ? fill("The data will be stored securely, seen only by the research team, kept for {k}, then destroyed.", { k: E.keep }) : tr("The data will be stored securely and seen only by the research team."));
+    return p.join(" ");
+  }
+  function ethWrite(w) {
+    var t = ethSection(w); if (!t) return; var was = val(w, "ethics");
+    w.v.ethics = t; w.at = Date.now(); save(); draw();
+    var f = D.querySelector('#rwPage [data-f="ethics"]'); if (f) try { f.scrollIntoView({ block: "center" }); } catch (e) {}
+    if (was && was.trim() && was !== t) undo(tr("Section written"), function () { w.v.ethics = was; save(); draw(); }); else toast(tr("Section written"));
+  }
+  function undo(msg, back) {
+    toast(msg); var n = D.getElementById("toast"); if (!n) return;
+    var b = D.createElement("button"); b.type = "button"; b.className = "x99-eth-undo"; b.textContent = tr("Undo");
+    b.addEventListener("click", function () { back(); n.classList.remove("show"); }); n.appendChild(document.createTextNode(" ")); n.appendChild(b);
+  }
+  // the information sheet and consent form, from the choices and the study's own boxes: [heading, paragraph]
+  function ethForm(w) {
+    var E = eth(w), title0 = val(w, "title") || val(w, "topic"), F;
+    if (E.who === "both") {   // adults and children: a form for the adults, then one for the parents of those under 18
+      var A = ethParts(w, false), C = ethParts(w, true);
+      A[0][0] = tr("For adult participants"); C[0][0] = tr("For parents or guardians of participants under 18"); F = A.concat(C);
+    } else F = ethParts(w, E.who === "children");
+    ethSheet(F, title0);
+  }
+  function ethParts(w, kids) {
+    var E = eth(w), title = val(w, "title") || val(w, "topic"), tools = w.v.tools || [];
+    var task = tools.indexOf("Interview guide") >= 0 || tools.indexOf("Focus group guide") >= 0 ? tr("take part in an interview") : tools.indexOf("Questionnaire") >= 0 ? tr("answer a questionnaire") : tools.indexOf("Test or examination") >= 0 ? tr("take a short test") : tools.indexOf("Measuring device or laboratory test") >= 0 ? tr("have some measurements taken") : tr("take part in the study");
+    var F = [["", fill(kids ? "Dear parent or guardian. You and your child are invited to take part in a study titled “{t}”." : "You are invited to take part in a study titled “{t}”.", { t: title })]];
+    if (val(w, "main")) F.push([tr("Purpose of the study"), val(w, "main")]);
+    F.push([tr("What taking part means"), fill(kids ? "Your child will be asked to {x}." : "You will be asked to {x}.", { x: task }) + ((E.rec || []).length ? " " + fill("With permission, the session will be recorded ({r}). You may say no to this and still take part.", { r: recWords(E) }) : "")]);
+    F.push([tr("Voluntary participation"), tr(kids ? "Taking part is your and your child’s choice. Your child may skip any question or stop at any time, with no penalty." : "Taking part is your choice. You may skip any question or stop at any time, and nothing happens if you stop.")]);
+    F.push([tr("Confidentiality"), ({ anon: tr("No names are collected, and no report will show who took part."), codes: tr("Names will be replaced with codes. The list that links codes to names will be kept apart and seen only by the researcher."), named: tr("A participant is named only with their written permission; otherwise a code is used.") }[E.names] || tr("Answers will be kept confidential, and no report will show who took part.")) + " " + (E.keep ? fill("The data will be stored securely, seen only by the research team, kept for {k}, then destroyed.", { k: E.keep }) : tr("The data will be stored securely and seen only by the research team."))]);
+    var risk = (E.care || []).indexOf("sensitive") >= 0 ? tr("Some questions are about personal matters. Any of them may be skipped, and the researcher can say where to find support.") : tr("There are no known risks beyond those of everyday life.");
+    if ((E.care || []).indexOf("patients") >= 0) risk += " " + tr("Taking part or not will not affect anyone’s care.");
+    if ((E.care || []).indexOf("own") >= 0) risk += " " + tr("Taking part or not will not affect anyone’s marks, grades or work.");
+    F.push([tr("Risks and benefits"), risk]);
+    if (E.appr === "approved" || E.appr === "applied" || E.appr === "notyet") F.push([tr("Ethical approval"), approvalLine(E)]);
+    if (kids) F.push([tr("The child’s agreement"), tr("The study will be explained to your child in words they understand. A child who does not want to take part will not be included, even when a parent agrees.")]);
+    F.push([tr("Questions"), fill("Questions about the study: {c}.", { c: E.contact || "______________________" }) + (E.sup ? " " + fill("Supervisor: {s}.", { s: E.sup }) : "")]);
+    if (kids) { F.push([tr("Consent of the parent or guardian"), tr("I have read the information, my questions have been answered, and I agree that my child may take part.") + ((E.rec || []).length ? " " + tr("Recording: Yes / No") : "") + "\n" + tr("Name, signature and date: ______________________")]);
+      F.push([tr("Assent of the child"), tr("The study has been explained to me. I know I can stop at any time, and I agree to take part.") + "\n" + tr("Name and date: ______________________")]); }
+    else if (E.consent === "spoken") F.push([tr("Consent given aloud"), tr("The information was read to the participant, and they agreed aloud to take part.") + "\n" + tr("Researcher’s signature and date: ______________________")]);
+    else if (E.consent === "online") F.push([tr("Consent"), tr("By ticking the box and going on, I agree to take part.")]);
+    else F.push([tr("Consent"), tr("I have read the information, my questions have been answered, and I agree to take part.") + ((E.rec || []).length ? " " + tr("Recording: Yes / No") : "") + "\n" + tr("Name, signature and date: ______________________")]);
+    return F;
+  }
+  function ethSheet(F, title) {
+    var plain = F.map(function (x) { return (x[0] ? x[0] + "\n" : "") + x[1]; }).join("\n\n");
+    var s = sheet(tr("Consent form"), '<div class="x99-eth-doc">' + F.map(function (x) { return (x[0] ? "<h3>" + esc(x[0]) + "</h3>" : "") + x[1].split("\n").map(function (l) { return "<p>" + esc(l) + "</p>"; }).join(""); }).join("") + '</div><div class="x99-rw-acts"><button type="button" class="btn btn-primary" data-ef="write">' + esc(tr("Open in Write")) + '</button><button type="button" class="btn btn-secondary" data-ef="copy">' + esc(tr("Copy")) + "</button></div>");
+    s.onclick = function (e) {
+      var b = e.target.closest("[data-ef], .mini-x"); if (!b) return;
+      if (!b.dataset.ef) { s.hidden = true; return; }
+      if (b.dataset.ef === "copy") { try { copyToClipboard(plain, tr("Copied")); } catch (x) { try { navigator.clipboard.writeText(plain); toast(tr("Copied")); } catch (y) {} } return; }
+      s.hidden = true; toWrite(tr("Consent form") + " · " + title, F);
+    };
+  }
+  // a new Word page holding [heading, paragraph] blocks
+  function toWrite(name, F) {
+    try { openWrite(); weNew(); } catch (e) { return toast(tr("That didn’t open. Try again.")); }
+    var t0 = Date.now(), iv = setInterval(function () {
+      var ok = false; try { ok = typeof we !== "undefined" && we && typeof _weDoc === "function" && _weDoc(); } catch (e) {}
+      if (!ok) { if (Date.now() - t0 > 15000) clearInterval(iv); return; }
+      clearInterval(iv);
+      try {
+        var doc = _weDoc(); doc.innerHTML = "";
+        var para = function (text, st) { var p = D.createElement("p"); p.className = "we-p"; p.dataset.style = st; p.textContent = text; doc.appendChild(p); };
+        var H1 = (typeof _weStyleId === "function" && _weStyleId(["Title", "Heading1"])) || we.data.default, H2 = (typeof _weStyleId === "function" && _weStyleId(["Heading2", "Heading1"])) || we.data.default;
+        para(name.split(" · ").slice(1).join(" · ") || name, H1);
+        F.forEach(function (x) { if (x[0]) para(x[0], H2); x[1].split("\n").forEach(function (l) { para(l, we.data.default); }); });
+        try { weRename(name.slice(0, 80)); } catch (e) {}
+        _weNormalize(); _weRenumber(); _weChanged(); try { _wePagSoon(); } catch (e) {}
+      } catch (e) {}
+    }, 250);
+  }
+  // Survey links: what people agree to before they answer follows the choices (the person can still change every word)
+  function surveyConsent(title) {
+    var w = cur(), E = eth(w); if (!people(E)) return null;
+    var p = [title ? fill("You are invited to take part in a study titled “{t}”.", { t: String(title).trim() }) : tr("You are invited to take part in a study.")];
+    p.push(tr("Taking part is your choice. You may skip any question or stop at any time, and nothing happens if you stop."));
+    if (E.who === "children" || E.who === "both") p.push(tr("If you are under 18, answer only if your parent or guardian has agreed."));
+    if ((E.care || []).indexOf("sensitive") >= 0) p.push(tr("Some questions are about personal matters; you may skip any of them."));
+    if ((E.care || []).indexOf("own") >= 0) p.push(tr("Taking part or not will not affect anyone’s marks, grades or work."));
+    p.push(tr("No name, phone number or e-mail address is asked, and your answers are used only for this study."));
+    if (E.keep) p.push(fill("Your answers are kept for {k}, then deleted.", { k: E.keep }));
+    if (E.appr === "approved") p.push(fill("Ethical approval was given by {b}.", { b: committee(E) }) + (E.num ? " " + fill("The approval number is {n}.", { n: E.num }) : ""));
+    if (E.contact) p.push(fill("Questions about the study: {c}.", { c: E.contact }) + (E.sup ? " " + fill("Supervisor: {s}.", { s: E.sup }) : ""));
+    return p.join(" ");
+  }
+  // Interviews: before the first question, the words to read and the person's agreement (one tap)
+  function permission(title) {
+    var w = cur(), E = w && people(eth(w)) ? eth(w) : {}, p = [];
+    p.push(title ? fill("Thank you for meeting me. This interview is about “{t}”.", { t: title }) : tr("Thank you for meeting me."));
+    if (E.who === "children") p.push(tr("Your parent or guardian has agreed, and I also need your own agreement."));
+    else if (E.who === "both") p.push(tr("If you are under 18, your parent or guardian has agreed, and I also need your own agreement."));
+    p.push(tr("Taking part is your choice. You may skip any question or stop at any time, and nothing happens if you stop."));
+    if ((E.rec || []).length) p.push(fill("With your permission, the interview will be recorded ({r}) so that your words are kept correctly.", { r: recWords(E) }));
+    p.push({ anon: tr("Your name will not be written down."), named: tr("Your name is used only if you agree in writing.") }[E.names] || tr("Your name will not be written down; a code is used instead."));
+    if ((E.care || []).indexOf("sensitive") >= 0) p.push(tr("Some questions are about personal matters; you may skip any of them."));
+    if (E.keep) p.push(fill("What you say is kept for {k}, then deleted.", { k: E.keep }));
+    if (E.contact) p.push(fill("If you have questions later, you can reach me at {c}.", { c: E.contact }));
+    return { words: p, rec: (E.rec || []).length > 0 };
+  }
+  (function hooks() {
+    // Survey links' standard text (_v75Consent, a page-wide function of the app) gives way to the choices' text
+    if (typeof _v75Consent === "function" && !_v75Consent.e12) { var c0 = _v75Consent; _v75Consent = function (t) { var x = null; try { x = surveyConsent(t); } catch (e) {} return x || c0.apply(this, arguments); }; _v75Consent.e12 = true; }
+    // the proposal's plan carries the choices to its consent form (the server's proposal.consent)
+    if (typeof _p54Plan === "function" && !_p54Plan.e12) { var p0 = _p54Plan; _p54Plan = function (e) { var o = p0.apply(this, arguments); try { var t = _p54P(e); if (t && t.eth) o.eth = t.eth; } catch (x) {} return o; }; _p54Plan.e12 = true; }
+    // Interviews: a new interview opens on its permission step; one with answers, or begun before 12.0, does not
+    if (typeof _iv80One === "function" && !_iv80One.e12) {
+      var o0 = _iv80One;
+      _iv80One = function () {
+        var e = null; try { e = IV80.cur; } catch (x) {}
+        if (!e || e.done || e.ok || e.old || _iv80Answered(e) > 0) return o0.apply(this, arguments);
+        var P = permission((IV80.st.guide && IV80.st.guide.title) || ""), d = e.okDraft || {};
+        var tick = function (k, lab) { return '<button type="button" class="x99-eth-tick" role="checkbox" aria-checked="' + !!d[k] + '" data-ivx="tick" data-t="' + k + '"><span aria-hidden="true"></span>' + esc(tr(lab)) + "</button>"; };
+        return '<header class="s70-head iv80-head"><p class="s70-pill">' + esc(tr("Interview")) + " " + esc(e.code) + '</p><h2 class="s70-title">' + esc(tr("Permission")) + '</h2></header><section class="cw75-card iv80-card x99-eth-perm" aria-labelledby="ivPermH"><h3 class="cw75-h" id="ivPermH">' + esc(tr("Read this to them")) + "</h3>" +
+          P.words.map(function (x) { return '<p class="x99-eth-say">' + esc(x) + "</p>"; }).join("") + '<div class="x99-eth-ticks">' + tick("part", "Agreed to take part") + (P.rec ? tick("rec", "Agreed to be recorded") : "") + '</div><div class="cw75-acts"><button type="button" class="btn btn-secondary" data-ivx="no">' + esc(tr("Did not agree")) + '</button><button type="button" class="btn btn-primary" data-ivx="ok">' + esc(tr("Start")) + '</button></div></section><div class="iv80-foot"><button type="button" class="az80-link" data-iv="leave">' + esc(tr("Back to the interviews (it is kept)")) + "</button></div>";
+      };
+      _iv80One.e12 = true;
+      // interviews written down before this step existed keep going as they were
+      try { if (typeof IV80 !== "undefined" && IV80.st && IV80.st.list) IV80.st.list.forEach(function (x) { if (!x.ok && !x.old && (x.done || _iv80Answered(x) > 0)) x.old = true; }); } catch (e) {}
+      D.addEventListener("click", function (ev) {
+        var b = ev.target.closest && ev.target.closest("#interviewsPage [data-ivx]"); if (!b) return;
+        var e = IV80.cur; if (!e) return; var a = b.dataset.ivx; e.okDraft = e.okDraft || {};
+        if (a === "tick") { e.okDraft[b.dataset.t] = !e.okDraft[b.dataset.t]; b.setAttribute("aria-checked", String(!!e.okDraft[b.dataset.t])); return; }
+        if (a === "ok") { if (!e.okDraft.part) { toast(tr("Tick Agreed to take part first.")); return; } e.ok = { at: Date.now(), rec: permission("").rec ? !!e.okDraft.rec : null }; delete e.okDraft; _iv80Keep(); _iv80Draw(); try { window.scrollTo(0, 0); } catch (x) {} return; }
+        if (a === "no") { IV80.st.list = IV80.st.list.filter(function (x) { return x !== e; }); _iv80Keep(); IV80.view = "list"; IV80.cur = null; _iv80Draw(); toast(tr("Nothing was kept for this interview.")); }
+      });
+    }
+  })();
+  window.rwEthics = { section: function () { return ethSection(cur()); }, survey: surveyConsent, permission: permission };
+
   /* ------------------------------------------------------------------ guidance, when it's wanted */
   var GUIDE = {
     topic: ["One group, one place, one time.", "Free papers exist on it.", "The title can change later."],
@@ -2194,7 +2407,7 @@
     (w.v.figures || []).forEach(function (f) { if (f && f.n && f.src) L.push("Figure to use, with its source: " + [f.n, f.what, f.place, f.year].filter(Boolean).join(", ") + " (" + f.src + ")"); });
     add("Approach", val(w, "approach")); add("Design", val(w, "design")); add("Study area", val(w, "area")); add("Inclusion criteria", w.v.include); add("Exclusion criteria", w.v.exclude);
     add("Sampling", val(w, "sampling")); add("Sample size", val(w, "size")); add("Data collection tools", w.v.tools); add("Validity and reliability", val(w, "validity")); add("Pilot", val(w, "pilot"));
-    add("Ethics", val(w, "ethics")); add("Analysis plan", val(w, "plan"));
+    add("Ethics", val(w, "ethics") || ethSection(w)); add("Analysis plan", val(w, "plan"));
     var vs = (w.v.vars || []).filter(function (x) { return x && x.name; }).map(function (x) { return x.name + [x.role, x.type, x.measure].filter(Boolean).map(function (y) { return " (" + y + ")"; }).join(""); }); add("Variables", vs);
     add("Primary data", w.v.primary); add("Secondary data sources", w.v.secondary); add("Secondary data details", val(w, "secondaryNote"));
     return L.join("\n").slice(0, 6000);
@@ -2227,6 +2440,10 @@
           setting: val(w, "setting") === "Not limited to one place" ? "" : (val(w, "setting") || val(w, "area")), population: val(w, "population"), gap: val(w, "gap"), design: DZ[val(w, "design")] || "", sampling: SZ[val(w, "sampling")] || "", instrument: IZ,
           analysis: /Quantitative/.test(appr) ? "statistics" : /Qualitative/.test(appr) ? "thematic" : /Mixed/.test(appr) ? "both" : "" };
         if (/^\d+$/.test(val(w, "size"))) pp.sampleGiven = val(w, "size");
+        // 12.0: the ethics choices answered once: the committee, the contact and the supervisor for the cover and the
+        // consent form, and the choices themselves for the consent form (see _p54Plan below)
+        var E = w.v.eth || {};
+        if (E.who) { pp.eth = ethPlain(E); if (E.body) pp.ethics = E.body; if (E.contact) pp.contact = E.contact; if (E.sup) pp.supervisor = E.sup; }
         d.p = {}; Object.keys(pp).forEach(function (k) { if (pp[k] && (!Array.isArray(pp[k]) || pp[k].length)) d.p[k] = pp[k]; });
       }
       d.more = "";   // the details go with the writing in full, not in the box for a school's own requirements

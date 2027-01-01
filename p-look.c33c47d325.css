@@ -166,7 +166,7 @@ html body :is(.ic59, .x99-ic)[data-ic="tutor"] { --x99-ic: url("data:image/svg+x
 /* 11.8 rebuild, research and its tools: cards and typing boxes in the look's own colours, the same as everywhere else in the app
    (an older rule gave these pages a navy of their own: cards nearly the ground's colour and typing boxes nearly black in dark) */
 html[data-design]:not(#a#b#c) body :is(#screen-research, #screen-path, #screen-analyse, #screen-results, #screen-sample, #screen-surveys, #screen-interviews, #screen-cites, #screen-library, #screen-rw, #screen-proof) :is(.cw75-card, .r70-card, .x99-rw-card, #ccPage, #pfPage) { background: var(--lk-box) !important; }
-html[data-design]:not(#a#b#c) body :is(#brief50, #screen-research, #screen-path, #screen-analyse, #screen-results, #screen-sample, #screen-surveys, #screen-interviews, #screen-cites, #screen-library, #screen-rw) :is(input[type=text], input[type=number], input[type=email], input[type=search], input:not([type]), textarea, select) { background: var(--lk-quiet) !important; color: var(--lk-ink) !important; }
+html[data-design]:not(#a#b#c) body :is(#brief50, #screen-research, #screen-path, #screen-analyse, #screen-results, #screen-sample, #screen-surveys, #screen-interviews, #screen-cites, #screen-library, #screen-rw, #screen-proof, #screen-correct) :is(input[type=text], input[type=number], input[type=email], input[type=search], input:not([type]), textarea, select) { background: var(--lk-quiet) !important; color: var(--lk-ink) !important; }
 
 html[data-design]:not(#a#b#c) body #screen-library #lbPage .lb-add { background: var(--lk-box) !important; }
 /* buttons that stand straight on the page get the same clear box as the lists, chosen ones keep their own colour */
@@ -191,3 +191,9 @@ html[data-design]:not([data-theme=light]):not(#a#b#c) body .x96-chart rect[fill=
 html[data-design]:not([data-theme=light]):not(#a#b#c) body .x96-chart rect[fill="#8a46a3"] { fill: #d3a2f0; }
 html[data-design]:not([data-theme=light]):not(#a#b#c) body .x96-chart rect[fill="#c2516b"] { fill: #f59ab0; }
 html[data-design]:not([data-theme=light]):not(#a#b#c) body .x96-chart rect[fill="#3b8fb3"] { fill: #7fd0ee; }
+/* writing boxes in a card: the quiet fill and a clear edge, so the box stands apart from its card in every look */
+html[data-design]:not(#a#b#c) body :is(#brief50, #screen-research, #screen-path, #screen-analyse, #screen-results, #screen-sample, #screen-surveys, #screen-interviews, #screen-cites, #screen-library, #screen-rw, #screen-proof, #screen-correct) :is(input[type=text], input[type=number], input[type=email], input[type=search], input:not([type]), textarea, select):not(:focus) { border: 1px solid color-mix(in srgb, var(--lk-ink) 28%, transparent) !important; }
+/* a box that stands straight on the page is white (light) or the card colour (dark), with the same edge */
+html[data-design]:not(#a#b#c) body #screen-projects #pjName { background: var(--lk-box) !important; border: 1px solid color-mix(in srgb, var(--lk-ink) 28%, transparent) !important; }
+/* Proofread's writing box is the same box as Check my citations' in every look (Folders' green belongs to its buttons) */
+html[data-design=folders][data-theme=light]:not(#a#b#c) body #screen-proof #pfText { background: #dbe3fb !important; }
