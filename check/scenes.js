@@ -1,0 +1,34 @@
+/* Check files: small steps a person takes, by name, and the scenes made of them. A set can also bring its own steps (js). */
+(function () {
+  var W = window, D = document, O = W.CK || {};
+  var wait = W.wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  var say = W.say = function (t, done) { W.TELL({ check: typeof t === "string" ? t : JSON.stringify(t), done: !!done }); };
+  var seen = W.seen = function (e) { if (!e || !e.getClientRects().length) return false; var c = getComputedStyle(e); return c.visibility !== "hidden" && +c.opacity > 0.05; };
+  W.$ = function (s) { return D.querySelector(s); }; W.$$ = function (s) { return [].slice.call(D.querySelectorAll(s)); };
+  // a press as a finger makes it: pointer, mouse and click, at the middle of the thing
+  W.tap = function (e, txt) { if (typeof e === "string") { var l = W.$$(e).filter(seen); if (txt) l = l.filter(function (b) { return (b.textContent + " " + (b.getAttribute("aria-label") || "")).indexOf(txt) >= 0; }); e = l[0]; } if (!e) return false; var r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, o = { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerType: O.touch ? "touch" : "mouse", button: 0 };
+    e.dispatchEvent(new PointerEvent("pointerdown", o)); var go = e.dispatchEvent(new MouseEvent("mousedown", o)); if (go) { var f = e.closest("button,input,select,textarea,[contenteditable=true],[tabindex]"); if (f && f !== D.activeElement) f.focus({ preventScroll: true }); else if (!f && D.activeElement) D.activeElement.blur(); } e.dispatchEvent(new PointerEvent("pointerup", o)); e.dispatchEvent(new MouseEvent("mouseup", o)); e.click(); return true; };
+  W.fill = function (s, v) { var e = typeof s === "string" ? W.$(s) : s; if (!e) return false; e.focus(); e.value = v; e.dispatchEvent(new Event("input", { bubbles: true })); e.dispatchEvent(new Event("change", { bubbles: true })); return true; };
+  // typing into the document the way a keyboard does it
+  W.caret = function (node, at) { var r = D.createRange(), s = getSelection(); r.setStart(node, at == null ? 0 : at); r.collapse(true); s.removeAllRanges(); s.addRange(r); };
+  W.pick = function (from, a, to, b) { var r = D.createRange(), s = getSelection(); r.setStart(from, a); r.setEnd(to || from, b); s.removeAllRanges(); s.addRange(r); };
+  W.words = function (txt, n) { var w = D.createTreeWalker(W.$("#weDoc"), NodeFilter.SHOW_TEXT), t, i; n = n || 0; while ((t = w.nextNode())) { i = t.nodeValue.indexOf(txt); if (i >= 0 && !n--) { W.pick(t, i, t, i + txt.length); return true; } } return false; };
+  W.end = function () { var d = W.$("#weDoc"), p = [].slice.call(d.querySelectorAll(".we-p")).pop(); d.focus(); var r = D.createRange(); r.selectNodeContents(p); r.collapse(false); var s = getSelection(); s.removeAllRanges(); s.addRange(r); };
+  W.type = function (t) { t.split("\n").forEach(function (l, i) { if (i) D.execCommand("insertParagraph"); if (l) D.execCommand("insertText", false, l); }); };
+  W.key = function (k, o) { var t = D.activeElement || D.body, e = Object.assign({ key: k, bubbles: true, cancelable: true }, o || {}); var go = t.dispatchEvent(new KeyboardEvent("keydown", e)); t.dispatchEvent(new KeyboardEvent("keyup", e)); return go; };
+  W.send = async function (name, blob) { var b = new Uint8Array(await blob.arrayBuffer()); W.TELL({ px: name, bytes: b }); };
+  W.part = async function (n) { for (var i = 0; i < 100 && !(W._partIsIn && _partIsIn(n)); i++) await wait(50); };
+  var S = W.SCN = {
+    home: async function () { switchTab("home"); await wait(600); },
+    start: async function () { openWordEditor(); await wait(900); },
+    blank: async function () { await S.start(); weNew(); await wait(500); },
+    tpl: async function (id) { await S.start(); weNew(id); await wait(600); },
+    open: async function (n) { await S.start(); await weOpen(new File(["PK"], n + ".docx", { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" })); await wait(900); }
+  };
+  async function go() {
+    await wait(900); try { if (W._partNeed) {} } catch (e) {}
+    try { var n = (O.n || "").split(";").filter(Boolean); for (var i = 0; i < n.length; i++) { var a = n[i].split(":"); await S[a[0]](a.slice(1).join(":")); } if (W.CKJS) await W.CKJS(); } catch (e) { say("step failed: " + e.message + " " + (e.stack || "").split("\n")[1]); }
+    await wait(300); if (W.ERRS.length) say("errors: " + W.ERRS.slice(0, 6).join(" | ")); say("done", true);
+  }
+  if (D.readyState === "complete") go(); else addEventListener("load", go);
+})();
