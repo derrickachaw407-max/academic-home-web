@@ -82,6 +82,9 @@ const WX_T = {
   goto: { n: "Go to a page", i: "pno", f: () => we58GoTo(), k: "+G", c: 1 },
   count: { n: "Word count", i: "num", f: () => weCountOpen(), c: 1, w: "count words characters" },
   speak: { n: "Read aloud", i: "speak", f: () => weReadAloud(), on: () => !!(we && we.aloud), c: 1, w: "listen speak" },
+  plain: { n: "Plainer words", i: "plain", f: () => _wxPlain(), c: 1, no: (s) => !s.words, w: "simpler simple words" },
+  human: { n: "Humanizer", i: "hum", f: () => _wxSend("openHumanizer"), c: 1, w: "natural writing" },
+  aid: { n: "AI detector", i: "aid", f: () => _wxSend("openAidDetector"), c: 1, w: "detect" },
   easy: { n: "Easy to read", i: "person", f: () => we58Check(), c: 1, w: "check accessibility issues" },
 
   write: { n: "Write for me", i: "star", f: () => _wxAsk(), c: 1, w: "draft with ramz ask" },
@@ -146,7 +149,7 @@ const WX_ROWS = {
   insert: "pic table link sym date foot brk blank pno cover head feet",
   page: "looks | marg ori psize brks indents",
   cite: "cite srcs cstyle bib | foot endn notes | toc cap lof upd manual",
-  check: "spell proof find count speak easy",
+  check: "spell proof plain | human aid | find count speak easy",
   ramz: "write outline cont rewrite fix proof sum explain translate manual",
   file: "down share print saveas setup check details rename new open opts account keys close",
   table: "above below left right tdel | tlook thead tshade tval teq | cap",
@@ -435,14 +438,16 @@ function wxPlus(page) {
   const doc = _weDoc(), had = document.activeElement === doc; _weKeep();
   if (!WX.plus) { WX.keys = _wxEd().classList.contains("we-kb"); WX.short = !!page; WX.stack = []; WX.plus = true; doc.inputMode = "none"; if (had) { doc.blur(); doc.focus({ preventScroll: true }); _weBack(); } else if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); }
   if (page) WX.stack.push(page);
-  _wxEd().classList.add("wx-open"); _wxId("wxPlus").hidden = false; wxPanel(); wxDock(); wxPaint(); setTimeout(_weCaretIntoView, 60);
+  _wxEd().classList.add("wx-open"); _wxId("wxPlus").hidden = false; wxPanel(); wxDock(); wxPaint(); _weVV(); setTimeout(_weCaretIntoView, 60);
 }
 function wxPlusOff(keys) {
   if (!WX.plus) return;
   const doc = _weDoc(); WX.plus = false; WX.stack = []; doc.inputMode = ""; doc.removeAttribute("inputmode");
-  _wxEd().classList.remove("wx-open"); _wxId("wxPlus").hidden = true; _wxId("wxPlus").innerHTML = ""; wxDock();
-  if (keys) { doc.blur(); doc.focus({ preventScroll: true }); _weBack(); }
+  _wxId("wxPlus").innerHTML = ""; wxDock(); clearTimeout(WX.waitT);
+  if (keys) { WX.wait = true; WX.waitT = setTimeout(_wxGap, 500); doc.blur(); doc.focus({ preventScroll: true }); _weBack(); } else _wxGap();
 }
+// the place the tools stood in closes once the keyboard has filled it
+function _wxGap() { clearTimeout(WX.waitT); WX.wait = false; if (WX.plus) return; _wxEd().classList.remove("wx-open"); _wxId("wxPlus").hidden = true; _weVV(); }
 const _wxTile = (id) => { const t = WX_T[id]; return '<button type="button" class="wx-tile" data-t="' + id + '"' + (t.on ? ' aria-pressed="false"' : "") + ">" + _wxMark(t, 24) + "<b>" + _weEsc(t.n) + "</b></button>"; };
 const _wxTiles = (ids) => '<div class="wx-tiles">' + ids.map(_wxTile).join("") + "</div>";
 const _wxSegs = (ids) => '<div class="wx-seg wx-sgt">' + ids.split(" ").map((id) => '<button type="button" data-t="' + id + '" aria-pressed="false" aria-label="' + _weEsc(WX_T[id].n) + '">' + _wxMark(WX_T[id], 21) + "</button>").join("") + "</div>";
@@ -458,10 +463,12 @@ function wxPanel() {
   box.innerHTML = '<div class="wx-t8" role="tablist">' + WX_TABS.map((x) => '<button type="button" role="tab" data-tab="' + x[0] + '" aria-selected="' + (t === x[0]) + '">' + x[1] + "</button>").join("") + '<button type="button" id="wxFind2">' + wxIc("search", 17) + "<span>Search</span></button></div>" + '<div class="wx-pb" role="tabpanel">' + h + "</div>";
   if (top) box.querySelector(".wx-pb").scrollTop = top; wxPaint();
 }
+// a screen keyboard can be up only on a touch screen, with something to type in
+function _wxKeyed() { const a = document.activeElement; return matchMedia("(pointer: coarse)").matches && !!a && (a.isContentEditable || a.tagName === "TEXTAREA" || a.tagName === "INPUT"); }
 // the keyboard came up or went away
 function _wxKb(on, h) {
-  if (on) { WX.kbh = h; _wxEd().style.setProperty("--kbh", h + "px"); }
-  const b = _wxId("weSaveBtn"), k = on && _wePhone() ? "1" : ""; if (!b || b.dataset.k === k) return;
+  if (on) { WX.kbh = h; _wxEd().style.setProperty("--kbh", h + "px"); if (WX.wait) _wxGap(); }
+  const b = _wxId("weSaveBtn"), k = on && !WX.plus && _wePhone() ? "1" : ""; if (!b || b.dataset.k === k) return;
   b.dataset.k = k; b.innerHTML = k ? wxIc("tick", 22) : wxIc("down", 20) + "<span>Download</span>"; b.setAttribute("aria-label", k ? "Done" : "Download");
 }
 function wxDown() {
@@ -497,7 +504,7 @@ function wxSearch() {
   _wxEd().appendChild(box); const q = _wxId("wxQ"), all = _wxIndex(); let at = 0, hits = [];
   const done = (f) => { box.remove(); _weFocusDoc(); _weBack(); if (f) f(); }, draw = () => {
     const t = q.value.replace(/\s+/g, " ").trim(), l = t.toLowerCase(), ws = l.split(" ");
-    hits = !t ? [] : [{ n: "Find “" + t + "” in the document", i: "find", f: () => { weFindOpen(false); const e = _wxId("weFindQ"); e.value = t; weFindRun(); } }].concat(all.map((x) => [x, _wxScore(x, l, ws)]).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 12).map((x) => x[0]));
+    hits = !t ? [] : [{ n: "Find “" + t + "” in the document", i: "find", f: () => { weFindOpen(false); const e = _wxId("weFindQ"); e.value = t; weFindRun(); } }].concat(all.map((x) => [x, _wxScore(x, l, ws)]).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 12).map((x) => x[0]), { n: "Look for “" + t + "” in the whole app", i: "search", f: () => { weClose(); setTimeout(_wxApp, 150, t); } });
     at = hits.length > 1 && at === 0 ? 1 : Math.min(at, hits.length - 1);
     _wxId("wxHits").innerHTML = hits.map((h, i) => '<button type="button" class="wx-row" role="option" data-hit="' + i + '" aria-selected="' + (i === at) + '">' + _wxMark(h, 20) + "<b>" + _weEsc(h.n) + "</b>" + (h.where ? "<small>" + _weEsc(h.where) + "</small>" : "") + "</button>").join("");
   };
@@ -506,6 +513,16 @@ function wxSearch() {
   box.addEventListener("click", (e) => { const h = e.target.closest("[data-hit]"); if (h) done(hits[+h.dataset.hit].f); else if (e.target.closest("#wxQx")) done(); });
   q.focus();
 }
+
+/* ---------- chosen words, or the whole text, taken to the app's other pages; the document is kept first ---------- */
+const _wxSaid = () => { const s = getSelection(), t = s.rangeCount && _weDoc().contains(s.getRangeAt(0).commonAncestorContainer) ? s.toString().trim() : ""; return t || _weDoc().innerText.replace(/\u200b/g, "").trim(); };
+function _wxSend(fn, text) { _weBack(); const t = text || _wxSaid(); weClose(); setTimeout(() => window[fn](t), 150); }
+function _wxPlain() {
+  _weBack(); const t = getSelection().toString(), r = t.trim() && window.NW88 ? NW88.fixSimple(t) : null;
+  if (!r || !r.changed || r.text.trim() === t.trim()) return void showToast("Nothing to change");
+  _weSnap("plain"); document.execCommand("insertText", false, r.text); _weChanged(); showToast("Changed. Undo puts it back.");
+}
+function _wxApp(t) { openSearch(); const q = _wxId("searchInput"); q.value = t.slice(0, 80); renderSearch(); }
 
 /* ---------- the bar over chosen words, and the right-click list ---------- */
 const _wxMiniOk = () => { try { return localStorage.getItem("mc_we58_mini") !== "0"; } catch (e) { return true; } };

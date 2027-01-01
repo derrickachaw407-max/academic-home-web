@@ -14,7 +14,7 @@
   W.pick = function (from, a, to, b) { var r = D.createRange(), s = getSelection(); r.setStart(from, a); r.setEnd(to || from, b); s.removeAllRanges(); s.addRange(r); };
   W.words = function (txt, n) { var w = D.createTreeWalker(W.$("#weDoc"), NodeFilter.SHOW_TEXT), t, i; n = n || 0; while ((t = w.nextNode())) { i = t.nodeValue.indexOf(txt); if (i >= 0 && !n--) { W.pick(t, i, t, i + txt.length); return true; } } return false; };
   W.end = function () { var d = W.$("#weDoc"), p = [].slice.call(d.querySelectorAll(".we-p")).pop(); d.focus(); var r = D.createRange(); r.selectNodeContents(p); r.collapse(false); var s = getSelection(); s.removeAllRanges(); s.addRange(r); };
-  W.type = function (t) { t.split("\n").forEach(function (l, i) { if (i) D.execCommand("insertParagraph"); if (l) D.execCommand("insertText", false, l); }); };
+  W.type = function (t) { var go = function (k, v) { var a = D.activeElement, e = new InputEvent("beforeinput", { inputType: k, data: v || null, bubbles: true, cancelable: true }); if (a.dispatchEvent(e)) D.execCommand(k, false, v); }; t.split("\n").forEach(function (l, i) { if (i) go("insertParagraph"); if (l) go("insertText", l); }); };
   W.key = function (k, o) { var t = D.activeElement || D.body, e = Object.assign({ key: k, bubbles: true, cancelable: true }, o || {}); var go = t.dispatchEvent(new KeyboardEvent("keydown", e)); t.dispatchEvent(new KeyboardEvent("keyup", e)); return go; };
   W.send = async function (name, blob) { var b = new Uint8Array(await blob.arrayBuffer()); W.TELL({ px: name, bytes: b }); };
   // the same save the app sends to the server, handed out so the real engine can write the file from it

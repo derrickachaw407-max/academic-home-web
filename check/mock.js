@@ -17,6 +17,7 @@
   W.CALLS = []; W.ERRS = [];
   function tell(m) { m.i = +W.CKI; try { parent.postMessage(m, location.origin); } catch (e) {} } W.TELL = tell;
   try { parent.document.getElementById("w").setAttribute("aria-hidden", "true"); } catch (e) {}
+  ["width", "height", "availWidth", "availHeight"].forEach(function (k) { try { Object.defineProperty(W.screen, k, { get: function () { return /width/i.test(k) ? O.w || W.innerWidth : O.h || W.innerHeight; }, configurable: true }); } catch (e) {} });
   if (O.touch) {
     var mm = W.matchMedia.bind(W); W.matchMedia = function (s) { return mm(String(s).replace(/\(\s*(any-)?pointer\s*:\s*coarse\s*\)/g, "(min-width:0px)").replace(/\(\s*(any-)?pointer\s*:\s*fine\s*\)/g, "(max-width:0px)").replace(/\(\s*(any-)?hover\s*:\s*none\s*\)/g, "(min-width:0px)").replace(/\(\s*(any-)?hover\s*:\s*hover\s*\)/g, "(max-width:0px)")); };
     try { Object.defineProperty(navigator, "maxTouchPoints", { value: 5, configurable: true }); Object.defineProperty(navigator, "platform", { value: O.droid ? "Linux armv8l" : "iPhone", configurable: true }); Object.defineProperty(navigator, "userAgent", { value: O.droid ? "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Mobile Safari/537.36" : "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1", configurable: true }); } catch (e) {}

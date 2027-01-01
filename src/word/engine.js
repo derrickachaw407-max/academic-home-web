@@ -413,17 +413,27 @@ function _weViewport(e) {
     (t.addEventListener("resize", _weVV), t.addEventListener("scroll", _weVV), _weVV());
   }
 }
-let _weKbWas = !1;
+let _weKbWas = !1,
+  _weTall = [0, 0];
 function _weVV() {
   const e = window.visualViewport,
     t = document.getElementById("wordEd");
-  if (!e || !t || t.hidden) return;
+  if (!e || !t || t.hidden || e.scale > 1.02) return;
+  // the tallest this window has been at this width: some phones shrink the whole page for the keyboard, others only what is seen
+  if (_weTall[0] !== window.innerWidth) _weTall = [window.innerWidth, 0];
+  _weTall[1] = Math.max(_weTall[1], window.innerHeight);
   const n = _vz(),
-    o = Math.round(e.height / n),
-    a = Math.round((e.offsetTop || 0) / n);
-  ((t.style.height = o + "px"), (t.style.transform = a ? "translateY(" + a + "px)" : ""));
-  const i = window.innerHeight - e.height > 120;
-  (t.classList.toggle("we-kb", i), _wxKb(i, Math.round((window.innerHeight - e.height) / n)), i && !_weKbWas && setTimeout(_weCaretIntoView, 60), (_weKbWas = i));
+    a = Math.round((e.offsetTop || 0) / n),
+    gone = _weTall[1] - Math.min(e.height, window.innerHeight),
+    i = gone > 120 && _wxKeyed(),
+    hold = WX.plus || WX.wait;
+  // while the tools stand in the keyboard's place the editor keeps its whole height, so nothing jumps as the keys slide away
+  t.style.height = Math.round((hold ? window.innerHeight : e.height) / n) + "px";
+  t.style.transform = a ? "translateY(" + a + "px)" : "";
+  t.classList.toggle("we-kb", i && !WX.plus);
+  _wxKb(i, Math.round(gone / n));
+  i && !_weKbWas && setTimeout(_weCaretIntoView, 60);
+  _weKbWas = i;
 }
 function _weCaretIntoView() {
   if (!we) return;
@@ -437,6 +447,7 @@ function _weCaretIntoView() {
   if (!t) return;
   const n = document.getElementById("weScroll"),
     o = n.getBoundingClientRect();
+  if (o.height < 90) return;
   t.bottom > o.bottom - 24 ? (n.scrollTop += t.bottom - (o.bottom - 24) + 40) : t.top < o.top + 8 && (n.scrollTop -= o.top + 8 - t.top + 20);
 }
 function _weFit() {
