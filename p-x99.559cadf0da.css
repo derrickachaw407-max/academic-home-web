@@ -838,6 +838,13 @@ html body .pf-row > .pf-paste { margin-top: 0; }
 #screen-library #lbPage .lb-add { background: var(--d-surface) !important; border: 1px solid var(--d-line) !important; }
 #lbPage .x100-lbnone > .btn { margin: 0; }
 @media (max-width: 480px) { #screen-proof .pf-row::before { content: ""; order: 1; flex-basis: 100%; height: 0; } #screen-proof .pf-row > :not(.pf-paste) { order: 2; } }
+/* 12.1: an iPhone fades the top of the page under its clock; the top rows sit below the fade (only where there is a clock strip) */
+html.ios59:not(#a#b#c#d) body header.topbar { top: calc(env(safe-area-inset-top, 0px) + 8px + min(18px, env(safe-area-inset-top, 0px))) !important; margin-top: calc(env(safe-area-inset-top, 0px) + 8px + min(18px, env(safe-area-inset-top, 0px))) !important; }
+html.ios59:not(#a#b#c#d) body .screen.mini .mini-top, html.ios59:not(#a#b#c#d) body .x97-safe-head { padding-top: calc(env(safe-area-inset-top, 0px) + 10px + min(16px, env(safe-area-inset-top, 0px))) !important; }
+html.ios59.rzc-stage:not(#a#b#c#d) body #screen-ai#screen-ai .ai-top.ai-top { padding-top: calc(max(var(--x97-top, 0px), env(safe-area-inset-top, 0px)) + 10px + min(20px, env(safe-area-inset-top, 0px))) !important; }
+/* 12.1: every card and answer from Ramz on the same white, and the chat's picture to the very bottom of the screen */
+html body #remyChatMessages .chat-bubble-assistant.rzc-pl, html body #remyChatMessages .chat-bubble-assistant.rp-card { background: #fff !important; }
+html.rzc-stage:not(#a#b#c) body #rzcBg { height: max(var(--rzc-full, 100vh), calc(100lvh + env(safe-area-inset-bottom, 0px))) !important; }
 
 /* 11.8: a line whose words were taken out takes no room */
 html body :is(p, small, li):empty:not([role]):not([aria-live]) { display: none; }

@@ -482,6 +482,16 @@
   // chosen text in a box you're typing in: a small More button under it opens the same menu
   var CH = { el: null, t: 0 };
   function chipHide() { if (CH.el) CH.el.hidden = true; }
+  // the chosen words can be seen: on the screen, and nothing (a page, a menu, a panel) drawn over them
+  function seen(box, r) {
+    if (!box || !r || (!r.width && !r.height)) return false;
+    var vv = window.visualViewport, vw = vv ? vv.width + vv.offsetLeft : innerWidth, vh = vv ? vv.height + vv.offsetTop : innerHeight;
+    var x = Math.max(1, Math.min(vw - 2, r.left + Math.min(r.width, 40) / 2)), y = Math.max(1, Math.min(vh - 2, r.top + Math.min(r.height, 24) / 2));
+    if (r.bottom < 0 || r.top > vh || r.right < 0 || r.left > vw) return false;
+    var was = CH.el && !CH.el.hidden; if (was) CH.el.hidden = true;
+    var hit = D.elementFromPoint(x, y); if (was) CH.el.hidden = false;
+    return !!hit && (hit === box || box.contains(hit));
+  }
   function chipShow() {
     var a = D.activeElement;
     var inField = a && (a.tagName === "TEXTAREA" || (a.tagName === "INPUT" && /^(text|search|)$/.test(a.type))) && a.selectionStart !== a.selectionEnd && a.type !== "password";
@@ -500,6 +510,7 @@
     CH.el.lastChild.textContent = T("More");
     var rect, field = inField ? a : null, range = !inField ? s.getRangeAt(0).cloneRange() : null;
     if (field) rect = field.getBoundingClientRect(); else { var rs = range.getClientRects(); rect = rs[rs.length - 1] || range.getBoundingClientRect(); }
+    if (!seen(field || ed, rect)) { chipHide(); return; }
     CH.save = { text: text.trim(), plain: function () {
       var nw = window.NW88, out = nw && nw.fixSimple ? nw.fixSimple(text) : null;
       if (!out || !out.changed || out.text.trim() === text.trim()) { toast(T("Nothing to change")); return; }
@@ -520,7 +531,9 @@
     CH.el.style.top = Math.round(top) + "px"; CH.el.style.left = Math.round(left) + "px";
   }
   D.addEventListener("selectionchange", function () { clearTimeout(CH.t); CH.t = setTimeout(chipShow, 260); });
-  D.addEventListener("pointerdown", function (e) { if (CH.el && !CH.el.hidden && e.target !== CH.el && !CH.el.contains(e.target)) setTimeout(chipShow, 300); }, true);
+  D.addEventListener("pointerdown", function (e) { if (CH.el && !CH.el.hidden && e.target !== CH.el && !CH.el.contains(e.target)) { setTimeout(chipShow, 120); setTimeout(chipShow, 450); } }, true);
+  D.addEventListener("click", function (e) { if (CH.el && !CH.el.hidden && e.target !== CH.el && !CH.el.contains(e.target)) setTimeout(chipShow, 60); }, true);
+  addEventListener("resize", function () { if (CH.el && !CH.el.hidden) { clearTimeout(CH.t); CH.t = setTimeout(chipShow, 200); } });
 
   /* ================================================================ 7. loading shapes */
   function sk(cls) { return '<span class="x99-sk ' + (cls || "") + '"></span>'; }
@@ -2745,4 +2758,23 @@
       was = open;
     }).observe(H, { attributes: true, attributeFilter: ["class"] });
   } catch (e) {}
+})();
+(function () {
+  var vv = window.visualViewport, m = document.querySelector('meta[name="viewport"]');
+  if (!vv || !m) return;
+  var base = m.getAttribute("content"), busy = 0;
+  function field(t) { return !!t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)); }
+  function reset() {
+    if (busy || vv.scale <= 1.02 || field(document.activeElement)) return;
+    busy = 1;
+    m.setAttribute("content", base.replace(/initial-scale=[\d.]+/, "initial-scale=1.0").replace(/maximum-scale=[\d.]+/, "maximum-scale=1.0"));
+    setTimeout(function () { m.setAttribute("content", base); busy = 0; if (vv.scale > 1.02) try { scrollTo(scrollX, scrollY); } catch (e) {} }, 80);
+  }
+  function soon(ms) { setTimeout(reset, ms || 250); }
+  document.addEventListener("focusout", function (e) { if (field(e.target)) soon(300); }, true);
+  addEventListener("orientationchange", function () { soon(450); });
+  ["switchTab", "weClose", "goBack"].forEach(function (n) {
+    var f = window[n]; if (typeof f !== "function" || f.x99z) return;
+    var w = function () { var r = f.apply(this, arguments); soon(120); return r; }; w.x99z = 1; window[n] = w;
+  });
 })();

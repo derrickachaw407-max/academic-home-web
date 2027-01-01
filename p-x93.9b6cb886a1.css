@@ -19,7 +19,7 @@ html.x93-full-open,html.x93-full-open body{overflow:hidden!important}
 .x93-full-wait{color:var(--ash,#888);font:500 16px var(--sans);text-align:center;margin-top:18vh!important}
 .x93-full-body .chat-bubble{max-width:780px!important;width:100%;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;font-size:18px!important;line-height:1.7!important;animation:none}
 .x93-in-full .x93-grow,.x93-in-full .x93-amore{display:none!important}
-.x93-full-body #quizOutput{display:block!important;background:none;box-shadow:none;border:0;padding:0}
+.x93-full-body #quizOutput{display:block!important;margin-top:0!important}
 .x93-full-body #quizOutput .x93-grow{display:none}
 
 .x93-grow{position:absolute;top:6px;right:6px;z-index:2;width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:11px;background:var(--wash,rgba(128,128,128,.14));color:var(--bone);cursor:pointer;opacity:.85;transition:transform .2s cubic-bezier(.3,1.4,.5,1),opacity .15s}

@@ -608,6 +608,25 @@
   function letGo() { if (ST.follow && ST.follow.on) { ST.follow.on = false; downBtn(); } }
   ["wheel", "touchmove"].forEach(function (k) { addEventListener(k, function (e) { if (ST.follow && ST.follow.on && !(e.target.closest && e.target.closest("#aiComposer"))) letGo(); }, { passive: true }); });
   D.addEventListener("keydown", function (e) { if (/^(PageUp|PageDown|Home|End|ArrowUp|ArrowDown| )$/.test(e.key) && !/^(TEXTAREA|INPUT)$/.test((D.activeElement || {}).tagName || "")) letGo(); }, true);
+  // where the down button goes: above the message box at the end, the middle or the start, wherever no words lie under it
+  function place121(b, c) {
+    var cr = c.getBoundingClientRect(), list = $("remyChatMessages"); if (!cr.width || !list) return;
+    var h = b.offsetHeight || 44, top = cr.top + (parseFloat(getComputedStyle(b).top) || -46), rtlOn = rtl();
+    var xs = [cr.right - 14 - h, cr.left + cr.width / 2 - h / 2, cr.left + 14]; if (rtlOn) xs = [xs[2], xs[1], xs[0]];
+    var bubbles = [].slice.call(list.querySelectorAll('[class*="chat-bubble"], .remy-followups, .rzc-acts, .rzc-foot'));
+    function words(x) {
+      var r = { l: x - 4, r: x + h + 4, t: top - 4, b: top + h + 4 };
+      for (var i = 0; i < bubbles.length; i++) {
+        var br = bubbles[i].getBoundingClientRect(); if (br.right < r.l || br.left > r.r || br.bottom < r.t || br.top > r.b) continue;
+        var w = D.createTreeWalker(bubbles[i], NodeFilter.SHOW_TEXT), n;
+        while ((n = w.nextNode())) { if (!n.textContent.trim()) continue; var rg = D.createRange(); rg.selectNodeContents(n); var qs = rg.getClientRects();
+          for (var k = 0; k < qs.length; k++) { var q = qs[k]; if (q.right > r.l && q.left < r.r && q.bottom > r.t && q.top < r.b) return true; } }
+      }
+      return false;
+    }
+    var x = xs[0]; for (var i = 0; i < xs.length; i++) if (!words(xs[i])) { x = xs[i]; break; }
+    b.style.insetInlineStart = "auto"; b.style.insetInlineEnd = "auto"; b.style.right = "auto"; b.style.left = Math.round(x - cr.left) + "px";
+  }
   function downBtn() {
     var c = $("aiComposer"), b = $("rzcDown"); if (!c) return;
     if (!b) {
@@ -617,6 +636,7 @@
     }
     var far = onScreen() && L().length > 0 && yMax() - yNow() > 180 && !(ST.follow && ST.follow.on && ST.follow.mode === "end");
     if (b.hidden === far) { b.hidden = !far; b.setAttribute("aria-label", T("Go to the newest")); }
+    if (far) place121(b, c);
     var w = !!pending(L()) || Object.keys(ST.A).length > 0; b.classList.toggle("rzc-more", w);
   }
   // the app's older button for the same thing gives way in this chat (it stays elsewhere)
@@ -1117,7 +1137,7 @@
   }
   // a long chat opens and types quickly on a slow phone, because messages far above the newest are not drawn until they are near. Each keeps its
   // exact height meanwhile, so nothing moves on the way up. Not on an iPhone, where it could not be tried on a real one
-  var FAROK = !!(window.CSS && CSS.supports && CSS.supports("content-visibility", "auto") && CSS.supports("overflow-anchor", "auto")), farT = 0, farO = FAROK && window.ResizeObserver ? new ResizeObserver(function (l) { l.forEach(function (e) { var n = e.target, h = e.contentRect.height + "px"; if (h !== "0px" && n.classList.contains("rzc-far") && n._far !== h && n.checkVisibility && n.checkVisibility({ contentVisibilityAuto: true })) farSet(n, h); }); }) : null;
+  var WEBKIT = /AppleWebKit/.test(navigator.userAgent) && !/Chrome\/|Chromium|Android|Edg\//.test(navigator.userAgent), FAROK = !WEBKIT && !!(window.CSS && CSS.supports && CSS.supports("content-visibility", "auto") && CSS.supports("overflow-anchor", "auto")), farT = 0, farO = FAROK && window.ResizeObserver ? new ResizeObserver(function (l) { l.forEach(function (e) { var n = e.target, h = e.contentRect.height + "px"; if (h !== "0px" && n.classList.contains("rzc-far") && n._far !== h && n.checkVisibility && n.checkVisibility({ contentVisibilityAuto: true })) farSet(n, h); }); }) : null;
   function farSet(n, h) { n._far = h; n.style.containIntrinsicBlockSize = h; }
   function far() {
     clearTimeout(farT); farT = 0; var m = $("remyChatMessages"); if (!farO || !SG.chat || !m) return; var k = [].slice.call(m.children), n = k.length - 13, key = [m.clientWidth, zoom(), H.lang, getComputedStyle(m).fontSize, getComputedStyle(H).fontSize].join();

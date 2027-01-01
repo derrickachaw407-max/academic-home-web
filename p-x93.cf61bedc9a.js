@@ -19,7 +19,7 @@
 (function () {
   "use strict";
   if (window.__x93) return; window.__x93 = true;
-  var D = document, H = D.documentElement;
+  var D = document, H = D.documentElement, WEBKIT93 = /AppleWebKit/.test(navigator.userAgent) && !/Chrome\/|Chromium|Android|Edg\//.test(navigator.userAgent);
   H.classList.add("x93");
   function $(id) { return D.getElementById(id); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -83,7 +83,7 @@
     FS = st;
     o.hidden = false; H.classList.add("x93-full-open");
     body.scrollTop = 0;
-    if (!calm() && st.from && o.animate) {
+    if (!calm() && !WEBKIT93 && st.from && o.animate) {
       try {
         var r = st.from.getBoundingClientRect();
         // 11.8: it grows out of the card without a fade, so it is never see-through for a moment in Safari
@@ -107,11 +107,11 @@
       try { if (t && t.focus) t.focus({ preventScroll: true }); } catch (e) {}
     };
     var target = st.from && st.from.isConnected ? st.from : (st.mark && st.mark.parentNode ? st.mark.parentNode : null);
-    if (now || calm() || !target || !o.animate) return done();
+    if (now || calm() || WEBKIT93 || !target || !o.animate) return done();
     try {
       var r = target.getBoundingClientRect();
       if (!r.width) return done();
-      var a = o.animate([{ clipPath: "inset(0px 0px 0px 0px round 0px)", opacity: 1 }, { clipPath: inset(r), opacity: .5 }], { duration: 340, easing: "cubic-bezier(.4,0,.6,1)" });
+      var a = o.animate([{ clipPath: "inset(0px 0px 0px 0px round 0px)", opacity: 1 }, { clipPath: inset(r), opacity: 1 }], { duration: 340, easing: "cubic-bezier(.4,0,.6,1)" });
       a.onfinish = done;
     } catch (e) { done(); }
   }
