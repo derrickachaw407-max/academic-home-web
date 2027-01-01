@@ -99,3 +99,9 @@
 @media print {
   #wordEd.we58-pvon #wePaper { height: auto !important; overflow: visible !important; visibility: visible; }
 }
+/* changes and comments in the words */
+.we-in { color: #0b6b4f; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; } #wordEd:not(.wx-rf) .we-in span { color: inherit !important; } .we-out { color: #a8231c; text-decoration: line-through; } #wordEd:not(.wx-ro) .we-out span { color: inherit !important; }
+.we-in.wx-at { background: #ddf1ea; } .we-out.wx-at { background: #fbe6e4; } .we-fc { border-bottom: 1.5px dotted #1f3068; } .we-fc.wx-at { background: #e6ebf9; } .we-cm { background: #e9eefb; border-bottom: 1.5px solid #9fb0e0; } .we-cm.wx-at { background: #cdd8f6; } .we-cm0 { padding: 0 4px; border-radius: 3px; }
+#wordEd .we-p[data-pins]::after { content: "¶"; color: #0b6b4f; margin-inline-start: 2px; } #wordEd .we-p[data-pdel]::after { content: "¶"; color: #a8231c; text-decoration: line-through; margin-inline-start: 2px; } .we-tbl tr[data-tr^="ins"] > td { box-shadow: inset 0 0 0 99px rgba(11, 107, 79, .09); } .we-tbl tr[data-tr^="del"] > td { box-shadow: inset 0 0 0 99px rgba(168, 35, 28, .09); }
+.wx-rf .we-out, .wx-ro .we-in { display: none; } .wx-rf .we-in, .wx-ro .we-out { color: inherit; text-decoration: none; } #wordEd.wx-rf .we-p::after, #wordEd.wx-ro .we-p::after { content: none; } .wx-rf .we-fc, .wx-ro .we-fc, .wx-rf .we-cm, .wx-ro .we-cm { border: 0; background: none; }
+@media print { .we-cm, .we-cm.wx-at, .we-in.wx-at, .we-out.wx-at { background: none; border: 0; } }

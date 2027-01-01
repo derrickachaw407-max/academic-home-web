@@ -87,6 +87,7 @@ function _wxEqNext(from) {
 function _wxEqAdd(t) {
   const f = _wxId("wxEqIn"), a = f.selectionStart, b = f.selectionEnd, had = f.value.slice(a, b); let put = t, used = false;
   if (had && had !== "□" && put.indexOf("□") >= 0) { const wrap = /^[□]$/.test(put[0]) && had.length > 1 && !/[|\[]/.test(put); put = put.replace("□", () => (wrap ? "(" + had + ")" : had)); used = true; }
+  else if (had === "□" && (/[√∛^_/]/.test(f.value[a - 1] || "") || /[/^_]/.test(f.value[b] || "")) && /[/^_√∑∫]/.test(put)) put = "(" + put + ")";
   else if (!had && /^□[\^_]/.test(put) && /[\p{L}\p{N}\p{M})\]]/u.test(f.value[a - 1] || "")) put = put.slice(1); // a power goes on what stands before it
   if (WXE.tab === "SHAPES" && /^[^\^_]/.test(put)) { const l = f.value[a - 1], n = f.value[b]; if (l && /[\p{L}\p{N}□)\]]/u.test(l)) put = " " + put; if (n && /[\p{L}\p{N}□(\[]/u.test(n)) put += " "; }
   f.focus(); f.setRangeText(put, a, b, "end"); const n = put.indexOf("□"); if (n >= 0) f.setSelectionRange(a + n, a + n + 1); else if (used) f.setSelectionRange(a + put.length, a + put.length);
@@ -108,10 +109,8 @@ function _wxEqDone() {
   const m = WXQ.read(t), now = at && at.isConnected;
   if (now && m === at.dataset.m && WXE.own === (at.dataset.line === "1")) return;
   const n = _wxEqNode(m, { a: now ? at.dataset.a : "", line: WXE.own }); if (now && at.dataset.a) n.dataset.c58chg = "1";
-  setTimeout(() => {
-    _weBack(); _weSnap("equation"); if (!now) return _wxPut(n, WXE.own);
-    at.replaceWith(n); _weChanged(); _wePagSoon();
-  }, 0);
+  _weBack(); _weSnap("equation"); if (!now) return void _wxPut(n, WXE.own);
+  at.replaceWith(n); _weChanged(); _wePagSoon();
 }
 
 /* ---------- an equation pressed in the document ---------- */

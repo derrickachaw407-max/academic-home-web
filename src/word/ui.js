@@ -83,10 +83,15 @@ const WX_T = {
   goto: { n: "Go to a page", i: "pno", f: () => we58GoTo(), k: "+G", c: 1 },
   count: { n: "Word count", i: "hash", f: () => weCountOpen(), c: 1, w: "count words characters" },
   speak: { n: "Read aloud", i: "speak", f: () => weReadAloud(), on: () => !!(we && we.aloud), c: 1, w: "listen speak" },
+  note: { n: "Comment", i: "note", f: () => wxNote(), k: "+Alt+M", c: 1, w: "note add comment" },
+  notesp: { n: "Comments", i: "note", f: () => wxReview(), on: () => !_wxId("wxRev").hidden, c: 1, w: "changes review list all comments" },
+  track: { n: "Mark changes", i: "pen", f: () => wxMark(), on: () => _wxOn(), k: "+Shift+E", w: "track changes" },
+  accept: { n: "Accept", i: "tick", f: () => wxSettle(true), c: 1, w: "accept change" },
+  reject: { n: "Reject", i: "x", f: () => wxSettle(false), c: 1, w: "reject change" },
+  compare: { n: "Compare", i: "copy", f: () => wxCompareFile(), c: 1, w: "compare two documents versions differences" },
   plain: { n: "Plainer words", i: "plain", f: () => _wxPlain(), c: 1, no: (s) => !s.words, w: "simpler simple words" },
   human: { n: "Humanizer", i: "hum", f: () => _wxSend("openHumanizer"), c: 1, w: "natural writing" },
   aid: { n: "AI detector", i: "aid", f: () => _wxSend("openAidDetector"), c: 1, w: "detect" },
-  easy: { n: "Easy to read", i: "person", f: () => we58Check(), c: 1, w: "check accessibility issues" },
 
   write: { n: "Write for me", i: "star", f: () => _wxAsk(), c: 1, w: "draft with ramz ask" },
   outline: { n: "Outline", i: "outl", f: () => _wxAsk(), c: 1, w: "make an outline" },
@@ -104,7 +109,7 @@ const WX_T = {
   print: { n: "Print", i: "print", f: () => we58File("print"), k: "+P", c: 1, w: "quick print preview" },
   saveas: { n: "Save as another kind", i: "saveas", f: () => we58File("copy"), k: "F12", c: 1, w: "save a copy export pdf word plain text" },
   setup: { n: "Page setup", i: "setup", f: () => wxTab("page"), w: "layout" },
-  check: { n: "Check the document", i: "acc", f: () => we58Check(), c: 1, w: "check for issues" },
+  check: { n: "Check the document", i: "person", f: () => we58Check(), c: 1, w: "check for issues easy to read accessibility" },
   details: { n: "Details", i: "info", f: () => we58File("info"), c: 1, w: "info properties" },
   rename: { n: "Rename", i: "pen", f: () => we58Rename(), c: 1, w: "document name" },
   new: { n: "New", i: "plus", f: () => we58File("new"), k: "+N", c: 1, w: "blank template" },
@@ -147,17 +152,17 @@ const WX_TABS = [
 ];
 const WX_ROWS = {
   text: "paste cut:9 copy:9 paint:4 | style font size grow:8 shrink:8 | b i u s:3 sup:7 sub:7 color hl | list num inL:5 inR:5 | al:6 ac:6 ar:6 aj:6 align sp:2",
-  insert: "pic table link eq sym date foot brk blank pno cover head feet",
+  insert: "pic table link eq sym date note foot brk blank pno cover head feet",
   page: "looks | marg ori psize brks indents",
   cite: "cite srcs cstyle bib | foot endn notes | toc cap lof upd manual",
-  check: "spell proof plain | human aid | find count speak easy",
+  check: "spell proof plain | human aid | find count speak check | notesp track accept reject compare",
   ramz: "write outline cont rewrite fix proof sum explain translate manual",
-  file: "down share print saveas setup check details rename new open opts account keys close",
+  file: "down share print saveas setup details rename new open opts account keys close",
   table: "above below left right tdel | tlook thead tshade tval teq | cap",
 };
 const WX_MORE = { text: "kase clear bdr shd marks all - fontset paraset" };
 const WX_VIEW = "print1 web read contents marks zoom full focus";
-const WX_DOCK = { plain: "style b i u lists cite ask", chosen: "b i u color hl link ask", table: "above below left right tdel tlook ask" };
+const WX_DOCK = { plain: "style b i u lists cite ask", chosen: "b i u color hl note ask", table: "above below left right tdel tlook ask" };
 const _wxIds = (row) => row.split(" ").filter((x) => /\w/.test(x) && x !== "looks").map((x) => x.split(":")[0]);
 
 /* ---------- menus: each a title and its rows ---------- */
@@ -353,7 +358,7 @@ function wxPaint() {
 }
 function _weSavedLabel() {
   const e = _wxId("weSaved"); if (!e || !we) return;
-  const n = WX.st.words, t = _wePhone() && n ? n.toLocaleString() + (n === 1 ? " word chosen" : " words chosen") : we.saving ? "Saving…" : we.dirty || we.savedAt ? "Saved on this " + _deviceWord() : we.isNew ? "New document" : "No changes yet";
+  const n = WX.st.words, t = _wePhone() && n ? n.toLocaleString() + (n === 1 ? " word chosen" : " words chosen") : we.saving ? "Saving…" : _wePhone() && _wxOn() ? "Changes are marked" : we.dirty || we.savedAt ? "Saved on this " + _deviceWord() : we.isNew ? "New document" : "No changes yet";
   if (e.textContent !== t) e.textContent = t;
 }
 function _weHistoryButtons() {
@@ -592,7 +597,7 @@ function _weShow() {
   if (!we.view) { const v = g(_wePhone() ? "mc_we_view_phone" : "mc_we_view2", ""); we.view = v === "print" || v === "web" ? v : _wePhone() ? "web" : "print"; }
   if (we.ruler == null) { const r = g("mc_we_ruler", null); we.ruler = r == null ? false : r === "1"; }
   weReadColor(g("mc_we_page", "white")); _wxId("weNameText").textContent = we.name; _weStylesCss();
-  _weFindClose(); weAiClose(); weNavClose(); wxPlusOff(); ed.classList.remove("we-focus", "wx-peek"); _weDoc().setAttribute("spellcheck", "true");
+  _weFindClose(); weAiClose(); weNavClose(); wxReview(false); wxPlusOff(); ed.classList.remove("we-focus", "wx-peek", "wx-rf", "wx-ro"); _weDoc().setAttribute("spellcheck", "true");
   weView(we.view); wxTools(); wxDock(); _weHistoryButtons(); _weSavedLabel(); _weViewport(true); _weBind315(); _weTocBarHide(); _weRulerDraw(); _wxNet();
   if (we.data.sources58 || _weDoc().querySelector(".we58-cite")) { _we58S(); _we58CiteRefresh(); }
   _we58ZShow(); _we58A11ySoon(); document.title = (we.name || "Document") + " - Write"; setTimeout(() => we && _weToolState(), 30);

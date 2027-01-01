@@ -125,6 +125,7 @@ async function weOpen(e, t) {
     a = new FormData();
   let i;
   t || a.append("file", e, e.name);
+  a.append("marks", "1");
   try {
     const e = await authFetch("/api/word/open", { method: "POST", body: a }, 12e4);
     if (
@@ -153,7 +154,7 @@ async function weOpen(e, t) {
       delete i.docx,
       showToast("This older Word file was made into a .docx — that’s what you’ll save."));
   }
-  if (((we.data = i), (we.docId = _we57NewId()), !t))
+  if (((we.data = i), _wxLoadRv(), (we.docId = _we57NewId()), !t))
     try {
       we.styles0 = JSON.parse(JSON.stringify(i.styles || {}));
     } catch (e) {}
@@ -521,6 +522,7 @@ function _weBlockHtml(e) {
     e.kn && t.push('data-kn="1"'),
     e.kl && t.push('data-kl="1"'),
     e.pbb && t.push('data-pbb="1"'),
+    t.push(..._wxPAttr(e)),
     e.locked && t.push('contenteditable="false"', 'data-why="' + _weEsc(e.locked) + '"', 'tabindex="0"'));
   const n = [];
   if (
@@ -532,7 +534,7 @@ function _weBlockHtml(e) {
     e.locked)
   )
     return "<p " + t.join(" ") + ">" + (_weEsc(e.text) || "&nbsp;") + "</p>";
-  const o = (e.runs || []).map(_weRunHtml).join("");
+  const o = _wxRuns(e.runs);
   return "<p " + t.join(" ") + ">" + (o || "<br>") + "</p>";
 }
 function _weRunHtml(e) {
@@ -656,7 +658,7 @@ function _weNumText(e, t) {
   return String(e);
 }
 function _weCount() {
-  const e = (_weDoc().innerText || "").trim(),
+  const e = _wxLive(_weDoc()).trim(),
     t = e ? e.split(/\s+/).length : 0;
   ((document.getElementById("weWords").textContent = t.toLocaleString() + " word" + (1 === t ? "" : "s")),
     we && we.words !== t && ((we.words = t), _weSavedLabel()),
@@ -774,13 +776,15 @@ function _weBindDoc() {
       : "historyRedo" === t
         ? (e.preventDefault(), void weRedo())
         : "insertParagraph" === t
-          ? (e.preventDefault(), _weSnap("enter"), void _weEnter())
-          : void ("insertFromDrop" !== t && "deleteByDrag" !== t && "insertFromYank" !== t
+          ? (e.preventDefault(), _wxPre(e), (WXR.pre = null), _weSnap("enter"), void _weEnter())
+          : _wxPre(e)
+            ? void e.preventDefault()
+            : void ("insertFromDrop" !== t && "deleteByDrag" !== t && "insertFromYank" !== t
               ? "insertFromPaste" !== t && _weSnap(/^insert(Text|CompositionText|ReplacementText)$/.test(t) ? "type" : /^delete/.test(t) ? "delete" : "format")
               : e.preventDefault());
   }),
-    e.addEventListener("input", function () {
-      we && (_weNormalize(), _weChanged());
+    e.addEventListener("input", function (e) {
+      we && (!e.isComposing && !we.composing && _wxPost(), _weNormalize(), _weChanged());
     }),
     e.addEventListener("paste", _wePaste),
     e.addEventListener("drop", function (e) {
@@ -851,7 +855,7 @@ function _weEnter() {
     const e = _weStyleOf(n.dataset.style).next;
     e && e !== n.dataset.style && (we.data.styles || {})[e] && ((i.dataset.style = e), i.removeAttribute("style"));
   }
-  (_weFixEmpty(n), _weFixEmpty(i), n.parentNode.insertBefore(i, n.nextSibling), _weCaretAt(i, !0), _weRenumber(), _weChanged());
+  (_weFixEmpty(n), _weFixEmpty(i), n.parentNode.insertBefore(i, n.nextSibling), _wxEntered(n, i), _weCaretAt(i, !0), _weRenumber(), _weChanged());
 }
 function _weHasWords(e) {
   return !(!e.textContent.replace(/[\u200b\s]/g, "").length && !e.querySelector(".we-atom"));
@@ -1131,6 +1135,7 @@ function _weClick(e) {
   if (!we) return;
   const t = e.target.closest(".we-atom"),
     n = e.target.closest(".we-lockp, .we-locked, .we-tbl-locked");
+  if (!t && _wxMarkPress(e.target)) return;
   if ((e.target.closest(".we-toc") || _weTocBarHide(), n && !t && n.classList.contains("we-toc"))) return void _weTocBarShow(n);
   if (n && !t) return void showToast(WE_LOCK_WHY[n.dataset.why] || "This part is kept as it is.");
   if (t && /\bwe-(img|pic|eq)\b/.test(t.className)) return void _weSelectAtom(t);
@@ -1207,32 +1212,35 @@ function _weSelLoad(e) {
   }
   _weCaretAt(t, !1);
 }
+const _weState = () => ({ html: _weDoc().innerHTML, sel: _weSelSave(), c: JSON.stringify(_wxRv().c) });
 function _weSnap(e) {
   if (!we) return;
+  if (_wxOn() && !/^(type|delete|enter|review|comment|compare)$/.test(e) && !WXR.old) WXR.old = _weDoc().innerHTML;
   const t = Date.now();
   ("type" === e || "delete" === e) && we.lastKind === e && t - we.typingAt < 1500
     ? (we.typingAt = t)
     : ((we.typingAt = t),
       (we.lastKind = e),
-      we.undo.push({ html: _weDoc().innerHTML, sel: _weSelSave() }),
+      we.undo.push(_weState()),
       we.undo.length > 120 && we.undo.shift(),
       (we.redo = []),
       _weHistoryButtons());
 }
 function weUndo() {
   if (!we || !we.undo.length) return;
-  we.redo.push({ html: _weDoc().innerHTML, sel: _weSelSave() });
+  we.redo.push(_weState());
   const e = we.undo.pop();
-  ((_weDoc().innerHTML = e.html), (we.lastKind = ""), _weSelLoad(e.sel), _weAfterHistory());
+  ((_weDoc().innerHTML = e.html), (_wxRv().c = JSON.parse(e.c)), (we.lastKind = ""), _weSelLoad(e.sel), _weAfterHistory());
 }
 function weRedo() {
   if (!we || !we.redo.length) return;
-  we.undo.push({ html: _weDoc().innerHTML, sel: _weSelSave() });
+  we.undo.push(_weState());
   const e = we.redo.pop();
-  ((_weDoc().innerHTML = e.html), (we.lastKind = ""), _weSelLoad(e.sel), _weAfterHistory());
+  ((_weDoc().innerHTML = e.html), (_wxRv().c = JSON.parse(e.c)), (we.lastKind = ""), _weSelLoad(e.sel), _weAfterHistory());
 }
 function _weAfterHistory() {
-  (_weFloatHide(), _weRenumber(), _weChanged(), _weToolState());
+  WXR.old = WXR.pre = null;
+  (_weFloatHide(), _weRenumber(), _weChanged(), _weToolState(), _wxList());
 }
 
 document.addEventListener("selectionchange", function () {
@@ -1248,11 +1256,12 @@ function _weChanged() {
   if (!we) return;
   WE58T.last = Date.now();
   we.dirty = true;
+  if (WXR.old) _wxLate();
   _weHistoryButtons();
   _weSavedLabel();
   clearTimeout(_weTidyTimer);
   _weTidyTimer = setTimeout(function () {
-    if (we) (_weRenumber(), _weCount());
+    if (we) (_weRenumber(), _weCount(), WXR.edit || _wxList());
   }, 300);
   _weStoreSoon();
   if (_weDoc().querySelector(".we58-cite")) _we58CiteSoon();
@@ -1413,7 +1422,7 @@ function weSave() {
   if (!we || we.saving) return;
   _weNormalize();
   const e = { sig: (we.data && we.data.sig) || "", body: _weItems(_weDoc()) };
-  (we.pageSet && (e.page = we.pageSet), we.numbers && (e.numbers = we.numbers), _wePlan315(e));
+  (we.pageSet && (e.page = we.pageSet), we.numbers && (e.numbers = we.numbers), _wePlan315(e), _wxPlanRv(e));
   const t = new FormData();
   (we.file ? t.append("file", we.file, we.file.name || we.name + ".docx") : t.append("name", we.name || "Document"),
     t.append("plan", JSON.stringify(e)),
@@ -2280,6 +2289,7 @@ function weSavePdf() {
 function weAiOpen() {
   we &&
     (weGuideClose(!0),
+    wxReview(false),
     (document.getElementById("weAi").hidden = !1),
     document.getElementById("wordEd").classList.add("we-ai-open"),
     _weKeep(),
@@ -3567,7 +3577,7 @@ function _weBind315() {
     we && (we.composing = !0);
   }),
     e.addEventListener("compositionend", function () {
-      we && ((we.composing = !1), we.pagLater && _wePagSoon());
+      we && ((we.composing = !1), setTimeout(_wxPost, 0), we.pagLater && _wePagSoon());
     }),
     e.addEventListener(
       "keydown",
@@ -3778,6 +3788,7 @@ function _wgAsked(e) {
 function weGuideOpen(e) {
   if (!we) return;
   weAiClose();
+  wxReview(false);
   const t = _wg();
   ((document.getElementById("weGuide").hidden = !1),
     document.getElementById("wordEd").classList.add("we-ai-open"),
@@ -6088,7 +6099,7 @@ window.addEventListener(
   !0,
 );
 
-const WE58_RUNKEYS = ["o", "b", "i", "u", "s", "c", "h", "va", "f", "z", "hl", "sc", "caps", "ds", "uk", "sp"],
+const WE58_RUNKEYS = ["ins", "del", "fd", "o", "b", "i", "u", "s", "c", "h", "va", "f", "z", "hl", "sc", "caps", "ds", "uk", "sp"],
   WE58_UK = { double: "Double", thick: "Thick", dotted: "Dotted", dash: "Dashed", wave: "Wavy", words: "Words only" };
 _weFmt = (function (e) {
   return function (t, n) {
@@ -6104,7 +6115,7 @@ _weFmt = (function (e) {
         a.uk || null == t.uk || ((o.uk = WE58_UK[t.uk] || "single" === t.uk ? t.uk : null), (a.uk = 1)),
         a.sp || null == t.sp || ((o.sp = Number(t.sp) || 0), (a.sp = 1)));
     }
-    return (o.uk && "single" !== o.uk && (o.u = !0), o);
+    return (o.uk && "single" !== o.uk && (o.u = !0), _wxMarksOf(t, n, o));
   };
 })(_weFmt);
 function _weP(e) {
@@ -6130,6 +6141,7 @@ function _weP(e) {
     null != t.bdr && (n.bdr = t.bdr),
     null != t.shd && (n.shd = t.shd));
   const o = n.runs,
+    ends = _wxEnds(),
     a = function (e, t) {
       const n = o[o.length - 1];
       (["sc", "caps", "ds", "uk", "sp"].forEach(function (e) {
@@ -6150,6 +6162,7 @@ function _weP(e) {
           t && a(t, _weFmt(n, e));
         } else if (1 === n.nodeType)
           if (n.classList.contains("we-atom")) {
+            const at = o.length;
             if (n.dataset.a && !n.dataset.c58chg) o.push(null != n.dataset.alt58 ? { a: n.dataset.a, alt: n.dataset.alt58 } : { a: n.dataset.a });
             else if (n.dataset.seq) o.push({ seq: n.dataset.seq, x: n.textContent });
             else if (n.dataset.pic)
@@ -6162,11 +6175,16 @@ function _weP(e) {
               const e = _we58AtomPlan(n);
               e && o.push(e);
             }
+            o.length > at && _wxMarksOf(n, e, o[at]);
+          } else if (n.classList.contains("we-gap")) continue;
+          else if (ends.has(n)) {
+            const x = ends.get(n);
+            (x.s.forEach((id) => o.push({ cs: id })), i(n), x.e.forEach((id) => o.push({ ce: id })));
           } else "BR" === n.tagName ? (n.nextSibling || n.parentNode !== e) && a("\n", _weFmt(n, e)) : i(n);
     };
   i(e);
   const s = o[o.length - 1];
-  return (s && s.x && /\n$/.test(s.x) && !e.lastChild.nextSibling && "BR" === e.lastChild.nodeName && (s.x = s.x.replace(/\n$/, "")), n);
+  return (s && s.x && /\n$/.test(s.x) && !e.lastChild.nextSibling && "BR" === e.lastChild.nodeName && (s.x = s.x.replace(/\n$/, "")), _wxPlanOut(n, t));
 }
 let _we58AtomPlan = null;
 function _we58Sp0(e) {
@@ -7617,7 +7635,8 @@ function _weTableHtml(e) {
     "><table><tbody>";
   return (
     (e.rows || []).forEach(function (e) {
-      ((o += "<tr>"),
+      const mark = e[0] && e[0].tr;
+      ((o += mark ? '<tr data-tr="' + _weEsc(mark.slice(0, 3).join("|")) + '">' : "<tr>"),
         e.forEach(function (e) {
           if ("continue" === e.vm) return;
           const n = [];
