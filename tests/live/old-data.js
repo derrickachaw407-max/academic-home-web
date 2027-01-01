@@ -22,7 +22,7 @@ const LOOK = /^(ah_design|ah92_preset|ah88_look|ah94_bg|ah_look_moved.*|ah118.*)
     const now = await p.evaluate(() => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); o[k] = localStorage.getItem(k); } return { ls: o, ver: (document.getElementById('appVersionLabel') || {}).textContent, user: typeof currentUser !== 'undefined' && !!(currentUser && currentUser.id), lang: document.documentElement.lang, msgs: document.querySelectorAll('#remyChatMessages .rzc-u, #remyChatMessages .rzc-a').length, first: (document.querySelector('#remyChatMessages .rzc-u') || {}).textContent || '', d: document.documentElement.getAttribute('data-design'), dens: document.documentElement.getAttribute('data-density'), t: document.documentElement.getAttribute('data-theme') || 'dark' }; });
     const lost = Object.keys(was.ls).filter((k) => !LOOK.test(k) && !(k in now.ls)), changed = Object.keys(was.ls).filter((k) => !LOOK.test(k) && k in now.ls && now.ls[k] !== was.ls[k] && !/^(mc_data_used|ah_seen|ah_last|.*_at|.*time.*|.*_ts)$/i.test(k));
     const tag = lang + ', ' + theme + ': ';
-    ok(/11\.8/.test(now.ver || '') && !errs.length, tag + 'the rebuilt 11.8 opens with no error', [now.ver, errs[0]]);
+    ok(/Academic-Home (11\.[89]|12\.[0-9])/.test(now.ver || '') && !errs.length, tag + 'the new version opens with no error', [now.ver, errs[0]]);
     ok(was.user && now.user, tag + 'still signed in');
     ok(!lost.length, tag + 'nothing saved is lost (' + Object.keys(was.ls).length + ' items)', lost);
     ok(!changed.length, tag + 'nothing saved is changed, other than the old look names', changed.map((k) => [k, String(was.ls[k]).slice(0, 60), String(now.ls[k]).slice(0, 60)]));
