@@ -58,6 +58,26 @@
   S.edpick = async function () { var d = D.getElementById("weDoc"), r = D.createRange(); r.selectNodeContents(d.querySelector(".we-p") || d); var g = getSelection(); g.removeAllRanges(); g.addRange(r); D.dispatchEvent(new Event("selectionchange")); await wait(900); };
   S.edfile = async function () { var b = D.elementFromPoint(27, (W.CK.sat || 0) + 27); b = b && b.closest("button"); if (b) b.click(); else try { we58File(); } catch (e) {} await wait(1200); };
   S.note = async function () { var c = D.querySelector(".x99-chip"); say("chip " + (c && !c.hidden && c.getClientRects().length ? "shown" : "hidden") + ", More " + (D.getElementById("wePhoneMore") && !D.getElementById("wePhoneMore").hidden ? "open" : "closed")); };
+  // what a finger meets: buttons under 44 by 44 (a link inside words left out), and whether the page is wider than the screen
+  S.measure = async function (n) {
+    var small = [], W0 = innerWidth;
+    W.$$("button, a[href], [role=button], [role=tab], input:not([type=hidden]), select, summary").forEach(function (e) {
+      if (!seen(e)) return; var r = e.getBoundingClientRect(); if (r.right < 0 || r.left > W0 || r.bottom < 0 || r.top > innerHeight) return;
+      if (e.tagName === "A" && e.closest("p, li")) return;
+      if (r.width < 43.5 || r.height < 43.5) small.push((e.getAttribute("aria-label") || e.textContent || e.tagName).trim().slice(0, 24) + " " + Math.round(r.width) + "x" + Math.round(r.height));
+    });
+    say((n || "screen") + ": wider than the screen " + (D.documentElement.scrollWidth > W0 + 1 ? "YES " + D.documentElement.scrollWidth : "no") + "; under 44: " + small.length + (small.length ? " (" + small.slice(0, 12).join(", ") + ")" : ""));
+  };
+  S.tools = async function () { switchTab("tools"); await wait(900); };
+  // a phone that used 12.0: 60 saved messages, Book cover, French, and some saved choices; after opening, all still there
+  S.old = async function () {
+    var l = []; for (var i = 0; i < 30; i++) { l.push({ role: "user", content: "Question gardée " + i, at: Date.now() - 9e6 + i * 1e5 }); l.push({ role: "assistant", content: "Réponse gardée " + i + ", avec quelques mots de plus.", at: Date.now() - 9e6 + i * 1e5 + 5e4 }); }
+    var keep = { "mc_chats_7": JSON.stringify({ remy: l, cite: [] }), "mc_remy_cat": "study", "mc_home70_7": JSON.stringify({ order: ["start", "tiles", "book", "tools", "study"], off: {}, tools: null }) };
+    Object.keys(keep).forEach(function (k) { localStorage.setItem(k, keep[k]); });
+    setRemySubmode("chat"); await wait(700); try { remyChatHistory.length = 0; restoreChats(); } catch (e) { say("restore: " + e.message); } await wait(1500);
+    var same = Object.keys(keep).filter(function (k) { return k === "mc_chats_7" ? JSON.parse(localStorage.getItem(k) || "{}").remy.length === 60 : localStorage.getItem(k) === keep[k]; });
+    say("old data: " + remyChatHistory.length + " messages in Ramz, " + same.length + " of 3 saved items as they were, look " + (D.documentElement.getAttribute("data-design") || "?") + ", language " + (D.documentElement.lang || "?"));
+  };
   // for the picture: the words let go of the keyboard, the keyboard stays drawn, and the caret is drawn where it stood
   async function still() {
     var a = D.activeElement; if (!a || a === D.body) return; W.CKHOLD = true; var s = getSelection(), r = s.rangeCount ? s.getRangeAt(0) : null, b = null;
