@@ -155,7 +155,7 @@ const WX_ROWS = {
   insert: "pic table link eq sym date note foot brk blank pno cover head feet",
   page: "looks | marg ori psize brks indents",
   cite: "cite srcs cstyle bib | foot endn notes | toc cap lof upd manual",
-  check: "spell proof plain | human aid | find count speak check | notesp track accept reject compare",
+  check: "spell proof plain | human aid | find count:5 speak:4 check | notesp track accept reject compare",
   ramz: "write outline cont rewrite fix proof sum explain translate manual",
   file: "down share print saveas setup details rename new open opts account keys close",
   table: "above below left right tdel | tlook thead tshade tval teq | cap",
