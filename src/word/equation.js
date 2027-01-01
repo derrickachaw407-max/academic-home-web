@@ -3,9 +3,9 @@ const _wxMathOk = (() => { // browsers without MathML show the line that was typ
   let ok = null;
   return () => {
     if (ok !== null) return ok;
-    const d = document.createElement("div"); d.style.cssText = "position:absolute;visibility:hidden;font-size:16px";
-    d.innerHTML = "<math><mfrac><mi>x</mi><mi>y</mi></mfrac></math><span>x</span>"; document.body.appendChild(d);
-    ok = d.firstChild.getBoundingClientRect().height > d.lastChild.getBoundingClientRect().height * 1.2; d.remove(); return ok;
+    const d = document.createElement("div"); d.style.cssText = "position:absolute;visibility:hidden";
+    d.innerHTML = '<math><mspace width="9px" height="60px"></mspace></math>'; document.body.appendChild(d);
+    ok = d.offsetHeight > 50; d.remove(); return ok;
   };
 })();
 const _wxMath = (m, block) => (_wxMathOk() ? "<math" + (block ? ' display="block"' : "") + ">" + m + "</math>" : '<span class="we-eqt">' + _weEsc(WXQ.line(m)) + "</span>");

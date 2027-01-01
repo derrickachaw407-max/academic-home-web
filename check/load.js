@@ -5,9 +5,7 @@
   // the Word part is joined from its sources, as src/word/build.js joins them
   var WP = null; function word(k) { var b = RAW + "src/word/"; WP = WP || JSON.parse(raw(b + "parts.json")); return WP[k].map(function (f) { var t = raw(b + f); if (!/\.html$/.test(f)) return t; var o = {}, a = t.split(/<!--# (\w+) -->\n/).slice(1); for (var i = 0; i < a.length; i += 2) o[a[i]] = a[i + 1].trim(); return "_partFill(Object.fromEntries(Object.entries(" + JSON.stringify(o) + ").map(([k, v]) => [k, v.replace(/\\{\\{(\\w+)(?: (\\d+))?\\}\\}/g, (m, n, s) => wxIc(n, Number(s) || 22))])));"; }).join("\n"); }
   function get(u) { var w = /\/p-word\.[0-9a-f]+\.(js|css)$/.exec(u); return w && sha ? word(w[1]) : raw(u); }
-  // what the Word part needs of the shared files, tried here before it is handed over
-  function raw(u) { var t = raw0(u); if (/\/p-x99\.[0-9a-f]+\.js$/.test(u)) t = t.replace("ed = n && n.closest && n.closest('[contenteditable=\"\"]", "ed = n && n.closest && !n.closest(\"#weDoc\") && n.closest('[contenteditable=\"\"]"); return t; }
-  function raw0(u) { var x = new X(); x.open("GET", u, false); x.send(); if (x.status !== 200) throw new Error(u + " " + x.status); return x.responseText; }
+  function raw(u) { var x = new X(); x.open("GET", u, false); x.send(); if (x.status !== 200) throw new Error(u + " " + x.status); return x.responseText; }
   var S = function (s) { return "<script>" + s.replace(/<\/script/gi, "<\\/script") + "<\/script>"; };
   var L = sha ? JSON.parse(get(RAW + "check/layer.json")) : [], from = function (f) { return (L.indexOf(f) >= 0 ? RAW : "/") + f; };
   function css(t) {
