@@ -240,5 +240,408 @@
 "js": "we58File();await wait(700)"
 }
 ]
+},
+"l1": {
+"s": 0.9,
+"nocap": 1,
+"f": [
+{
+"dev": "laptop",
+"n": "start",
+"js": "",
+"t": ""
+}
+]
+},
+"l2": {
+"s": 0.9,
+"nocap": 1,
+"f": [
+{
+"dev": "laptop",
+"n": "open:rich",
+"js": "",
+"t": ""
+}
+]
+},
+"l3": {
+"s": 0.9,
+"nocap": 1,
+"f": [
+{
+"dev": "laptop",
+"n": "open:rich",
+"js": "weTab('insert');await wait(500)",
+"t": ""
+}
+]
+},
+"l4": {
+"s": 0.9,
+"nocap": 1,
+"f": [
+{
+"dev": "laptop",
+"n": "open:rich",
+"js": "weTab('layout');await wait(500)",
+"t": ""
+}
+]
+},
+"l5": {
+"s": 0.9,
+"nocap": 1,
+"f": [
+{
+"dev": "laptop",
+"n": "open:rich",
+"js": "weTab('refs');await wait(500)",
+"t": ""
+}
+]
+},
+"l6": {
+"s": 0.9,
+"nocap": 1,
+"f": [
+{
+"dev": "laptop",
+"n": "open:rich",
+"js": "weTab('review');await wait(500)",
+"t": ""
+}
+]
+},
+"l7": {
+"s": 0.9,
+"nocap": 1,
+"f": [
+{
+"dev": "laptop",
+"n": "open:rich",
+"js": "weTab('view');await wait(500)",
+"t": ""
+}
+]
+},
+"l8": {
+"s": 0.9,
+"nocap": 1,
+"f": [
+{
+"dev": "laptop",
+"n": "open:rich",
+"js": "weTab('remy');await wait(500)",
+"t": ""
+}
+]
+},
+"l9": {
+"s": 0.9,
+"nocap": 1,
+"f": [
+{
+"dev": "laptop",
+"n": "open:rich",
+"js": "we58File();await wait(700)",
+"t": ""
+}
+]
+},
+"l10": {
+"s": 0.9,
+"nocap": 1,
+"f": [
+{
+"dev": "laptop",
+"n": "open:rich",
+"js": "words('Study groups',1)||words('Study groups');await wait(900)",
+"t": ""
+}
+]
+},
+"l11": {
+"s": 0.9,
+"nocap": 1,
+"f": [
+{
+"dev": "laptop",
+"n": "open:rich",
+"js": "",
+"t": "",
+"m": "dark"
+}
+]
+},
+"i1": {
+"s": 0.78,
+"nocap": 1,
+"f": [
+{
+"dev": "ipad",
+"n": "start",
+"js": "",
+"t": ""
+}
+]
+},
+"i2": {
+"s": 0.78,
+"nocap": 1,
+"f": [
+{
+"dev": "ipad",
+"n": "open:rich",
+"js": "",
+"t": ""
+}
+]
+},
+"i3": {
+"s": 0.78,
+"nocap": 1,
+"f": [
+{
+"dev": "ipad",
+"n": "open:rich",
+"js": "words('Study groups',1)||words('Study groups');$('#weDoc').focus();getSelection().collapseToEnd();await wait(600)",
+"t": ""
+}
+]
+},
+"i4": {
+"s": 0.9,
+"nocap": 1,
+"f": [
+{
+"dev": "ipadl",
+"n": "open:rich",
+"js": "",
+"t": ""
+}
+]
+},
+"i5": {
+"s": 0.9,
+"nocap": 1,
+"f": [
+{
+"dev": "ipadl",
+"n": "start",
+"js": "",
+"t": ""
+}
+]
+},
+"i6": {
+"s": 0.78,
+"nocap": 1,
+"f": [
+{
+"dev": "ipad",
+"n": "open:rich",
+"js": "we58File();await wait(700)",
+"t": ""
+}
+]
+},
+"p1": {
+"s": 0.9,
+"nocap": 1,
+"f": [
+{
+"dev": "phone",
+"n": "open:rich",
+"js": "tap('#wpMoreBtn');await wait(400);tap('[role=tab]','Text');await wait(500)",
+"t": ""
+}
+]
+},
+"p2": {
+"s": 0.9,
+"nocap": 1,
+"f": [
+{
+"dev": "phone",
+"n": "open:rich",
+"js": "tap('#wpMoreBtn');await wait(400);tap('[role=tab]','Page');await wait(500)",
+"t": ""
+}
+]
+},
+"p3": {
+"s": 0.9,
+"nocap": 1,
+"f": [
+{
+"dev": "phone",
+"n": "open:rich",
+"js": "tap('#wpMoreBtn');await wait(400);tap('[role=tab]','Check');await wait(500)",
+"t": ""
+}
+]
+},
+"p4": {
+"s": 0.9,
+"nocap": 1,
+"f": [
+{
+"dev": "phone",
+"n": "open:rich",
+"js": "tap('#wpMoreBtn');await wait(400);tap('[role=tab]','Ramz');await wait(500)",
+"t": ""
+}
+]
+},
+"p5": {
+"s": 0.9,
+"nocap": 1,
+"f": [
+{
+"dev": "phone",
+"n": "open:rich",
+"js": "tap('#wpMoreBtn');await wait(400);tap('[role=tab]','File');await wait(500)",
+"t": ""
+}
+]
+},
+"p6": {
+"s": 0.9,
+"nocap": 1,
+"f": [
+{
+"dev": "phone",
+"n": "open:rich",
+"js": "tap('#wePhoneBar button','Sources')||say('no sources');await wait(900)",
+"t": ""
+}
+]
+},
+"p7": {
+"s": 0.9,
+"nocap": 1,
+"f": [
+{
+"dev": "phone",
+"n": "open:rich",
+"js": "$('#weDoc').querySelectorAll('.we-tbl')[0].scrollIntoView({block:'center'});await wait(500)",
+"t": ""
+}
+]
+},
+"p8": {
+"s": 0.9,
+"nocap": 1,
+"f": [
+{
+"dev": "phone",
+"n": "open:rich",
+"js": "$('#weDoc').querySelectorAll('.we-locked')[0]&&$('#weDoc').querySelectorAll('.we-locked')[0].scrollIntoView({block:'center'});await wait(500)",
+"t": ""
+}
+]
+},
+"p9": {
+"s": 0.9,
+"nocap": 1,
+"f": [
+{
+"dev": "phone",
+"n": "open:rich",
+"js": "",
+"t": "",
+"m": "dark"
+}
+]
+},
+"p10": {
+"s": 0.9,
+"nocap": 1,
+"f": [
+{
+"dev": "phone",
+"n": "start",
+"js": "",
+"t": "",
+"m": "dark"
+}
+]
+},
+"p11": {
+"s": 0.9,
+"nocap": 1,
+"f": [
+{
+"dev": "phone",
+"n": "blank",
+"js": "end();type('Weekly study groups help first-year students.\\nThey meet on Mondays and keep notes.');await wait(300);",
+"t": "",
+"g": "ar"
+}
+]
+},
+"p12": {
+"s": 0.9,
+"nocap": 1,
+"f": [
+{
+"dev": "phone",
+"n": "start",
+"js": "",
+"t": "",
+"g": "ar"
+}
+]
+},
+"p13": {
+"s": 0.9,
+"nocap": 1,
+"f": [
+{
+"dev": "phone",
+"n": "start",
+"js": "",
+"t": "",
+"d": "cover"
+}
+]
+},
+"p14": {
+"s": 0.9,
+"nocap": 1,
+"f": [
+{
+"dev": "phone",
+"n": "open:rich",
+"js": "",
+"t": "",
+"d": "cover"
+}
+]
+},
+"a1n": {
+"s": 0.9,
+"nocap": 1,
+"f": [
+{
+"dev": "android",
+"n": "open:rich",
+"js": "words('Study groups',1)||words('Study groups');$('#weDoc').focus();getSelection().collapseToEnd();await wait(600)",
+"t": ""
+}
+]
+},
+"g1": {
+"s": 0.9,
+"nocap": 1,
+"f": [
+{
+"dev": "land",
+"n": "open:rich",
+"js": "",
+"t": ""
+}
+]
 }
 }
