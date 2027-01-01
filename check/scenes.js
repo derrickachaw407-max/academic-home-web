@@ -34,7 +34,7 @@
     else if (r && !r.collapsed) { s.removeAllRanges(); s.addRange(r); }
   }
   async function go() {
-    await wait(900); try { if (W._partNeed) {} } catch (e) {}
+    await wait(700); await new Promise(function (ok) { addEventListener("message", function (e) { if (e.origin === location.origin && e.data && e.data.go) ok(); }); W.TELL({ ready: 1 }); }); W.focus();
     try { var n = (O.n || "").split(";").filter(Boolean); for (var i = 0; i < n.length; i++) { var a = n[i].split(":"); await S[a[0]](a.slice(1).join(":")); } if (W.CKJS) await W.CKJS(); } catch (e) { say("step failed: " + e.message + " " + (e.stack || "").split("\n")[1]); }
     await wait(300); await still();
     if (W.ERRS.length) say("errors: " + W.ERRS.slice(0, 6).join(" | ")); say("done", true);

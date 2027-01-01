@@ -21,6 +21,9 @@ function el(t, c) { var e = document.createElement(t); if (c) e.style.cssText = 
     if (f.sab >= 30) b.appendChild(el("div", "position:absolute;left:50%;bottom:" + 8 * s + "px;width:" + 134 * s + "px;height:" + 5 * s + "px;margin-left:" + -67 * s + "px;border-radius:9px;background:#8888;pointer-events:none"));
   });
 })();
+// one frame at a time takes its steps, so each has the keyboard to itself
+var RD = {}, AT = 0;
+function turn() { if (RD[AT] === 1) { RD[AT] = 2; var w = FR[AT].box.querySelector("iframe").contentWindow; w.focus(); w.postMessage({ go: 1 }, location.origin); } }
 function keys(f, on) {
   if (f.kbEl) { f.kbEl.remove(); f.kbEl = null; } if (!on) return;
   var s = f.sc, dark = f.m === "dark", k = el("div", "position:absolute;left:0;right:0;bottom:0;height:" + f.kb * s + "px;background:" + (dark ? "#2b2c30" : "#d5d8de") + ";pointer-events:none;box-sizing:border-box;padding:" + (f.w < 700 && f.kb > 380 ? 52 : 8) * s + "px " + 4 * s + "px 0;z-index:3"), rows = ["qwertyuiop", "asdfghjkl", "zxcvbnm", " "], rh = Math.min(54, (f.kb - 60) / 4.6) * s;
@@ -42,8 +45,10 @@ addEventListener("message", function (e) {
   if (e.origin !== location.origin || !e.data) return; var m = e.data, f = FR[m.i];
   if (m.kb != null && f) return keys(f, m.kb);
   if (m.sb && f && f.sb) { f.sb.style.color = m.sb; return; }
+  if (m.ready) { RD[m.i] = 1; return turn(); }
   if (m.px) return pixels(m.px, new Uint8Array(m.bytes));
   if (!m.check) return; if (m.now) { document.title = "at " + m.check; return; }
   var p = document.createElement("div"); p.textContent = (FR.length > 1 && f ? "[" + (f.t || m.i) + "] " : "") + m.check; out.appendChild(p);
-  if (m.done && --left <= 0) { document.title = "Check done"; if (W.style.visibility === "hidden") W.innerHTML = ""; }
+  if (m.done) { AT++; turn(); }
+  if (m.done && --left <= 0) { if (document.activeElement) document.activeElement.blur(); document.title = "Check done"; if (W.style.visibility === "hidden") W.innerHTML = ""; }
 });
