@@ -83,6 +83,33 @@
   S.call = async function (n) { var a = n.split(":"), f = a.shift(); try { W[f].apply(W, a); } catch (e) { say(f + ": " + e.message); } await wait(1200); };
   // with a mouse over the newest answer's first part: the bar at its corner (laptop)
   S.hov = async function () { var a = W.$$("#remyChatMessages article.rzc-a"), p = a.length && a[a.length - 1].querySelector(".rzc-p"); if (!p) return say("hov: no answer"); p.scrollIntoView({ block: "center" }); await wait(300); p.dispatchEvent(new MouseEvent("mouseover", { bubbles: true, clientX: 10, clientY: 10 })); await wait(600); };
+  // more pages, made up: slides, a mind map, a writing answer, Ramz's list, a long press (BEGIN more)
+  S.slides = async function () {
+    openAITool('summarize'); await wait(1200); try{ await ((W.part ? W.part('study') : 0)); }catch(e){} await wait(300);
+    try { setRemySubmode('slides'); } catch(e){ say('submode '+e.message); }
+    await wait(500);
+    var sl=[{kind:'cover',header:'How plants make food'},{header:'Light',bullets:['Sunlight reaches the leaf','Chlorophyll takes in red and blue light','Water is split and oxygen leaves']},{header:'Sugar',bullets:['Carbon dioxide comes in through the stomata','The Calvin cycle builds glucose','Glucose feeds the plant']},{header:'Why it matters',bullets:['Almost all food starts here','It puts oxygen in the air']},{kind:'thanks',header:'Thank you'}];
+    try { summarySlidesData=sl; summaryDeckTitle='How plants make food'; document.getElementById('summarizeBulletList').innerHTML=sl.map(_summarySlideHtml).join(''); document.getElementById('summarizeOutput').style.display='block'; document.getElementById('summaryQuizBtn').style.display='block'; } catch(e){ say('slides '+e.message); }
+    await wait(900); var o=document.getElementById('summarizeOutput'); o&&o.scrollIntoView({block:'start'}); await wait(700);
+  };
+  S.mind = async function () {
+    openAITool('summarize'); await wait(1200); try{ await ((W.part ? W.part('study') : 0)); }catch(e){} await wait(300);
+    try { setRemySubmode('slides'); setSumKind('map'); } catch(e){ say('kind '+e.message); }
+    try { notesData={kind:'map',name:'Mind map',title:'Photosynthesis',notes:'- Light stage\n  - Water is split\n  - ATP is made\n- Sugar stage\n  - Carbon is fixed\n  - Glucose is built\n- What it needs\n  - Light\n  - Carbon dioxide\n  - Water'}; _notesRender(); } catch(e){ say('notes '+e.message); }
+    await wait(1200); var o=document.getElementById('notesOutput'); o&&o.scrollIntoView({block:'start'}); await wait(700);
+  };
+  S.write = async function () {
+    openAITool('write'); await wait(1400);
+    try { citeChatHistory=[{role:'user',content:'Write 300 words on why sleep helps memory, APA 7'},{role:'assistant',content:'',sections:[{level:1,number:'1',heading:'Sleep and memory',text:'Sleep helps the brain keep what it learned during the day (Walker, 2017). During deep sleep, new memories move from the hippocampus to the cortex, where they last longer.'},{level:2,number:'1.1',heading:'What happens at night',text:'In the first hours of sleep the brain replays the day. Students who slept after studying recalled more words the next morning than students who stayed awake (Rasch & Born, 2013).'}],references:[{apa:'Rasch, B., & Born, J. (2013). About sleep\u2019s role in memory. Physiological Reviews, 93(2), 681\u2013766.'},{apa:'Walker, M. (2017). Why we sleep. Scribner.'}]}]; renderCiteChatMessages(); } catch(e){ say('write '+e.message); }
+    await wait(1500);
+  };
+  S.list = async function () {
+    await wait(1200); try { rzPanel(true); } catch(e){ say('list '+e.message); } await wait(1200);
+  };
+  S.press = async function () {
+    await wait(1500); var m=document.querySelectorAll('#remyChatMessages .rzc-p'); var el=m[m.length-1]; if(!el){say('no answer');} else { var r=el.getBoundingClientRect(); el.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:r.left+40,clientY:r.top+30})); } await wait(1200);
+  };
+  // (END more)
   // which letters are really drawn: every face Ramz uses, whether it loaded, and every element with words in Ramz's places
   S.letters = async function (n) {
     // words in the three other scripts, in Ramz's letters, so their files are fetched when they are needed
