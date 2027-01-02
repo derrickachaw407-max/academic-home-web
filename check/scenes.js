@@ -78,6 +78,8 @@
     var same = Object.keys(keep).filter(function (k) { return k === "mc_chats_7" ? JSON.parse(localStorage.getItem(k) || "{}").remy.length === 60 : localStorage.getItem(k) === keep[k]; });
     say("old data: " + remyChatHistory.length + " messages in Ramz, " + same.length + " of 3 saved items as they were, look " + (D.documentElement.getAttribute("data-design") || "?") + ", language " + (D.documentElement.lang || "?"));
   };
+  // open one of the app's own pages by its function's name (openChats, openMemory, openAIIdeas, openQuizzes, openQuizSetup, openAITools ...)
+  S.call = async function (n) { try { W[n](); } catch (e) { say(n + ": " + e.message); } await wait(1200); };
   // for the picture: the words let go of the keyboard, the keyboard stays drawn, and the caret is drawn where it stood
   async function still() {
     var a = D.activeElement; if (!a || a === D.body) return; W.CKHOLD = true; var s = getSelection(), r = s.rangeCount ? s.getRangeAt(0) : null, b = null;
