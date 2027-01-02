@@ -279,7 +279,7 @@ html:not([data-theme="light"]) #wordEd.we-phone .wx-dk { box-shadow: 0 0 0 1px #
 #wordEd .wx-one .wx-sh, #wordEd .wx-one .wx-rt, #wordEd.we-kb .wx-one .wx-rb2, #wordEd.we-kb .wx-one .wx-rn { display: none; } #wordEd .wx-rev.wx-one .wx-sb { gap: 0; padding: 8px 16px calc(8px + env(safe-area-inset-bottom, 0px)); } #wordEd .wx-one .wx-card { background: none; border-radius: 0; padding: 4px 2px 6px; } #wordEd .wx-one .wx-card.wx-now { box-shadow: none; } #wordEd .wx-one .wx-card p { font-size: 16px; margin: 10px 0 8px; } #wordEd .wx-one .wx-av { width: 36px; height: 36px; font-size: 13px; } #wordEd .wx-one .wx-ch b { font-size: 16px; }
 #wordEd .wx-one .wx-ca2 { gap: 8px; margin-top: 8px; } #wordEd .wx-one .wx-ca2 button { flex: 1 1 auto; min-height: 46px; padding: 0 14px; border-radius: 15px; background: var(--soft); justify-content: center; font-size: 15.5px; } #wordEd .wx-one .wx-ca2 .wx-yes, html:not([data-theme="light"]) #wordEd .wx-one .wx-ca2 .wx-yes { background: var(--ac); color: var(--ack); }
 #wordEd.we-phone .wx-find { margin-inline: 12px; }
-#wordEd.we-phone .wx-pgh { padding-inline: 16px; } #wordEd.we-phone .wx-pgb { padding-inline: 16px; }
+#wordEd.we-phone .wx-pgh { padding-inline: 16px; } #wordEd.we-phone .wx-pgh h2 { font-size: 24px; } #wordEd.we-phone .wx-pgb { padding-inline: 16px; }
 @media (max-width: 359px) { #wordEd.we-phone .wx-top { padding-inline: 12px; } #wordEd.we-phone .wx-tb { width: 34px; } #wordEd .wx-tile b { font-size: 12px; } #wordEd .wx-t8 button { font-size: 13px; } #wordEd .wx-plus .wx-grid { grid-template-columns: repeat(8, 28px); } #wordEd .wx-plus .wx-grid button { width: 28px; height: 28px; } #wordEd .wx-stp { width: 112px; } }
 
 /* only the page; reading */
