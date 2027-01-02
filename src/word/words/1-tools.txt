@@ -1,0 +1,179 @@
+# English|es|fr|pt|ar|zh|hi     {dev} stands for computer, phone, tablet or device; {0} for a number or a name
+Above|Arriba|Au-dessus|Acima|أعلى|上方|ऊपर
+Below|Debajo|Au-dessous|Abaixo|أسفل|下方|नीचे
+Before|Antes|Avant|Antes|قبل|之前|पहले
+After|Después|Après|Depois|بعد|之后|बाद में
+Address|Dirección|Adresse|Endereço|العنوان|地址|पता
+Align|Alinear|Aligner|Alinhar|محاذاة|对齐|संरेखित करें
+Align left|Alinear a la izquierda|Aligner à gauche|Alinhar à esquerda|محاذاة إلى اليسار|左对齐|बाएँ संरेखित करें
+Align right|Alinear a la derecha|Aligner à droite|Alinhar à direita|محاذاة إلى اليمين|右对齐|दाएँ संरेखित करें
+Alignment|Alineación|Alignement|Alinhamento|المحاذاة|对齐方式|संरेखण
+Centre|Centrar|Centrer|Centralizar|توسيط|居中|बीच में
+Justify|Justificar|Justifier|Justificar|ضبط|两端对齐|दोनों ओर सीध
+As written|Como está escrito|Tel quel|Como escrito|كما كُتب|按原样|जैसा लिखा है
+At|Valor|Valeur|Valor|القيمة|值|मान
+At least|Como mínimo|Au moins|No mínimo|على الأقل|最小值|कम से कम
+Exactly|Exacto|Exactement|Exatamente|بالضبط|固定值|ठीक इतना
+Multiple|Múltiple|Multiple|Múltiplo|متعدد|多倍|गुणक
+Single|Sencillo|Simple|Simples|مفرد|单倍|एकल
+Double|Doble|Double|Duplo|مزدوج|双倍|दोगुना
+Between lines|Entre líneas|Entre les lignes|Entre linhas|بين الأسطر|行间|पंक्तियों के बीच
+By|Medida|De|Medida|بمقدار|度量|माप
+Capitals|Mayúsculas|Majuscules|Maiúsculas|الأحرف الكبيرة|大写|बड़े अक्षर
+Caption|Leyenda|Légende|Legenda|تسمية توضيحية|题注|कैप्शन
+Captions|Leyendas|Légendes|Legendas|تسميات توضيحية|题注|कैप्शन
+Characters|Caracteres|Caractères|Caracteres|الأحرف|字符数|अक्षर
+Characters, no spaces|Caracteres sin espacios|Caractères sans espaces|Caracteres sem espaços|الأحرف بدون مسافات|字符数（不计空格）|अक्षर, बिना रिक्त स्थान
+Choose a place first.|Elige primero un lugar.|Choisissez d’abord un endroit.|Escolha primeiro um lugar.|اختر مكانًا أولًا.|请先选择一个位置。|पहले कोई जगह चुनें।
+Chosen words|Palabras elegidas|Mots choisis|Palavras escolhidas|الكلمات المحددة|所选文字|चुने हुए शब्द
+Closer|Más juntas|Plus serré|Mais juntas|أقرب|更紧|और पास
+Wider|Más separadas|Plus espacé|Mais separadas|أوسع|更宽|और दूर
+Count the notes too|Contar también las notas|Compter aussi les notes|Contar também as notas|احسب الحواشي أيضًا|同时统计注释|टिप्पणियाँ भी गिनें
+Cut|Cortar|Couper|Recortar|قص|剪切|काटें
+Redo|Rehacer|Rétablir|Refazer|إعادة|重做|फिर से करें
+First line|Primera línea|Première ligne|Primeira linha|السطر الأول|首行|पहली पंक्ति
+Hanging|Francesa|Suspendu|Deslocada|معلّقة|悬挂|लटकती
+Special|Especial|Spécial|Especial|خاص|特殊|विशेष
+Indents|Sangrías|Retraits|Recuos|المسافات البادئة|缩进|इंडेंट
+Footer|Pie de página|Pied de page|Rodapé|التذييل|页脚|फ़ुटर
+Header|Encabezado|En-tête|Cabeçalho|الرأس|页眉|हेडर
+Go|Ir|Aller|Ir|انتقال|前往|जाएँ
+Go to a page|Ir a una página|Aller à une page|Ir para uma página|الانتقال إلى صفحة|转到某页|किसी पेज पर जाएँ
+Headings|Títulos|Titres|Títulos|العناوين|标题|शीर्षक
+It has pictures or several lines, so it stays as it is|Tiene imágenes o varias líneas, así que se queda como está|Il contient des images ou plusieurs lignes, il reste donc tel quel|Tem imagens ou várias linhas, por isso fica como está|يحتوي على صور أو عدة أسطر، لذلك يبقى كما هو|其中有图片或多行内容，因此保持原样|इसमें तस्वीरें या कई पंक्तियाँ हैं, इसलिए यह वैसा ही रहता है
+Keep its lines together|Mantener juntas sus líneas|Garder ses lignes ensemble|Manter as linhas juntas|إبقاء أسطرها معًا|段中不分页|इसकी पंक्तियाँ साथ रखें
+Lines and pages|Líneas y páginas|Lignes et pages|Linhas e páginas|الأسطر والصفحات|换行和分页|पंक्तियाँ और पेज
+Never one line alone on a page|Nunca una línea sola en una página|Jamais une ligne seule sur une page|Nunca uma linha sozinha numa página|لا يبقى سطر واحد وحده في صفحة|避免单行留在一页|पेज पर कभी अकेली पंक्ति नहीं
+No headings or bookmarks yet|Aún no hay títulos ni marcadores|Pas encore de titres ni de signets|Ainda não há títulos nem indicadores|لا توجد عناوين أو إشارات مرجعية بعد|还没有标题或书签|अभी कोई शीर्षक या बुकमार्क नहीं
+No space between paragraphs of one style|Sin espacio entre párrafos del mismo estilo|Pas d’espace entre les paragraphes d’un même style|Sem espaço entre parágrafos do mesmo estilo|بلا مسافة بين فقرات النمط نفسه|相同样式的段落之间不加空格|एक ही शैली के अनुच्छेदों के बीच जगह नहीं
+Nothing on the first page|Nada en la primera página|Rien sur la première page|Nada na primeira página|لا شيء في الصفحة الأولى|首页不显示|पहले पेज पर कुछ नहीं
+Number of pages|Número de páginas|Nombre de pages|Número de páginas|عدد الصفحات|总页数|पेजों की संख्या
+Page|Página|Page|Página|صفحة|页|पेज
+Page number|Número de página|Numéro de page|Número da página|رقم الصفحة|页码|पेज नंबर
+Paste the text only|Pegar solo el texto|Coller le texte seul|Colar só o texto|لصق النص فقط|只粘贴文字|सिर्फ़ टेक्स्ट पेस्ट करें
+Place in this document|Lugar de este documento|Endroit de ce document|Lugar neste documento|مكان في هذا المستند|本文档中的位置|इस दस्तावेज़ में जगह
+Put the cursor in a paragraph first.|Pon primero el cursor en un párrafo.|Placez d’abord le curseur dans un paragraphe.|Coloque primeiro o cursor num parágrafo.|ضع المؤشر في فقرة أولًا.|请先把光标放在一个段落中。|पहले कर्सर किसी अनुच्छेद में रखें।
+Put the cursor in the words first.|Pon primero el cursor en las palabras.|Placez d’abord le curseur dans les mots.|Coloque primeiro o cursor nas palavras.|ضع المؤشر في الكلمات أولًا.|请先把光标放在文字中。|पहले कर्सर शब्दों में रखें।
+Remove the link|Quitar el enlace|Retirer le lien|Remover o link|إزالة الرابط|移除链接|लिंक हटाएँ
+Edit the link|Editar el enlace|Modifier le lien|Editar o link|تعديل الرابط|编辑链接|लिंक बदलें
+Open the link|Abrir el enlace|Ouvrir le lien|Abrir o link|فتح الرابط|打开链接|लिंक खोलें
+Small|Pequeñas|Petites|Pequenas|صغيرة|小型|छोटे
+Space between letters|Espacio entre letras|Espace entre les lettres|Espaço entre letras|المسافة بين الأحرف|字符间距|अक्षरों के बीच जगह
+Start on a new page|Empezar en una página nueva|Commencer sur une nouvelle page|Começar numa nova página|البدء في صفحة جديدة|另起一页|नए पेज पर शुरू करें
+Stay with the next paragraph|Mantener con el párrafo siguiente|Garder avec le paragraphe suivant|Manter com o próximo parágrafo|البقاء مع الفقرة التالية|与下段同页|अगले अनुच्छेद के साथ रखें
+Strike-out|Tachado|Barré|Tachado|يتوسطه خط|删除线|काटने की रेखा
+Subscript|Subíndice|Indice|Subscrito|منخفض|下标|सबस्क्रिप्ट
+Superscript|Superíndice|Exposant|Sobrescrito|مرتفع|上标|सुपरस्क्रिप्ट
+That isn't a font's name.|Eso no es el nombre de una fuente.|Ce n’est pas un nom de police.|Isso não é o nome de uma fonte.|هذا ليس اسم خط.|这不是字体名称。|यह किसी फ़ॉन्ट का नाम नहीं है।
+The address|La dirección|L’adresse|O endereço|العنوان|网址|पता
+Web or email address|Dirección web o de correo|Adresse web ou e-mail|Endereço web ou de e-mail|عنوان ويب أو بريد إلكتروني|网址或邮箱地址|वेब या ईमेल पता
+What it opens|Qué abre|Ce qu’il ouvre|O que ele abre|ما الذي يفتحه|打开的内容|यह क्या खोलता है
+Where it stands|Dónde va|Où elle se place|Onde fica|موضعها|位置|यह कहाँ रहे
+Whole document|Todo el documento|Tout le document|Documento inteiro|المستند كله|整个文档|पूरा दस्तावेज़
+Write the address first.|Escribe primero la dirección.|Écrivez d’abord l’adresse.|Escreva primeiro o endereço.|اكتب العنوان أولًا.|请先填写地址。|पहले पता लिखें।
+Your own label|Tu propia etiqueta|Votre propre libellé|Sua própria etiqueta|تسمية من عندك|自定标签|आपका अपना लेबल
+Color|Color|Couleur|Cor|اللون|颜色|रंग
+Text colour|Color del texto|Couleur du texte|Cor do texto|لون النص|文字颜色|टेक्स्ट का रंग
+Highlight|Resaltado|Surlignage|Realce|تمييز|突出显示|हाइलाइट
+No highlight|Sin resaltado|Sans surlignage|Sem realce|بلا تمييز|无突出显示|कोई हाइलाइट नहीं
+No colour|Sin color|Aucune couleur|Sem cor|بلا لون|无颜色|कोई रंग नहीं
+More colours|Más colores|Plus de couleurs|Mais cores|ألوان أخرى|更多颜色|और रंग
+Automatic|Automático|Automatique|Automático|تلقائي|自动|अपने आप
+Less|Menos|Moins|Menos|أقل|减少|कम
+Black|Negro|Noir|Preto|أسود|黑色|काला
+Blue|Azul|Bleu|Azul|أزرق|蓝色|नीला
+Bright green|Verde vivo|Vert vif|Verde vivo|أخضر فاقع|鲜绿色|चमकीला हरा
+Dark blue|Azul oscuro|Bleu foncé|Azul-escuro|أزرق داكن|深蓝色|गहरा नीला
+Dark red|Rojo oscuro|Rouge foncé|Vermelho-escuro|أحمر داكن|深红色|गहरा लाल
+Dark yellow|Amarillo oscuro|Jaune foncé|Amarelo-escuro|أصفر داكن|深黄色|गहरा पीला
+Green|Verde|Vert|Verde|أخضر|绿色|हरा
+Grey|Gris|Gris|Cinza|رمادي|灰色|धूसर
+Light blue|Azul claro|Bleu clair|Azul-claro|أزرق فاتح|浅蓝色|हल्का नीला
+Light green|Verde claro|Vert clair|Verde-claro|أخضر فاتح|浅绿色|हल्का हरा
+Light grey|Gris claro|Gris clair|Cinza-claro|رمادي فاتح|浅灰色|हल्का धूसर
+Light orange|Naranja claro|Orange clair|Laranja-claro|برتقالي فاتح|浅橙色|हल्का नारंगी
+Light purple|Morado claro|Violet clair|Roxo-claro|أرجواني فاتح|浅紫色|हल्का बैंगनी
+Light yellow|Amarillo claro|Jaune clair|Amarelo-claro|أصفر فاتح|浅黄色|हल्का पीला
+Orange|Naranja|Orange|Laranja|برتقالي|橙色|नारंगी
+Pink|Rosa|Rose|Rosa|وردي|粉红色|गुलाबी
+Purple|Morado|Violet|Roxo|أرجواني|紫色|बैंगनी
+Red|Rojo|Rouge|Vermelho|أحمر|红色|लाल
+Teal|Verde azulado|Bleu canard|Verde-azulado|أزرق مخضر|蓝绿色|नीला-हरा
+Turquoise|Turquesa|Turquoise|Turquesa|فيروزي|青绿色|फ़िरोज़ी
+Violet|Violeta|Violet|Violeta|بنفسجي|紫罗兰色|जामुनी
+Yellow|Amarillo|Jaune|Amarelo|أصفر|黄色|पीला
+White|Blanco|Blanc|Branco|أبيض|白色|सफ़ेद
+12 points before the paragraph, or none|12 puntos antes del párrafo, o ninguno|12 points avant le paragraphe, ou aucun|12 pontos antes do parágrafo, ou nenhum|12 نقطة قبل الفقرة أو بدونها|段前 12 磅，或无|अनुच्छेद से पहले 12 पॉइंट, या कुछ नहीं
+All capitals|Todo en mayúsculas|Tout en majuscules|Tudo em maiúsculas|كلها أحرف كبيرة|全部大写|सभी बड़े अक्षर
+Small capitals|Versalitas|Petites majuscules|Versaletes|أحرف استهلالية صغيرة|小型大写字母|छोटे कैपिटल
+Bigger|Más grande|Plus grand|Maior|أكبر|放大|बड़ा
+Smaller|Más pequeño|Plus petit|Menor|أصغر|缩小|छोटा
+Bigger text|Texto más grande|Texte plus grand|Texto maior|نص أكبر|增大字号|बड़ा टेक्स्ट
+Smaller text|Texto más pequeño|Texte plus petit|Texto menor|نص أصغر|减小字号|छोटा टेक्स्ट
+Change case (lower, UPPER, Title)|Cambiar mayúsculas y minúsculas|Changer la casse|Alternar maiúsculas e minúsculas|تبديل حالة الأحرف|更改大小写|बड़े-छोटे अक्षर बदलें
+Check the spelling|Revisar la ortografía|Vérifier l’orthographe|Verificar a ortografia|فحص الإملاء|检查拼写|वर्तनी जाँचें
+Clear the formatting|Borrar el formato|Effacer la mise en forme|Limpar a formatação|مسح التنسيق|清除格式|फ़ॉर्मैट हटाएँ
+Double line spacing|Interlineado doble|Interligne double|Espaçamento duplo|تباعد أسطر مزدوج|双倍行距|दोगुनी पंक्ति दूरी
+Single line spacing|Interlineado sencillo|Interligne simple|Espaçamento simples|تباعد أسطر مفرد|单倍行距|एकल पंक्ति दूरी
+1.5 line spacing|Interlineado de 1,5|Interligne 1,5|Espaçamento de 1,5|تباعد أسطر 1.5|1.5 倍行距|1.5 पंक्ति दूरी
+Double underline|Subrayado doble|Double soulignement|Sublinhado duplo|تسطير مزدوج|双下划线|दोहरी अधोरेखा
+Dashed|Guiones|Tirets|Tracejado|متقطع|短划线|डैश वाली
+Dotted|Puntos|Pointillé|Pontilhado|منقّط|点线|बिंदीदार
+Thick|Gruesa|Épais|Grossa|سميك|粗线|मोटी
+Wavy|Ondulada|Ondulé|Ondulada|متموّج|波浪线|लहरदार
+Words only|Solo palabras|Mots seulement|Só palavras|الكلمات فقط|仅文字|सिर्फ़ शब्द
+Font window|Ventana de fuente|Fenêtre de police|Janela de fonte|نافذة الخط|字体窗口|फ़ॉन्ट विंडो
+Indent|Aumentar sangría|Augmenter le retrait|Aumentar recuo|زيادة المسافة البادئة|增加缩进|इंडेंट बढ़ाएँ
+Less indent|Reducir sangría|Réduire le retrait|Diminuir recuo|تقليل المسافة البادئة|减少缩进|इंडेंट घटाएँ
+Indent more|Aumentar sangría|Augmenter le retrait|Aumentar recuo|زيادة المسافة البادئة|增加缩进|इंडेंट बढ़ाएँ
+Indent less|Reducir sangría|Réduire le retrait|Diminuir recuo|تقليل المسافة البادئة|减少缩进|इंडेंट घटाएँ
+Indent left|Sangría izquierda|Retrait à gauche|Recuo à esquerda|مسافة بادئة يسارًا|左缩进|बायाँ इंडेंट
+Indent right|Sangría derecha|Retrait à droite|Recuo à direita|مسافة بادئة يمينًا|右缩进|दायाँ इंडेंट
+Left indent|Sangría izquierda|Retrait à gauche|Recuo à esquerda|المسافة البادئة اليسرى|左缩进|बायाँ इंडेंट
+Right indent|Sangría derecha|Retrait à droite|Recuo à direita|المسافة البادئة اليمنى|右缩进|दायाँ इंडेंट
+First line indent|Sangría de primera línea|Retrait de première ligne|Recuo da primeira linha|مسافة بادئة للسطر الأول|首行缩进|पहली पंक्ति का इंडेंट
+Hanging indent|Sangría francesa|Retrait suspendu|Recuo deslocado|مسافة بادئة معلّقة|悬挂缩进|लटकता इंडेंट
+Indents and spacing|Sangrías y espaciado|Retraits et espacement|Recuos e espaçamento|المسافات البادئة والتباعد|缩进和间距|इंडेंट और दूरी
+Insert a footnote|Insertar una nota al pie|Insérer une note de bas de page|Inserir uma nota de rodapé|إدراج حاشية سفلية|插入脚注|पाद टिप्पणी डालें
+Insert an endnote|Insertar una nota al final|Insérer une note de fin|Inserir uma nota de fim|إدراج حاشية ختامية|插入尾注|अंत टिप्पणी डालें
+Move the paragraph down|Bajar el párrafo|Descendre le paragraphe|Mover o parágrafo para baixo|نقل الفقرة لأسفل|下移段落|अनुच्छेद नीचे ले जाएँ
+Move the paragraph up|Subir el párrafo|Monter le paragraphe|Mover o parágrafo para cima|نقل الفقرة لأعلى|上移段落|अनुच्छेद ऊपर ले जाएँ
+Show or hide the tool bar|Mostrar u ocultar la barra de herramientas|Afficher ou masquer la barre d’outils|Mostrar ou ocultar a barra de ferramentas|إظهار شريط الأدوات أو إخفاؤه|显示或隐藏工具栏|टूल बार दिखाएँ या छिपाएँ
+The right-click menu|El menú del clic derecho|Le menu du clic droit|O menu do botão direito|قائمة النقر بالزر الأيمن|右键菜单|राइट-क्लिक मेन्यू
+These keys|Estas teclas|Ces touches|Estas teclas|هذه المفاتيح|这些快捷键|ये कुंजियाँ
+New blank document|Nuevo documento en blanco|Nouveau document vierge|Novo documento em branco|مستند فارغ جديد|新建空白文档|नया खाली दस्तावेज़
+Page break|Salto de página|Saut de page|Quebra de página|فاصل صفحات|分页符|पेज ब्रेक
+Column break|Salto de columna|Saut de colonne|Quebra de coluna|فاصل أعمدة|分栏符|कॉलम ब्रेक
+Breaks|Saltos|Sauts|Quebras|الفواصل|分隔符|ब्रेक
+Footnote|Nota al pie|Note de bas de page|Nota de rodapé|حاشية سفلية|脚注|पाद टिप्पणी
+Footnotes|Notas al pie|Notes de bas de page|Notas de rodapé|الحواشي السفلية|脚注|पाद टिप्पणियाँ
+Endnote|Nota al final|Note de fin|Nota de fim|حاشية ختامية|尾注|अंत टिप्पणी
+Endnotes|Notas al final|Notes de fin|Notas de fim|الحواشي الختامية|尾注|अंत टिप्पणियाँ
+Footnotes and endnotes|Notas al pie y al final|Notes de bas de page et de fin|Notas de rodapé e de fim|الحواشي السفلية والختامية|脚注和尾注|पाद और अंत टिप्पणियाँ
+Add a footnote|Añadir una nota al pie|Ajouter une note de bas de page|Adicionar uma nota de rodapé|إضافة حاشية سفلية|添加脚注|पाद टिप्पणी जोड़ें
+Add an endnote|Añadir una nota al final|Ajouter une note de fin|Adicionar uma nota de fim|إضافة حاشية ختامية|添加尾注|अंत टिप्पणी जोड़ें
+No endnotes yet|Aún no hay notas al final|Pas encore de notes de fin|Ainda não há notas de fim|لا توجد حواشٍ ختامية بعد|还没有尾注|अभी कोई अंत टिप्पणी नहीं
+No headings yet|Aún no hay títulos|Pas encore de titres|Ainda não há títulos|لا توجد عناوين بعد|还没有标题|अभी कोई शीर्षक नहीं
+Nothing found|No se encontró nada|Rien trouvé|Nada encontrado|لا توجد نتائج|未找到内容|कुछ नहीं मिला
+Not found|No encontrado|Introuvable|Não encontrado|غير موجود|未找到|नहीं मिला
+Pages show in the Pages view|Las páginas se ven en la vista Páginas|Les pages s’affichent dans la vue Pages|As páginas aparecem na visão Páginas|تظهر الصفحات في عرض الصفحات|页面在“页面”视图中显示|पेज “पेज” दृश्य में दिखते हैं
+Search the document|Buscar en el documento|Rechercher dans le document|Pesquisar no documento|البحث في المستند|在文档中搜索|दस्तावेज़ में खोजें
+Find in the document|Buscar en el documento|Rechercher dans le document|Localizar no documento|البحث في المستند|在文档中查找|दस्तावेज़ में ढूँढें
+Close find|Cerrar la búsqueda|Fermer la recherche|Fechar a busca|إغلاق البحث|关闭查找|खोज बंद करें
+Show the pages|Mostrar las páginas|Afficher les pages|Mostrar as páginas|إظهار الصفحات|显示页面|पेज दिखाएँ
+Show what is under {0}|Mostrar lo que hay bajo {0}|Afficher ce qui suit {0}|Mostrar o que há em {0}|إظهار ما تحت {0}|显示“{0}”下的内容|{0} के नीचे की चीज़ें दिखाएँ
+Hide what is under {0}|Ocultar lo que hay bajo {0}|Masquer ce qui suit {0}|Ocultar o que há em {0}|إخفاء ما تحت {0}|隐藏“{0}”下的内容|{0} के नीचे की चीज़ें छिपाएँ
+Type a word to find|Escribe una palabra para buscar|Saisissez un mot à rechercher|Digite uma palavra para localizar|اكتب كلمة للبحث عنها|输入要查找的词|ढूँढने के लिए शब्द लिखें
+Words of the note|Texto de la nota|Texte de la note|Texto da nota|نص الحاشية|注释内容|टिप्पणी के शब्द
+Changes|Cambios|Modifications|Alterações|التغييرات|更改|बदलाव
+Comments|Comentarios|Commentaires|Comentários|التعليقات|批注|टिप्पणियाँ
+Comments and changes|Comentarios y cambios|Commentaires et modifications|Comentários e alterações|التعليقات والتغييرات|批注和更改|टिप्पणियाँ और बदलाव
+Contents list|Lista del índice|Liste du sommaire|Lista do sumário|قائمة المحتويات|目录列表|विषय-सूची
+Dark page|Página oscura|Page sombre|Página escura|صفحة داكنة|深色页面|गहरा पेज
+White page|Página blanca|Page blanche|Página branca|صفحة بيضاء|白色页面|सफ़ेद पेज
+Sepia page|Página sepia|Page sépia|Página sépia|صفحة بنية فاتحة|护眼页面|सीपिया पेज
+Manual research|Investigación manual|Recherche manuelle|Pesquisa manual|بحث يدوي|手动研究|मैनुअल शोध
+Read|Leer|Lire|Ler|قراءة|阅读|पढ़ें
+Show the tools|Mostrar las herramientas|Afficher les outils|Mostrar as ferramentas|إظهار الأدوات|显示工具|टूल दिखाएँ
+Update|Actualizar|Mettre à jour|Atualizar|تحديث|更新|अपडेट करें
+Update all|Actualizar todo|Tout mettre à jour|Atualizar tudo|تحديث الكل|全部更新|सब अपडेट करें

@@ -1,0 +1,1 @@
+const WXL_FILES = {"es":"p-word-es.3eabcb8f84.js","fr":"p-word-fr.79dade8628.js","pt":"p-word-pt.533a2c34fd.js","ar":"p-word-ar.85464d7123.js","zh":"p-word-zh.809c320008.js","hi":"p-word-hi.ae50151191.js"};

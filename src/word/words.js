@@ -1,0 +1,25 @@
+/* ---------- the editor in the app's other languages: its own words come in one small file for the chosen language ----------
+   The lists are in words/*.txt. The app's translator (p-x95) shows them; people's own words carry translate="no". */
+const WX_SAYS = { now: "", wait: null };
+const _wxLang = () => (window.x95 ? x95.lang() : "en");
+const _wxMap = () => (window.AH95W || {})[_wxLang()] || {};
+/* a sentence with {0}, {1} filled in; "word@meaning" is the same English word with another meaning */
+function _wxT(s) { const a = arguments; return (_wxMap()[s] || s.replace(/@\w+$/, "")).replace(/\{(\d)\}/g, (x, i) => (a[+i + 1] == null ? x : a[+i + 1])); }
+const _wxTime = (ms, o) => { try { return new Date(ms).toLocaleString(_wxLang() === "en" ? [] : _wxLang(), o); } catch (e) { return ""; } };
+const _wxNo = ' translate="no"';
+/* words drawn before the list came are drawn again */
+function _wxRetell(root) {
+  if (!root) return; const m = _wxMap(), keep = "[contenteditable],[translate=no],textarea,script,style,math", known = (t) => t.replace(/\s+/g, " ").trim().split(/\.\s+|:\s+|,\s+|;\s+/).some((p) => { p = p.replace(/\.$/, ""); let n = 0; return m[p] || m[p + "."] || m[p.replace(/\d[\d,.]*\d|\d/g, () => "{" + n++ + "}")]; });
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), all = []; while (w.nextNode()) if (/[A-Za-z]/.test(w.currentNode.nodeValue) && !w.currentNode.parentNode.closest(keep)) all.push(w.currentNode);
+  all.forEach((n) => { if (m[n.nodeValue.replace(/\s+/g, " ").trim()] || known(n.nodeValue)) n.replaceWith(n.cloneNode()); });
+  root.querySelectorAll("[aria-label],[placeholder],[title]").forEach((e) => { if (!e.parentNode.closest(keep)) ["aria-label", "placeholder", "title"].forEach((k) => { if (e.hasAttribute(k)) e.setAttribute(k, e.getAttribute(k)); }); });
+}
+function _wxWordsLoad() {
+  const l = _wxLang(), f = WXL_FILES[l]; if (!f || WX_SAYS.now === l) return Promise.resolve();
+  return (WX_SAYS.wait = new Promise((done) => {
+    const put = () => { const m = (window.AH95W || {})[l], x = (window.AH95X || {})[l]; if (m && x) { for (const k in x) if (!m[k]) m[k] = x[k]; WX_SAYS.now = l; _wxRetell(document.getElementById("wordEd")); _wxRetell(document.getElementById("wxStart")); } done(); };
+    if ((window.AH95X || {})[l]) return put();
+    const s = document.createElement("script"); s.onload = put; s.onerror = done; s.src = "/" + f; document.head.appendChild(s); setTimeout(done, 4000);
+  }));
+}
+window.addEventListener("x95lang", () => { WX_SAYS.now = ""; _wxWordsLoad().then(() => { if (typeof _wxStartDraw === "function") _wxStartDraw(); }); });

@@ -1,0 +1,13 @@
+# counts and small pieces
+{0} result|{0} resultado|{0} résultat|{0} resultado|نتيجة واحدة ({0})|{0} 条结果|{0} नतीजा
+{0} results|{0} resultados|{0} résultats|{0} resultados|{0} نتائج|{0} 条结果|{0} नतीजे
+500 or more results|500 resultados o más|500 résultats ou plus|500 resultados ou mais|500 نتيجة أو أكثر|500 条或更多结果|500 या ज़्यादा नतीजे
+{0} minute|{0} minuto|{0} minute|{0} minuto|دقيقة واحدة ({0})|{0} 分钟|{0} मिनट
+{0} hours|{0} horas|{0} heures|{0} horas|{0} ساعات|{0} 小时|{0} घंटे
+{0} min|{0} min|{0} min|{0} min|{0} د|{0} 分钟|{0} मिनट
+Footnote {0}|Nota al pie {0}|Note de bas de page {0}|Nota de rodapé {0}|الحاشية السفلية {0}|脚注 {0}|पाद टिप्पणी {0}
+Endnote {0}|Nota al final {0}|Note de fin {0}|Nota de fim {0}|الحاشية الختامية {0}|尾注 {0}|अंत टिप्पणी {0}
+Go to {0}|Ir a {0}|Aller à {0}|Ir para {0}|الانتقال إلى {0}|转到{0}|{0} पर जाएँ
+Delete {0}|Eliminar {0}|Supprimer {0}|Excluir {0}|حذف {0}|删除{0}|{0} हटाएँ
+{0} cm top|{0} cm arriba|{0} cm en haut|{0} cm em cima|{0} سم أعلى|上 {0} 厘米|ऊपर {0} सेमी
+{0} cm sides|{0} cm a los lados|{0} cm sur les côtés|{0} cm nas laterais|{0} سم للجانبين|两侧 {0} 厘米|किनारों पर {0} सेमी

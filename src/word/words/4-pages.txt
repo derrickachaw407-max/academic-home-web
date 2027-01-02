@@ -1,0 +1,263 @@
+# File page, start page, comments, sources, equations, Ramz
+A picture you added|Una imagen que añadiste|Une image que vous avez ajoutée|Uma imagem que você adicionou|صورة أضفتها|您添加的图片|आपकी जोड़ी तस्वीर
+Arrows|Flechas|Flèches|Setas|الأسهم|箭头|तीर
+Shapes|Formas|Formes|Formas|الأشكال|结构|आकृतियाँ
+Signs|Signos|Signes|Sinais|العلامات|符号|चिह्न
+Ready-made|Listas para usar|Prêtes à l’emploi|Prontas|جاهزة|现成公式|तैयार
+On its own line|En su propia línea|Sur sa propre ligne|Em linha própria|في سطر مستقل|单独成行|अपनी अलग पंक्ति में
+Remove the equation|Quitar la ecuación|Retirer l’équation|Remover a equação|إزالة المعادلة|移除公式|समीकरण हटाएँ
+Fewer|Menos|Moins|Menos|أقل|更少|कम दिखाएँ
+All {0}|Todas ({0})|Toutes ({0})|Todas ({0})|الكل ({0})|全部 {0} 个|सभी {0}
+Mean|Media|Moyenne|Média|المتوسط|平均值|माध्य
+Standard deviation|Desviación estándar|Écart type|Desvio padrão|الانحراف المعياري|标准差|मानक विचलन
+Standard error|Error estándar|Erreur type|Erro padrão|الخطأ المعياري|标准误|मानक त्रुटि
+Chi-square|Chi-cuadrado|Khi-deux|Qui-quadrado|مربع كاي|卡方|काई-वर्ग
+Confidence interval|Intervalo de confianza|Intervalle de confiance|Intervalo de confiança|فترة الثقة|置信区间|विश्वास अंतराल
+Correlation|Correlación|Corrélation|Correlação|الارتباط|相关系数|सहसंबंध
+Odds ratio|Razón de momios|Rapport des cotes|Razão de chances|نسبة الأرجحية|比值比|ऑड्स अनुपात
+Regression line|Recta de regresión|Droite de régression|Reta de regressão|خط الانحدار|回归线|समाश्रयण रेखा
+Sample size, proportion|Tamaño de muestra, proporción|Taille d’échantillon, proportion|Tamanho da amostra, proporção|حجم العينة، نسبة|样本量（比例）|नमूना आकार, अनुपात
+Quadratic|Cuadrática|Second degré|Quadrática|تربيعية|二次公式|द्विघात
+Bar over|Barra encima|Barre au-dessus|Barra em cima|خط فوقه|上划线|ऊपर रेखा
+Hat|Circunflejo|Chapeau|Circunflexo|قبعة|尖帽|टोपी
+Brackets|Paréntesis|Parenthèses|Parênteses|أقواس|括号|कोष्ठक
+Cases|Por casos|Cas|Casos|حالات|分段|स्थितियाँ
+Fraction|Fracción|Fraction|Fração|كسر|分数|भिन्न
+Integral|Integral|Intégrale|Integral|تكامل|积分|समाकल
+Limit|Límite|Limite|Limite|نهاية|极限|सीमा
+Matrix|Matriz|Matrice|Matriz|مصفوفة|矩阵|आव्यूह
+Power|Potencia|Puissance|Potência|أس|上标|घात
+Power and below|Potencia y subíndice|Exposant et indice|Potência e subscrito|أس ودليل سفلي|上下标|घात और नीचे
+Root|Raíz|Racine|Raiz|جذر|根号|मूल
+Root, any|Raíz enésima|Racine n-ième|Raiz enésima|جذر نوني|n 次根|कोई भी मूल
+Sum|Suma|Somme|Soma|مجموع|求和|योग
+Product|Producto|Produit|Produto|حاصل الضرب|乘积|गुणनफल
+As it is|Tal como está|Tel quel|Como está|كما هو|保持原样|जैसा है
+Author|Autor|Auteur|Autor|المؤلف|作者|लेखक
+It has changes that were not saved as a Word file: they will be lost. It is removed from this {dev}. A Word file you saved from it stays in Your files.|Tiene cambios que no se guardaron como archivo de Word y se perderán. Se quita de este dispositivo. Un archivo de Word que guardaste sigue en Tus archivos.|Il a des modifications non enregistrées dans un fichier Word : elles seront perdues. Il est retiré de cet appareil. Un fichier Word que vous en avez enregistré reste dans Vos fichiers.|Há alterações que não foram salvas como arquivo do Word e serão perdidas. Ele é removido deste dispositivo. Um arquivo do Word que você salvou continua em Seus arquivos.|فيه تغييرات لم تُحفظ كملف Word وستضيع. يُزال من هذا الجهاز. ملف Word الذي حفظته منه يبقى في ملفاتك.|其中有未保存为 Word 文件的更改，这些更改将丢失。文档将从此设备移除。您已保存的 Word 文件仍在“您的文件”中。|इसमें ऐसे बदलाव हैं जो Word फ़ाइल में सेव नहीं हुए, वे खो जाएँगे। यह इस डिवाइस से हट जाएगा। इससे सेव की गई Word फ़ाइल आपकी फ़ाइलों में रहती है।
+It is removed from this {dev}. A Word file you saved from it stays in Your files.|Se quita de este dispositivo. Un archivo de Word que guardaste sigue en Tus archivos.|Il est retiré de cet appareil. Un fichier Word que vous en avez enregistré reste dans Vos fichiers.|Ele é removido deste dispositivo. Um arquivo do Word que você salvou continua em Seus arquivos.|يُزال من هذا الجهاز. ملف Word الذي حفظته منه يبقى في ملفاتك.|文档将从此设备移除。您已保存的 Word 文件仍在“您的文件”中。|यह इस डिवाइस से हट जाएगा। इससे सेव की गई Word फ़ाइल आपकी फ़ाइलों में रहती है।
+Kept|Guardado|Conservé|Guardado|محفوظ|保存位置|कहाँ रखा है
+On this {dev}|En este dispositivo|Sur cet appareil|Neste dispositivo|على هذا الجهاز|在此设备上|इस डिवाइस पर
+Kept on this {dev}|Se guarda en este dispositivo|Conservé sur cet appareil|Guardado neste dispositivo|يُحفظ على هذا الجهاز|保存在此设备上|इस डिवाइस पर रखा जाता है
+Landscape|Horizontal|Paysage|Paisagem|أفقي|横向|लैंडस्केप
+Portrait|Vertical|Portrait|Retrato|عمودي|纵向|पोर्ट्रेट
+Last changed|Último cambio|Dernière modification|Última alteração|آخر تغيير|上次更改|पिछला बदलाव
+Last saved|Último guardado|Dernier enregistrement|Último salvamento|آخر حفظ|上次保存|पिछली बार सेव
+Left and right margins|Márgenes izquierdo y derecho|Marges gauche et droite|Margens esquerda e direita|الهامشان الأيسر والأيمن|左右页边距|बायाँ और दायाँ हाशिया
+Top and bottom margins|Márgenes superior e inferior|Marges haute et basse|Margens superior e inferior|الهامشان العلوي والسفلي|上下页边距|ऊपरी और निचला हाशिया
+Less than a minute|Menos de un minuto|Moins d’une minute|Menos de um minuto|أقل من دقيقة|不到一分钟|एक मिनट से कम
+Margins|Márgenes|Marges|Margens|الهوامش|页边距|हाशिये
+No documents yet|Aún no hay documentos|Pas encore de documents|Ainda não há documentos|لا توجد مستندات بعد|还没有文档|अभी कोई दस्तावेज़ नहीं
+Not saved yet|Aún sin guardar|Pas encore enregistré|Ainda não salvo|لم يُحفظ بعد|尚未保存|अभी सेव नहीं हुआ
+Nothing has that name|Nada tiene ese nombre|Rien ne porte ce nom|Nada tem esse nome|لا شيء بهذا الاسم|没有此名称的内容|इस नाम का कुछ नहीं
+Nothing pinned yet|Aún no hay nada fijado|Rien d’épinglé|Nada fixado ainda|لا شيء مثبّت بعد|还没有置顶内容|अभी कुछ पिन नहीं किया
+Only the words|Solo las palabras|Les mots seulement|Só as palavras|الكلمات فقط|仅文字|सिर्फ़ शब्द
+Open now|Abierto ahora|Ouvert en ce moment|Aberto agora|مفتوح الآن|当前打开|अभी खुला है
+Opens in Word, Google Docs and other programs|Se abre en Word, Google Docs y otros programas|S’ouvre dans Word, Google Docs et d’autres programmes|Abre no Word, no Google Docs e em outros programas|يُفتح في Word وGoogle Docs وبرامج أخرى|可在 Word、Google 文档等程序中打开|Word, Google Docs और दूसरे प्रोग्राम में खुलती है
+Orientation|Orientación|Orientation|Orientação|الاتجاه|方向|दिशा
+Pin|Fijar|Épingler|Fixar|تثبيت|置顶|पिन करें
+Unpin|Desfijar|Désépingler|Desafixar|إلغاء التثبيت|取消置顶|पिन हटाएँ
+Pinned|Fijados|Épinglés|Fixados|المثبّتة|已置顶|पिन किए हुए
+Plain text|Texto sin formato|Texte brut|Texto simples|نص عادي|纯文本|सादा टेक्स्ट
+Saved as plain text|Guardado como texto sin formato|Enregistré en texte brut|Salvo como texto simples|حُفظ كنص عادي|已存为纯文本|सादे टेक्स्ट में सेव
+Recent|Recientes|Récents|Recentes|الأخيرة|最近|हाल के
+Remove this document?|¿Quitar este documento?|Retirer ce document ?|Remover este documento?|هل تريد إزالة هذا المستند؟|要移除此文档吗？|यह दस्तावेज़ हटाएँ?
+Removed.|Quitado.|Retiré.|Removido.|تمت الإزالة.|已移除。|हटा दिया।
+Rename|Cambiar nombre|Renommer|Renomear|إعادة التسمية|重命名|नाम बदलें
+Tables|Tablas|Tableaux|Tabelas|الجداول|表格|तालिकाएँ
+Time spent writing|Tiempo de escritura|Temps d’écriture|Tempo de escrita|وقت الكتابة|写作时间|लिखने का समय
+Writing|Escritura|Rédaction|Escrita|الكتابة|写作|लेखन
+Yesterday|Ayer|Hier|Ontem|أمس|昨天|कल
+Your plan|Tu plan|Votre formule|Seu plano|خطتك|您的套餐|आपका प्लान
+Save as another kind|Guardar en otro formato|Enregistrer sous un autre format|Salvar em outro formato|الحفظ بنوع آخر|另存为其他格式|दूसरे प्रकार में सेव करें
+Good afternoon|Buenas tardes|Bon après-midi|Boa tarde|مساء الخير|下午好|नमस्कार
+Good evening|Buenas noches|Bonsoir|Boa noite|مساء الخير|晚上好|शुभ संध्या
+Good morning|Buenos días|Bonjour|Bom dia|صباح الخير|早上好|सुप्रभात
+New document|Documento nuevo|Nouveau document|Novo documento|مستند جديد|新建文档|नया दस्तावेज़
+Accept|Aceptar|Accepter|Aceitar|قبول|接受|स्वीकार करें
+Accept all|Aceptar todo|Tout accepter|Aceitar tudo|قبول الكل|全部接受|सब स्वीकार करें
+Reject|Rechazar|Refuser|Rejeitar|رفض|拒绝|अस्वीकार करें
+Reject all|Rechazar todo|Tout refuser|Rejeitar tudo|رفض الكل|全部拒绝|सब अस्वीकार करें
+Added|Añadido|Ajouté|Adicionado|أُضيف|已添加|जोड़ा गया
+Removed|Quitado|Retiré|Removido|أُزيل|已删除|हटाया गया
+Changed|Cambiado|Modifié|Alterado|تغيّر|已更改|बदला गया
+Look changed|Aspecto cambiado|Aspect modifié|Aparência alterada|تغيّر الشكل|格式已更改|रूप बदला
+New paragraph|Párrafo nuevo|Nouveau paragraphe|Novo parágrafo|فقرة جديدة|新段落|नया अनुच्छेद
+Paragraphs joined|Párrafos unidos|Paragraphes réunis|Parágrafos unidos|دُمجت الفقرات|段落已合并|अनुच्छेद जोड़े गए
+Row added|Fila añadida|Ligne ajoutée|Linha adicionada|أُضيف صف|已添加行|पंक्ति जोड़ी गई
+Row taken out|Fila quitada|Ligne retirée|Linha removida|أُزيل صف|已移除行|पंक्ति हटाई गई
+All changes|Todos los cambios|Toutes les modifications|Todas as alterações|كل التغييرات|所有更改|सभी बदलाव
+All changes accepted|Todos los cambios aceptados|Toutes les modifications acceptées|Todas as alterações aceitas|قُبلت كل التغييرات|已接受所有更改|सभी बदलाव स्वीकार हुए
+All changes rejected|Todos los cambios rechazados|Toutes les modifications refusées|Todas as alterações rejeitadas|رُفضت كل التغييرات|已拒绝所有更改|सभी बदलाव अस्वीकार हुए
+Changes are marked from now on|Los cambios se marcan a partir de ahora|Les modifications sont suivies désormais|As alterações são marcadas a partir de agora|سيتم تعليم التغييرات من الآن|从现在起标记更改|अब से बदलाव चिह्नित होंगे
+Changes are no longer marked|Los cambios ya no se marcan|Les modifications ne sont plus suivies|As alterações não são mais marcadas|لم يعد يتم تعليم التغييرات|不再标记更改|अब बदलाव चिह्नित नहीं होंगे
+Comment|Comentario|Commentaire|Comentário|تعليق|批注|टिप्पणी
+Comparing with {0}…|Comparando con {0}…|Comparaison avec {0}…|Comparando com {0}…|جارٍ المقارنة مع {0}…|正在与 {0} 比较…|{0} से तुलना हो रही है…
+Final|Final|Final|Final|النهائي|最终|अंतिम
+Original|Original|Original|Original|الأصل|原始|मूल
+Marked|Marcado|Annoté|Marcado|معلّم|标记|चिह्नित
+Mark changes|Marcar cambios|Suivre les modifications|Marcar alterações|تعليم التغييرات|标记更改|बदलाव चिह्नित करें
+Stop marking|Dejar de marcar|Ne plus suivre|Parar de marcar|إيقاف التعليم|停止标记|चिह्नित करना रोकें
+Stop marking changes|Dejar de marcar cambios|Ne plus suivre les modifications|Parar de marcar alterações|إيقاف تعليم التغييرات|停止标记更改|बदलाव चिह्नित करना रोकें
+No changes to settle|No hay cambios por resolver|Aucune modification à traiter|Nenhuma alteração a resolver|لا تغييرات بحاجة إلى قرار|没有待处理的更改|तय करने को कोई बदलाव नहीं
+No comments or changes|Sin comentarios ni cambios|Aucun commentaire ni modification|Sem comentários nem alterações|لا تعليقات ولا تغييرات|没有批注或更改|कोई टिप्पणी या बदलाव नहीं
+Open again|Reabrir|Rouvrir|Reabrir|إعادة الفتح|重新打开|फिर खोलें
+Previous|Anterior|Précédent|Anterior|السابق|上一个|पिछला
+Reply|Responder|Répondre|Responder|رد|回复|जवाब दें
+Resolve|Resolver|Résoudre|Resolver|حل|标为已解决|सुलझाएँ
+Someone|Alguien|Quelqu’un|Alguém|شخص ما|某人|कोई
+The words are the same in both|El texto es igual en ambos|Le texte est identique dans les deux|O texto é igual nos dois|النص نفسه في كليهما|两者文字相同|दोनों में शब्द एक जैसे हैं
+A link says only {0}|Un enlace solo dice {0}|Un lien indique seulement {0}|Um link diz apenas {0}|رابط يقول فقط {0}|有链接仅显示 {0}|एक लिंक में सिर्फ़ {0} लिखा है
+Let its words say where it goes|Que sus palabras digan a dónde lleva|Que ses mots disent où il mène|Faça as palavras dizerem para onde vai|اجعل كلماته تقول إلى أين يقود|让文字说明链接去向|शब्दों में लिखें कि यह कहाँ ले जाता है
+An empty heading|Un título vacío|Un titre vide|Um título vazio|عنوان فارغ|空标题|खाली शीर्षक
+Write its words, or make it normal text|Escribe su texto o conviértelo en texto normal|Écrivez son texte ou passez-le en texte normal|Escreva o texto ou torne-o texto normal|اكتب كلماته أو اجعله نصًا عاديًا|填写内容，或改为正文|इसके शब्द लिखें, या इसे सामान्य टेक्स्ट बनाएँ
+{0} skips a heading level|{0} se salta un nivel de título|{0} saute un niveau de titre|{0} pula um nível de título|{0} يتخطى مستوى عنوان|{0} 跳过了一个标题级别|{0} एक शीर्षक स्तर छोड़ता है
+Make it Heading {0}|Ponle Título {0}|Passez-le en Titre {0}|Torne-o Título {0}|اجعله عنوان {0}|改为标题 {0}|इसे शीर्षक {0} बनाएँ
+Picture {0} has no description|La imagen {0} no tiene descripción|L’image {0} n’a pas de description|A imagem {0} não tem descrição|الصورة {0} بلا وصف|图片 {0} 没有说明|तस्वीर {0} का विवरण नहीं है
+Table {0} has no heading row|La tabla {0} no tiene fila de encabezado|Le tableau {0} n’a pas de ligne d’en-tête|A tabela {0} não tem linha de cabeçalho|الجدول {0} بلا صف عنوان|表格 {0} 没有标题行|तालिका {0} में शीर्षक पंक्ति नहीं है
+Turn on Heading row in Table|Activa Fila de encabezado en Tabla|Activez Ligne d’en-tête dans Tableau|Ative Linha de cabeçalho em Tabela|فعّل صف العنوان في جدول|在“表格”中打开“标题行”|“तालिका” में शीर्षक पंक्ति चालू करें
+The cross-reference {0} points to nothing|La referencia cruzada {0} no apunta a nada|Le renvoi {0} ne pointe vers rien|A referência cruzada {0} não aponta para nada|الإحالة المرجعية {0} لا تشير إلى شيء|交叉引用 {0} 没有指向任何内容|क्रॉस-संदर्भ {0} किसी ओर इशारा नहीं करता
+Point it at another place, or take it out|Apúntala a otro lugar o quítala|Faites-le pointer ailleurs ou retirez-le|Aponte para outro lugar ou remova|وجّهها إلى موضع آخر أو أزلها|指向其他位置，或将其移除|इसे दूसरी जगह की ओर करें, या हटा दें
+The citation {0} has lost its source|La cita {0} perdió su fuente|La citation {0} a perdu sa source|A citação {0} perdeu a fonte|الاستشهاد {0} فقد مصدره|引文 {0} 找不到来源|उद्धरण {0} का स्रोत नहीं रहा
+Cite it again|Cítala de nuevo|Citez-la à nouveau|Cite de novo|استشهد به مجددًا|重新引用|फिर से उद्धरण दें
+{0} is hard to read on its background|{0} cuesta leerse sobre su fondo|{0} se lit mal sur son fond|{0} é difícil de ler sobre o fundo|{0} صعب القراءة على خلفيته|{0} 在背景上难以辨认|{0} अपनी पृष्ठभूमि पर पढ़ना मुश्किल है
+Choose a colour that stands out more|Elige un color que destaque más|Choisissez une couleur qui ressort davantage|Escolha uma cor que se destaque mais|اختر لونًا أوضح|选择更醒目的颜色|ज़्यादा उभरने वाला रंग चुनें
+The document has no name|El documento no tiene nombre|Le document n’a pas de nom|O documento não tem nome|المستند بلا اسم|文档没有名称|दस्तावेज़ का नाम नहीं है
+Rename it|Cámbiale el nombre|Renommez-le|Renomeie|أعد تسميته|为其命名|इसका नाम रखें
+Say what it shows|Di qué muestra|Dites ce qu’elle montre|Diga o que mostra|اذكر ما تُظهره|说明其内容|बताएँ कि इसमें क्या है
+Describe the picture|Describir la imagen|Décrire l’image|Descrever a imagem|وصف الصورة|描述图片|तस्वीर का वर्णन करें
+Only for decoration|Solo decorativa|Décorative seulement|Só decorativa|للزينة فقط|仅作装饰|सिर्फ़ सजावट के लिए
+Check the document|Revisar el documento|Vérifier le document|Verificar o documento|فحص المستند|检查文档|दस्तावेज़ जाँचें
+No problems found|No se encontraron problemas|Aucun problème trouvé|Nenhum problema encontrado|لم توجد مشكلات|未发现问题|कोई समस्या नहीं मिली
+To mend|Por corregir|À corriger|A corrigir|للإصلاح|需修正|ठीक करने के लिए
+To look at|Por revisar|À regarder|A rever|للمراجعة|需查看|देखने के लिए
+Ideas|Ideas|Idées|Ideias|أفكار|建议|सुझाव
+Options|Opciones|Options|Opções|الخيارات|选项|विकल्प
+Bar over chosen words|Barra sobre las palabras elegidas|Barre sur les mots choisis|Barra sobre as palavras escolhidas|شريط فوق الكلمات المحددة|所选文字上方的工具条|चुने हुए शब्दों पर पट्टी
+More room between tools|Más espacio entre herramientas|Plus d’espace entre les outils|Mais espaço entre as ferramentas|مسافة أكبر بين الأدوات|加大工具间距|टूल के बीच ज़्यादा जगह
+Paragraph marks|Marcas de párrafo|Marques de paragraphe|Marcas de parágrafo|علامات الفقرات|段落标记|अनुच्छेद चिह्न
+Ruler|Regla|Règle|Régua|المسطرة|标尺|रूलर
+Underline spelling mistakes|Subrayar errores de ortografía|Souligner les fautes d’orthographe|Sublinhar erros de ortografia|تسطير الأخطاء الإملائية|为拼写错误加下划线|वर्तनी की गलतियाँ रेखांकित करें
+Saving|Guardado|Enregistrement|Salvamento|الحفظ|保存|सेविंग
+Every change|Cada cambio|Chaque modification|Cada alteração|كل تغيير|每次更改|हर बदलाव
+Page width|Ancho de página|Largeur de page|Largura da página|عرض الصفحة|页宽|पेज की चौड़ाई
+Text width|Ancho del texto|Largeur du texte|Largura do texto|عرض النص|文字宽度|टेक्स्ट की चौड़ाई
+Whole page|Página entera|Page entière|Página inteira|الصفحة كاملة|整页|पूरा पेज
+Several pages|Varias páginas|Plusieurs pages|Várias páginas|عدة صفحات|多页|कई पेज
+Pages side by side|Páginas lado a lado|Pages côte à côte|Páginas lado a lado|صفحات متجاورة|并排页面|साथ-साथ पेज
+Percent|Porcentaje|Pourcentage|Porcentagem|النسبة المئوية|百分比|प्रतिशत
+A DOI starts with 10.|Un DOI empieza por 10.|Un DOI commence par 10.|Um DOI começa com 10.|يبدأ معرّف DOI بـ 10.|DOI 以 10. 开头|DOI 10. से शुरू होता है
+Add and cite|Añadir y citar|Ajouter et citer|Adicionar e citar|إضافة واستشهاد|添加并引用|जोड़ें और उद्धरण दें
+Add another|Añadir otro|En ajouter un autre|Adicionar outro|إضافة آخر|再添加一位|एक और जोड़ें
+Add another author|Añadir otro autor|Ajouter un autre auteur|Adicionar outro autor|إضافة مؤلف آخر|添加另一位作者|एक और लेखक जोड़ें
+Add another editor|Añadir otro editor|Ajouter un autre éditeur|Adicionar outro editor|إضافة محرر آخر|添加另一位编者|एक और संपादक जोड़ें
+Add to references|Añadir a las referencias|Ajouter aux références|Adicionar às referências|إضافة إلى المراجع|加入参考文献|संदर्भों में जोड़ें
+Added to your references|Añadido a tus referencias|Ajouté à vos références|Adicionado às suas referências|أُضيف إلى مراجعك|已加入参考文献|आपके संदर्भों में जोड़ा गया
+An organisation wrote it|Lo escribió una organización|Écrit par une organisation|Escrito por uma organização|كتبته مؤسسة|由机构撰写|इसे किसी संस्था ने लिखा
+Authors|Autores|Auteurs|Autores|المؤلفون|作者|लेखक
+Change the source|Cambiar la fuente|Modifier la source|Alterar a fonte|تغيير المصدر|更改来源|स्रोत बदलें
+Cite here|Citar aquí|Citer ici|Citar aqui|استشهد هنا|在此引用|यहाँ उद्धरण दें
+Cited|Citada|Citée|Citada|مستشهد به|已引用|उद्धृत
+Listed|En la lista|Dans la liste|Na lista|في القائمة|已列出|सूची में
+City of the publisher|Ciudad de la editorial|Ville de l’éditeur|Cidade da editora|مدينة الناشر|出版地|प्रकाशक का शहर
+Date you read it|Fecha de consulta|Date de consultation|Data de acesso|تاريخ الاطلاع|访问日期|पढ़ने की तारीख़
+Degree|Título académico|Diplôme|Grau|الدرجة العلمية|学位|उपाधि
+Edition, if not the first|Edición, si no es la primera|Édition, si ce n’est pas la première|Edição, se não for a primeira|الطبعة إن لم تكن الأولى|版次（非第一版时填写）|संस्करण, अगर पहला नहीं
+Editor|Editor|Directeur d’ouvrage|Editor|المحرر|编者|संपादक
+Editors|Editores|Directeurs d’ouvrage|Editores|المحررون|编者|संपादक
+Family name|Apellido|Nom de famille|Sobrenome|اسم العائلة|姓|उपनाम
+Given names|Nombres|Prénoms|Nomes|الاسم الأول|名|नाम
+Find sources|Buscar fuentes|Trouver des sources|Encontrar fontes|البحث عن مصادر|查找来源|स्रोत खोजें
+Give the project a name, or choose one.|Ponle nombre al proyecto o elige uno.|Donnez un nom au projet ou choisissez-en un.|Dê um nome ao projeto ou escolha um.|سمِّ المشروع أو اختر واحدًا.|请为项目命名或选择一个。|प्रोजेक्ट को नाम दें, या कोई चुनें।
+Give the source its title.|Escribe el título de la fuente.|Donnez le titre de la source.|Informe o título da fonte.|اكتب عنوان المصدر.|请填写来源标题。|स्रोत का शीर्षक लिखें।
+Issue|Número|Numéro|Edição|العدد|期|अंक
+It couldn't be kept: this device has no room left.|No se pudo guardar: no queda espacio en este dispositivo.|Impossible de le conserver : cet appareil n’a plus de place.|Não foi possível guardar: não há espaço neste dispositivo.|تعذّر الحفظ: لا مساحة متبقية على هذا الجهاز.|无法保存：此设备空间不足。|नहीं रखा जा सका: इस डिवाइस में जगह नहीं बची।
+It is in {0} already|Ya está en {0}|Déjà dans {0}|Já está em {0}|موجود في {0} بالفعل|已在 {0} 中|यह पहले से {0} में है
+Kept in {0}|Guardado en {0}|Conservé dans {0}|Guardado em {0}|حُفظ في {0}|已保存到 {0}|{0} में रखा गया
+Open the page|Abrir la página|Ouvrir la page|Abrir a página|فتح الصفحة|打开网页|पेज खोलें
+Journal|Revista|Revue|Revista|المجلة|期刊|पत्रिका
+Chapter in a book|Capítulo de libro|Chapitre de livre|Capítulo de livro|فصل في كتاب|书中章节|किताब का अध्याय
+Web page|Página web|Page web|Página da web|صفحة ويب|网页|वेब पेज
+Thesis or dissertation|Tesis|Thèse ou mémoire|Tese ou dissertação|رسالة أو أطروحة|学位论文|शोध-प्रबंध
+Keep|Guardar|Conserver|Guardar|حفظ|保存|रखें
+Name of the website|Nombre del sitio web|Nom du site web|Nome do site|اسم الموقع|网站名称|वेबसाइट का नाम
+New source|Fuente nueva|Nouvelle source|Nova fonte|مصدر جديد|新来源|नया स्रोत
+No kept sources yet|Aún no hay fuentes guardadas|Pas encore de sources conservées|Ainda não há fontes guardadas|لا توجد مصادر محفوظة بعد|还没有保存的来源|अभी कोई रखा हुआ स्रोत नहीं
+No sources yet|Aún no hay fuentes|Pas encore de sources|Ainda não há fontes|لا توجد مصادر بعد|还没有来源|अभी कोई स्रोत नहीं
+Organisation|Organización|Organisation|Organização|المؤسسة|机构|संस्था
+Page cited|Página citada|Page citée|Página citada|الصفحة المستشهد بها|引用页码|उद्धृत पेज
+Project|Proyecto|Projet|Projeto|المشروع|项目|प्रोजेक्ट
+Publisher|Editorial|Éditeur|Editora|الناشر|出版社|प्रकाशक
+Report number|Número del informe|Numéro du rapport|Número do relatório|رقم التقرير|报告编号|रिपोर्ट संख्या
+Source deleted|Fuente eliminada|Source supprimée|Fonte excluída|حُذف المصدر|已删除来源|स्रोत हटाया गया
+Take out of the references|Quitar de las referencias|Retirer des références|Tirar das referências|إزالة من المراجع|从参考文献中移除|संदर्भों से हटाएँ
+Taken out of your references|Quitado de tus referencias|Retiré de vos références|Removido das suas referências|أُزيل من مراجعك|已从参考文献中移除|आपके संदर्भों से हटाया गया
+That isn't a web address.|Eso no es una dirección web.|Ce n’est pas une adresse web.|Isso não é um endereço da web.|هذا ليس عنوان ويب.|这不是网址。|यह वेब पता नहीं है।
+This document|Este documento|Ce document|Este documento|هذا المستند|本文档|यह दस्तावेज़
+Title of the article|Título del artículo|Titre de l’article|Título do artigo|عنوان المقال|文章标题|लेख का शीर्षक
+Title of the book|Título del libro|Titre du livre|Título do livro|عنوان الكتاب|书名|किताब का शीर्षक
+Title of the chapter|Título del capítulo|Titre du chapitre|Título do capítulo|عنوان الفصل|章节标题|अध्याय का शीर्षक
+Title of the page|Título de la página|Titre de la page|Título da página|عنوان الصفحة|网页标题|पेज का शीर्षक
+Title of the report|Título del informe|Titre du rapport|Título do relatório|عنوان التقرير|报告标题|रिपोर्ट का शीर्षक
+Title of the thesis|Título de la tesis|Titre de la thèse|Título da tese|عنوان الرسالة|论文标题|शोध-प्रबंध का शीर्षक
+University or institution|Universidad o institución|Université ou établissement|Universidade ou instituição|الجامعة أو المؤسسة|大学或机构|विश्वविद्यालय या संस्था
+Write the year in four figures, or leave it empty.|Escribe el año con cuatro cifras o déjalo vacío.|Écrivez l’année en quatre chiffres ou laissez vide.|Escreva o ano com quatro algarismos ou deixe vazio.|اكتب السنة بأربعة أرقام أو اتركها فارغة.|请用四位数字填写年份，或留空。|साल चार अंकों में लिखें, या खाली छोड़ें।
+Your projects|Tus proyectos|Vos projets|Seus projetos|مشاريعك|您的项目|आपके प्रोजेक्ट
+Bachelor's|Licenciatura|Licence|Graduação|بكالوريوس|学士|स्नातक
+Master's|Maestría|Master|Mestrado|ماجستير|硕士|स्नातकोत्तर
+Doctoral (PhD)|Doctorado (PhD)|Doctorat (PhD)|Doutorado (PhD)|دكتوراه|博士|डॉक्टरेट (PhD)
+Describe|Describir|Décrire|Descrever|وصف|描述|वर्णन करें
+Improve it|Mejorarlo|L’améliorer|Melhorar|تحسينه|改进|इसे बेहतर करें
+Make it longer|Alargarlo|L’allonger|Deixar mais longo|إطالته|扩写|इसे लंबा करें
+Make it shorter|Acortarlo|Le raccourcir|Deixar mais curto|اختصاره|缩短|इसे छोटा करें
+Make it simpler|Simplificarlo|Le simplifier|Deixar mais simples|تبسيطه|简化|इसे सरल करें
+Make an outline|Hacer un esquema|Faire un plan|Fazer uma estrutura|إعداد مخطط|生成大纲|रूपरेखा बनाएँ
+More formal|Más formal|Plus formel|Mais formal|أكثر رسمية|更正式|ज़्यादा औपचारिक
+Friendlier|Más cercano|Plus chaleureux|Mais amigável|أكثر ودًّا|更亲切|ज़्यादा दोस्ताना
+Explain it|Explicarlo|L’expliquer|Explicar|شرحه|解释|इसे समझाएँ
+Fix spelling and grammar|Corregir ortografía y gramática|Corriger l’orthographe et la grammaire|Corrigir ortografia e gramática|تصحيح الإملاء والقواعد|修正拼写和语法|वर्तनी और व्याकरण सुधारें
+Paraphrase|Parafrasear|Paraphraser|Parafrasear|إعادة الصياغة|改述|दूसरे शब्दों में
+Plain English|Inglés sencillo|Anglais simple|Inglês simples|إنجليزية بسيطة|浅显英语|सरल अंग्रेज़ी
+Summarize|Resumir|Résumer|Resumir|تلخيص|总结|सारांश बनाएँ
+Write on|Seguir escribiendo|Continuer à écrire|Continuar escrevendo|متابعة الكتابة|续写|आगे लिखें
+As a paragraph|Como párrafo|En paragraphe|Como parágrafo|كفقرة|段落形式|अनुच्छेद के रूप में
+As bullet points|Como viñetas|En puces|Como tópicos|كنقاط|要点形式|बुलेट के रूप में
+1 point each time|1 punto cada vez|1 point à chaque fois|1 ponto de cada vez|نقطة واحدة في كل مرة|每次 1 点|हर बार 1 पॉइंट
+Add the {0} references|Añadir las {0} referencias|Ajouter les {0} références|Adicionar as {0} referências|إضافة المراجع الـ {0}|添加 {0} 条参考文献|{0} संदर्भ जोड़ें
+All fixed|Todo corregido|Tout est corrigé|Tudo corrigido|تم تصحيح الكل|全部已修正|सब ठीक हो गया
+Ask Ramz to write|Pedir a Ramz que escriba|Demander à Ramz d’écrire|Pedir ao Ramz para escrever|اطلب من Ramz الكتابة|让 Ramz 写作|Ramz से लिखवाएँ
+Check|Revisar|Vérifier|Verificar|فحص|检查|जाँचें
+Cite real sources|Citar fuentes reales|Citer de vraies sources|Citar fontes reais|الاستشهاد بمصادر حقيقية|引用真实来源|असली स्रोतों का उद्धरण दें
+Couldn’t copy here.|No se pudo copiar aquí.|Impossible de copier ici.|Não foi possível copiar aqui.|تعذّر النسخ هنا.|此处无法复制。|यहाँ कॉपी नहीं हो सका।
+Each statement comes from its paper’s abstract: open the PDF to check it before you rely on it.|Cada afirmación sale del resumen de su artículo: abre el PDF para comprobarla antes de usarla.|Chaque affirmation vient du résumé de son article : ouvrez le PDF pour la vérifier avant de vous y fier.|Cada afirmação vem do resumo do artigo: abra o PDF para conferir antes de confiar nela.|كل عبارة من ملخص بحثها: افتح ملف PDF للتحقق منها قبل الاعتماد عليها.|每条陈述均来自论文摘要：使用前请打开 PDF 核对。|हर कथन अपने शोध-पत्र के सार से है: भरोसा करने से पहले PDF खोलकर जाँचें।
+Finding more papers|Buscando más artículos|Recherche d’autres articles|Procurando mais artigos|جارٍ البحث عن أبحاث أخرى|正在查找更多论文|और शोध-पत्र खोजे जा रहे हैं
+For example: an introduction on how malaria spreads, for first-year nurses|Por ejemplo: una introducción sobre cómo se transmite la malaria, para estudiantes de primer año de enfermería|Par exemple : une introduction sur la transmission du paludisme, pour des infirmiers de première année|Por exemplo: uma introdução sobre como a malária se espalha, para estudantes do primeiro ano de enfermagem|مثال: مقدمة عن كيفية انتشار الملاريا لطلاب السنة الأولى في التمريض|例如：面向护理一年级学生，介绍疟疾如何传播的引言|जैसे: मलेरिया कैसे फैलता है, इस पर नर्सिंग के पहले साल के छात्रों के लिए परिचय
+Insert below|Insertar debajo|Insérer au-dessous|Inserir abaixo|إدراج أسفله|插入到下方|नीचे डालें
+Nursing, education, law|Enfermería, educación, derecho|Soins infirmiers, éducation, droit|Enfermagem, educação, direito|التمريض، التعليم، القانون|护理、教育、法律|नर्सिंग, शिक्षा, क़ानून
+On Free, Ramz gives the plan and the statements for one part of a research work. More statements, and the other parts, come with Scholar.|En Gratis, Ramz da el plan y las afirmaciones de una parte del trabajo. Con Scholar hay más afirmaciones y las demás partes.|En Gratuit, Ramz donne le plan et les affirmations d’une partie du travail. Scholar donne plus d’affirmations et les autres parties.|No Grátis, o Ramz dá o plano e as afirmações de uma parte do trabalho. Com o Scholar há mais afirmações e as outras partes.|في المجاني، يقدم Ramz الخطة والعبارات لجزء واحد من البحث. مع Scholar عبارات أكثر وبقية الأجزاء.|免费版中，Ramz 提供研究的规划和一个部分的陈述。Scholar 提供更多陈述和其他部分。|मुफ़्त में Ramz योजना और शोध के एक भाग के कथन देता है। Scholar में और कथन और बाकी भाग मिलते हैं।
+On Free, Ramz gives the statements for one part. Scholar gives more, and the other parts.|En Gratis, Ramz da las afirmaciones de una parte. Scholar da más, y las demás partes.|En Gratuit, Ramz donne les affirmations d’une partie. Scholar en donne plus, avec les autres parties.|No Grátis, o Ramz dá as afirmações de uma parte. O Scholar dá mais, e as outras partes.|في المجاني، يقدم Ramz العبارات لجزء واحد. يقدم Scholar المزيد وبقية الأجزاء.|免费版中，Ramz 提供一个部分的陈述。Scholar 提供更多陈述和其他部分。|मुफ़्त में Ramz एक भाग के कथन देता है। Scholar और कथन और बाकी भाग देता है।
+Put the cursor in a paragraph with words, or choose some words|Pon el cursor en un párrafo con texto o elige algunas palabras|Placez le curseur dans un paragraphe avec du texte ou choisissez des mots|Coloque o cursor num parágrafo com texto ou escolha palavras|ضع المؤشر في فقرة فيها كلمات أو حدد بعض الكلمات|请把光标放在有文字的段落中，或选择一些文字|कर्सर शब्दों वाले अनुच्छेद में रखें, या कुछ शब्द चुनें
+Ramz couldn’t do that. Please try again.|Ramz no pudo hacerlo. Inténtalo de nuevo.|Ramz n’a pas pu le faire. Réessayez.|O Ramz não conseguiu. Tente de novo.|تعذّر على Ramz ذلك. حاول مجددًا.|Ramz 未能完成，请重试。|Ramz यह नहीं कर सका। फिर कोशिश करें।
+Ramz is checking every sentence against its paper|Ramz está comprobando cada frase con su artículo|Ramz vérifie chaque phrase avec son article|O Ramz está conferindo cada frase com o artigo|يتحقق Ramz من كل جملة مقابل بحثها|Ramz 正在对照论文核对每个句子|Ramz हर वाक्य को उसके शोध-पत्र से जाँच रहा है
+Ramz is checking the spelling and grammar|Ramz está revisando la ortografía y la gramática|Ramz vérifie l’orthographe et la grammaire|O Ramz está verificando a ortografia e a gramática|يفحص Ramz الإملاء والقواعد|Ramz 正在检查拼写和语法|Ramz वर्तनी और व्याकरण जाँच रहा है
+Ramz is explaining|Ramz está explicando|Ramz explique|O Ramz está explicando|يشرح Ramz|Ramz 正在解释|Ramz समझा रहा है
+Ramz is finding papers on this|Ramz está buscando artículos sobre esto|Ramz cherche des articles sur ce sujet|O Ramz está procurando artigos sobre isso|يبحث Ramz عن أبحاث حول هذا|Ramz 正在查找相关论文|Ramz इस पर शोध-पत्र खोज रहा है
+Ramz is outlining|Ramz está haciendo el esquema|Ramz fait le plan|O Ramz está fazendo a estrutura|يعدّ Ramz المخطط|Ramz 正在列大纲|Ramz रूपरेखा बना रहा है
+Ramz is reading every sentence|Ramz está leyendo cada frase|Ramz lit chaque phrase|O Ramz está lendo cada frase|يقرأ Ramz كل جملة|Ramz 正在逐句阅读|Ramz हर वाक्य पढ़ रहा है
+Ramz is rewriting|Ramz está reescribiendo|Ramz réécrit|O Ramz está reescrevendo|يعيد Ramz الكتابة|Ramz 正在改写|Ramz दोबारा लिख रहा है
+Ramz is summarizing|Ramz está resumiendo|Ramz résume|O Ramz está resumindo|يلخّص Ramz|Ramz 正在总结|Ramz सारांश बना रहा है
+Ramz is translating|Ramz está traduciendo|Ramz traduit|O Ramz está traduzindo|يترجم Ramz|Ramz 正在翻译|Ramz अनुवाद कर रहा है
+Ramz is writing|Ramz está escribiendo|Ramz écrit|O Ramz está escrevendo|يكتب Ramz|Ramz 正在写作|Ramz लिख रहा है
+Ramz is writing from the papers|Ramz está escribiendo a partir de los artículos|Ramz écrit à partir des articles|O Ramz está escrevendo com base nos artigos|يكتب Ramz من الأبحاث|Ramz 正在根据论文写作|Ramz शोध-पत्रों से लिख रहा है
+Ramz is writing on|Ramz sigue escribiendo|Ramz continue d’écrire|O Ramz continua escrevendo|يتابع Ramz الكتابة|Ramz 正在续写|Ramz आगे लिख रहा है
+Ramz wrote|Ramz escribió|Ramz a écrit|O Ramz escreveu|كتب Ramz|Ramz 写的|Ramz ने लिखा
+What Ramz wrote|Lo que escribió Ramz|Ce que Ramz a écrit|O que o Ramz escreveu|ما كتبه Ramz|Ramz 写的内容|Ramz का लिखा
+Statements: {0} of {1}|Afirmaciones: {0} de {1}|Affirmations : {0} sur {1}|Afirmações: {0} de {1}|العبارات: {0} من {1}|陈述：{0}/{1}|कथन: {1} में से {0}
+{0} of {1} in your page|{0} de {1} en tu página|{0} sur {1} dans votre page|{0} de {1} na sua página|{0} من {1} في صفحتك|{1} 条中有 {0} 条在您的页面中|{1} में से {0} आपके पेज में
+{0} of {1}. The papers found support no more.|{0} de {1}. Los artículos encontrados no respaldan más.|{0} sur {1}. Les articles trouvés n’en soutiennent pas davantage.|{0} de {1}. Os artigos encontrados não sustentam mais.|{0} من {1}. الأبحاث التي وُجدت لا تدعم أكثر من ذلك.|{1} 条中的 {0} 条。找到的论文不足以支持更多。|{1} में से {0}। मिले शोध-पत्र इससे ज़्यादा का समर्थन नहीं करते।
+The rest is written with Scholar|El resto se escribe con Scholar|La suite s’écrit avec Scholar|O resto é escrito com o Scholar|يُكتب الباقي مع Scholar|其余内容由 Scholar 撰写|बाकी Scholar से लिखा जाता है
+The rest of this research work|El resto de este trabajo de investigación|La suite de ce travail de recherche|O resto deste trabalho de pesquisa|بقية هذا البحث|此研究的其余部分|इस शोध का बाकी हिस्सा
+This paragraph|Este párrafo|Ce paragraphe|Este parágrafo|هذه الفقرة|本段落|यह अनुच्छेद
+Type what Ramz should write first|Escribe primero lo que Ramz debe escribir|Saisissez d’abord ce que Ramz doit écrire|Digite primeiro o que o Ramz deve escrever|اكتب أولًا ما تريد من Ramz كتابته|请先输入要 Ramz 写的内容|पहले लिखें कि Ramz क्या लिखे
+Type what the document is about first|Escribe primero de qué trata el documento|Saisissez d’abord le sujet du document|Digite primeiro sobre o que é o documento|اكتب أولًا موضوع المستند|请先输入文档的主题|पहले लिखें कि दस्तावेज़ किस बारे में है
+Write a few sentences first|Escribe primero unas frases|Écrivez d’abord quelques phrases|Escreva primeiro algumas frases|اكتب بضع جمل أولًا|请先写几个句子|पहले कुछ वाक्य लिखें

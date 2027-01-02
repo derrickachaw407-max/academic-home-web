@@ -274,7 +274,7 @@ function _wxItems() {
 function _wxSay(c) {
   const q = (s) => { s = s.replace(/\s*¶\s*/g, " ").replace(/\s+/g, " ").trim(); const w = s.split(" "); return "“" + (w.length > 40 ? w.slice(0, 28).join(" ") + " … " + w.slice(-8).join(" ") : s) + "”"; }, has = (s) => s.replace(/[¶\s]/g, "");
   if (c.row) return [c.k === "del" ? "Row taken out" : "Row added"]; if (c.k === "fc") return ["Look changed", q(c.now)];
-  if (has(c.was) && has(c.now)) return ["Changed", q(c.was), "to", q(c.now)]; if (has(c.was)) return ["Removed", q(c.was)]; if (has(c.now)) return ["Added", q(c.now)];
+  if (has(c.was) && has(c.now)) return ["Changed", q(c.was), _wxT("to@changed"), q(c.now)]; if (has(c.was)) return ["Removed", q(c.was)]; if (has(c.now)) return ["Added", q(c.now)];
   return [c.k === "del" ? "Paragraphs joined" : "New paragraph"];
 }
 
@@ -342,7 +342,7 @@ function wxReview(open, one) {
   box.hidden = false; if (!was) setTimeout(_weFit, 0); const l = _wxItems(); if (!l.some((x) => x.key === WXR.at)) WXR.at = (l.find((x) => _wxHas(x)) || l.find((x) => _wxAfterCaret(x.el)) || l[0] || {}).key || null; _wxList(true); wxPaint();
 }
 const _wxCard = (x, one) => {
-  const e = _weEsc, on = x.key === WXR.at, top = (c) => '<div class="wx-ch"><span class="wx-av" aria-hidden="true">' + e(c.ini || _wxInit(c.by)) + "</span><div><b>" + e(c.by || "Someone") + "</b><small>" + e(_wxWhen(c.at)) + "</small></div></div>";
+  const e = _weEsc, on = x.key === WXR.at, top = (c) => '<div class="wx-ch"><span class="wx-av" aria-hidden="true">' + e(c.ini || _wxInit(c.by)) + "</span><div><b translate=\"no\">" + e(c.by || _wxT("Someone")) + "</b><small>" + e(_wxWhen(c.at)) + "</small></div></div>";
   const ed = (c, ph) => '<textarea class="wx-ci" data-ed="' + e(c.id) + '" rows="2" maxlength="8000" placeholder="' + ph + '" aria-label="' + ph + '">' + e(c.text) + '</textarea><div class="wx-ca2"><button type="button" class="wx-yes" data-do="keep" data-id="' + e(c.id) + '">' + (c.re ? "Reply" : "Save") + '</button><button type="button" data-do="drop" data-id="' + e(c.id) + '">Cancel</button></div>';
   let h;
   if (x.c) { const s = _wxSay(x.c); h = top(x.c) + "<p>" + s.map((t, i) => (i % 2 ? '<q translate="no">' + e(t.slice(1, -1)) + "</q>" : "<span>" + t + "</span>")).join(" ") + '</p><div class="wx-ca2"><button type="button" class="wx-yes" data-do="yes">' + (one ? wxIc("tick", 19) : "") + '<span>Accept</span></button><button type="button" data-do="no">' + (one ? wxIc("x", 19) : "") + "<span>Reject</span></button></div>"; }
@@ -392,7 +392,7 @@ function wxCompareFile() {
   const f = document.createElement("input"); f.type = "file"; f.accept = ".docx,.doc,.odt,.rtf"; f.onchange = () => { const x = f.files && f.files[0]; if (x) _wxCompareWith(x); }; f.click();
 }
 async function _wxCompareWith(file) {
-  if (!/\.(docx|doc|odt|rtf)$/i.test(file.name)) return void showToast("Choose a Word file (.docx or .doc)."); if (file.size > 20971520) return void showToast("That file is over 20 MB — please make it smaller first."); const id = we.docId, a = new FormData(); a.append("file", file, file.name); showToast("Comparing with " + file.name + "…"); let d;
+  if (!/\.(docx|doc|odt|rtf)$/i.test(file.name)) return void showToast("Choose a Word file (.docx or .doc)."); if (file.size > 20971520) return void showToast("That file is over 20 MB — please make it smaller first."); const id = we.docId, a = new FormData(); a.append("file", file, file.name); showToast(_wxT("Comparing with {0}…", file.name)); let d;
   try { const r = await authFetch("/api/word/open", { method: "POST", body: a }, 12e4); d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || "This file couldn’t be opened — please try again."); } catch (e) { return void showToast(e); }
   if (!we || we.docId !== id) return; const t = document.createElement("template"); t.innerHTML = (d.blocks || []).map(_wxForeign).join(""); WXR.open = [];
   _weSnap("compare"); const before = _wxChanges().length; _wxCompare(t.content); _weNormalize(); _weRenumber(); _weChanged(); _wePagSoon(); const n = _wxChanges().length - before; if (n <= 0) return void showToast("The words are the same in both"); wxReview(true, "one"); showToast(n + (n === 1 ? " difference marked" : " differences marked"));

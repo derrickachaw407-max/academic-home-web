@@ -1,0 +1,208 @@
+# menus, lists, tables, pages
+Add a new source|Añadir una fuente nueva|Ajouter une nouvelle source|Adicionar uma nova fonte|إضافة مصدر جديد|添加新来源|नया स्रोत जोड़ें
+Add a page|Añadir una página|Ajouter une page|Adicionar uma página|إضافة صفحة|添加页码|पेज संख्या जोड़ें
+Add a table of contents|Añadir una tabla de contenido|Ajouter une table des matières|Adicionar um sumário|إضافة جدول محتويات|添加目录|विषय-सूची जोड़ें
+Add another source here|Añadir otra fuente aquí|Ajouter une autre source ici|Adicionar outra fonte aqui|إضافة مصدر آخر هنا|在此添加另一个来源|यहाँ एक और स्रोत जोड़ें
+All font settings|Todos los ajustes de fuente|Tous les réglages de police|Todos os ajustes de fonte|كل إعدادات الخط|全部字体设置|फ़ॉन्ट की सभी सेटिंग
+All notes|Todas las notas|Toutes les notes|Todas as notas|كل الحواشي|所有注释|सभी टिप्पणियाँ
+All paragraph settings|Todos los ajustes de párrafo|Tous les réglages de paragraphe|Todos os ajustes de parágrafo|كل إعدادات الفقرة|全部段落设置|अनुच्छेद की सभी सेटिंग
+As it came|Como estaba|Tel qu’il était|Como veio|كما كان|保持原貌|जैसा आया था
+Ask Ramz about these words|Preguntar a Ramz por estas palabras|Interroger Ramz sur ces mots|Perguntar ao Ramz sobre estas palavras|اسأل Ramz عن هذه الكلمات|就这些文字询问 Ramz|इन शब्दों के बारे में Ramz से पूछें
+Back online|Conexión recuperada|De retour en ligne|Conexão de volta|عاد الاتصال|已恢复联网|फिर से ऑनलाइन
+Banded|Con bandas|À bandes|Com faixas|مخطط|镶边|धारीदार
+Grid|Cuadrícula|Grille|Grade|شبكة|网格|ग्रिड
+Blank page|Página en blanco|Page vierge|Página em branco|صفحة فارغة|空白页|खाली पेज
+Bookmark|Marcador|Signet|Indicador|إشارة مرجعية|书签|बुकमार्क
+Bookmarks|Marcadores|Signets|Indicadores|الإشارات المرجعية|书签|बुकमार्क
+Bookmark added|Marcador añadido|Signet ajouté|Indicador adicionado|أُضيفت الإشارة المرجعية|已添加书签|बुकमार्क जोड़ा गया
+Borders|Bordes|Bordures|Bordas|الحدود|边框|बॉर्डर
+Bottom|Abajo|En bas|Embaixo|أسفل|底部|नीचे
+Top|Arriba|En haut|Em cima|أعلى|顶部|ऊपर
+Bottom border|Borde inferior|Bordure inférieure|Borda inferior|الحد السفلي|下边框|निचला बॉर्डर
+Top border|Borde superior|Bordure supérieure|Borda superior|الحد العلوي|上边框|ऊपरी बॉर्डर
+Left border|Borde izquierdo|Bordure gauche|Borda esquerda|الحد الأيسر|左边框|बायाँ बॉर्डर
+Right border|Borde derecho|Bordure droite|Borda direita|الحد الأيمن|右边框|दायाँ बॉर्डर
+Top and bottom borders|Bordes superior e inferior|Bordures supérieure et inférieure|Bordas superior e inferior|الحدان العلوي والسفلي|上下边框|ऊपर और नीचे के बॉर्डर
+Box (all round)|Recuadro (todo alrededor)|Cadre (tout autour)|Caixa (em toda a volta)|مربع (من كل الجهات)|方框（四周）|बॉक्स (चारों ओर)
+No border|Sin borde|Sans bordure|Sem borda|بلا حدود|无边框|कोई बॉर्डर नहीं
+No lines|Sin líneas|Sans lignes|Sem linhas|بلا خطوط|无线条|कोई रेखा नहीं
+Shading|Sombreado|Trame de fond|Sombreamento|تظليل|底纹|छाया
+Cell shading|Sombreado de celda|Trame de cellule|Sombreamento da célula|تظليل الخلية|单元格底纹|सेल की छाया
+Bottom, centre|Abajo, centro|En bas, au centre|Embaixo, no centro|أسفل الوسط|底部居中|नीचे, बीच में
+Top, centre|Arriba, centro|En haut, au centre|Em cima, no centro|أعلى الوسط|顶部居中|ऊपर, बीच में
+Top, left|Arriba, izquierda|En haut, à gauche|Em cima, à esquerda|أعلى اليسار|顶部靠左|ऊपर, बाएँ
+Carry on all through|Seguir en todo el documento|Continuer partout|Continuar em todo o documento|متابعة في المستند كله|全文连续|पूरे में जारी रखें
+Carry on from the list before|Seguir de la lista anterior|Continuer la liste précédente|Continuar da lista anterior|متابعة القائمة السابقة|接续上一个列表|पिछली सूची से जारी रखें
+Start again at 1|Empezar de nuevo en 1|Recommencer à 1|Recomeçar em 1|البدء من 1 مجددًا|从 1 重新开始|फिर 1 से शुरू करें
+Start again in each section|Empezar de nuevo en cada sección|Recommencer à chaque section|Recomeçar em cada seção|البدء من جديد في كل قسم|每节重新开始|हर सेक्शन में फिर से शुरू
+Start again on each page|Empezar de nuevo en cada página|Recommencer à chaque page|Recomeçar em cada página|البدء من جديد في كل صفحة|每页重新开始|हर पेज पर फिर से शुरू
+Start at|Empezar en|Commencer à|Começar em|البدء من|起始值|शुरुआत
+Change the page ({0})|Cambiar la página ({0})|Modifier la page ({0})|Alterar a página ({0})|تغيير الصفحة ({0})|更改页码（{0}）|पेज बदलें ({0})
+Change this style|Cambiar este estilo|Modifier ce style|Alterar este estilo|تغيير هذا النمط|更改此样式|यह शैली बदलें
+Match the chosen words|Igualar a las palabras elegidas|Reprendre les mots choisis|Igualar às palavras escolhidas|مطابقة الكلمات المحددة|匹配所选文字|चुने हुए शब्दों से मिलाएँ
+Look of the document|Aspecto del documento|Aspect du document|Aparência do documento|شكل المستند|文档外观|दस्तावेज़ का रूप
+Changes are marked|Los cambios se marcan|Les modifications sont suivies|As alterações são marcadas|يتم تعليم التغييرات|正在标记更改|बदलाव चिह्नित हो रहे हैं
+Cite|Citar|Citer|Citar|استشهاد|引用|उद्धरण दें
+Cite a source|Citar una fuente|Citer une source|Citar uma fonte|الاستشهاد بمصدر|引用来源|स्रोत का उद्धरण दें
+Column left|Columna a la izquierda|Colonne à gauche|Coluna à esquerda|عمود إلى اليسار|左侧插入列|बाईं ओर कॉलम
+Column right|Columna a la derecha|Colonne à droite|Coluna à direita|عمود إلى اليمين|右侧插入列|दाईं ओर कॉलम
+Row above|Fila arriba|Ligne au-dessus|Linha acima|صف أعلى|上方插入行|ऊपर पंक्ति
+Row below|Fila abajo|Ligne au-dessous|Linha abaixo|صف أسفل|下方插入行|नीचे पंक्ति
+Columns|Columnas|Colonnes|Colunas|الأعمدة|分栏|कॉलम
+Rows|Filas|Lignes|Linhas|الصفوف|行|पंक्तियाँ
+Column|Columna|Colonne|Coluna|عمود|列|कॉलम
+Row|Fila|Ligne|Linha|صف|行|पंक्ति
+Delete the column|Eliminar la columna|Supprimer la colonne|Excluir a coluna|حذف العمود|删除列|कॉलम हटाएँ
+Delete the row|Eliminar la fila|Supprimer la ligne|Excluir a linha|حذف الصف|删除行|पंक्ति हटाएँ
+Delete the table|Eliminar la tabla|Supprimer le tableau|Excluir a tabela|حذف الجدول|删除表格|तालिका हटाएँ
+Heading row|Fila de encabezado|Ligne d’en-tête|Linha de cabeçalho|صف العنوان|标题行|शीर्षक पंक्ति
+Equal widths|Anchos iguales|Largeurs égales|Larguras iguais|عرض متساوٍ|等宽|बराबर चौड़ाई
+Place in the cell|Posición en la celda|Position dans la cellule|Posição na célula|الموضع في الخلية|单元格内位置|सेल में जगह
+Size of table|Tamaño de la tabla|Taille du tableau|Tamanho da tabela|حجم الجدول|表格大小|तालिका का आकार
+Compare|Comparar|Comparer|Comparar|مقارنة|比较|तुलना करें
+Copy the look|Copiar el aspecto|Copier l’aspect|Copiar a aparência|نسخ الشكل|复制格式|रूप कॉपी करें
+Keep the formatting|Mantener el formato|Garder la mise en forme|Manter a formatação|الإبقاء على التنسيق|保留格式|फ़ॉर्मैट रखें
+Text only|Solo texto|Texte seul|Só texto|النص فقط|仅文字|सिर्फ़ टेक्स्ट
+Drop cap|Letra capital|Lettrine|Letra capitular|حرف استهلالي كبير|首字下沉|बड़ा पहला अक्षर
+In the margin|En el margen|Dans la marge|Na margem|في الهامش|位于页边距|हाशिये में
+Lines high|Líneas de alto|Hauteur en lignes|Altura em linhas|الارتفاع بالأسطر|下沉行数|कितनी पंक्ति ऊँचा
+Every line|Cada línea|Chaque ligne|Cada linha|كل سطر|每行|हर पंक्ति
+Every 5 lines|Cada 5 líneas|Toutes les 5 lignes|A cada 5 linhas|كل 5 أسطر|每 5 行|हर 5 पंक्ति
+Every 10 lines|Cada 10 líneas|Toutes les 10 lignes|A cada 10 linhas|كل 10 أسطر|每 10 行|हर 10 पंक्ति
+Line numbers|Números de línea|Numéros de ligne|Números de linha|أرقام الأسطر|行号|पंक्ति संख्या
+Leave this paragraph out|Omitir este párrafo|Exclure ce paragraphe|Deixar este parágrafo de fora|استثناء هذه الفقرة|跳过此段落|यह अनुच्छेद छोड़ दें
+Explain|Explicar|Expliquer|Explicar|اشرح|解释|समझाएँ
+Fill the screen|Llenar la pantalla|Remplir l’écran|Preencher a tela|ملء الشاشة|全屏|पूरी स्क्रीन
+Only the page|Solo la página|La page seule|Só a página|الصفحة فقط|仅显示页面|सिर्फ़ पेज
+Find “{0}” in the document|Buscar «{0}» en el documento|Rechercher « {0} » dans le document|Localizar “{0}” no documento|البحث عن «{0}» في المستند|在文档中查找“{0}”|दस्तावेज़ में “{0}” ढूँढें
+Look for “{0}” in the whole app|Buscar «{0}» en toda la aplicación|Rechercher « {0} » dans toute l’application|Procurar “{0}” em todo o aplicativo|البحث عن «{0}» في التطبيق كله|在整个应用中搜索“{0}”|पूरे ऐप में “{0}” खोजें
+Fix grammar|Corregir gramática|Corriger la grammaire|Corrigir gramática|تصحيح القواعد|修正语法|व्याकरण सुधारें
+Hyphenation|División de palabras|Coupure de mots|Hifenização|الواصلة|断字|शब्द-विभाजन
+Hyphens|Guiones|Traits d’union|Hifens|الواصلات|连字符|हाइफ़न
+In brackets, as (Smith, 2024)|Entre paréntesis, como (Smith, 2024)|Entre parenthèses : (Smith, 2024)|Entre parênteses, como (Smith, 2024)|بين قوسين مثل (Smith, 2024)|括号内，如 (Smith, 2024)|कोष्ठक में, जैसे (Smith, 2024)
+Name in the sentence: Smith (2024)|Nombre en la frase: Smith (2024)|Nom dans la phrase : Smith (2024)|Nome na frase: Smith (2024)|الاسم في الجملة: Smith (2024)|姓名写入句中：Smith (2024)|नाम वाक्य में: Smith (2024)
+Name the author: Smith [1]|Nombrar al autor: Smith [1]|Nommer l’auteur : Smith [1]|Citar o autor: Smith [1]|ذكر المؤلف: Smith [1]|写出作者：Smith [1]|लेखक का नाम: Smith [1]
+Number only, as [1]|Solo el número, como [1]|Numéro seul : [1]|Só o número, como [1]|الرقم فقط مثل [1]|仅编号，如 [1]|सिर्फ़ संख्या, जैसे [1]
+Insert the list of references|Insertar la lista de referencias|Insérer la liste des références|Inserir a lista de referências|إدراج قائمة المراجع|插入参考文献列表|संदर्भ सूची डालें
+Take the citation away|Quitar la cita|Retirer la citation|Remover a citação|إزالة الاستشهاد|移除引文|उद्धरण हटाएँ
+Keep at the top|Mantener arriba|Garder en haut|Manter no topo|الإبقاء في الأعلى|固定在顶部|ऊपर रखें
+Take from the top|Quitar de arriba|Retirer du haut|Tirar do topo|إزالة من الأعلى|从顶部移除|ऊपर से हटाएँ
+Kept tools|Herramientas fijadas|Outils gardés|Ferramentas fixadas|الأدوات المثبتة|固定的工具|रखे हुए टूल
+Left to right|De izquierda a derecha|De gauche à droite|Da esquerda para a direita|من اليسار إلى اليمين|从左到右|बाएँ से दाएँ
+Right to left|De derecha a izquierda|De droite à gauche|Da direita para a esquerda|من اليمين إلى اليسار|从右到左|दाएँ से बाएँ
+Writing direction|Dirección de escritura|Sens d’écriture|Direção da escrita|اتجاه الكتابة|书写方向|लिखने की दिशा
+Legal|Legal|Legal|Legal|Legal|Legal|Legal
+Line between|Línea entre columnas|Ligne séparatrice|Linha entre colunas|خط فاصل|分隔线|बीच की रेखा
+Space between|Espacio entre columnas|Espace entre colonnes|Espaço entre colunas|المسافة بينها|栏间距|बीच की जगह
+List levels|Niveles de la lista|Niveaux de liste|Níveis da lista|مستويات القائمة|列表级别|सूची के स्तर
+Lists|Listas|Listes|Listas|القوائم|列表|सूचियाँ
+Lists of figures and tables|Listas de figuras y tablas|Listes des figures et tableaux|Listas de figuras e tabelas|قوائم الأشكال والجداول|图表目录|चित्रों और तालिकाओं की सूचियाँ
+Number the headings|Numerar los títulos|Numéroter les titres|Numerar os títulos|ترقيم العناوين|为标题编号|शीर्षकों को संख्या दें
+Moderate|Moderado|Modérées|Moderadas|متوسطة|适中|मध्यम
+Narrow|Estrecho|Étroites|Estreitas|ضيقة|窄|संकरा
+Wide|Ancho|Larges|Largas|واسعة|宽|चौड़ा
+Narrow on the left|Estrecha a la izquierda|Étroite à gauche|Estreita à esquerda|ضيق على اليسار|左侧较窄|बाईं ओर संकरा
+Narrow on the right|Estrecha a la derecha|Étroite à droite|Estreita à direita|ضيق على اليمين|右侧较窄|दाईं ओर संकरा
+{0} cm all round|{0} cm en todos los lados|{0} cm tout autour|{0} cm em toda a volta|{0} سم من كل الجهات|四周 {0} 厘米|चारों ओर {0} सेमी
+{0} in all round|{0} pulg. en todos los lados|{0} po tout autour|{0} pol. em toda a volta|{0} بوصة من كل الجهات|四周 {0} 英寸|चारों ओर {0} इंच
+New section|Sección nueva|Nouvelle section|Nova seção|قسم جديد|新建节|नया सेक्शन
+next page|página siguiente|page suivante|próxima página|الصفحة التالية|下一页|अगला पेज
+same page|misma página|même page|mesma página|الصفحة نفسها|本页|यही पेज
+next even page|siguiente página par|prochaine page paire|próxima página par|الصفحة الزوجية التالية|下一偶数页|अगला सम पेज
+next odd page|siguiente página impar|prochaine page impaire|próxima página ímpar|الصفحة الفردية التالية|下一奇数页|अगला विषम पेज
+Next page|Página siguiente|Page suivante|Próxima página|الصفحة التالية|下一页|अगला पेज
+Previous page|Página anterior|Page précédente|Página anterior|الصفحة السابقة|上一页|पिछला पेज
+Same page|Misma página|Même page|Mesma página|الصفحة نفسها|本页|यही पेज
+Next even page|Siguiente página par|Prochaine page paire|Próxima página par|الصفحة الزوجية التالية|下一偶数页|अगला सम पेज
+Next odd page|Siguiente página impar|Prochaine page impaire|Próxima página ímpar|الصفحة الفردية التالية|下一奇数页|अगला विषम पेज
+Remove this section break|Quitar este salto de sección|Retirer ce saut de section|Remover esta quebra de seção|إزالة فاصل المقطع هذا|移除此分节符|यह सेक्शन ब्रेक हटाएँ
+This section|Esta sección|Cette section|Esta seção|هذا القسم|本节|यह सेक्शन
+No changes yet|Aún sin cambios|Aucune modification|Ainda sem alterações|لا تغييرات بعد|尚无更改|अभी कोई बदलाव नहीं
+Offline|Sin conexión|Hors ligne|Off-line|غير متصل|离线|ऑफ़लाइन
+Saved on this {dev}|Guardado en este dispositivo|Enregistré sur cet appareil|Salvo neste dispositivo|محفوظ على هذا الجهاز|已保存在此设备上|इस डिवाइस पर सेव है
+Saving…|Guardando…|Enregistrement…|Salvando…|جارٍ الحفظ…|正在保存…|सेव हो रहा है…
+One|Una|Une|Uma|واحد|一栏|एक
+Two|Dos|Deux|Duas|اثنان|两栏|दो
+Three|Tres|Trois|Três|ثلاثة|三栏|तीन
+One long page|Una página larga|Une longue page|Uma página longa|صفحة واحدة طويلة|一整页|एक लंबा पेज
+One page|Una página|Une page|Uma página|صفحة واحدة|单页|एक पेज
+Two pages|Dos páginas|Deux pages|Duas páginas|صفحتان|双页|दो पेज
+Outline|Esquema|Plan|Estrutura|المخطط|大纲|रूपरेखा
+Page setup|Configurar página|Mise en page|Configurar página|إعداد الصفحة|页面设置|पेज सेटअप
+Paper size|Tamaño del papel|Format du papier|Tamanho do papel|حجم الورق|纸张大小|पेपर का आकार
+Remove picture|Quitar la imagen|Retirer l’image|Remover a imagem|إزالة الصورة|移除图片|तस्वीर हटाएँ
+Select all|Seleccionar todo|Tout sélectionner|Selecionar tudo|تحديد الكل|全选|सब चुनें
+Sentence case.|Tipo oración.|Majuscule en début de phrase.|Maiúscula no início da frase.|حالة الجملة.|句首字母大写。|वाक्य का पहला अक्षर बड़ा।
+lower case|minúsculas|minuscules|minúsculas|أحرف صغيرة|全部小写|छोटे अक्षर
+Spacing after|Espacio después|Espace après|Espaço depois|التباعد بعد|段后间距|बाद की दूरी
+Spacing before|Espacio antes|Espace avant|Espaço antes|التباعد قبل|段前间距|पहले की दूरी
+Spelling marks|Marcas de ortografía|Marques d’orthographe|Marcas de ortografia|علامات الإملاء|拼写标记|वर्तनी के निशान
+Symbol|Símbolo|Symbole|Símbolo|رمز|符号|प्रतीक
+Symbols|Símbolos|Symboles|Símbolos|الرموز|符号|प्रतीक
+Tool bar|Barra de herramientas|Barre d’outils|Barra de ferramentas|شريط الأدوات|工具栏|टूल बार
+All rows|Todas las filas|Toutes les rangées|Todas as linhas|كل الصفوف|全部行|सभी पंक्तियाँ
+One row|Una fila|Une rangée|Uma linha|صف واحد|一行|एक पंक्ति
+Tabs only|Solo pestañas|Onglets seulement|Só as abas|علامات التبويب فقط|仅选项卡|सिर्फ़ टैब
+Hidden|Oculta|Masquée|Oculta|مخفي|隐藏|छिपा हुआ
+Write for me|Escribir por mí|Écrire pour moi|Escrever para mim|اكتب لي|替我写|मेरे लिए लिखें
+Words in a paragraph, set the way this look sets them, line after line.|Palabras de un párrafo, con la forma que les da este aspecto, línea tras línea.|Les mots d’un paragraphe, disposés selon cet aspect, ligne après ligne.|Palavras de um parágrafo, no formato desta aparência, linha após linha.|كلمات في فقرة بالشكل الذي يمنحه هذا المظهر، سطرًا بعد سطر.|段落中的文字，按此外观逐行排列。|अनुच्छेद के शब्द, इस रूप के अनुसार, पंक्ति दर पंक्ति।
+{0} word chosen|{0} palabra elegida|{0} mot choisi|{0} palavra escolhida|كلمة واحدة محددة ({0})|已选 {0} 个词|{0} शब्द चुना
+{0} words chosen|{0} palabras elegidas|{0} mots choisis|{0} palavras escolhidas|{0} كلمات محددة|已选 {0} 个词|{0} शब्द चुने
+{0} word|{0} palabra|{0} mot|{0} palavra|كلمة واحدة ({0})|{0} 个词|{0} शब्द
+{0} words|{0} palabras|{0} mots|{0} palavras|{0} كلمة|{0} 个词|{0} शब्द
+{0} page|{0} página|{0} page|{0} página|صفحة واحدة ({0})|{0} 页|{0} पेज
+{0} pages|{0} páginas|{0} pages|{0} páginas|{0} صفحات|{0} 页|{0} पेज
+A line round it|Una línea alrededor|Un trait autour|Uma linha em volta|خط حوله|加边框线|चारों ओर रेखा
+Above or below|Arriba o abajo|Au-dessus ou au-dessous|Acima ou abaixo|أعلى أو أسفل|上方或下方|ऊपर या नीचे
+Cross-reference|Referencia cruzada|Renvoi|Referência cruzada|إحالة مرجعية|交叉引用|क्रॉस-संदर्भ
+Figures|Figuras|Figures|Figuras|الأشكال|图|चित्र
+Go there|Ir allí|Y aller|Ir até lá|الانتقال إليه|前往|वहाँ जाएँ
+In the line|En la línea|Dans la ligne|Na linha|ضمن السطر|嵌入行中|पंक्ति में
+In this document|En este documento|Dans ce document|Neste documento|في هذا المستند|在本文档中|इस दस्तावेज़ में
+It says|Dice|Il indique|Ele diz|النص الظاهر|显示内容|यह कहता है
+Its number|Su número|Son numéro|O número|رقمه|其编号|इसकी संख्या
+Levels are for lists. Make it a list first.|Los niveles son para listas. Conviértelo primero en lista.|Les niveaux servent aux listes. Faites-en d’abord une liste.|Os níveis são para listas. Transforme em lista primeiro.|المستويات للقوائم. حوّله إلى قائمة أولًا.|级别用于列表，请先将其设为列表。|स्तर सूचियों के लिए हैं। पहले इसे सूची बनाएँ।
+Name for this place|Nombre de este lugar|Nom de cet endroit|Nome deste lugar|اسم هذا الموضع|此位置的名称|इस जगह का नाम
+None in this document yet|Aún no hay ninguno en este documento|Aucun dans ce document|Ainda não há nenhum neste documento|لا يوجد منها في هذا المستند بعد|本文档中还没有|इस दस्तावेज़ में अभी कोई नहीं
+Numbered lines|Líneas numeradas|Lignes numérotées|Linhas numeradas|الأسطر المرقّمة|编号行|क्रमांकित पंक्तियाँ
+Point at|Apuntar a|Pointer vers|Apontar para|يشير إلى|指向|इस ओर इशारा
+Text box|Cuadro de texto|Zone de texte|Caixa de texto|مربع نص|文本框|टेक्स्ट बॉक्स
+That name is used already.|Ese nombre ya está en uso.|Ce nom est déjà utilisé.|Esse nome já está em uso.|هذا الاسم مستخدم بالفعل.|该名称已被使用。|यह नाम पहले से इस्तेमाल में है।
+The heading|El título|Le titre|O título|العنوان|标题内容|शीर्षक
+The paragraph has to start with a letter.|El párrafo debe empezar con una letra.|Le paragraphe doit commencer par une lettre.|O parágrafo precisa começar com uma letra.|يجب أن تبدأ الفقرة بحرف.|段落必须以字母或文字开头。|अनुच्छेद किसी अक्षर से शुरू होना चाहिए।
+The whole caption|La leyenda completa|La légende entière|A legenda inteira|التسمية التوضيحية كاملة|整个题注|पूरा कैप्शन
+The words|Las palabras|Les mots|As palavras|الكلمات|文字|शब्द
+There is no numbered list before this one.|No hay ninguna lista numerada antes de esta.|Il n’y a pas de liste numérotée avant celle-ci.|Não há lista numerada antes desta.|لا توجد قائمة مرقّمة قبل هذه.|此列表之前没有编号列表。|इससे पहले कोई क्रमांकित सूची नहीं है।
+What to point at|A qué apuntar|Vers quoi pointer|Para o que apontar|ما تشير إليه|指向的内容|किस ओर इशारा करना है
+Width|Ancho|Largeur|Largura|العرض|宽度|चौड़ाई
+Height|Alto|Hauteur|Altura|الارتفاع|高度|ऊँचाई
+Words in the box|Texto del cuadro|Texte de la zone|Texto da caixa|نص المربع|文本框内容|बॉक्स के शब्द
+Heading|Título|Titre|Título|عنوان|标题|शीर्षक
+Heading 2|Título 2|Titre 2|Título 2|عنوان 2|标题 2|शीर्षक 2
+Heading 3|Título 3|Titre 3|Título 3|عنوان 3|标题 3|शीर्षक 3
+Heading 4|Título 4|Titre 4|Título 4|عنوان 4|标题 4|शीर्षक 4
+Heading 5|Título 5|Titre 5|Título 5|عنوان 5|标题 5|शीर्षक 5
+Heading 6|Título 6|Titre 6|Título 6|عنوان 6|标题 6|शीर्षक 6
+Normal text|Texto normal|Texte normal|Texto normal|نص عادي|正文|सामान्य टेक्स्ट
+Subtitle|Subtítulo|Sous-titre|Subtítulo|عنوان فرعي|副标题|उपशीर्षक
+Intense Quote|Cita destacada|Citation intense|Citação intensa|اقتباس بارز|明显引用|विशेष उद्धरण
+List Paragraph|Párrafo de lista|Paragraphe de liste|Parágrafo da lista|فقرة قائمة|列表段落|सूची अनुच्छेद
+TOC Heading|Título del índice|Titre de table des matières|Título do sumário|عنوان جدول المحتويات|目录标题|विषय-सूची शीर्षक
+Normal table|Tabla normal|Tableau normal|Tabela normal|جدول عادي|普通表格|सामान्य तालिका
+Table of contents|Tabla de contenido|Table des matières|Sumário|جدول المحتويات|目录|विषय-सूची
+Table of Contents|Tabla de contenido|Table des matières|Sumário|جدول المحتويات|目录|विषय-सूची
+List of tables|Lista de tablas|Liste des tableaux|Lista de tabelas|قائمة الجداول|表格目录|तालिकाओं की सूची
+List of Tables|Lista de tablas|Liste des tableaux|Lista de tabelas|قائمة الجداول|表格目录|तालिकाओं की सूची
+List of figures|Lista de figuras|Liste des figures|Lista de figuras|قائمة الأشكال|图表目录|चित्रों की सूची
+List of Figures|Lista de figuras|Liste des figures|Lista de figuras|قائمة الأشكال|图表目录|चित्रों की सूची
+Bibliography|Bibliografía|Bibliographie|Bibliografia|قائمة المراجع|参考书目|ग्रंथसूची
+Reference list|Lista de referencias|Liste de références|Lista de referências|قائمة المراجع|参考文献列表|संदर्भ सूची
+Works Cited|Obras citadas|Ouvrages cités|Obras citadas|الأعمال المستشهد بها|引用作品|उद्धृत कृतियाँ
+Citation|Cita|Citation|Citação|استشهاد|引文|उद्धरण
+Citation: {0}|Cita: {0}|Citation : {0}|Citação: {0}|استشهاد: {0}|引文：{0}|उद्धरण: {0}
+Document|Documento|Document|Documento|مستند|文档|दस्तावेज़
+Press|Pulsa|Appuyez|Pressione|اضغط|按|दबाएँ
+Arial 11, dark blue headings|Arial 11, títulos azul oscuro|Arial 11, titres bleu foncé|Arial 11, títulos azul-escuros|Arial 11، عناوين زرقاء داكنة|Arial 11，深蓝色标题|Arial 11, गहरे नीले शीर्षक
+Georgia 11, a quiet centred title|Georgia 11, título centrado y sobrio|Georgia 11, titre centré et sobre|Georgia 11, título centralizado e discreto|Georgia 11، عنوان هادئ في الوسط|Georgia 11，简洁的居中标题|Georgia 11, सादा बीच का शीर्षक
+Times New Roman 12, lines at 1.5, black headings|Times New Roman 12, interlineado 1,5, títulos negros|Times New Roman 12, interligne 1,5, titres noirs|Times New Roman 12, espaçamento 1,5, títulos pretos|Times New Roman 12، تباعد 1.5، عناوين سوداء|Times New Roman 12，1.5 倍行距，黑色标题|Times New Roman 12, 1.5 दूरी, काले शीर्षक
+Search tools|Buscar herramientas|Rechercher un outil|Pesquisar ferramentas|البحث في الأدوات|搜索工具|टूल खोजें

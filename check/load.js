@@ -23,6 +23,6 @@
   html = html.replace(/<style>([\s\S]*?)<\/style>/g, function (m, t) { return "<style>" + css(t) + "</style>"; });
   html = html.replace(/<script src="((?:app|p)-[^"]+\.js)"[^>]*><\/script>/g, function (m, f) { return S(get(from(f))); });
   html = html.replace(/<head>/i, function () { return '<head><base href="/">' + S("window.CK=" + JSON.stringify(O) + ";window.CKI=" + JSON.stringify(q.get("i")) + ";window.CKRUN=" + JSON.stringify(q.get("run")) + ";window.CKRAW=" + JSON.stringify(RAW) + ";") + S(hook) + S(get(RAW + "check/mock.js")); });
-  var at = html.lastIndexOf("</body>"); html = html.slice(0, at) + S(get(RAW + "check/scenes.js")) + (/allTools/.test(O.js || "") ? S(get(RAW + "check/alltools.js")) : "") + (/revTest/.test(O.js || "") ? S(get(RAW + "check/revtest.js")) : "") + (O.js ? S("window.CKJS=async function(){" + O.js + "\n};") : "") + html.slice(at);
+  var at = html.lastIndexOf("</body>"); html = html.slice(0, at) + S(get(RAW + "check/scenes.js")) + (/allTools/.test(O.js || "") ? S(get(RAW + "check/alltools.js")) : "") + (/revTest/.test(O.js || "") ? S(get(RAW + "check/revtest.js")) : "") + (/langTest/.test(O.js || "") ? S(get(RAW + "check/langtest.js")) : "") + (O.js ? S("window.CKJS=async function(){" + O.js + "\n};") : "") + html.slice(at);
   document.open(); document.write(html); document.close();
 })();

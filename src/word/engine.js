@@ -1002,7 +1002,7 @@ function _weStoreNow() {
     styles0: we.styles0 || null,
     words: (function () {
       try {
-        return (document.getElementById("weDoc").innerText.match(/\S+/g) || []).length;
+        return _wxWordsIn(document.getElementById("weDoc").innerText);
       } catch (e) {
         return 0;
       }
@@ -2048,7 +2048,7 @@ function _weTocNewHtml(e, t, n, o) {
         x:
           "toc" === e
             ? "No headings yet. Give your headings the Heading 1, 2 or 3 style, then Update Table."
-            : "No " + ("tables" === e ? "table" : "figure") + " captions yet. Insert Caption adds one.",
+            : "tables" === e ? "No table captions yet. Insert Caption adds one." : "No figure captions yet. Insert Caption adds one.",
       }),
     _weTocHtml({ toc: e, lab: t, title: "toc" === e ? n : null, lines: a, isNew: !0 })
   );
@@ -2118,7 +2118,7 @@ function weTocInsert(e) {
     _wePlace(n),
     _weChanged(),
     _wePagSoon(),
-    showToast(WE_TOC_NAMES[e] + " added. It lists the " + ("toc" === e ? "headings" : "captions") + " with their pages."));
+    showToast("toc" === e ? "Table of contents added" : "tables" === e ? "List of tables added" : "List of figures added"));
 }
 function _weTocRefresh(e) {
   if (!e || !e.isConnected || !e.dataset.toc) return e;
@@ -3298,7 +3298,7 @@ function we58Cut() {
   try {
     t = document.execCommand("cut");
   } catch (e) {}
-  t ? (_weNormalize(), _weChanged(), _weFocusDoc()) : showToast("Press " + _we58Mod() + "+X to cut: your browser keeps the clipboard to itself.");
+  t ? (_weNormalize(), _weChanged(), _weFocusDoc()) : showToast(_wxT("Press {0} to cut: your browser keeps the clipboard to itself.", _we58Mod() + "+X"));
 }
 function we58Copy() {
   if (!we) return;
@@ -3309,13 +3309,13 @@ function we58Copy() {
   try {
     t = document.execCommand("copy");
   } catch (e) {}
-  (showToast(t ? "Copied." : "Press " + _we58Mod() + "+C to copy: your browser keeps the clipboard to itself."), _weFocusDoc());
+  (showToast(t ? "Copied." : _wxT("Press {0} to copy: your browser keeps the clipboard to itself.", _we58Mod() + "+C")), _weFocusDoc());
 }
 async function we58Paste(e) {
   if (!we) return;
   _weBack();
   const t = function () {
-    (showToast("Press " + _we58Mod() + (e ? "+Shift" : "") + "+V to paste: your browser asks you to use the keys for that."), _weFocusDoc());
+    (showToast(_wxT("Press {0} to paste: your browser asks you to use the keys for that.", _we58Mod() + (e ? "+Shift" : "") + "+V")), _weFocusDoc());
   };
   if (navigator.clipboard)
     try {
@@ -4225,7 +4225,7 @@ function _we58Words() {
   const t = window.getSelection(),
     n = we.words || 0;
   if (t.rangeCount && !t.isCollapsed && _weDoc().contains(t.getRangeAt(0).commonAncestorContainer)) {
-    const o = (t.toString().replace(/​/g, "").trim().match(/\S+/g) || []).length;
+    const o = _wxWordsIn(t.toString().replace(/​/g, ""));
     ((e.textContent = o.toLocaleString() + " of " + n.toLocaleString() + " word" + (1 === n ? "" : "s")), (e.dataset.sel = "1"));
   } else e.dataset.sel && (delete e.dataset.sel, (e.textContent = n.toLocaleString() + " word" + (1 === n ? "" : "s")));
 }
@@ -4233,7 +4233,7 @@ function _we58Words() {
 function _we58Counts() {
   const e = (_weDoc().innerText || "").replace(/​/g, "");
   return {
-    words: (e.trim().match(/\S+/g) || []).length,
+    words: _wxWordsIn(e),
     chars: e.replace(/\s/g, "").length,
     paras: Array.prototype.filter.call(_weDoc().querySelectorAll(".we-p"), function (e) {
       return e.textContent.replace(/[​\s]/g, "").length;
@@ -4501,7 +4501,7 @@ function we58StyleMatch(e) {
       c: n.c || o.c || null,
       align: a.align || o.align || "left",
     }),
-    showToast(_weStyleName(e, we.data.styles[e]) + " now looks like the words at the cursor."));
+    showToast(_wxT("{0} now looks like the words at the cursor.", _wxT(_weStyleName(e, we.data.styles[e])))));
 }
 
 function _we58Toggle(e) {
@@ -6545,7 +6545,7 @@ function we58Bib(e) {
       _weChanged(),
       _wePagSoon(),
       void showToast(
-        "Citations and references updated (" + _we58S().list.length + " source" + (1 === _we58S().list.length ? "" : "s") + ", " + e.count + " cited).",
+        "Citations and references updated.",
       )
     );
   }
@@ -6561,7 +6561,7 @@ function we58Bib(e) {
       _wePlace(n.html),
       _weChanged(),
       _wePagSoon(),
-      showToast("The list of references is in, in " + WE58_CST[_we58S().style].name + "."))
+      showToast("List of references added"))
     : showToast("Cite a source in the text first: Insert Citation.");
 }
 function we58CiteStyle(e) {
@@ -6584,7 +6584,7 @@ function we58CiteStyle(e) {
       }),
       n.head && "1" === n.head.dataset.bibh && (n.head.textContent = WE58_CST[e].head));
   }
-  (wxPaint(), _weChanged(), _wePagSoon(), showToast("Citations" + (n ? " and references" : "") + " now in " + WE58_CST[e].name + "."));
+  (wxPaint(), _weChanged(), _wePagSoon(), showToast(_wxT(n ? "Citations and references now in {0}." : "Citations now in {0}.", WE58_CST[e].name)));
 }
 
 _wePlan315 = (function (e) {
@@ -7786,7 +7786,7 @@ function _we71Toast(e) {
     n +
     " source" +
     (1 === n ? "" : "s") +
-    " and the list of references — Undo takes them out."
+    " and the list of references. Undo takes them out."
   );
 }
 function _we78Insets() {

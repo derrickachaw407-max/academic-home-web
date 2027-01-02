@@ -1,1 +1,1 @@
-{"js": ["icons.js", "template.html", "math.js", "engine.js", "forms.js", "dialogs.js", "file.js", "side.js", "ramz.js", "sources.js", "settings.js", "runs.js", "layout.js", "pages.js", "ui.js", "equation.js", "review.js", "start.js"], "css": ["ui.css", "doc.css"]}
+{"js": ["icons.js", "wordfiles.js", "words.js", "template.html", "math.js", "engine.js", "forms.js", "dialogs.js", "file.js", "side.js", "ramz.js", "sources.js", "settings.js", "runs.js", "layout.js", "pages.js", "ui.js", "equation.js", "review.js", "start.js"], "css": ["ui.css", "doc.css"]}
