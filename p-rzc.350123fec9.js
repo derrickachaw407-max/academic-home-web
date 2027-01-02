@@ -608,24 +608,40 @@
   function letGo() { if (ST.follow && ST.follow.on) { ST.follow.on = false; downBtn(); } }
   ["wheel", "touchmove"].forEach(function (k) { addEventListener(k, function (e) { if (ST.follow && ST.follow.on && !(e.target.closest && e.target.closest("#aiComposer"))) letGo(); }, { passive: true }); });
   D.addEventListener("keydown", function (e) { if (/^(PageUp|PageDown|Home|End|ArrowUp|ArrowDown| )$/.test(e.key) && !/^(TEXTAREA|INPUT)$/.test((D.activeElement || {}).tagName || "")) letGo(); }, true);
-  // where the down button goes: above the message box at the end, the middle or the start, wherever no words lie under it
+  // where the down button goes: above the message box at the end, the middle or the start, wherever no words and no other button lie under it,
+  // inside the visible screen and below the top bar; with no such spot (a short screen, the keyboard up, the largest letters) it stays hidden
   function place121(b, c) {
-    var cr = c.getBoundingClientRect(), list = $("remyChatMessages"); if (!cr.width || !list) return;
-    var h = b.offsetHeight || 44, top = cr.top + (parseFloat(getComputedStyle(b).top) || -46), rtlOn = rtl();
-    var xs = [cr.right - 14 - h, cr.left + cr.width / 2 - h / 2, cr.left + 14]; if (rtlOn) xs = [xs[2], xs[1], xs[0]];
+    var cr = c.getBoundingClientRect(), list = $("remyChatMessages"); if (!cr.width || !list) return false;
+    b.style.insetInlineStart = "auto"; b.style.insetInlineEnd = "auto"; b.style.right = "auto"; b.style.left = "14px";
+    // measured from the layout, not from the drawn box, so its short rise when it appears does not count
+    var op = b.offsetParent || c, or = op.getBoundingClientRect(), k = op.offsetWidth ? or.width / op.offsetWidth : 1; if (!(k > 0)) k = 1;
+    var h = (b.offsetHeight || 44) * k, top = or.top + ((op.clientTop || 0) + b.offsetTop) * k, rtlOn = rtl(), m = 14 * k;
+    var vv = window.visualViewport, vl = vv ? vv.offsetLeft : 0, vt = vv ? vv.offsetTop : 0, vw = vv ? vv.width : innerWidth, vh = vv ? vv.height : innerHeight;
+    var lo = Math.max(cr.left, vl) + m, hi = Math.min(cr.right, vl + vw) - m - h; if (hi < lo) return false;
+    var xs = [hi, (lo + hi) / 2, lo]; if (rtlOn) xs = [xs[2], xs[1], xs[0]];
+    var ceil = vt + 8, bar = D.querySelector("#screen-ai .ai-top");
+    if (bar && bar.getClientRects().length) { var tb = bar.getBoundingClientRect(); if (tb.height) ceil = Math.max(ceil, tb.bottom + 8); }
+    if (top < ceil || top + h > vt + vh - 2) return false;
+    var scr = c.closest("#screen-ai") || D;
+    var taps = [].slice.call(scr.querySelectorAll('button, a[href], [role="button"], input, select, textarea')).filter(function (e) { return e !== b && !c.contains(e) && e.getClientRects().length; });
     var bubbles = [].slice.call(list.querySelectorAll('[class*="chat-bubble"], .remy-followups, .rzc-acts, .rzc-foot'));
-    function words(x) {
-      var r = { l: x - 4, r: x + h + 4, t: top - 4, b: top + h + 4 };
+    function hits(q, r) { return q.width && q.height && q.right > r.l && q.left < r.r && q.bottom > r.t && q.top < r.b; }
+    function box(x) { return { l: x - 4, r: x + h + 4, t: top - 4, b: top + h + 4 }; }
+    function tapped(x) { var r = box(x); for (var j = 0; j < taps.length; j++) if (hits(taps[j].getBoundingClientRect(), r) && getComputedStyle(taps[j]).visibility !== "hidden") return true; return false; }
+    function taken(x) {
+      var r = box(x);
       for (var i = 0; i < bubbles.length; i++) {
-        var br = bubbles[i].getBoundingClientRect(); if (br.right < r.l || br.left > r.r || br.bottom < r.t || br.top > r.b) continue;
+        var bb = bubbles[i].getBoundingClientRect(); if (bb.right < r.l || bb.left > r.r || bb.bottom < r.t || bb.top > r.b) continue;
         var w = D.createTreeWalker(bubbles[i], NodeFilter.SHOW_TEXT), n;
         while ((n = w.nextNode())) { if (!n.textContent.trim()) continue; var rg = D.createRange(); rg.selectNodeContents(n); var qs = rg.getClientRects();
-          for (var k = 0; k < qs.length; k++) { var q = qs[k]; if (q.right > r.l && q.left < r.r && q.bottom > r.t && q.top < r.b) return true; } }
+          for (var q = 0; q < qs.length; q++) if (hits(qs[q], r)) return true; }
       }
       return false;
     }
-    var x = xs[0]; for (var i = 0; i < xs.length; i++) if (!words(xs[i])) { x = xs[i]; break; }
-    b.style.insetInlineStart = "auto"; b.style.insetInlineEnd = "auto"; b.style.right = "auto"; b.style.left = Math.round(x - cr.left) + "px";
+    // never over another button; over words only where every spot has words under it
+    var free = xs.filter(function (v) { return !tapped(v); }); if (!free.length) return false;
+    var x = free[0]; for (var i = 0; i < free.length; i++) if (!taken(free[i])) { x = free[i]; break; }
+    b.style.left = Math.round((x - or.left) / k - (op.clientLeft || 0)) + "px"; return true;
   }
   function downBtn() {
     var c = $("aiComposer"), b = $("rzcDown"); if (!c) return;
@@ -636,8 +652,17 @@
     }
     var far = onScreen() && L().length > 0 && yMax() - yNow() > 180 && !(ST.follow && ST.follow.on && ST.follow.mode === "end");
     if (b.hidden === far) { b.hidden = !far; b.setAttribute("aria-label", T("Go to the newest")); }
-    if (far) place121(b, c);
+    if (far && place121(b, c) === false) b.hidden = true;
+    if (far) downSettle();
     var w = !!pending(L()) || Object.keys(ST.A).length > 0; b.classList.toggle("rzc-more", w);
+  }
+  function downSettle() {
+    clearTimeout(downSettle.t); downSettle.t = setTimeout(function () { var b = $("rzcDown"), c = $("aiComposer"); if (b && c && !b.hidden && place121(b, c) === false) b.hidden = true; }, 400);
+    if (downSettle.on) return; downSettle.on = true;
+    var again = function () { if (!again.t) again.t = setTimeout(function () { again.t = 0; downBtn(); }, 120); };
+    if (window.ResizeObserver) { var ro = new ResizeObserver(again); ["aiComposer", "remyChatMessages"].forEach(function (i) { var e = $(i); if (e) ro.observe(e); }); var tp = D.querySelector("#screen-ai .ai-top"); if (tp) ro.observe(tp); }
+    if (window.visualViewport) visualViewport.addEventListener("resize", again);
+    addEventListener("resize", again);
   }
   // the app's older button for the same thing gives way in this chat (it stays elsewhere)
   var latest0 = _scrollChatToLatest; _scrollChatToLatest = function (id) { if (id !== "remyChatView") return latest0.apply(this, arguments); if (!onScreen() || (ST.follow && ST.follow.on)) return; yTo(yMax()); };
@@ -1607,4 +1632,117 @@
   window.rzc = { partsOf: partsOf, render: render, send: send, stop: stop, state: ST, tell: tell, T: T, plain: plain, react: react, edit: edit, version: version, find: find };
   if (D.readyState !== "loading") watch(); else D.addEventListener("DOMContentLoaded", watch);
   start();
+})();
+/* ==== Academic-Home 12.1.2: three repairs of 12.1 on phones. Drawing only: no request to the server, no AI call.
+   1. Big letters on phones that grow the letters by zoom (Android, some laptops): the row at the top follows the same narrow-screen
+      rules as phones that grow them by scale, so Ramz's name and its mode stay clear of the buttons beside them.
+   2. The words in an empty box are whole at every letter size.
+   3. The count under the exam's and the flashcards' title is in the person's language.
+   4. Ramz's name and its mode fit in the room before the next button: on two lines, never under it. ==== */
+(function () {
+  "use strict";
+  var D = document, H = D.documentElement;
+  function $(id) { return D.getElementById(id); }
+  var LANGS = ["es", "fr", "pt", "ar", "zh", "hi"];
+  function lang() { try { return (window.x95 && x95.lang && x95.lang()) || H.lang || "en"; } catch (e) { return "en"; } }
+  function T(s) { var i = LANGS.indexOf(lang()), w = window.RZCW && RZCW[s]; if (i >= 0 && w && w[i]) return w[i]; try { if (i >= 0 && window.x95 && x95.t) return x95.t(s); } catch (e) {} return s; }
+  function zoom() { try { return _x76Zoom() || 1; } catch (e) { return 1; } }
+
+  /* ---- 1. the width left after the letter size setting: a zoomed page keeps its screen width for the style rules, so the
+     narrow-screen rules of Ramz's top row are switched on here by the width the letters really leave ---- */
+  function widths() {
+    var z = zoom(), w = (H.clientWidth || innerWidth) / z, on = z > 1.01;
+    H.classList.toggle("r12-n359", on && w <= 359); H.classList.toggle("r12-n299", on && w <= 299);
+  }
+
+  /* ---- 3. the count line ---- */
+  var CNT = [
+    [/^(\d+) of (\d+) answered$/, { es: "{1} de {2} respondidas", fr: "{1} sur {2} répondues", pt: "{1} de {2} respondidas", ar: "تمت الإجابة عن {1} من {2}", zh: "已答 {1} / {2} 题", hi: "{2} में से {1} के उत्तर दिए" }],
+    [/^Card (\d+) of (\d+)$/, { es: "Tarjeta {1} de {2}", fr: "Carte {1} sur {2}", pt: "Cartão {1} de {2}", ar: "البطاقة {1} من {2}", zh: "第 {1} 张卡片，共 {2} 张", hi: "कार्ड {1} / {2}" }]
+  ];
+  function counts() {
+    var el = $("stSub"); if (!el) return;
+    var now = el.textContent.trim(); if (now !== el.dataset.r12out) el.dataset.r12en = now;
+    var en = el.dataset.r12en || now, l = "en"; try { l = (window.x95 && x95.lang && x95.lang()) || H.lang || "en"; } catch (e) {}
+    var out = en;
+    if (l !== "en") CNT.forEach(function (c) { var m = c[0].exec(en); if (m && c[1][l]) out = c[1][l].replace("{1}", m[1]).replace("{2}", m[2]); });
+    el.dataset.r12out = out; if (out !== now) el.textContent = out;
+  }
+
+  /* ---- 2. the words in an empty box: measured as drawn, so the app's zoomed letters count too. The room is taken from the box
+     around the field, never from the field itself, whose size can follow its own hint ---- */
+  var HL = { remyInput: ["Ask Ramz anything", "Ask Ramz", "Ramz"], quizInput: ["Paste notes or type a topic", "Notes or a topic", "A topic"], deckInput: ["Your topic, in a few words", "Your topic", "Topic"], summarizeInput: ["Paste your notes", "Your notes", "Notes"], citeInput: ["Ask for a draft, or paste your work", "Ask for a draft", "Your work", "Draft"] }, probe = null, hx = false, HM = {}, hn = 0, hq = 0;
+  // the one-word hints for the narrowest boxes, in every language the app speaks
+  var HW = { Notes: ["Notas", "Notes", "Notas", "ملاحظات", "笔记", "नोट्स"], Topic: ["Tema", "Sujet", "Tema", "الموضوع", "主题", "विषय"], Draft: ["Borrador", "Brouillon", "Rascunho", "مسودة", "草稿", "ड्राफ़्ट"] };
+  function TH(w) { var i = LANGS.indexOf(lang()); if (HW[w]) return i >= 0 && HW[w][i] ? HW[w][i] : w; return T(w); }
+  function hintRoom(t) {
+    // the field that holds the box is as wide as the room left beside the round buttons, whatever the hint says
+    var bx = t.closest(".ai-box") || t.parentNode, fd = t.closest(".rzc-field") || bx, c = getComputedStyle(t), rtl = c.direction === "rtl", tr = t.getBoundingClientRect(), fr = fd.getBoundingClientRect(), s = t.offsetWidth ? tr.width / t.offsetWidth : 1;
+    var fc = getComputedStyle(fd), pl = (parseFloat(c.paddingLeft) + parseFloat(c.borderLeftWidth)) * s, pr = (parseFloat(c.paddingRight) + parseFloat(c.borderRightWidth)) * s;
+    var l0 = fr.left + (parseFloat(fc.paddingLeft) + parseFloat(fc.borderLeftWidth)) * s + pl, r0 = fr.right - (parseFloat(fc.paddingRight) + parseFloat(fc.borderRightWidth)) * s - pr, br = fr;
+    [].forEach.call(bx.querySelectorAll("button"), function (b) { if (!b.getClientRects().length || getComputedStyle(b).visibility === "hidden") return; var q = b.getBoundingClientRect(); if (!q.width || q.bottom <= tr.top || q.top >= tr.bottom) return;
+      if (!rtl && q.left > l0 + 8 && q.left < r0) r0 = q.left; if (rtl && q.right < r0 - 8 && q.right > l0) l0 = q.right; });
+    return { room: r0 - l0 - 4, key: Math.round(br.width) + "|" + (H.getAttribute("data-text") || "") + "|" + (H.lang || "") };
+  }
+  function hints() {
+    if (hx) return; hx = true;
+    // two writers of one hint must never take turns: past 12 changes in two seconds, stop for a while
+    var now = Date.now(); if (now - hq > 2000) { hq = now; hn = 0; } if (hn > 12) { hx = false; return; }
+    try {
+      Object.keys(HL).forEach(function (id) {
+        var t = $(id); if (!t || !t.offsetWidth || !t.parentNode) return;
+        var list = HL[id].map(TH), p = t.getAttribute("placeholder") || "", k = list.indexOf(p); if (k < 0) k = HL[id].indexOf(p); if (k < 0) return;
+        var m = hintRoom(t), pick = HM[id] && HM[id].key === m.key ? HM[id].i : -1;
+        if (pick < 0) {
+          var c = getComputedStyle(t);
+          if (!probe) { probe = D.createElement("span"); probe.setAttribute("aria-hidden", "true"); probe.style.cssText = "position:absolute;visibility:hidden;white-space:pre;left:-9999px;top:0;pointer-events:none"; }
+          probe.style.font = c.font; probe.style.letterSpacing = c.letterSpacing; t.parentNode.appendChild(probe);
+          for (pick = 0; pick < list.length - 1; pick++) { probe.textContent = list[pick]; if (probe.getBoundingClientRect().width <= m.room) break; }
+          probe.remove(); HM[id] = { key: m.key, i: pick };
+        }
+        if (list[pick] !== p) { hn++; t.setAttribute("placeholder", list[pick]); t._hint = list[pick]; }
+      });
+    } finally { hx = false; }
+  }
+
+
+  /* ---- 4. the name and its mode fit before the next button on the row: the chip narrows to the room and the mode goes onto
+     a second line, so nothing runs under the button beside it. Measured by the words themselves ---- */
+  function name() {
+    var t = D.querySelector("#screen-ai .ai-top .ai-top-title.rz77"); if (!t || !t.getClientRects().length) return;
+    var row = t.parentNode; t.classList.remove("r12-fit", "r12-fit2"); row.classList.remove("r12-row"); t.style.maxWidth = "";
+    var rtl = getComputedStyle(t).direction === "rtl", tr, room;
+    var measure = function () { tr = t.getBoundingClientRect(); room = Infinity;
+      [].forEach.call(row.querySelectorAll("button"), function (b) { if (!b.getClientRects().length || t.contains(b) || b.contains(t) || getComputedStyle(b).visibility === "hidden") return; var r = b.getBoundingClientRect();
+        if (!rtl && r.left >= tr.left + 4) room = Math.min(room, r.left - tr.left - 6); if (rtl && r.right <= tr.right - 4) room = Math.min(room, tr.right - r.right - 6); }); };
+    measure(); if (room === Infinity) return;
+    var reach = function () { var q = t.getBoundingClientRect(), m = q.width, rg = D.createRange(); [].forEach.call(t.querySelectorAll("*"), function (c) { if (!c.getClientRects().length || c.closest("label") || getComputedStyle(c).position === "absolute") return;
+        var r = c.getBoundingClientRect(); if (c.children.length === 0 && c.firstChild) { rg.selectNodeContents(c); var w = rg.getBoundingClientRect(); if (w.width) r = w; }
+        m = Math.max(m, rtl ? q.right - r.left : r.right - q.left); }); return m; };
+    if (reach() <= room) return;
+    // first the row's own spacing gives way (the buttons keep their size), then the chip narrows to what is left
+    row.classList.add("r12-row"); t.classList.add("r12-fit"); t.style.maxWidth = "none"; measure();
+    var z = t.offsetWidth ? tr.width / t.offsetWidth : 1;
+    t.style.maxWidth = Math.max(40, Math.floor(room / z)) + "px";
+    // a single long word (Diapositivas) or the name on the narrowest phones: the chip's own padding gives way too
+    var over = function () { return [].some.call(t.querySelectorAll(".rz77-name, .rz77-way"), function (e) { return e.getClientRects().length && e.scrollWidth > e.clientWidth + 1; }); };
+    t.classList.toggle("r12-fit2", over());
+  }
+  function start() {
+    if (!$("aiComposer")) return setTimeout(start, 400);
+    widths(); hints(); name();
+    addEventListener("resize", function () { widths(); setTimeout(hints, 120); setTimeout(name, 120); });
+    var tp = D.querySelector("#screen-ai .ai-top"), nt = 0;
+    if (tp) new MutationObserver(function (l) { if (l.every(function (m) { return m.type === "attributes" && m.target.classList && m.target.classList.contains("rz77"); })) return; if (!nt) nt = requestAnimationFrame(function () { nt = 0; name(); }); }).observe(tp, { childList: true, subtree: true, characterData: true });
+    setTimeout(name, 600); if (D.fonts && D.fonts.ready) D.fonts.ready.then(name);
+    var hb = []; Object.keys(HL).forEach(function (id) { var e = $(id); if (e) hb.push(e); });
+    var ho = new MutationObserver(function () { if (!hx) requestAnimationFrame(hints); }); hb.forEach(function (e) { ho.observe(e, { attributes: true, attributeFilter: ["placeholder"] }); });
+    new MutationObserver(function () { widths(); setTimeout(hints, 80); setTimeout(name, 120); try { counts(); } catch (e) {} }).observe(H, { attributes: true, attributeFilter: ["data-text", "data-text-vp", "lang", "style"] });
+    if (D.fonts && D.fonts.ready) D.fonts.ready.then(hints);
+    // the count line: whenever the exam or the flashcards write it
+    var seen = null, cw = function () { var el = $("stSub"); if (!el || el === seen) return; seen = el; new MutationObserver(function () { try { counts(); } catch (e) {} }).observe(el, { childList: true, characterData: true, subtree: true }); try { counts(); } catch (e) {} };
+    cw(); new MutationObserver(cw).observe(D.body, { childList: true });
+    setInterval(cw, 2000);
+  }
+  if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", start); else start();
 })();

@@ -456,3 +456,29 @@ html body #studySession .st-progress { background: var(--rz-quiet-2) !important;
 html body #studySession .ex-opt:not(.picked) .qp-letter { background: var(--rz-quiet) !important; color: var(--d-text) !important; }
 /* Flashcards and Exam mode: a longer name in another language keeps its picture and takes a second line if it has to */
 html.rzc-stage body #quizOutput#quizOutput .st-modes .btn { white-space: normal; line-height: 1.2; padding-inline: 8px; min-width: 0; flex: 1 1 auto; overflow: visible; } html.rzc-stage body #quizOutput#quizOutput .st-modes .btn svg { flex: none; }
+/* ==== 12.1.2 repairs ==== */
+/* 1. the narrow-screen rules of Ramz's top row, also where the letters grow by zoom (the same rules as the max-width 359 and 299 ones) */
+html.r12-n359.rzc-stage #screen-ai .ai-top .ai-top-title.rz77 .x93-hchev { display: none !important; }
+html.r12-n359.rzc-stage body #screen-ai#screen-ai .ai-top .ai-top-title.rz77::before { margin: 0 !important; }
+html.r12-n359.rzc-stage body #screen-ai#screen-ai .ai-top .ai-top-title.rz77 { max-width: none !important; }
+html.r12-n359.rzc-stage body #screen-ai#screen-ai .ai-top .rz77-lock { flex: 0 0 auto !important; }
+html.r12-n299.rzc-stage body #screen-ai#screen-ai .ai-top .ai-top-title.rz77::before { display: none !important; }
+html.r12-n299.rzc-stage body #screen-ai#screen-ai .ai-top .ai-top-title.rz77.rz77 { padding: 0 12px !important; }
+/* 4. right to left: the fade on a long slides or quiz topic sits at the end of the words, the left side, so the first letters stay whole */
+html[dir=rtl] #screen-ai:not(.ai-empty)[data-tool=summarize] #summarizeInput:not(:focus), html[dir=rtl] #screen-ai:not(.ai-empty)[data-tool=quiz] #quizInput:not(:focus) { -webkit-mask-image: linear-gradient(to left, #000 82%, transparent) !important; mask-image: linear-gradient(to left, #000 82%, transparent) !important; }
+/* 5. big letters on a phone: the round camera gives its room to the box's words; the camera stays in the + sheet */
+@media (max-width: 402px) { html[data-text=large].rzc-stage #aiComposer #rzcCam { display: none !important; } }
+@media (max-width: 448px) { html[data-text=larger].rzc-stage #aiComposer #rzcCam { display: none !important; } }
+@media (max-width: 495px) { html[data-text=largest].rzc-stage #aiComposer #rzcCam { display: none !important; } }
+/* 4. the name chip narrowed to the room before the next button: the mode on as many lines as it needs, under the name */
+html.rzc-stage body #screen-ai#screen-ai .ai-top .ai-top-title.rz77.r12-fit { height: auto !important; min-height: 46px; padding-top: 3px !important; padding-bottom: 3px !important; padding-inline: 7px !important; gap: 4px !important; }
+html.rzc-stage body #screen-ai#screen-ai .ai-top .ai-top-title.rz77.r12-fit .rz77-lock { flex: 0 1 auto !important; min-width: 0 !important; }
+html.rzc-stage body #screen-ai#screen-ai .ai-top .ai-top-title.rz77.r12-fit :is(#rz77Way, .rz77-way) { white-space: normal !important; line-height: 1.1 !important; }
+html.rzc-stage body #screen-ai#screen-ai .ai-top.ai-top.r12-row { gap: 4px !important; padding-left: 8px !important; padding-right: 8px !important; }
+html.rzc-stage body #screen-ai#screen-ai .ai-top .ai-top-title.rz77.r12-fit .x93-hchev { display: none !important; }
+html.rzc-stage body #screen-ai#screen-ai .ai-top .ai-top-title.rz77.r12-fit::before { display: none !important; }
+html.rzc-stage body #screen-ai#screen-ai .ai-top .ai-top-title.rz77.r12-fit :is(#rz77Way, .rz77-way) { font-size: 12px !important; }
+html.rzc-stage body #screen-ai#screen-ai .ai-top .ai-top-title.rz77.r12-fit.r12-fit2 { padding-inline: 3px !important; }
+html.rzc-stage body #screen-ai#screen-ai .ai-top .ai-top-title.rz77.r12-fit.r12-fit2 .rz77-lock { align-items: center; text-align: center; }
+html.rzc-stage body #screen-ai#screen-ai .ai-top .ai-top-title.rz77.r12-fit.r12-fit2 :is(#rz77Way, .rz77-way) { -webkit-hyphens: auto; hyphens: auto; overflow-wrap: break-word; }
+html.r12-last { --r12: 1; }
