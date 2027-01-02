@@ -4763,40 +4763,54 @@ function _we58Tds(e) {
     return !!e.querySelector(":scope > .we-cell");
   });
 }
-function _we58TblDraw(e) {
-  if (!e || null == e.dataset.tb) return;
-  const t = e.dataset.tb.split(" "),
-    n = function (e) {
-      return t.indexOf(e) >= 0;
-    },
-    o = _we58TRows(e),
-    a = o.length - 1,
-    i = e.dataset.tlook || "";
-  o.forEach(function (e, t) {
-    const o = _we58Tds(e);
-    o.forEach(function (e, s) {
-      const r = Math.max(1, e.rowSpan || 1),
-        l = { t: n(0 === t ? "t" : "h"), b: n(t + r - 1 >= a ? "b" : "h"), l: n(0 === s ? "l" : "v"), r: s === o.length - 1 ? n("r") : n("v") };
-      ((e.dataset.bd || "").split(" ").forEach(function (e) {
-        e in l && (l[e] = !0);
-      }),
-        (e.dataset.bn || "").split(" ").forEach(function (e) {
-          e in l && (l[e] = !1);
-        }));
-      const c = function (e, t) {
-        return l[e]
-          ? "academic" === i && t
-            ? "calc(var(--wk) * 1.5px) solid #000"
-            : "banded" !== i || t || ("t" !== e && "b" !== e)
-              ? "calc(var(--wk) * 1px) solid #000"
-              : "calc(var(--wk) * 1px) solid #BFBFBF"
-          : "1px dashed #B9C6DC";
-      };
-      ((e.style.borderTop = c("t", 0 === t)),
-        (e.style.borderBottom = c("b", t + r - 1 >= a)),
-        (e.style.borderLeft = c("l", !1)),
-        (e.style.borderRight = c("r", !1)));
+const WX_LINE = [0.5, "000000", "solid"],
+  _wxTblLine = (l) => "calc(var(--wk) * " + Math.max(l[2] === "double" ? 3 : 1, Math.round(l[0] * (l[2] === "double" ? 4 : 1.334) * 10) / 10) + "px) " + l[2] + " #" + l[1],
+  _wxDark = (f) => 0.2126 * parseInt(f.slice(0, 2), 16) + 0.7152 * parseInt(f.slice(2, 4), 16) + 0.0722 * parseInt(f.slice(4, 6), 16) < 64;
+// where each cell stands: its first row and column and the ones it ends in
+function _wxTblGrid(T) {
+  const taken = [], out = [];
+  _we58TRows(T).forEach((tr, r) => {
+    let c = 0;
+    _we58Tds(tr).forEach((td) => {
+      while (taken[r + "," + c]) c++;
+      const rs = Math.max(1, td.rowSpan || 1), cs = Math.max(1, td.colSpan || 1);
+      for (let i = 0; i < rs; i++) for (let j = 0; j < cs; j++) taken[r + i + "," + (c + j)] = 1;
+      out.push({ td, r, c, r1: r + rs - 1, c1: c + cs - 1 }); c += cs;
     });
+  });
+  return out;
+}
+// a table as it stands in the file: the lines and fills of its style first, then what each cell has of its own
+function _we58TblDraw(T) {
+  if (!T || T.dataset.tb == null) return;
+  const has = T.dataset.tb.split(" "), cells = _wxTblGrid(T), R = Math.max(0, ...cells.map((x) => x.r1)), C = Math.max(0, ...cells.map((x) => x.c1)), look = T.dataset.tlook || "";
+  let ts = null; try { ts = T.dataset.ts ? JSON.parse(T.dataset.ts) : null; } catch (e) {}
+  const P = (ts && ts.p) || {}, n = (ts && ts.n) || [1, 1], heads = ((ts && ts.on) || "").split(" "), h0 = heads.includes("fr") ? 1 : 0, v0 = heads.includes("fc") ? 1 : 0;
+  const all = (k) => (ts ? ts.l[k] || 0 : has.includes(k) ? WX_LINE : 0);
+  cells.forEach((x) => {
+    const L = { t: all(x.r ? "h" : "t"), b: all(x.r1 < R ? "h" : "b"), l: all(x.c ? "v" : "l"), r: all(x.c1 < C ? "v" : "r") }, own = {}, s = x.td.style, t = x.td.dataset;
+    const put = (p, r0, r1, c0, c1) => {
+      if (!p) return; ["f", "c", "b", "i"].forEach((k) => p[k] != null && (own[k] = p[k]));
+      const q = p.l || {}, set = (side, k) => k in q && (L[side] = q[k]);
+      set("t", x.r === r0 ? "t" : "h"); set("b", x.r1 >= r1 ? "b" : "h"); set("l", x.c === c0 ? "l" : "v"); set("r", x.c1 >= c1 ? "r" : "v");
+    };
+    if (ts) {
+      put(P.all, 0, R, 0, C);
+      if (x.c >= v0) { const k = Math.floor((x.c - v0) / n[1]), a = v0 + k * n[1]; put(k % 2 ? P.v2 : P.v1, 0, R, a, Math.min(C, a + n[1] - 1)); }
+      if (x.r >= h0 && !(heads.includes("lr") && x.r === R)) { const k = Math.floor((x.r - h0) / n[0]), a = h0 + k * n[0]; put(k % 2 ? P.h2 : P.h1, a, Math.min(R, a + n[0] - 1), 0, C); }
+      if (x.r === 0) put(P.fr, 0, 0, 0, C);
+      if (x.r1 === R && R) put(P.lr, R, R, 0, C);
+      if (x.c === 0) put(P.fc, 0, R, 0, 0);
+      if (x.c1 === C && C) put(P.lc, 0, R, C, C);
+    }
+    let bl = {}; try { bl = t.bl ? JSON.parse(t.bl) : {}; } catch (e) {}
+    (t.bd || "").split(" ").forEach((k) => k in L && (L[k] = bl[k] || WX_LINE)); (t.bn || "").split(" ").forEach((k) => k in L && (L[k] = 0));
+    if (look === "academic") { if (!x.r && L.t) L.t = [1.125, "000000", "solid"]; if (x.r1 === R && L.b) L.b = [1.125, "000000", "solid"]; }
+    if (look === "banded") { if (x.r && L.t) L.t = [0.5, "BFBFBF", "solid"]; if (x.r1 < R && L.b) L.b = [0.5, "BFBFBF", "solid"]; }
+    const line = (l) => (l ? _wxTblLine(l) : "1px dashed #B9C6DC"), fill = (t.shd != null ? t.shd : t.shd0 || "") || own.f || "";
+    s.borderTop = line(L.t); s.borderBottom = line(L.b); s.borderLeft = line(L.l); s.borderRight = line(L.r); s.background = fill ? "#" + fill : ""; t.tsf = own.f || "";
+    const ink = own.c || (fill && _wxDark(fill) ? "FFFFFF" : "");
+    [["--tsc", ink && "#" + ink], ["--tsb", own.b != null && (own.b ? "700" : "400")], ["--tsi", own.i && "italic"]].forEach((v) => (v[1] ? s.setProperty(v[0], v[1]) : s.removeProperty(v[0])));
   });
 }
 function _we58TblDrawAll(e) {
@@ -4888,9 +4902,10 @@ function we58TblLook(e) {
   ((n.dataset.tlook = e),
     (n.dataset.look58 = "1"),
     (n.dataset.tb = WE58_LOOK_SIDES[e]),
+    delete n.dataset.ts,
     _we58TRows(n).forEach(function (t, n) {
       _we58Tds(t).forEach(function (t) {
-        if ((delete t.dataset.bd, delete t.dataset.bn, "academic" === e && 0 === n && (t.dataset.bd = "b"), "banded" === e)) {
+        if ((delete t.dataset.bd, delete t.dataset.bn, delete t.dataset.bl, "academic" === e && 0 === n && (t.dataset.bd = "b"), "banded" === e)) {
           const e = 0 === n ? "DEEAF6" : n % 2 == 0 ? "F2F2F2" : "";
           ((t.dataset.shd = e), (t.style.background = e ? "#" + e : ""));
         }
@@ -4924,8 +4939,9 @@ function we58TblShade(e) {
   if ((_weMenusClose(), !t)) return;
   _weSnap("table");
   (_we58SelTds(t).forEach(function (t) {
-    ((t.dataset.shd = /^[0-9A-F]{6}$/i.test(e || "") ? e.toUpperCase() : ""), (t.style.background = t.dataset.shd ? "#" + t.dataset.shd : ""));
+    t.dataset.shd = /^[0-9A-F]{6}$/i.test(e || "") ? e.toUpperCase() : t.dataset.tsf ? "FFFFFF" : "";
   }),
+    _we58TblDraw(t.tbl),
     t.tbl.dataset.new || (t.tbl.dataset.x58 = "1"),
     _weChanged());
 }
@@ -4994,6 +5010,7 @@ function _weTableHtml(e) {
     '"' +
     (t ? ' data-why="' + _weEsc(e.locked) + '"' : "") +
     (null != e.tb ? ' data-tb="' + _weEsc(e.tb) + '"' : "") +
+    (e.ts ? ' data-ts="' + _weEsc(JSON.stringify(e.ts)) + '"' : "") +
     (e.hdr ? ' data-hdr0="1"' : "") +
     (n ? ' data-merged="1"' : "") +
     (e.rtl ? ' data-trtl0="1" data-trtl="1"><table dir="rtl"><tbody>' : "><table><tbody>");
@@ -5014,6 +5031,7 @@ function _weTableHtml(e) {
               (e.va ? ' data-va0="' + _weEsc(e.va) + '"' : "") +
               (e.bd ? ' data-bd="' + _weEsc(e.bd) + '"' : "") +
               (e.bn ? ' data-bn="' + _weEsc(e.bn) + '"' : "") +
+              (e.bl ? ' data-bl="' + _weEsc(JSON.stringify(e.bl)) + '"' : "") +
               (n.length ? ' style="' + n.join(";") + '"' : "") +
               '><div class="we-cell" data-cell="' +
               e.r +
