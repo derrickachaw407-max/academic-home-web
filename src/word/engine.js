@@ -8703,74 +8703,6 @@ function _we58EditMs() {
     t = we && we.docId && e.edit[we.docId];
   return (t && t.ms) || 0;
 }
-function _we58Issues() {
-  const e = _weDoc(),
-    t = [],
-    n = function (e, n, o, a) {
-      t.push({ kind: e, what: n, fix: o, el: a });
-    };
-  e.querySelectorAll(".we-img, .we-pic").forEach(function (e, t) {
-    "1" === e.dataset.dec58 ||
-      _we58AltOf(e).trim() ||
-      n("Error", "Picture " + (t + 1) + " has no alt text (words for people who can't see it)", "Choose it to describe it: say what it shows.", e);
-  });
-  let o = 0;
-  return (
-    e.querySelectorAll(":scope > .we-p").forEach(function (e) {
-      const t = "function" == typeof _weOutline ? _weOutline(e) : null;
-      if (null == t) return;
-      const a = t + 1,
-        i = e.textContent.replace(/[​\s]/g, "");
-      (i
-        ? o &&
-          a > o + 1 &&
-          n(
-            "Warning",
-            "“" + e.textContent.trim().slice(0, 60) + "” skips a heading level (Heading " + o + " to Heading " + a + ")",
-            "Use Heading " + (o + 1) + " here, or the level above it.",
-            e,
-          )
-        : n("Warning", "An empty heading", "Write its words, or make it Normal text.", e),
-        i && (o = a));
-    }),
-    e.querySelectorAll(".we-tbl").forEach(function (e, t) {
-      const o = e.querySelector("tr");
-      !o ||
-        e.querySelector("th") ||
-        o.hasAttribute("data-head") ||
-        e.hasAttribute("data-head") ||
-        n("Warning", "Table " + (t + 1) + " has no header row", "Put the cursor in the table: Table Design, Header Row.", e);
-    }),
-    e.querySelectorAll("a[href]").forEach(function (e) {
-      const t = e.textContent.trim().toLowerCase();
-      /^(click here|here|link|this|read more|more)$/.test(t) &&
-        n("Warning", "A link says only “" + e.textContent.trim() + "”", "Let its words say where it goes.", e);
-    }),
-    e.querySelectorAll("[style*='color']").forEach(function (e) {
-      const t = getComputedStyle(e).color,
-        o = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(t);
-      if (!o || !e.textContent.trim()) return;
-      const a = function (e) {
-        return (e /= 255) <= 0.03928 ? e / 12.92 : Math.pow((e + 0.055) / 1.055, 2.4);
-      };
-      1.05 / (0.2126 * a(+o[1]) + 0.7152 * a(+o[2]) + 0.0722 * a(+o[3]) + 0.05) < 4.5 &&
-        !e.closest("[data-checked58]") &&
-        (e.setAttribute("data-checked58", "1"),
-        n("Warning", "“" + e.textContent.trim().slice(0, 40) + "” is too pale to read on white", "Choose a darker colour for these words.", e));
-    }),
-    e.querySelectorAll("[data-checked58]").forEach(function (e) {
-      e.removeAttribute("data-checked58");
-    }),
-    (we.name && !/^untitled/i.test(we.name)) || n("Tip", "The document has no title", "Give it a name: File, Info, Title.", null),
-    t
-  );
-}
-function _we58A11yShow(issues) {
-  WX.easy = issues.filter(function (e) {
-    return e.kind !== "Tip";
-  }).length;
-  wxPaint();
-}
 
 setInterval(function () {
   if (!we || !we.docId || Date.now() - WE58T.last > 6e4 || document.hidden) return;
@@ -8789,20 +8721,6 @@ function _we58A11ySoon() {
           _we58A11yShow(_we58Issues());
         } catch (e) {}
     }, 1500)));
-}
-function _we58CheckGo(e) {
-  const t = (WE58H.issues || [])[e];
-  if (!t || !t.el || !t.el.isConnected) return;
-  if ((_we58ModalClose("we58CheckBackdrop"), we58FileClose(), t.el.classList.contains("we-img") || t.el.classList.contains("we-pic")))
-    return (t.el.scrollIntoView({ block: "center" }), void we58AltText(t.el));
-  const n = document.getElementById("weScroll");
-  n.scrollTop += (t.el.getBoundingClientRect().top - n.getBoundingClientRect().top - 80) / _vz();
-  const o = t.el.closest(".we-p") || t.el;
-  (o.classList && o.classList.contains("we-p") && _weCaretAt(o, !0),
-    t.el.classList.add("we58h-flash"),
-    setTimeout(function () {
-      t.el.classList.remove("we58h-flash");
-    }, 1600));
 }
 function _we58hTypes(e) {
   return (
