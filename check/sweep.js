@@ -27,7 +27,7 @@ async function look(pg){var n0=ERRS.length;var s=await openPg(pg);if(!s){say(pg+
  // scroll to the end of the biggest scroller and see whether the last control is reachable
  var sc=[s,...s.querySelectorAll('*')].filter(e=>{var c=getComputedStyle(e);return /auto|scroll/.test(c.overflowY)&&e.scrollHeight>e.clientHeight+4}).sort((a,b)=>b.scrollHeight-a.scrollHeight)[0]||document.scrollingElement;
  sc.scrollTop=1e6;await wait(500);var last=[...s.querySelectorAll(tap)].map(e=>[e,shown(e)]).filter(p=>p[1]&&clipped(p[0],p[1])!='out');var low=last.filter(p=>p[1].bottom>VH+1&&p[1].top<VH+400);if(low.length)out.push('past the foot after scrolling: '+low.slice(0,3).map(p=>nm(p[0])+'@'+Math.round(p[1].bottom)).join(', '));
- var fb=[...last].filter(p=>{var x=p[1].left+p[1].width/2,y=p[1].top+p[1].height/2;if(!(y>0&&y<VH&&x>0&&x<VW))return false;var h=document.elementFromPoint(x,y);return h&&!p[0].contains(h)&&!h.contains(p[0])&&!(h.closest(tap)||h).contains(p[0])});if(fb.length)out.push('covered at the end: '+fb.slice(0,3).map(p=>nm(p[0])).join(', '));
+ var fb=[];last.forEach(p=>{var x=p[1].left+p[1].width/2,y=p[1].top+p[1].height/2;if(!(y>0&&y<VH&&x>0&&x<VW))return;var h=document.elementFromPoint(x,y);if(h&&!p[0].contains(h)&&!h.contains(p[0])&&!(h.closest(tap)||h).contains(p[0]))fb.push(nm(p[0])+' under '+(h.id||h.className||h.tagName).toString().slice(0,30)+'@'+Math.round(y))});if(fb.length)out.push('covered at the end: '+fb.slice(0,3).join(', '));
  sc.scrollTop=0;
  function L(k,a,n){if(a.length)out.push(k+' '+a.length+': '+a.slice(0,n||4).join(' | '));}
  L('wider than screen',wide,3);L('cut',cut,4);L('under 44',small,5);L('covered',cov,4);L('under 12px',tiny,3);L('black',black,3);
