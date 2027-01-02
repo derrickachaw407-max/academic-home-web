@@ -41,7 +41,7 @@
 /* where a block stands on its page: pushed down, in a section of its own width, or in columns */
 #wordEd #weDoc [data-push] { margin-top: var(--zt) !important; }
 #wordEd #weDoc > [data-zs] { position: relative; box-sizing: border-box; width: calc(var(--zw) - var(--bl, 0px)); }
-#wordEd .paged #weDoc > [data-zc] { left: var(--zx); top: var(--zy); width: calc(var(--zw) - var(--bl, 0px)); }
+#wordEd .paged #weDoc > [data-zc] { display: flow-root; left: var(--zx); top: var(--zy); width: calc(var(--zw) - var(--bl, 0px)); }
 #wordEd .paged #weDoc > [data-zc="run"] { columns: var(--zn); column-gap: var(--zg); column-fill: auto; height: var(--zh); orphans: 1; widows: 1; }
 #wordEd .we-sep { position: absolute; width: 0; border-left: 1px solid #000; }
 #wordEd .we-lno { position: absolute; display: flex; align-items: center; justify-content: flex-end; width: 3em; margin-left: -3em; color: #000; font: 400 calc(var(--wk) * 13px) / 1 "Times New Roman", Tinos, serif; }
