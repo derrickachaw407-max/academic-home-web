@@ -132,7 +132,7 @@ function _wxPrintGo(by, to) { const n = Number(to) || WXF.k + by * (WXF.two ? 2 
 function _wxPrintSee() {
   const h = _wxId("wxPv"); if (!h || !we || !_wxFileOn("print")) return; const was = we.view || "print"; if (was !== "print") weView("print"); if (WE58Z.ov) _we58PvClose(); WE58Z.forceR = 1; _weFit(); const f = _we58PagesInfo(); delete WE58Z.forceR;
   const many = WXF.two && f.P > 1 ? 2 : 1, a = Math.max(1, Math.min(f.P, WXF.k)), from = many === 2 && a % 2 === 0 ? a - 1 : a, k = Math.max(0.05, Math.min((h.clientWidth - 12 * (many - 1)) / many / f.W, h.clientHeight / f.H)), wrap = _we58PvWrap(), row = document.createElement("div"); WXF.pages = f.P; WXF.k = from; row.className = "we58-prow";
-  for (let n = from; n < from + many && n <= f.P; n++) row.appendChild(_wxPgTile("we58-prpage", f, n - 1, k)); wrap.appendChild(row); const r = h.shadowRoot || h.attachShadow({ mode: "open" }); r.adoptedStyleSheets = _we58PvSheets(); r.replaceChildren(wrap); if (was !== "print") weView(was); else _weFit();
+  for (let n = from; n < from + many && n <= f.P; n++) row.appendChild(_wxPgTile("we58-prpage", f, n - 1, k)); wrap.appendChild(row); const r = h.shadowRoot || h.attachShadow({ mode: "open" }); _wxDress(r, _we58PvSheets(), wrap); if (was !== "print") weView(was); else _weFit();
   const p = _wxId("wxFile"); _wxId("wxPvN").value = String(from); _wxId("wxPvOf").textContent = "of " + f.P; p.querySelector('[data-see="-1"]').disabled = from <= 1; p.querySelector('[data-see="1"]').disabled = from + many > f.P; const two = p.querySelector("[data-two]"); two.hidden = f.P < 2; two.setAttribute("aria-pressed", String(many === 2)); h.setAttribute("aria-label", "Page " + from + " of " + f.P);
 }
 

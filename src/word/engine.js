@@ -396,7 +396,16 @@ function weClose() {
   w57Hub();
   _wxStripSoon();
 }
+// while a document is open the phone keeps the page at one size. Pages are often in small print, and an iPhone comes nearer by itself when small print is pressed; the document has a zoom of its own
+let _wxVpOn = null;
+function _wxOneSize(on) {
+  const m = document.querySelector("meta[name=viewport]"); if (!m) return; if (_wxVpOn) { _wxVpOn.disconnect(); _wxVpOn = null; }
+  const hold = () => { const c = m.content; if (!/maximum-scale/.test(c)) m.content = c + ", maximum-scale=" + ((/initial-scale=([\d.]+)/.exec(c) || [])[1] || 1); };
+  if (on) { hold(); (_wxVpOn = new MutationObserver(hold)).observe(m, { attributes: true }); return; }
+  const back = () => { if (!_wxVpOn) m.content = m.content.replace(/,\s*maximum-scale=[\d.]+$/, ""); }; back(); setTimeout(back, 1500);
+}
 function _weViewport(e) {
+  _wxOneSize(!!e);
   const t = window.visualViewport,
     n = document.getElementById("wordEd");
   if (t) {
@@ -6891,6 +6900,10 @@ function we58ZoomFit(e) {
 }
 const WE58_PV_CSS =
   "#wordEd.we58-pvroot{position:static!important;inset:auto!important;display:block!important;width:auto!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;background:transparent!important;transform:none!important;z-index:auto!important;padding:0!important;margin:0!important;border:0!important;box-shadow:none!important;animation:none!important;opacity:1!important;visibility:visible!important}.wx-near img{max-width:100%!important;height:auto!important}.wx-near .we-tbl,.wx-near table{width:100%!important;max-width:100%!important}.we58-prow{display:flex;justify-content:center;align-items:flex-start;gap:12px}.we58-prpage{position:relative;overflow:hidden;background:#fff}.we58-pvgrid{display:grid;justify-content:center;justify-items:center;align-items:start;gap:22px 20px;padding:10px 24px 44px}.we58-pvtile{position:relative;overflow:hidden;background:#FFFFFF;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.07),0 2px 6px rgba(0,0,0,.12);cursor:pointer;content-visibility:auto;outline:none}.we58-pvtile:hover{box-shadow:0 0 0 2px #8AB4F0,0 2px 8px rgba(0,0,0,.14)}.we58-pvtile:focus-visible{box-shadow:0 0 0 3px #174A99,0 2px 8px rgba(0,0,0,.14)}.we58-pvscale{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}.we58-pvscale #wePaper{box-shadow:none!important;margin:0!important}.we58-pvscale .we-sheet{box-shadow:none!important}.we58-pvcap{grid-column:1/-1;margin:2px 0 -4px;color:#424242;font:400 13px var(--sans);text-align:center}";
+// a small page stands in a frame of its own. Newer phones share one sheet of styles between the frames, on older ones each frame gets its own copy
+const WX_SHARE = (() => { try { return !!new CSSStyleSheet() && "adoptedStyleSheets" in document; } catch (e) { return false; } })();
+function _wxSheetOf(css) { if (!WX_SHARE) return css; const s = new CSSStyleSheet(); s.replaceSync(css); return s; }
+function _wxDress(root, sheets, node) { if (WX_SHARE) { root.adoptedStyleSheets = sheets; root.replaceChildren(node); } else root.replaceChildren(...sheets.map((t) => Object.assign(document.createElement("style"), { textContent: t })), node); }
 function _we58PvSheets() {
   if (!WE58Z.base) {
     let e = "";
@@ -6902,15 +6915,13 @@ function _we58PvSheets() {
           });
         } catch (e) {}
     }),
-      (WE58Z.base = new CSSStyleSheet()),
-      WE58Z.base.replaceSync(e),
-      (WE58Z.own = new CSSStyleSheet()),
-      WE58Z.own.replaceSync(WE58_PV_CSS));
+      (WE58Z.base = _wxSheetOf(e)),
+      (WE58Z.own = _wxSheetOf(WE58_PV_CSS)));
   }
   const e = document.getElementById("weStyleCss"),
     t = (e ? e.textContent : "") + (document.getElementById("weSecCss") || { textContent: "" }).textContent;
   return (
-    (WE58Z.doc && WE58Z.docKey === t) || ((WE58Z.doc = new CSSStyleSheet()), WE58Z.doc.replaceSync(t), (WE58Z.docKey = t)),
+    (WE58Z.doc && WE58Z.docKey === t) || ((WE58Z.doc = _wxSheetOf(t)), (WE58Z.docKey = t)),
     [WE58Z.base, WE58Z.doc, WE58Z.own]
   );
 }
@@ -6982,8 +6993,7 @@ function _we58PvDraw(e) {
     c.appendChild(t);
   }
   if (
-    ((o.shadowRoot.adoptedStyleSheets = _we58PvSheets()),
-    o.shadowRoot.replaceChildren(l),
+    (_wxDress(o.shadowRoot, _we58PvSheets(), l),
     Object.assign(WE58Z.ov, { W: a.W, H: a.H, P: r, pg: a.pg }),
     t.classList.add("we58-pvon"),
     _we58PvScale(),
