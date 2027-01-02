@@ -20,6 +20,10 @@
   // every frame has its own place for kept documents; "keep" in the set gives two frames the same one
   var open0 = IDBFactory.prototype.open; IDBFactory.prototype.open = function (n, v) { return v === undefined ? open0.call(this, n + "__" + W.CKRUN) : open0.call(this, n + "__" + W.CKRUN, v); };
   try { Object.defineProperty(navigator, "serviceWorker", { value: { controller: null, ready: new Promise(function () {}), register: function () { return Promise.resolve({ addEventListener: function () {}, update: function () { return Promise.resolve(); } }); }, getRegistration: function () { return Promise.resolve(undefined); }, getRegistrations: function () { return Promise.resolve([]); }, addEventListener: function () {}, removeEventListener: function () {} }, configurable: true }); } catch (e) {}
+  // the page writes the chosen language's list with document.write; here it comes from the same commit as everything else
+  var dw = document.write.bind(document);
+  document.write = function (h) { var m = /<script src="\/?((?:p|app)-[^"]+\.js)"><\/script>/.exec(String(h)); var K = W.__ck;
+    if (m && K) { var sc = document.createElement("script"); sc.textContent = K.get(K.from(m[1])); (document.head || document.documentElement).appendChild(sc); return; } return dw(h); };
   W.CALLS = []; W.ERRS = [];
   function tell(m) { m.i = +W.CKI; try { parent.postMessage(m, location.origin); } catch (e) {} } W.TELL = tell;
   try { parent.document.getElementById("w").setAttribute("aria-hidden", "true"); } catch (e) {}
