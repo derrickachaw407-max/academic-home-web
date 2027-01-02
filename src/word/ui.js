@@ -618,7 +618,7 @@ function _weShow() {
   if (we.ruler == null) { const r = g("mc_we_ruler", null); we.ruler = r == null ? false : r === "1"; }
   weReadColor(g("mc_we_page", "white")); _wxId("weNameText").textContent = we.name; _weStylesCss();
   _weFindClose(); weAiClose(); weNavClose(); wxReview(false); wxPlusOff(); ed.classList.remove("we-focus", "wx-peek", "wx-rf", "wx-ro"); _weDoc().setAttribute("spellcheck", "true");
-  weView(we.view); wxTools(); wxDock(); _weHistoryButtons(); _weSavedLabel(); _weViewport(true); _weBind315(); _weTocBarHide(); _weRulerDraw(); _wxNet();
+  weView(we.view); wxTools(); wxDock(); _weHistoryButtons(); _weSavedLabel(); _weViewport(true); _wxAlso(); _weBind315(); _weTocBarHide(); _weRulerDraw(); _wxNet();
   if (we.data.sources58 || _weDoc().querySelector(".we58-cite")) { _we58S(); _we58CiteRefresh(); }
   _we58ZShow(); _we58A11ySoon(); document.title = (we.name || "Document") + " - Write"; setTimeout(() => we && _weToolState(), 30);
 }

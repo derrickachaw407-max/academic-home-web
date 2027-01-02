@@ -14,9 +14,9 @@
 <button type="button" class="wx-edge wx-big" id="wxEdge" onclick="wxPeek()" aria-label="Show the tools">{{dn 16}}</button>
 <div class="wx-tools wx-big" id="wxTools" role="toolbar" aria-label="Tools"></div>
 <div class="wx-find" id="weFind" role="search" aria-label="Find and replace" hidden>
-  <div class="wx-fr"><input type="search" id="weFindQ" placeholder="Find in the document" aria-label="Find" autocomplete="off" oninput="weFindRun()" onkeydown="_weFindKey(event)"><span id="weFindN" role="status" aria-live="polite"></span>
+  <div class="wx-fw"><input type="search" id="weFindQ" placeholder="Find in the document" aria-label="Find" autocomplete="off" oninput="weFindRun()" onkeydown="_weFindKey(event)"><span id="weFindN" role="status" aria-live="polite"></span>
   <button type="button" class="wx-tb" onclick="weFindStep(-1)" aria-label="Previous">{{up 20}}</button><button type="button" class="wx-tb" onclick="weFindStep(1)" aria-label="Next">{{dn 20}}</button><button type="button" class="wx-tb" onclick="weFindClose()" aria-label="Close find">{{x 20}}</button></div>
-  <div class="wx-fr we-repl"><input type="text" id="weReplQ" placeholder="Replace with" aria-label="Replace with" autocomplete="off"><button type="button" class="wx-bt" onclick="weReplaceOne()">Replace</button><button type="button" class="wx-bt" onclick="weReplaceAll()">Replace all</button></div>
+  <div class="wx-fw we-repl"><input type="text" id="weReplQ" placeholder="Replace with" aria-label="Replace with" autocomplete="off"><button type="button" class="wx-bt" onclick="weReplaceOne()">Replace</button><button type="button" class="wx-bt" onclick="weReplaceAll()">Replace all</button></div>
 </div>
 <div class="wx-read" id="weReadBar" role="toolbar" aria-label="Read" hidden>
   <button type="button" class="wx-rb" onclick="weView('back')" aria-label="Back">{{back}}</button><span class="wx-gap"></span>
@@ -105,66 +105,3 @@
 <div class="wx-mini" id="wxMini" role="toolbar" aria-label="Chosen words" hidden></div>
 <style id="weStyleCss"></style>
 <input type="file" id="wePicInput" accept="image/*" hidden onchange="wePictureChosen(event)">
-<!--# weLinkBackdrop -->
-<div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="weLinkTitle">
-<div class="modal-head"><span class="modal-title" id="weLinkTitle">Link</span><button type="button" class="modal-close" onclick="weLinkClose()" aria-label="Close">{{x 20}}</button></div>
-<div class="modal-body">
-<label class="field-label" for="weLinkUrl">Web address</label>
-<input type="url" id="weLinkUrl" class="input-field" placeholder="https://" autocomplete="url" onkeydown="if(event.key==='Enter') weLinkOk()">
-<div id="weLinkTextRow"><label class="field-label" for="weLinkText">Words to show</label><input type="text" id="weLinkText" class="input-field" placeholder="The web address, if left empty"></div>
-<div class="pe-sheet-btns"><button type="button" class="btn btn-secondary" id="weLinkRemove" onclick="weLinkRemove()">Remove link</button><button type="button" class="btn btn-primary" onclick="weLinkOk()">Done</button></div>
-</div>
-</div>
-<!--# weCountBackdrop -->
-<div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="weCountTitle" tabindex="-1">
-<div class="modal-head"><span class="modal-title" id="weCountTitle">Word count</span><button type="button" class="modal-close" onclick="weCountClose()" aria-label="Close">{{x 20}}</button></div>
-<div class="modal-body"><div id="weCountList"></div><button type="button" class="btn btn-primary btn-block" style="margin-top:14px;" onclick="weCountClose()">Close</button></div>
-</div>
-<!--# weHfBackdrop -->
-<div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="weHfTitle" tabindex="-1">
-<div class="modal-head"><span class="modal-title" id="weHfTitle">Header and footer</span><button type="button" class="modal-close" onclick="weHfClose()" aria-label="Close">{{x 20}}</button></div>
-<div class="modal-body">
-<p class="hint" id="weHfSect" style="margin-top:0;" hidden></p>
-<fieldset class="we-hfset"><legend>Header (the top of each page)</legend>
-<div class="we-hfrow"><label>Left<input type="text" id="weHf-hl" class="input-field" autocomplete="off" onfocus="_weHfFocus(this)"></label>
-<label>Middle<input type="text" id="weHf-hc" class="input-field" autocomplete="off" onfocus="_weHfFocus(this)"></label>
-<label>Right<input type="text" id="weHf-hr" class="input-field" autocomplete="off" onfocus="_weHfFocus(this)"></label></div>
-<p class="hint" id="weHfHNote" hidden>This header has pictures or several lines, so it stays as is.</p>
-</fieldset>
-<fieldset class="we-hfset"><legend>Footer (the bottom of each page)</legend>
-<div class="we-hfrow"><label>Left<input type="text" id="weHf-fl" class="input-field" autocomplete="off" onfocus="_weHfFocus(this)"></label>
-<label>Middle<input type="text" id="weHf-fc" class="input-field" autocomplete="off" onfocus="_weHfFocus(this)"></label>
-<label>Right<input type="text" id="weHf-fr" class="input-field" autocomplete="off" onfocus="_weHfFocus(this)"></label></div>
-<p class="hint" id="weHfFNote" hidden>This footer has pictures or several lines, so it stays as is.</p>
-</fieldset>
-<div class="we-hfadd"><button type="button" class="btn btn-secondary" onclick="weHfToken('{page}')">Add the page number</button>
-<button type="button" class="btn btn-secondary" onclick="weHfToken('{pages}')">Add the number of pages</button></div>
-<p class="hint" style="margin-top:4px;">{page} becomes the page number and {pages} the number of pages.</p>
-<label class="we-check"><input type="checkbox" id="weHfFirst">Different first page (nothing on the first page)</label>
-<div class="pe-sheet-btns"><button type="button" class="btn btn-secondary" onclick="weHfClose()">Cancel</button><button type="button" class="btn btn-primary" onclick="weHfOk()">Done</button></div>
-</div>
-</div>
-<!--# weCapBackdrop -->
-<div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="weCapTitle" tabindex="-1">
-<div class="modal-head"><span class="modal-title" id="weCapTitle">Insert caption</span><button type="button" class="modal-close" onclick="weCaptionClose()" aria-label="Close">{{x 20}}</button></div>
-<div class="modal-body">
-<span class="field-label" id="weCapLabL">Label</span>
-<div class="we-caplabs" id="weCapLabs" role="radiogroup" aria-labelledby="weCapLabL"><button type="button" role="radio" aria-checked="false" data-lab="Table" onclick="_weCapLab('Table')">Table</button><button type="button" role="radio" aria-checked="false" data-lab="Figure" onclick="_weCapLab('Figure')">Figure</button><button type="button" role="radio" aria-checked="false" data-lab="Equation" onclick="_weCapLab('Equation')">Equation</button></div>
-<label class="field-label" for="weCapText">What it shows</label>
-<input type="text" id="weCapText" class="input-field" autocomplete="off" placeholder="For example: Homes visited in each town" oninput="_weCapPreview()" onkeydown="if(event.key==='Enter') weCaptionOk()">
-<p class="we-capsee" id="weCapSee" aria-live="polite"></p>
-<p class="hint">Tables are captioned above, figures below. Numbers count up by themselves.</p>
-<div class="pe-sheet-btns"><button type="button" class="btn btn-secondary" onclick="weCaptionClose()">Cancel</button><button type="button" class="btn btn-primary" onclick="weCaptionOk()">Insert</button></div>
-</div>
-</div>
-<!--# weSavedBackdrop -->
-<div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="weSavedTitle">
-<div class="modal-head"><span class="modal-title" id="weSavedTitle">Saved</span></div>
-<div class="modal-body">
-<div class="pe-saved-file">{{pno 24}}<span><strong id="weSavedName"></strong><small>Downloaded, and kept in Your activity. Your original file is unchanged.</small></span></div>
-<div class="pe-sheet-btns"><button type="button" class="btn btn-secondary" id="weSavedShare">Share</button><button type="button" class="btn btn-secondary" id="weSavedAgain">Download again</button></div>
-<button type="button" class="btn btn-secondary btn-block" id="weSavedPdf">Also make a PDF of it</button>
-<button type="button" class="btn btn-secondary btn-block" id="weSavedRemy">Ask Ramz about it</button>
-<div class="pe-sheet-btns" style="margin-top:10px;"><button type="button" class="btn btn-secondary" onclick="weSavedClose(false)">Keep editing</button><button type="button" class="btn btn-primary" onclick="weSavedClose(true)">Done</button></div>
-</div>
-</div>

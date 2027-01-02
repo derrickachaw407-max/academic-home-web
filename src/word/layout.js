@@ -157,12 +157,12 @@ function wxBookmarks() {
 }
 const WXX = { kind: "h", what: "", at: null };
 const _wxCapLabel = (p) => { const s = p.querySelector(".we-seq"); return s ? s.dataset.seq || "" : ""; };
-function _wxKinds() { const labs = new Set(["Table", "Figure"]); _weDoc().querySelectorAll(".we-seq").forEach((s) => labs.add(s.dataset.seq)); return [["h", "Headings"]].concat(Array.from(labs, (l) => ["c:" + l, l === "Table" ? "Tables" : l === "Figure" ? "Figures" : l]), [["n", "Numbered lines"], ["b", "Bookmarks"]]); }
+function _wxKinds() { const labs = new Set(["Table", "Figure"]); _weDoc().querySelectorAll(".we-seq").forEach((s) => labs.add(s.dataset.seq)); return [["h", "Headings"]].concat(Array.from(labs, (l) => ["c:" + l, l === "Table" ? "Tables" : l === "Figure" ? "Figures" : _wxLabSay(l)]), [["n", "Numbered lines"], ["b", "Bookmarks"]]); }
 function _wxTargets(k) {
   const ps = Array.from(_weDoc().querySelectorAll(".we-p:not(.we-lockp)")); if (k === "h") return ps.filter((p) => _weOutline(p) != null && _weTextOf(p)).map((p) => ({ p: p, t: (p.dataset.list && p.dataset.list !== "bullet" ? p.dataset.n + " " : "") + _weTextOf(p), in: _weOutline(p) }));
   if (k === "n") return ps.filter((p) => p.dataset.list === "number" && _weOutline(p) == null).map((p) => ({ p: p, t: p.dataset.n + " " + _weTextOf(p), in: _wxLv(p) })); if (k === "b") return _wxMarksAll().map((m) => ({ p: m.p, t: m.n.replace(/_/g, " "), name: m.n, in: 0 })); const l = k.slice(2); return ps.filter((p) => _wxCapLabel(p) === l).map((p) => ({ p: p, t: _weTextOf(p), in: 0 }));
 }
-const _wxWhats = (k) => (k === "h" ? [["text", "The heading"], ["no", "Its number"], ["page", "Page number"], ["above", "Above or below"]] : k === "n" ? [["no", "Its number"], ["text", "The words"], ["page", "Page number"], ["above", "Above or below"]] : k === "b" ? [["text", "The words"], ["page", "Page number"], ["above", "Above or below"]] : [["label", k.slice(2) + " 1"], ["text", "The whole caption"], ["page", "Page number"], ["above", "Above or below"]]);
+const _wxWhats = (k) => (k === "h" ? [["text", "The heading"], ["no", "Its number"], ["page", "Page number"], ["above", "Above or below"]] : k === "n" ? [["no", "Its number"], ["text", "The words"], ["page", "Page number"], ["above", "Above or below"]] : k === "b" ? [["text", "The words"], ["page", "Page number"], ["above", "Above or below"]] : [["label", _wxLabSay(k.slice(2)) + " 1"], ["text", "The whole caption"], ["page", "Page number"], ["above", "Above or below"]]);
 // what a cross-reference says now
 function _wxRefText(p, w, name, from) {
   const t = p.dataset; if (w === "page") return _wePageOfEl(p) || ""; if (w === "above") return from.compareDocumentPosition(p) & 2 ? "above" : "below"; if (w === "no") return String(t.n || "").replace(/\.$/, "") || "0";
@@ -177,7 +177,7 @@ function _wxRefBody() {
   const all = _wxTargets(WXX.kind), what = _wxWhats(WXX.kind), F = _wxF; return F.chips("k", _wxKinds(), WXX.kind, "What to point at") + F.h("It says") + F.chips("w", what, WXX.what || what[0][0], "It says") + F.h("Point at") + (all.length ? F.box(all.map((t, i) => F.row(t.t.slice(0, 140), 'data-t="' + i + '"', { lv: t.in }))) : F.none("None in this document yet"));
 }
 function _wxRefPut(t, what) {
-  _weBack(); _weSnap("link"); const names = _wxNames(t.p), lab = what === "label"; let n = t.name || (names.find((x) => /^_Ref/.test(x) && /\|n$/.test(x) === lab) || "").split("|")[0]; if (!n) { n = "_Ref" + String(Math.floor(1e8 + Math.random() * 9e8)); t.p.dataset.bm = names.concat(n + (lab ? "|n" : "")).join(" "); }
+  _weBack(); _weSnap("link"); const lab = what === "label", n = _wxNameOf(t, lab);
   const w = lab ? "text" : what, x = _wxEl(_wxRefHtml({ to: n, w: w, x: "…" })), at = WXX.at; if (at && at.isConnected) { at.replaceWith(x); _weChanged(); } else _wxPut(x); x.textContent = _wxRefText(t.p, w, n, x) || "…"; _wePagSoon();
 }
 const _wxRefBar = () => { const b = (n, f) => '<button type="button" onclick="' + f + '">' + n + "</button>", at = "_wxId('weFloat')._atom"; return b("Go there", "_wxGoPlace(_wxSpot(" + at + ".dataset.to))") + b("Change", "wxCrossRef(" + at + ")") + b("Remove", "wePicRemove()"); };
