@@ -167,10 +167,10 @@ const WX_ROWS = {
   cite: "cite,srcs,cstyle,bib,|,foot,endn,notes,|,toc,cap,lof,xref,upd,manual",
   check: "spell,proof,plain,|,human,aid,|,find,count:5,speak:4,check,|,notesp,track,accept,reject,compare",
   ramz: "write,outline,cont,rewrite,fix,proof,sum,explain,translate,manual",
-  file: "down,share,print,saveas,setup,details,rename,new,open,opts,account,keys,close",
+  file: "down,saveas,print,details,rename,new,open,opts,account,close",
   table: "above,below,left,right,tdel,|,tlook,thead,tshade,tval,teq,tdir,|,cap",
 };
-const WX_MORE = { text: "kase,clear,bdr,shd,dir,marks,all,-,fontset,paraset" };
+const WX_MORE = { text: "kase,clear,bdr,shd,dir,marks,all,-,fontset,paraset", file: "share,setup,keys" };
 const WX_VIEW = "print1,web,read,contents,marks,zoom,full,focus";
 const WX_DOCK = { plain: "style b i u lists cite ask", chosen: "b i u color hl note ask", table: "above below left right tdel tlook ask" };
 const _wxIds = (row) => row.split(/[ ,]/).filter((x) => /\w/.test(x) && x !== "looks").map((x) => x.split(":")[0]);
