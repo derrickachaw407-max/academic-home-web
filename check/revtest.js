@@ -118,3 +118,33 @@ window.typeTest = async function () {
   say("bold as you type " + $$("#weDoc b").some(function (b) { return /strong/.test(b.textContent); })); var n = we.undo.length; weUndo(); weUndo(); await wait(150); say("undo from " + n + " to " + we.undo.length + ", left " + has("strong") + " " + has("and more"));
   words("remedy"); getSelection().collapseToEnd(); await wait(100); type("\n"); type("- "); type("milk"); await wait(200); var p = $$("#weDoc .we-p").find(function (x) { return /milk/.test(x.textContent); }); say("a line started with a hyphen: " + (p ? (p.dataset.list || "no list") + " | " + p.textContent : "not found"));
 };
+// letters composed by a phone's keyboard, and a word it puts right, while changes are marked
+window.compTest = async function () {
+  var d = $("#weDoc"), ev = function (k, t, x, c) { var e = new InputEvent(k, { inputType: t, data: x, isComposing: c, bubbles: true, cancelable: true }); d.dispatchEvent(e); return e; };
+  var near = function (t) { return $$("#weDoc .we-p").find(function (p) { return p.textContent.indexOf(t) >= 0; }); }, html = function (p) { return p.innerHTML.replace(/ (style|data-at|title)="[^"]*"/g, "").replace(/\d{4}-\d\d-\d\dT[\d:]+Z/g, "").slice(0, 420); };
+  if (!_wxRv().on) wxMark(); await wait(200); d.focus(); words("remedy"); getSelection().collapseToEnd(); await wait(150);
+  d.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true })); var s = getSelection(), n = s.anchorNode, o = s.anchorOffset, was = "";
+  for (const t of [" f", " fo", " foo", " food"]) { ev("beforeinput", "insertCompositionText", t, true); n.nodeValue = n.nodeValue.slice(0, o) + t + n.nodeValue.slice(o + was.length); was = t; s.collapse(n, o + t.length); ev("input", "insertCompositionText", t, true); await wait(30); }
+  d.dispatchEvent(new CompositionEvent("compositionend", { data: was, bubbles: true })); await wait(300); say("composed: " + html(near("remedy")));
+  words("suggested"); await wait(100); var r = getSelection().getRangeAt(0); ev("beforeinput", "insertReplacementText", "proposed", false); n = r.startContainer; n.nodeValue = n.nodeValue.replace("suggested", "proposed"); s.collapse(n, n.nodeValue.indexOf("proposed") + 8); ev("input", "insertReplacementText", "proposed", false); await wait(300);
+  say("put right: " + html(near("remedy"))); say("items " + _wxItems().map(function (x) { return x.c ? x.c.parts.map(function (p) { return p.textContent; }).join("+") : "note"; }).slice(0, 6).join(" | ")); weUndo(); await wait(150); say("undone " + (near("remedy").textContent.indexOf("proposed") < 0));
+};
+// a row put in or taken out by someone else: accepted, rejected, undone
+window.rowTest = async function () {
+  var rows = function () { return $$("#weDoc .we-tbl tr").map(function (r) { return (r.dataset.tr || "-").split("|")[0] + ":" + r.textContent.trim().slice(0, 14); }).join(" , "); }, item = function (k) { return _wxItems().find(function (x) { return x.c && x.c.parts.some(function (p) { return p.tagName === "TR" || (p.p && p.p.tagName === "TR"); }) && (!k || x.c.kind === k || x.c.t === k); }); };
+  say("rows " + rows()); var l = _wxItems().filter(function (x) { return x.c; }); say("kinds " + l.map(function (x) { return (x.c.t || x.c.kind) + (x.c.row ? " row" : ""); }).join(", "));
+  for (const yes of [true, false]) { var x = _wxItems().find(function (y) { return y.c && y.c.row; }); if (!x) { say("no row change found"); return; } var n = we.undo.length; _wxAct(x.c ? x : x, yes); await wait(250); say((yes ? "accepted: " : "rejected: ") + rows()); weUndo(); await wait(250); say("undone: " + rows() + " steps " + n + "/" + we.undo.length); }
+};
+// the columns of a table turned to run from the right, undone, done again
+window.dirTest = async function () {
+  var d = $("#weDoc"), c = d.querySelector(".we-tbl td"), T = c.closest(".we-tbl"), at = function () { var q = $("#weDoc .we-tbl"), t = q.querySelector("table"), a = q.querySelectorAll("tr")[0].children; return (q.dataset.trtl || "0") + " " + (t.getAttribute("dir") || "ltr") + " first cell " + (a[0].getBoundingClientRect().left > a[a.length - 1].getBoundingClientRect().left ? "right" : "left"); };
+  (c.querySelector(".we-p, .we-tl") || c).focus && c.focus(); _wxCaret2(c.querySelector(".we-p, .we-tl") || c); _weKeep(); _weToolState(); await wait(150); say("before " + at()); var n = we.undo.length;
+  wxTblDir(); await wait(200); say("turned " + at()); weUndo(); await wait(200); say("undone " + at() + " steps " + n + "/" + we.undo.length); weRedo(); await wait(200); say("again " + at()); say("sent " + JSON.stringify(_wePlan315()).replace(/.*("rtl":[^,}]*).*/, "$1").slice(0, 80));
+};
+// the app's own button for chosen words stays away from the editor's name box and its pages
+window.chipTest = async function () {
+  var chip = function () { var c = document.querySelector(".x99-chip"); return !!(c && !c.hidden && c.getBoundingClientRect().width); }, pick = async function (f) { f.focus(); f.select(); document.dispatchEvent(new Event("selectionchange")); f.dispatchEvent(new MouseEvent("mouseup", { bubbles: true })); await wait(500); return chip(); };
+  we58Rename(); await wait(500); var f = $("#we58RenameIn"); f.value = "Study groups"; say("rename box: " + await pick(f)); $$("#wordEd .wx-page").filter(function (x) { return x.style.display === "flex"; }).pop().querySelector(".wx-pgx").click(); await wait(200);
+  $("#weDoc").focus(); words("few universities"); document.dispatchEvent(new Event("selectionchange")); await wait(500); say("words of the document: " + chip());
+  var t = document.createElement("textarea"); t.value = "some words elsewhere"; t.style.cssText = "position:fixed;top:0;left:0;z-index:99999"; document.body.appendChild(t); say("a box outside the editor: " + await pick(t)); t.hidden = true;
+};

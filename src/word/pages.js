@@ -169,6 +169,7 @@ function _wePaginate() {
             if (y1 + whole <= H + 0.5 && !L.some((l, n) => n > f && l.brk)) { chain.push({ c: c, q: q, y: y1, f: f, b: L.length, h: whole }); yy = y1 + whole; break; }
             let b = f; while (b < L.length && y1 + L[b].b - from <= H + 0.5 && !(b > f && L[b].brk)) b++; const hard = b > f && b < L.length && L[b].brk;
             if (!hard) { if (b < L.length && L.length - b < 2 && b - f > 2) b--; if (f === 0 && yy && (b < 2 || (it.kl && it.h <= full))) b = f; }
+            if (b > f && b === L.length) { chain.push({ c: c, q: q, y: y1, f: f, b: b, h: whole }); yy = y1 + whole; break; } // every line stands here, only the space under them goes past
             if (b === f || !L.length) { if (yy) { next(); if (!ok) { fits = false; break; } if (!f) { keep[0] = c; keep[1] = q; keep[2] = yy; keep[3] = H; } continue; } if (!L.length || f + 1 >= L.length) { chain.push({ c: c, q: q, y: y1, f: f, b: L.length, h: whole }); yy = y1 + whole; break; } b = f + 1; }
             chain.push({ c: c, q: q, y: y1, f: f, b: b, h: cut(L, b - 1) - from }); yy = y1 + cut(L, b - 1) - from; if (hard === "page") c = C.n - 1; next(); if (!ok) { fits = false; break; } f = b;
           }
