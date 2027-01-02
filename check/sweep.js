@@ -33,5 +33,6 @@ async function look(pg){var n0=ERRS.length;var s=await openPg(pg);if(!s){say(pg+
  L('wider than screen',wide,3);L('cut',cut,4);L('under 44',small,5);L('covered',cov,4);L('under 12px',tiny,3);L('black',black,3);
  if(ERRS.length>n0)out.push('errors: '+ERRS.slice(n0).join(' ; ').slice(0,200));
  say(pg+': '+(out.length?out.join(' || '):'clean'));}
+if(window.SWEEP_SHOW){var sh=await openPg(window.SWEEP_SHOW);if(window.SWEEP_JS)try{await window.SWEEP_JS(sh)}catch(e){say('show step: '+e.message)}say('shown '+(sh?sh.id:'none'));return;}
 for(var i=0;i<PG.length;i++){try{await look(PG[i])}catch(e){say(PG[i]+' sweep error '+e.message)}}
 say('sweep done');
