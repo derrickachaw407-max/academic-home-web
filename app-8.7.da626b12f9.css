@@ -184,3 +184,14 @@ html body .x89-tile small{opacity:1}
 
 
 html body .x91-ho-link{color:var(--bone)}
+/* 12.1.3: grey shapes where a price or a number of points is still on its way (solid, no blur; still with less motion) */
+#screen-pricing .pr12-sk { display: inline-block; vertical-align: middle; width: 96px; height: 28px; border-radius: 8px; background: var(--steel, #e7ebf2); animation: pr12Soft 2.2s ease-in-out infinite; }
+#screen-pricing #schPts .pr12-sk { height: 24px; }
+#screen-pricing .pr12-sk-l { display: block; height: 12px; margin: 5px 0; border-radius: 6px; }
+#screen-pricing .pr12-sk-l + .pr12-sk-l { animation-delay: .25s; }
+#screen-pricing .pr12-note { color: var(--ash); }
+@keyframes pr12Soft { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { #screen-pricing .pr12-sk { animation: none; } }
+html[data-motion=calm] #screen-pricing .pr12-sk { animation: none; }
+#screen-pricing.pr12-off .pr12-sk { animation: none; }
+html.pr12-last { --pr12: 1; }
