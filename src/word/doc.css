@@ -125,3 +125,7 @@
 #wordEd .we-p[data-pins]::after { content: "¶"; color: #0b6b4f; margin-inline-start: 2px; } #wordEd .we-p[data-pdel]::after { content: "¶"; color: #a8231c; text-decoration: line-through; margin-inline-start: 2px; } .we-tbl tr[data-tr^="ins"] > td { box-shadow: inset 0 0 0 99px rgba(11, 107, 79, .09); } .we-tbl tr[data-tr^="del"] > td { box-shadow: inset 0 0 0 99px rgba(168, 35, 28, .09); }
 .wx-rf .we-out, .wx-ro .we-in { display: none; } .wx-rf .we-in, .wx-ro .we-out { color: inherit; border: 0; background: none; } #wordEd.wx-rf .we-p::after, #wordEd.wx-ro .we-p::after { content: none; } .wx-rf .we-fc, .wx-ro .we-fc, .wx-rf .we-cm, .wx-ro .we-cm { border: 0; background: none; }
 @media print { .we-cm, .we-cm.wx-at { background: none; border: 0; } .we-in.wx-at, .we-out.wx-at { background-color: transparent; } }
+
+/* pages side by side */
+#wordEd .we58-pv { display: none; } #wordEd.we58-pvon .we58-pv { display: block; }
+@media print { #wordEd .we58-pv { display: none !important; } }

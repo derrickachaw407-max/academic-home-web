@@ -26,66 +26,21 @@
 </div>
 <div class="wx-progress" id="weProgress" hidden></div>
 <div class="wx-main">
-  <aside class="wx-side wx-list" id="weNav" aria-label="Contents" hidden><div class="wx-sh"><h2>Contents</h2><button type="button" class="wx-tb" onclick="weNavClose()" aria-label="Close">{{x 20}}</button></div><div class="wx-sb" id="weNavList"></div></aside>
+  <aside class="wx-side wx-list" id="we58NotesPane" aria-label="Footnotes and endnotes" hidden onclick="_wxNotesPress(event)" oninput="_we58NoteType(event.target)"><div class="wx-sh"><h2>Notes</h2><button type="button" class="wx-tb" data-do="close" aria-label="Close">{{x 20}}</button></div><div class="wx-sb" id="we58NotesList"></div></aside>
+  <aside class="wx-side wx-list" id="weNav" aria-label="Contents" hidden onclick="_wxNavPress(event)" oninput="_wxNavType(event)" onkeydown="_wxNavKey(event)"><div class="wx-sh"><h2>Contents</h2><button type="button" class="wx-tb" data-do="close" aria-label="Close">{{x 20}}</button></div><div class="wx-nq" id="we58nTop"></div><div class="wx-sb" id="weNavList"></div></aside>
   <div class="we-scroll" id="weScroll">
     <div class="we-rbar" id="weRuler" aria-hidden="true" hidden><div class="we-ruler" id="weRulerIn"><canvas></canvas><span class="we-rm we-rm-first" id="weRulFirst" title="First line indent" onpointerdown="_weRulDown(event, 'first')"></span><span class="we-rm we-rm-left" id="weRulLeft" title="Hanging indent" onpointerdown="_weRulDown(event, 'left')"></span><span class="we-rm we-rm-box" id="weRulBox" title="Left indent" onpointerdown="_weRulDown(event, 'box')"></span></div></div>
     <div class="we-paper" id="wePaper"><div class="we-sheets" id="weSheets" aria-hidden="true"></div><div class="we-doc" id="weDoc" dir="ltr" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Document" spellcheck="true" tabindex="0"></div></div>
   </div>
-  <aside class="wx-side we-ai" id="weAi" aria-label="Ramz" hidden><div class="wx-sh"><h2>Ramz</h2><button type="button" class="wx-tb" onclick="weAiClose()" aria-label="Close">{{x 20}}</button></div><div class="wx-sb">
-<div id="weAiStart">
-<label class="field-label" for="weAiAsk">Ask Ramz to write</label>
-<textarea id="weAiAsk" class="we-ai-ask" rows="3" placeholder="For example: an introduction on how malaria spreads, for first-year nurses" onkeydown="_weAiKey(event)"></textarea>
-<div class="we-ai-row"><button type="button" class="btn btn-primary" onclick="weAiRun('write')">Write</button><button type="button" class="btn btn-secondary" onclick="weAiRun('outline')">Make an outline</button></div>
-<p class="we-ai-what" id="weAiWhat"></p>
-<p class="we-ai-h">With your words</p><p class="we-ai-group">Check</p><div class="we-ai-chips"><button type="button" class="we-ai-chip we-ai-main" onclick="weProofread()">Proofread: show me the mistakes</button><button type="button" class="we-ai-chip" onclick="weAiRun('fix')">Fix spelling and grammar</button></div><p class="we-ai-group">Rewrite</p><div class="we-ai-chips"><button type="button" class="we-ai-chip" onclick="weAiRun('improve')">Improve it</button><button type="button" class="we-ai-chip" onclick="weAiRun('paraphrase')">Paraphrase</button><button type="button" class="we-ai-chip" onclick="weAiRun('simpler')">Simpler</button><button type="button" class="we-ai-chip" onclick="weAiRun('shorter')">Shorter</button><button type="button" class="we-ai-chip" onclick="weAiRun('longer')">Longer</button><button type="button" class="we-ai-chip" onclick="weAiRun('formal')">More formal</button><button type="button" class="we-ai-chip" onclick="weAiRun('friendly')">Friendlier</button><button type="button" class="we-ai-chip" onclick="weAiRun('academic')">Academic</button><button type="button" class="we-ai-chip" onclick="weAiRun('confident')">Confident</button><button type="button" class="we-ai-chip" onclick="weAiRun('plain')">Plain English</button><button type="button" class="we-ai-chip" onclick="weAiRun('bullets')">As bullet points</button><button type="button" class="we-ai-chip" onclick="weAiRun('prose')">As a paragraph</button></div><p class="we-ai-group">More</p><div class="we-ai-chips"><button type="button" class="we-ai-chip" onclick="weAiRun('continue')">Continue writing</button><button type="button" class="we-ai-chip" onclick="weAiRun('summarize')">Summarize</button><button type="button" class="we-ai-chip" onclick="weAiRun('explain')">Explain it</button><button type="button" class="we-ai-chip" data-t="translate">Translate…</button></div>
-<p class="hint">Each request uses 1 point. You see what Ramz wrote before it goes into your page; the proofreader shows each fix for you to accept.</p>
-</div>
-<div id="weAiBusy" class="we-ai-busy" role="status" aria-live="polite" hidden><span class="spin" aria-hidden="true"></span><span id="weAiBusyText">Ramz is writing…</span></div>
-<div class="we-proof" id="weProof" hidden><p class="we-ai-h" id="weProofH"></p><p class="we-guide-sub" id="weProofSum"></p><div class="we-proof-list" id="weProofList"></div><div class="we-ai-acts"><button type="button" class="btn btn-primary" id="weProofAll" onclick="weProofFixAll()">Fix everything</button><button type="button" class="btn btn-secondary" onclick="weProofClose()">Done</button></div></div>
-<div id="weAiResult" hidden>
-<p class="we-ai-h" id="weAiTitle"></p>
-<div class="we-ai-out" id="weAiOut" tabindex="0" aria-label="What Ramz wrote"></div>
-<div class="we-ai-acts">
-<button type="button" class="btn btn-primary" id="weAiReplace" onclick="weAiInsert(true)">Replace</button>
-<button type="button" class="btn btn-primary" id="weAiInsert" onclick="weAiInsert(false)">Insert</button>
-<button type="button" class="btn btn-secondary" onclick="weAiCopy()">Copy</button>
-<button type="button" class="btn btn-secondary" onclick="weAiAgain()">Try again</button>
-<button type="button" class="btn btn-secondary" onclick="weAiBack()">Back</button>
-</div>
-</div>
-</div>
-  </aside>
-  <aside class="wx-side we-guide" id="weGuide" aria-label="Manual research writing" hidden><div class="wx-sh"><h2>Manual research</h2><span class="we-guide-pts" id="wgPts" aria-live="polite"></span><button type="button" class="wx-tb" onclick="weGuideClose()" aria-label="Close">{{x 20}}</button></div>
-<div class="wx-sb" id="wgBody">
-<div id="wgStart">
-<div class="we-guide-gate" id="wgGate" hidden><p id="wgGateText">Manual research writing is part of Scholar. Free accounts get 2 research writings a month, and this month’s are used. Scholar gives you more research.</p><button type="button" class="btn btn-gold" onclick="switchTab('pricing')">See Scholar</button></div>
-<ol class="we-guide-lead we-guide-how"><li>Up to twenty statements from real papers</li><li>Add to my page puts it in, reworded, with its citation.</li><li>Then ask for another batch. You build the page; Ramz doesn’t write it all for you.</li></ol>
-<label class="field-label" for="wgTopic">What are you writing about?</label>
-<textarea id="wgTopic" class="we-ai-ask" rows="2" maxlength="300" placeholder="For example: the effect of sleep on memory in university students" onkeydown="_wgKey(event)"></textarea>
-<span class="field-label" id="wgStyleL">Citation style</span>
-<div class="we-guide-chips" role="radiogroup" aria-labelledby="wgStyleL" id="wgStyle"><button type="button" role="radio" aria-checked="true" data-v="apa" onclick="_wgStyle('apa')">APA 7</button><button type="button" role="radio" aria-checked="false" data-v="harvard" onclick="_wgStyle('harvard')">Harvard</button><button type="button" role="radio" aria-checked="false" data-v="mla" onclick="_wgStyle('mla')">MLA 9</button><button type="button" role="radio" aria-checked="false" data-v="chicago" onclick="_wgStyle('chicago')">Chicago</button><button type="button" role="radio" aria-checked="false" data-v="vancouver" onclick="_wgStyle('vancouver')">Vancouver</button><button type="button" role="radio" aria-checked="false" data-v="ieee" onclick="_wgStyle('ieee')">IEEE</button><button type="button" role="radio" aria-checked="false" data-v="other" id="wgStyleOther" onclick="_wgStyle('other')" hidden></button></div>
-<label class="we-guide-check"><input type="checkbox" id="wgRecent" checked><span>Papers from the last 10 years only</span></label>
-<div class="we-ai-row we-guide-go"><button type="button" class="btn btn-primary" onclick="weGuideStatements()">Suggest statements</button><button type="button" class="btn btn-secondary" onclick="weGuideOutline()">Plan the subtopics first</button></div>
-<p class="hint" id="wgStartHint">A batch of statements is 5 points; a plan is 1 point. Every statement comes from a paper you can download.</p>
-</div>
-<div id="wgBusy" class="we-ai-busy" role="status" aria-live="polite" hidden><span class="spin" aria-hidden="true"></span><span id="wgBusyText">Finding papers…</span></div>
-<div id="wgOutline" hidden>
-<p class="we-ai-h" id="wgOutlineH"></p>
-<p class="we-guide-sub">Tap a subtopic to add it</p>
-<div class="we-guide-list" id="wgSubs"></div>
-<div class="we-ai-acts"><button type="button" class="btn btn-secondary" onclick="weGuideAddHeadings()">Add every heading</button><button type="button" class="btn btn-secondary" onclick="_wgShow('start')">Back</button></div>
-</div>
-<div id="wgList" hidden>
-<p class="we-ai-h" id="wgListH"></p>
-<p class="we-guide-sub" id="wgListSub"></p>
-<div class="we-guide-list" id="wgItems"></div>
-<div class="we-ai-acts"><button type="button" class="btn btn-primary" id="wgRefsAll" onclick="weGuideRefsAll()">Add the references</button><button type="button" class="btn btn-secondary" onclick="weGuideMore()">Another batch</button><button type="button" class="btn btn-secondary" id="wgToOutline" onclick="_wgShow('outline')" hidden>Subtopics</button><button type="button" class="btn btn-secondary" onclick="_wgShow('start')">Change topic</button></div>
-</div>
-</div>
-  </aside>
+  <aside class="wx-side we-ai" id="weAi" aria-label="Ramz" hidden onclick="_wxRamzPress(event)" onmousedown="_wxStay(event)"><div class="wx-sh"><h2>Ramz</h2><small id="weAiPts" aria-live="polite"></small><button type="button" class="wx-tb" data-do="close" aria-label="Close">{{x 20}}</button></div><div class="wx-sb">
+    <div id="weAiStart"></div><div id="weAiBusy" hidden><div class="wx-wait" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><p class="wx-sum" id="weAiBusyText" role="status" aria-live="polite"></p></div><div id="weAiResult" hidden></div><div id="weProof" hidden></div>
+  </div></aside>
+  <aside class="wx-side we-guide" id="weGuide" aria-label="Manual research" hidden onclick="_wxGuidePress(event)" onmousedown="_wxStay(event)"><div class="wx-sh"><h2>Manual research</h2><small id="wgPts" aria-live="polite"></small><button type="button" class="wx-tb" onclick="weGuideClose()" aria-label="Close">{{x 20}}</button></div><div class="wx-sb">
+    <div id="wgStart"></div><div id="wgBusy" hidden><div class="wx-wait" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><p class="wx-sum" id="wgBusyText" role="status" aria-live="polite"></p></div><div id="wgOutline" hidden></div><div id="wgList" hidden></div>
+  </div></aside>
   <aside class="wx-side wx-rev" id="wxRev" aria-label="Comments and changes" hidden onclick="_wxRevPress(event)"><div class="wx-sh"><h2>Changes</h2><button type="button" class="wx-tb" data-do="shut" aria-label="Close">{{x 20}}</button></div><div class="wx-rt" id="wxRevT"></div><div class="wx-sb" id="wxRevB" oninput="_wxGrow(event.target)"></div></aside>
 </div>
-<button type="button" class="we-guide-back" id="wgBack" onclick="weGuideOpen(true)" hidden>Back to suggestions</button>
+<button type="button" class="wx-bt wx-back2" id="wgBack" onclick="weGuideOpen(true)" hidden>Back to suggestions</button>
 <div class="wx-float" id="weTocBar" role="toolbar" aria-label="Contents" hidden><span id="weTocBarName">Contents</span><button type="button" onclick="weTocUpdate('here')">Update</button><button type="button" onclick="weTocRemove()">Remove</button></div>
 <div class="wx-float" id="weFloat" role="toolbar" aria-label="Picture" hidden></div>
 <div class="wx-foot wx-big" id="wxFoot">

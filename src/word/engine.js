@@ -1668,30 +1668,6 @@ function weReadAloud() {
   }
 }
 
-function weNavClose() {
-  const pages = document.getElementById("we58nPages");
-  document.getElementById("weNav").hidden = true;
-  document.getElementById("wordEd").classList.remove("we-nav-open");
-  if (pages && pages.shadowRoot) pages.shadowRoot.replaceChildren();
-  setTimeout(_weFit, 0);
-}
-// the contents list follows the writing
-function _we58nSoon() {
-  const nav = document.getElementById("weNav");
-  if (!nav || nav.hidden || !nav.dataset.we58k) return;
-  cancelAnimationFrame(WE58K.raf);
-  clearTimeout(WE58K.t2);
-  WE58K.t2 = setTimeout(function () {
-    WE58K.raf = requestAnimationFrame(function () {
-      if (WE58K.tab === "headings") _we58nHeadings();
-      else if (WE58K.tab === "results") _we58nResults();
-    });
-  }, 400);
-}
-function _weNavGo(e) {
-  const t = we && we.navHs && we.navHs[e];
-  t && (t.scrollIntoView({ block: "start", behavior: "smooth" }), _weCaretAt(t, !0), _weWide() || weNavClose());
-}
 const WE_FIND = { hits: [], at: -1 };
 function weFindOpen(e) {
   if (!we) return;
@@ -1789,143 +1765,6 @@ function weReplaceAll() {
 
 function weSavePdf() {
   we && ((we.wantPdf = !0), weSave());
-}
-function weAiOpen() {
-  we &&
-    (weGuideClose(!0),
-    wxReview(false),
-    (document.getElementById("weAi").hidden = !1),
-    document.getElementById("wordEd").classList.add("we-ai-open"),
-    _weKeep(),
-    _weAiSource(),
-    (we.ai && we.ai.busy) || _weAiShow("start"),
-    setTimeout(_weFit, 0));
-}
-function weAiClose() {
-  const e = document.getElementById("weAi");
-  e && !e.hidden && ((e.hidden = !0), document.getElementById("wordEd").classList.remove("we-ai-open"), setTimeout(_weFit, 0));
-}
-function _weAiShow(e) {
-  ["start", "busy", "result"].forEach(function (t) {
-    document.getElementById("weAi" + t[0].toUpperCase() + t.slice(1)).hidden = t !== e;
-  });
-}
-function _weAiSource() {
-  const e = window.getSelection();
-  let t = e.rangeCount && _weDoc().contains(e.getRangeAt(0).commonAncestorContainer) ? e.getRangeAt(0) : null;
-  !t && _weKeptSel && _weDoc().contains(_weKeptSel.commonAncestorContainer) && (t = _weKeptSel);
-  const n = { range: t ? t.cloneRange() : null, text: "", paras: [] };
-  (t && !t.collapsed && (n.text = t.toString().replace(/​/g, "").trim()),
-    t &&
-      (n.paras = (function () {
-        const e = window.getSelection();
-        return (e.removeAllRanges(), e.addRange(t), _weSelParas());
-      })()),
-    (we.aiSrc = n));
-  const o = document.getElementById("weAiWhat");
-  return (
-    o &&
-      (o.textContent = n.text
-        ? "Working on the words you chose (" + n.text.split(/\s+/).length + " words)."
-        : n.paras.length && n.paras[0].textContent.trim()
-          ? "Working on the paragraph with the cursor."
-          : "Put the cursor in a paragraph — or choose some words — for the buttons below."),
-    n
-  );
-}
-function _weAiTextFor(e) {
-  const t = we.aiSrc || _weAiSource(),
-    n = (_weDoc().innerText || "").replace(/​/g, "").trim();
-  if ("summarize" === e) return t.text || n;
-  if ("continue" === e) {
-    if (!t.range) return n.slice(-6e3);
-    const e = document.createRange();
-    return (e.setStart(_weDoc(), 0), e.setEnd(t.range.endContainer, t.range.endOffset), e.toString().replace(/​/g, "").trim().slice(-6e3) || n.slice(-6e3));
-  }
-  return t.text
-    ? t.text
-    : t.paras
-        .map(function (e) {
-          return e.textContent.replace(/​/g, "");
-        })
-        .join("\n\n")
-        .trim();
-}
-async function weAiRun(e, t) {
-  if (!we) return;
-  if (we.ai && we.ai.busy) return;
-  (document.getElementById("weAi").hidden && weAiOpen(), _weAiSource());
-  const n = { action: e, title: we.name };
-  if ("write" === e || "outline" === e) {
-    if (((n.ask = document.getElementById("weAiAsk").value.trim()), !n.ask))
-      return (
-        showToast("outline" === e ? "Type what the document is about first." : "Type what Ramz should write first."),
-        void document.getElementById("weAiAsk").focus()
-      );
-    n.text = (_weDoc().innerText || "").replace(/​/g, "").trim().slice(0, 4e3);
-  } else if (((n.text = _weAiTextFor(e)), !n.text)) return void showToast("Put the cursor in a paragraph with words — or choose some words.");
-  ("translate" === e && (n.lang = t || "French"),
-    "write" === e && "function" == typeof _we71CiteOn && _we71CiteOn() && (n.cite = !0),
-    (we.ai = { busy: !0, action: e, extra: t || null, body: n }),
-    _weMenusClose(),
-    (document.getElementById("weAiBusyText").textContent =
-      "Ramz is " +
-      ({
-        write: "writing",
-        continue: "writing on",
-        summarize: "summarizing",
-        outline: "outlining",
-        translate: "translating into " + n.lang,
-        explain: "explaining",
-        fix: "checking the spelling and grammar",
-      }[e] || "rewriting") +
-      "…"),
-    _weAiShow("busy"),
-    n.cite && "function" == typeof _we71Busy && _we71Busy());
-  let o = null,
-    a = null;
-  try {
-    const e = await authFetch("/api/word/ai", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(n) }, 12e4);
-    ((o = await e.json().catch(function () {
-      return {};
-    })),
-      e.ok || (a = o.error || "Ramz couldn’t do that — please try again."));
-  } catch (e) {
-    a = (e && e.message) || "No connection — try again when you’re online.";
-  }
-  if (!we) return;
-  if (((we.ai.busy = !1), a)) return (_weAiShow("start"), void showToast(a));
-  if ("function" == typeof _noteRemyMessageSpent)
-    try {
-      _noteRemyMessageSpent();
-    } catch (e) {}
-  ((we.ai.text = String(o.text || "")),
-    "function" == typeof _we71Got && _we71Got(o),
-    (document.getElementById("weAiTitle").textContent = WE_AI_NAMES[e] + ("translate" === e ? " into " + n.lang : "")),
-    (document.getElementById("weAiOut").innerHTML =
-      _weAiBlocks(we.ai.text)
-        .map(function (e) {
-          const t = "h1" === e.kind ? "h3" : "h2" === e.kind || "h3" === e.kind ? "h4" : "p";
-          return (
-            "<" +
-            t +
-            ' class="we-ao we-ao-' +
-            e.kind +
-            '">' +
-            ("bullet" === e.kind ? "• " : "number" === e.kind ? e.n + ". " : "") +
-            ("function" == typeof _we71Html ? _we71Html(e.text) : _weEsc(e.text)) +
-            "</" +
-            t +
-            ">"
-          );
-        })
-        .join("") + ("function" == typeof _we71After ? _we71After() : "")));
-  const i =
-    "write" !== e && "outline" !== e && "continue" !== e && "summarize" !== e && "explain" !== e && !(!we.aiSrc || (!we.aiSrc.text && !we.aiSrc.paras.length));
-  ((document.getElementById("weAiReplace").hidden = !i),
-    (document.getElementById("weAiInsert").textContent = i ? "Insert below" : "Insert"),
-    _weAiShow("result"),
-    document.getElementById(i ? "weAiReplace" : "weAiInsert").focus());
 }
 function _weAiBlocks(e) {
   const t = [];
@@ -2025,31 +1864,8 @@ function weAiInsert(e) {
     _weAiSource(),
     showToast(
       ("function" == typeof _we71Toast && _we71Toast(e)) ||
-        (e ? "Replaced with Ramz’s words — Undo puts yours back." : "Ramz’s words are in — Undo takes them out."),
+        (e ? "Replaced. Undo puts yours back." : "Ramz’s words are in"),
     ));
-}
-function weAiCopy() {
-  if (!we || !we.ai) return;
-  const e = ("function" == typeof _we71Plain ? _we71Plain() : we.ai.text).replace(/^#+\s+/gm, "");
-  navigator.clipboard &&
-    navigator.clipboard.writeText &&
-    navigator.clipboard
-      .writeText(e)
-      .then(function () {
-        showToast("Copied.");
-      })
-      .catch(function () {
-        showToast("Couldn’t copy here.");
-      });
-}
-function weAiAgain() {
-  we && we.ai && weAiRun(we.ai.action, we.ai.extra);
-}
-function weAiBack() {
-  (_weAiShow("start"), _weAiSource());
-}
-function _weAiKey(e) {
-  "Enter" !== e.key || e.shiftKey || (e.preventDefault(), weAiRun("write"));
 }
 
 document.addEventListener(
@@ -2670,33 +2486,6 @@ function _wg() {
       we.guide)
     : null;
 }
-function _wgShow(e) {
-  const t = _wg();
-  if (t) {
-    if (
-      ((t.view = e),
-      ["start", "busy", "outline", "list"].forEach(function (t) {
-        const n = document.getElementById("wg" + t[0].toUpperCase() + t.slice(1));
-        n && (n.hidden = t !== e);
-      }),
-      "start" === e)
-    ) {
-      const e = document.getElementById("wgTopic");
-      e && !e.value && (e.value = t.topic || _wgTitleGuess());
-    }
-    ("outline" === e && _wgPaintOutline(), "list" === e && _wgPaintList(), _wgPaintPoints(), _weStoreSoon());
-  }
-}
-function _wgPaintPoints() {
-  const e = document.getElementById("wgPts");
-  if (e)
-    try {
-      const t = _schPoints().all;
-      e.textContent = t + (1 === t ? " point" : " points");
-    } catch (t) {
-      e.textContent = "";
-    }
-}
 function _wgTitleGuess() {
   const e = _weDoc();
   if (!e) return "";
@@ -2708,17 +2497,6 @@ function _wgTitleGuess() {
 function _wgKey(e) {
   "Enter" !== e.key || e.shiftKey || (e.preventDefault(), weGuideStatements());
 }
-function _wgStyle(e) {
-  const t = _wg();
-  if (!t) return;
-  ("other" !== e || (t.other && t.other.name) || (e = "apa"), (t.style = e));
-  const n = document.getElementById("wgStyleOther");
-  (n && ((n.hidden = !(t.other && t.other.name)), (n.textContent = t.other && t.other.name ? t.other.name : "")),
-    document.querySelectorAll("#wgStyle [role=radio]").forEach(function (t) {
-      t.setAttribute("aria-checked", String(t.dataset.v === e));
-    }),
-    _weStoreSoon());
-}
 function _wgAsked(e) {
   const t = _wg();
   return (
@@ -2728,37 +2506,6 @@ function _wgAsked(e) {
     t.lang && (e.language = t.lang),
     e
   );
-}
-function weGuideOpen(e) {
-  if (!we) return;
-  weAiClose();
-  wxReview(false);
-  const t = _wg();
-  ((document.getElementById("weGuide").hidden = !1),
-    document.getElementById("wordEd").classList.add("we-ai-open"),
-    (document.getElementById("wgBack").hidden = !0),
-    _weKeep(),
-    _wgStyle(t.style || "apa"));
-  const n = document.getElementById("wgRecent");
-  n && (n.checked = !1 !== t.recent);
-  const o = document.getElementById("wgGate"),
-    a = "function" == typeof _schResearchOk ? _schResearchOk() : "function" != typeof _schOk || _schOk();
-  (o && (o.hidden = a),
-    document.querySelectorAll("#wgStart .we-guide-go .btn").forEach(function (e) {
-      e.disabled = !a;
-    }),
-    _wgShow(
-      e && t.items.length
-        ? "list"
-        : "busy" === t.view
-          ? "start"
-          : t.items.length && "list" === t.view
-            ? "list"
-            : t.subs.length && "outline" === t.view
-              ? "outline"
-              : "start",
-    ),
-    setTimeout(_weFit, 0));
 }
 function weGuideClose(e) {
   const t = document.getElementById("weGuide");
@@ -2814,35 +2561,6 @@ async function weGuideOutline() {
   })),
     _wgShow("outline"));
 }
-function _wgPaintOutline() {
-  const e = _wg(),
-    t = document.getElementById("wgSubs");
-  ((document.getElementById("wgOutlineH").textContent = e.topic),
-    (t.innerHTML = e.subs
-      .map(function (e, t) {
-        return (
-          '<button type="button" class="we-guide-row' +
-          (e.added ? " added" : "") +
-          '" onclick="weGuidePickSub(' +
-          _jn(t) +
-          ')"><span class="we-guide-n">' +
-          (t + 1) +
-          '</span><span class="we-guide-txt"><b>' +
-          _weEsc(e.title) +
-          "</b><small>" +
-          _weEsc(e.why || "") +
-          "</small></span>" +
-          (e.added ? '<span class="we-guide-done">In your page</span>' : "") +
-          "</button>"
-        );
-      })
-      .join("")));
-}
-function weGuidePickSub(e) {
-  const t = _wg(),
-    n = t.subs[e];
-  n && (n.added || (_wgInsertHeading(n.title), (n.added = !0)), (t.sub = n.title), (t.items = []), (t.exclude = []), weGuideStatements(!0));
-}
 function weGuideAddHeadings() {
   const e = _wg();
   let t = 0;
@@ -2866,21 +2584,8 @@ async function weGuideStatements(e) {
   );
   if (!o) return;
   ((t.refTitle = o.references_title || "References"), (t.styleName = o.style_name || ""), (t.note = o.source_note || ""), _wg12Take(t, o), _wgShow("list"));
-  const a = document.querySelector("#wgItems .we-guide-add");
+  const a = document.querySelector("#wgList .we-guide-add");
   a && a.focus({ preventScroll: !0 });
-}
-async function weGuideMore() {
-  const e = _wg(),
-    t = await _wgCall(
-      "/api/guide/statements",
-      _wgAsked({ topic: e.topic, subtopic: e.sub || "", style: e.style, recent_years: e.recent ? 10 : 0, exclude: e.exclude.slice(-200), known: _wgKnown() }),
-      "Finding more papers…",
-    );
-  if (!t) return;
-  const n = e.items.length;
-  ((e.note = t.source_note || e.note || ""), (e.kindOn = ""), _wg12Take(e, t), _wgShow("list"));
-  const o = document.getElementById((e.items[n] || {}).id || "");
-  o && o.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 function _wg12Take(t, o) {
   const b = t.items.length;
@@ -2906,205 +2611,6 @@ function _wg12Shown(e) {
       return !e.kindOn || x[0].kind === e.kindOn;
     });
 }
-function _wg12Links(r) {
-  if (!r) return "";
-  let h = "";
-  const p = _safeUrl(r.pdf || ""),
-    u = _safeUrl(r.url || "");
-  p && (h += '<a class="we-guide-paper" href="' + p + '" target="_blank" rel="noopener">PDF</a>');
-  u && u !== p && (h += '<a class="we-guide-paper" href="' + u + '" target="_blank" rel="noopener">Paper</a>');
-  return h;
-}
-function _wg12Paper(t) {
-  const r = t.ref || {};
-  return (
-    '<div class="wg12-paper"><strong class="wg12-ptitle">' +
-    _weEsc(r.title || t.cite) +
-    '</strong><span class="wg12-pmeta"><span class="wg12-cite">' +
-    _weEsc(t.cite) +
-    "</span>" +
-    _wg12Links(r) +
-    "</span></div>"
-  );
-}
-function _wg12Card(e, t, n, solo) {
-  const ed = e.editing === t.id && !t.added,
-    pk = !!(e.pick && e.pick[t.id]),
-    cl = _wgClash(t),
-    kinds =
-      '<span class="we-guide-kind">' +
-      (WG_KINDS[t.kind] || "Finding") +
-      "</span>" +
-      (t.edited ? '<span class="we-guide-kind wg12-tag">Edited</span>' : "") +
-      (t.unchecked ? '<span class="we-guide-kind wg12-tag">Not double-checked</span>' : "");
-  let h =
-    '<div class="we-guide-item wg12-item' +
-    (t.added ? " added" : "") +
-    (pk ? " picked" : "") +
-    '" id="' +
-    t.id +
-    '"><div class="wg12-top">' +
-    (t.added || cl
-      ? ""
-      : '<button type="button" class="wg12-tick" role="checkbox" aria-checked="' +
-        pk +
-        '" aria-label="Choose" onclick="weGuidePick(' +
-        _jn(n) +
-        ')"></button>') +
-    '<span class="wg12-kinds-of">' +
-    kinds +
-    "</span></div>";
-  h += ed
-    ? '<textarea class="wg12-edit" id="wg12Edit" rows="4" maxlength="600" aria-label="Statement">' +
-      _weEsc(t.paraphrase || t.text) +
-      '</textarea><div class="we-guide-row-acts wg12-editacts"><button type="button" class="btn btn-primary" onclick="weGuideEditSave(' +
-      _jn(n) +
-      ')">Save</button><button type="button" class="btn btn-secondary" onclick="weGuideEditCancel()">Cancel</button></div>'
-    : '<p class="we-guide-stmt">' + _weEsc(t.paraphrase || t.text) + "</p>";
-  const q = Array.isArray(t.quote) ? t.quote.filter(Boolean) : [];
-  q.length &&
-    (h +=
-      '<div class="wg12-from"><span class="wg12-lab">From the paper</span>' +
-      q
-        .map(function (x) {
-          return '<p class="wg12-q">“' + _weEsc(x) + "”</p>";
-        })
-        .join("") +
-      "</div>");
-  solo || (h += _wg12Paper(t));
-  ed ||
-    (h +=
-      '<div class="we-guide-row-acts">' +
-      (t.added
-        ? '<span class="we-guide-done">In your page</span>' +
-          (e.refs[_wgRefId(t)] && e.refs[_wgRefId(t)].added
-            ? '<span class="we-guide-done">Reference in</span>'
-            : '<button type="button" class="btn btn-secondary" onclick="weGuideRef(' + _jn(n) + ')">Add its reference</button>')
-        : cl
-          ? '<span class="we-guide-clash"><span>Its citation matches one in your page</span> <b>' + _weEsc(cl) + "</b></span>"
-          : '<button type="button" class="btn btn-primary we-guide-add" onmousedown="event.preventDefault()" onclick="weGuideAdd(' +
-            _jn(n) +
-            ')">Add to my page</button><button type="button" class="btn btn-secondary wg12-editbtn" onclick="weGuideEdit(' +
-            _jn(n) +
-            ')">Edit</button>') +
-      "</div>");
-  return h + "</div>";
-}
-function _wg12Bar(e) {
-  const c = {};
-  e.items.forEach(function (t) {
-    c[t.kind] = (c[t.kind] || 0) + 1;
-  });
-  const ks = Object.keys(WG_KINDS).filter(function (k) {
-      return c[k];
-    }),
-    np = Object.keys(e.pick || {}).filter(function (k) {
-      return e.pick[k];
-    }).length;
-  let h =
-    '<div class="wg12-bar"><div class="wg12-seg" role="radiogroup" aria-label="Show"><button type="button" role="radio" aria-checked="' +
-    ("p" !== e.show) +
-    '" onclick="weGuideView(\'s\')">Statements</button><button type="button" role="radio" aria-checked="' +
-    ("p" === e.show) +
-    '" onclick="weGuideView(\'p\')">Papers</button></div>';
-  ks.length > 1 &&
-    (h +=
-      '<div class="wg12-kinds" role="radiogroup" aria-label="Kind"><button type="button" role="radio" aria-checked="' +
-      !e.kindOn +
-      '" onclick="weGuideKind(\'\')"><span>All</span><span class="wg12-n">' +
-      e.items.length +
-      "</span></button>" +
-      ks
-        .map(function (k) {
-          return (
-            '<button type="button" role="radio" aria-checked="' +
-            (e.kindOn === k) +
-            '" onclick="weGuideKind(\'' +
-            k +
-            "')\"><span>" +
-            WG_KINDS[k] +
-            '</span><span class="wg12-n">' +
-            c[k] +
-            "</span></button>"
-          );
-        })
-        .join("") +
-      "</div>");
-  h += "</div>";
-  np &&
-    (h +=
-      '<div class="wg12-pickbar"><button type="button" class="btn btn-primary" onmousedown="event.preventDefault()" onclick="weGuideAddChosen()"><span>Add chosen</span><span class="wg12-n">' +
-      np +
-      '</span></button><button type="button" class="btn btn-secondary" onclick="weGuidePickClear()">Clear</button></div>');
-  return (
-    h + (e.short ? '<p class="wg12-short"><span>' + e.short.got + " of " + e.short.asked + "</span><span>The papers found support no more.</span></p>" : "")
-  );
-}
-function _wgPaintList() {
-  const e = _wg(),
-    t = document.getElementById("wgItems");
-  document.getElementById("wgListH").textContent = e.sub || e.topic;
-  const n = e.items.filter(function (e) {
-      return e.added;
-    }).length,
-    o = _wgRefsPending().length,
-    a = e.items.some(function (e) {
-      return e.marks;
-    });
-  document.getElementById("wgListSub").textContent =
-    (e.sub ? "Under " + e.topic + ". " : "") +
-    n +
-    " of " +
-    e.items.length +
-    " in your page" +
-    (e.styleName ? ", " + e.styleName : "") +
-    ". " +
-    (a ? "Each paper gets the next number the first time you add one of its statements. " : "") +
-    (e.note ? e.note + " " : "") +
-    "Each statement comes from its paper’s abstract: open the PDF to check it before you rely on it.";
-  e.pick = e.pick || {};
-  const sh = _wg12Shown(e);
-  let body = "";
-  if ("p" === e.show) {
-    const g = [],
-      at = {};
-    sh.forEach(function (x) {
-      const k = _wgRefId(x[0]);
-      at[k] == null && ((at[k] = g.length), g.push({ t: x[0], l: [] }));
-      g[at[k]].l.push(x);
-    });
-    body = g
-      .map(function (p) {
-        return (
-          '<section class="wg12-pcard">' +
-          _wg12Paper(p.t) +
-          '<div class="wg12-pl">' +
-          p.l
-            .map(function (x) {
-              return _wg12Card(e, x[0], x[1], !0);
-            })
-            .join("") +
-          "</div></section>"
-        );
-      })
-      .join("");
-  } else
-    body = sh
-      .map(function (x) {
-        return _wg12Card(e, x[0], x[1], !1);
-      })
-      .join("");
-  t.innerHTML = _wg12Bar(e) + body;
-  const pb = t.querySelector(".wg12-pickbar"),
-    gp = document.getElementById("weGuide");
-  pb && gp && (pb.style.backgroundColor = getComputedStyle(gp).backgroundColor);
-  const i = document.getElementById("wgRefsAll");
-  ((i.hidden = !o),
-    (i.textContent = 1 === o ? "Add the reference" : "Add the " + o + " references"),
-    (document.getElementById("wgToOutline").hidden = !e.subs.length));
-  const ta = document.getElementById("wg12Edit");
-  ta && (ta.focus({ preventScroll: !0 }), ta.setSelectionRange(ta.value.length, ta.value.length));
-}
 function weGuideView(v) {
   const e = _wg();
   e && ((e.show = "p" === v ? "p" : "s"), _wgPaintList(), _weStoreSoon());
@@ -3112,14 +2618,6 @@ function weGuideView(v) {
 function weGuideKind(k) {
   const e = _wg();
   e && ((e.kindOn = WG_KINDS[k] ? k : ""), _wgPaintList(), _weStoreSoon());
-}
-function weGuidePick(i) {
-  const e = _wg(),
-    t = e && e.items[i];
-  if (!t || t.added) return;
-  ((e.pick = e.pick || {}), (e.pick[t.id] = !e.pick[t.id]), _wgPaintList());
-  const b = document.querySelector("#" + CSS.escape(t.id) + " .wg12-tick");
-  b && b.focus({ preventScroll: !0 });
 }
 function weGuidePickClear() {
   const e = _wg();
@@ -3500,11 +2998,7 @@ function _wgTextBefore(e) {
   }
 }
 const WPR = { issues: [], done: {} };
-function _wpText() {
-  const e = window.getSelection(),
-    t = e && e.rangeCount && _weDoc().contains(e.getRangeAt(0).commonAncestorContainer) ? e.toString().trim() : "";
-  return t.length > 20 ? t : _weDoc().innerText.replace(/ /g, " ").trim();
-}
+function _wpText() { const g = getSelection(), r = g.rangeCount && _weDoc().contains(g.getRangeAt(0).commonAncestorContainer) ? g.getRangeAt(0) : null, t = r && !r.collapsed ? _wxStands(r) : ""; return (t.length > 20 ? t : _wxStands()).replace(/\u00a0/g, " "); }
 
 function _wpApply(e) {
   const t = _weDoc(),
@@ -3554,10 +3048,6 @@ function weProofFixAll() {
     _wePagSoon(),
     _wpPaint(),
     showToast(e + (1 === e ? " fix" : " fixes") + " made."));
-}
-function weProofClose() {
-  const e = document.getElementById("weProof");
-  (e && (e.hidden = !0), _weAiShow("start"));
 }
 function _wePhone() {
   try {
@@ -5987,79 +5477,6 @@ function we58Note(e) {
   const s = document.createRange();
   (s.setStartAfter(i), s.collapse(!0), t.removeAllRanges(), t.addRange(s), _weKeep(), _we58NotesNumber(), _weChanged(), we58NotesOpen("new:" + a));
 }
-function we58NotesOpen(e) {
-  if (!we) return;
-  let t = document.getElementById("we58NotesPane");
-  if (!t) {
-    ((t = document.createElement("aside")),
-      (t.className = "we-side we58-notes"),
-      (t.id = "we58NotesPane"),
-      t.setAttribute("aria-label", "Footnotes and endnotes"),
-      (t.innerHTML =
-        '<div class="we-side-head"><b>Footnotes and endnotes</b><button type="button" class="modal-close" onclick="we58NotesClose()" aria-label="Close the notes">' +
-        _we58Svg(WE58_IC.close) +
-        '</button></div><div class="we-side-body" id="we58NotesList"></div>'));
-    const e = document.getElementById("weNav");
-    e.parentNode.insertBefore(t, e);
-  }
-  _we58NotesNumber();
-  const n = Array.prototype.slice.call(_weDoc().querySelectorAll(".we-note[data-nt]")),
-    o = function (e) {
-      const t = _we58NoteKey(e),
-        n = "end" === e.dataset.nt,
-        o = (e.querySelector("sup") || e).textContent,
-        a = (n ? "Endnote " : "Footnote ") + o;
-      return (
-        '<div class="we58-nrow" data-key="' +
-        _weEsc(t) +
-        '"><button type="button" class="we58-nnum" onclick="_we58NoteGo(\'' +
-        _js(t) +
-        '\')" aria-label="Go to the mark of ' +
-        a +
-        '" title="Go to its mark">' +
-        _weEsc(o) +
-        '</button><textarea class="we58-ntext" rows="2" aria-label="' +
-        a +
-        '" placeholder="The note\'s words" oninput="_we58NoteType(this)">' +
-        _weEsc(e.dataset.ntext || "") +
-        '</textarea><button type="button" class="we58-ndel" onclick="_we58NoteDel(\'' +
-        _js(t) +
-        '\')" aria-label="Take away ' +
-        a +
-        '" title="Take it away">' +
-        _we58Svg('<path d="M4 7h16M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13M9 7V4h6v3"/>') +
-        "</button></div>"
-      );
-    },
-    a = n.filter(function (e) {
-      return "end" !== e.dataset.nt;
-    }),
-    i = n.filter(function (e) {
-      return "end" === e.dataset.nt;
-    });
-  if (
-    ((document.getElementById("we58NotesList").innerHTML =
-      '<div class="we58-nhead"><span>Footnotes</span><button type="button" class="btn btn-secondary we58-nadd" onclick="we58Note(\'foot\')">Add a footnote</button></div>' +
-      (a.length ? a.map(o).join("") : '<p class="we58-nnone">No footnotes yet</p>') +
-      '<div class="we58-nhead"><span>Endnotes</span><button type="button" class="btn btn-secondary we58-nadd" onclick="we58Note(\'end\')">Add an endnote</button></div>' +
-      (i.length ? i.map(o).join("") : '<p class="we58-nnone">None yet. Endnotes are gathered at the end of the Word file.</p>')),
-    (t.hidden = !1),
-    document.getElementById("wordEd").classList.add("we58-notes-open"),
-    t.querySelectorAll(".we58-ntext").forEach(_we58NoteFit),
-    setTimeout(_weFit, 0),
-    e)
-  ) {
-    const n = t.querySelector('.we58-nrow[data-key="' + e.replace(/"/g, "") + '"] textarea');
-    n &&
-      setTimeout(function () {
-        (n.focus(), n.scrollIntoView({ block: "nearest" }));
-      }, 60);
-  }
-}
-function we58NotesClose() {
-  const e = document.getElementById("we58NotesPane");
-  (e && (e.hidden = !0), document.getElementById("wordEd").classList.remove("we58-notes-open"), setTimeout(_weFit, 0), _weFocusDoc());
-}
 _wePlan315 = (function (e) {
   return function (t) {
     const n = e.apply(this, arguments);
@@ -6077,37 +5494,6 @@ _wePlan315 = (function (e) {
     );
   };
 })(_wePlan315);
-let _we58NoteTimer = 0;
-function _we58NoteFit(e) {
-  ((e.style.height = "auto"), (e.style.height = Math.min(320, Math.max(60, e.scrollHeight + 2)) + "px"));
-}
-function _we58NoteType(e) {
-  _we58NoteFit(e);
-  const t = _we58NoteMark(e.closest(".we58-nrow").dataset.key);
-  (t && (t.dataset.ntext = e.value.slice(0, 4e3)),
-    clearTimeout(_we58NoteTimer),
-    (_we58NoteTimer = setTimeout(function () {
-      (_we58NotesNumber(), _weChanged());
-    }, 250)));
-}
-function _we58NoteMark(e) {
-  return Array.prototype.find.call(_weDoc().querySelectorAll(".we-note[data-nt]"), function (t) {
-    return _we58NoteKey(t) === e;
-  });
-}
-function _we58NoteGo(e) {
-  const t = _we58NoteMark(e);
-  if (!t) return;
-  t.scrollIntoView({ block: "center" });
-  const n = document.createRange();
-  (n.setStartAfter(t), n.collapse(!0));
-  const o = window.getSelection();
-  (_weDoc().focus(), o.removeAllRanges(), o.addRange(n), _weKeep());
-}
-function _we58NoteDel(e) {
-  const t = _we58NoteMark(e);
-  t && (_weSnap("delete"), t.remove(), _weNormalize(), _we58NotesNumber(), _weChanged(), we58NotesOpen());
-}
 
 document.addEventListener(
   "click",
@@ -8189,319 +7575,7 @@ function _we58iBlankPage() {
   we && (_weBack(), wePageBreak(), wePageBreak(), showToast("A blank page is in; your writing carries on after it."));
 }
 
-const WE58K = { tab: "headings", q: "", fold: {}, hits: [], raf: 0, at: -1 };
-function we58NavTab(e) {
-  ((WE58K.tab = e),
-    document.querySelectorAll("#weNav .we58n-tab").forEach(function (t) {
-      const n = t.dataset.k === e;
-      (t.setAttribute("aria-selected", String(n)), (t.tabIndex = n ? 0 : -1));
-    }));
-  const t = document.getElementById("weNavList");
-  (t && t.setAttribute("aria-labelledby", "we58nTab-" + e), "pages" === e ? _we58nPages() : "results" === e ? _we58nResults() : _we58nHeadings());
-}
-function _we58nHeads() {
-  return Array.prototype.filter
-    .call(_weDoc().querySelectorAll(":scope > .we-p"), function (e) {
-      return null != _weOutline(e) && e.textContent.replace(/[​\s]/g, "");
-    })
-    .map(function (e) {
-      return { el: e, lv: Math.min(8, _weOutline(e)), text: e.textContent.replace(/​/g, "").trim().slice(0, 120) };
-    });
-}
-function _we58nHeadings() {
-  const e = document.getElementById("weNavList");
-  if (!e || !we) return;
-  const t = _we58nHeads();
-  if (
-    ((we.navHs = t.map(function (e) {
-      return e.el;
-    })),
-    !t.length)
-  )
-    return void (e.innerHTML = '<p class="we-navnone">Headings show here</p>');
-  const n = _we58nCurrent(t);
-  let o = 99,
-    a = '<div class="we58n-tree" role="tree" aria-label="Headings">';
-  (t.forEach(function (e, i) {
-    if (e.lv > o) return;
-    o = 99;
-    const s = i + 1 < t.length && t[i + 1].lv > e.lv,
-      r = e.lv + "|" + e.text,
-      l = !!WE58K.fold[r];
-    (s && l && (o = e.lv),
-      (a +=
-        '<div class="we58n-item' +
-        (i === n ? " on" : "") +
-        '" data-i="' +
-        i +
-        '" role="treeitem" aria-level="' +
-        (e.lv + 1) +
-        '"' +
-        (s ? ' aria-expanded="' + !l + '"' : "") +
-        (i === n ? ' aria-current="location"' : "") +
-        ' style="--lv:' +
-        e.lv +
-        '">' +
-        (s
-          ? '<button type="button" class="we58n-fold" aria-label="' +
-            (l ? "Unfold " : "Fold ") +
-            _weEsc(e.text) +
-            '" onclick="_we58nFold(' +
-            _jn(i) +
-            ')">' +
-            _we58Svg(l ? '<path d="m9 6 6 6-6 6"/>' : '<path d="m6 9 6 6 6-6"/>') +
-            "</button>"
-          : '<span class="we58n-sp"></span>') +
-        '<button type="button" class="we58n-go" onclick="_we58nGo(' +
-        _jn(i) +
-        ')">' +
-        _weEsc(e.text) +
-        "</button></div>"));
-  }),
-    (e.innerHTML = a + "</div>"));
-}
-function _we58nFold(e) {
-  const t = _we58nHeads()[e];
-  if (!t) return;
-  const n = t.lv + "|" + t.text;
-  ((WE58K.fold[n] = !WE58K.fold[n]), _we58nHeadings());
-  const o = document.querySelectorAll("#weNavList .we58n-fold");
-  Array.prototype.some.call(o, function (t) {
-    return t.getAttribute("onclick") === "_we58nFold(" + e + ")" && (t.focus(), !0);
-  });
-}
-function _we58nGo(e) {
-  const t = we && we.navHs,
-    n = t && t[e];
-  if (!n) return;
-  const o = document.getElementById("weScroll");
-  ((o.scrollTop += (n.getBoundingClientRect().top - o.getBoundingClientRect().top - 24) / _vz()),
-    _weCaretAt(n, !0),
-    "function" != typeof _weWide || _weWide() ? setTimeout(_we58nMark, 30) : weNavClose());
-}
-function _we58nCurrent(e) {
-  const t = document.getElementById("weScroll").getBoundingClientRect().top + 40;
-  let n = -1;
-  return (
-    e.forEach(function (e, o) {
-      e.el.getBoundingClientRect().top <= t && (n = o);
-    }),
-    n
-  );
-}
-function _we58nMark() {
-  const e = document.getElementById("weNav");
-  if ("headings" !== WE58K.tab || !e || e.hidden) return;
-  const t = _we58nCurrent(_we58nHeads());
-  document.querySelectorAll("#weNavList .we58n-item").forEach(function (e) {
-    const n = Number(e.dataset.i) === t;
-    (e.classList.toggle("on", n), n ? e.setAttribute("aria-current", "location") : e.removeAttribute("aria-current"));
-  });
-}
-function _we58nPages() {
-  const e = document.getElementById("weNavList");
-  if (!e || !we) return;
-  if ("print" !== (we.view || "print"))
-    return void (e.innerHTML =
-      '<p class="we-navnone">The pages show in Print Layout.</p><button type="button" class="we58n-btn" onclick="weView(\'print\'); we58NavTab(\'pages\')">Show Print Layout</button>');
-  e.innerHTML = '<div class="we58n-pages" id="we58nPages" role="list" aria-label="Pages"></div>';
-  const t = document.getElementById("we58nPages").attachShadow({ mode: "open" }),
-    n = _we58PagesInfo(),
-    o = _we58PvWrap(),
-    a = document.createElement("div");
-  a.className = "we58n-plist";
-  const i = Math.min(150, Math.max(90, e.clientWidth - 70)) / n.W,
-    s = _we58PageNow();
-  for (let e = 0; e < n.P; e++) {
-    const t = document.createElement("div"),
-      o = _wxPgTile("we58n-pt", n, e, i),
-      l = document.createElement("span");
-    ((t.className = "we58n-pg" + (e + 1 === s ? " on" : "")), t.setAttribute("role", "listitem"), o.setAttribute("role", "button"), (o.tabIndex = 0));
-    o.setAttribute("aria-label", "Page " + (e + 1) + " of " + n.P);
-    ((l.className = "we58n-pn"), (l.textContent = String(e + 1)), t.append(o, l), a.appendChild(t));
-  }
-  o.appendChild(a);
-  const r = new CSSStyleSheet();
-  (r.replaceSync(
-    ".we58n-plist{display:grid;justify-content:center;gap:14px;padding:10px 4px 24px}.we58n-pg{display:grid;justify-items:center;gap:4px}.we58n-pt{position:relative;overflow:hidden;background:#FFFFFF;box-shadow:0 0 0 1px rgba(0,0,0,.1),0 1px 3px rgba(0,0,0,.12);cursor:pointer;content-visibility:auto;outline:none}.we58n-pt:hover{box-shadow:0 0 0 2px #8AB4F0}.we58n-pt:focus-visible{box-shadow:0 0 0 3px #174A99}.we58n-pg.on .we58n-pt{box-shadow:0 0 0 3px #1A53AC}.we58n-pn{color:#424242;font:400 12.5px var(--sans)}.we58n-pg.on .we58n-pn{color:#174A99;font-weight:700}",
-  ),
-    (t.adoptedStyleSheets = _we58PvSheets().concat([r])),
-    t.replaceChildren(o));
-  const l = function (e) {
-    const n = Number(e.dataset.pg) || 1,
-      o = document.querySelector('#weSheets .we-sheet[data-pg="' + n + '"]'),
-      a = document.getElementById("weScroll");
-    (o && (a.scrollTop += (o.getBoundingClientRect().top - a.getBoundingClientRect().top - 12) / _vz()),
-      t.querySelectorAll(".we58n-pg").forEach(function (t) {
-        t.classList.toggle("on", t.contains(e));
-      }));
-  };
-  (t.addEventListener("click", function (e) {
-    const t = e.target.closest(".we58n-pt");
-    t && l(t);
-  }),
-    t.addEventListener("keydown", function (e) {
-      const n = e.target.closest(".we58n-pt");
-      if (n && (("Enter" !== e.key && " " !== e.key) || (e.preventDefault(), l(n)), "ArrowDown" === e.key || "ArrowUp" === e.key)) {
-        e.preventDefault();
-        const o = t.querySelector('.we58n-pt[data-pg="' + (Number(n.dataset.pg) + ("ArrowDown" === e.key ? 1 : -1)) + '"]');
-        o && o.focus();
-      }
-    }));
-  const c = t.querySelector(".we58n-pg.on");
-  c &&
-    setTimeout(function () {
-      c.scrollIntoView({ block: "nearest" });
-    }, 0);
-}
-function _we58nResults() {
-  const e = document.getElementById("weNavList");
-  if (!e || !we) return;
-  const t = String(WE58K.q || "").trim();
-  if (((WE58K.hits = []), (WE58K.at = -1), !t)) return void (e.innerHTML = '<p class="we-navnone">Matches show here</p>');
-  const n = t.toLowerCase(),
-    o = [];
-  (Array.prototype.forEach.call(_weDoc().children, function (e) {
-    if (o.length >= 500) return;
-    const a = [],
-      i = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
-    let s,
-      r = "",
-      l = null;
-    for (; (s = i.nextNode());) {
-      if (s.parentElement && s.parentElement.closest(".we-gap")) continue;
-      const e = s.parentElement && s.parentElement.closest(".we-tl, .we-cell, .we-tpg, td, li");
-      (r && e !== l && !/\s$/.test(r) && (r += " "), (l = e), a.push({ n: s, at: r.length }), (r += s.nodeValue));
-    }
-    const c = r.toLowerCase();
-    let u = c.indexOf(n);
-    for (; -1 !== u && o.length < 500;) (o.push({ block: e, text: r, i: u, len: t.length, nodes: a }), (u = c.indexOf(n, u + Math.max(1, n.length))));
-  }),
-    (WE58K.hits = o),
-    o.length
-      ? (e.innerHTML =
-          '<p class="we58n-count" role="status">' +
-          (o.length >= 500 ? "500 or more results" : o.length + (1 === o.length ? " result" : " results")) +
-          '</p><div class="we58n-results" role="list">' +
-          o
-            .map(function (e, t) {
-              const n = Math.max(0, e.i - 40),
-                o = Math.min(e.text.length, e.i + e.len + 60),
-                a = e.text.slice(n, e.i).replace(/​/g, ""),
-                i = e.text.slice(e.i, e.i + e.len),
-                s = e.text.slice(e.i + e.len, o).replace(/​/g, "");
-              return (
-                '<button type="button" role="listitem" class="we58n-res" data-k="' +
-                t +
-                '" onclick="_we58nHit(' +
-                _jn(t) +
-                ')">' +
-                (n > 0 ? "…" : "") +
-                _weEsc(a) +
-                "<mark>" +
-                _weEsc(i) +
-                "</mark>" +
-                _weEsc(s) +
-                (o < e.text.length ? "…" : "") +
-                "</button>"
-              );
-            })
-            .join("") +
-          "</div>")
-      : (e.innerHTML = '<p class="we-navnone">No results for “' + _weEsc(t) + "”.</p>"));
-}
-function _we58nHit(e) {
-  const t = WE58K.hits[e];
-  if (!t || !t.block.isConnected) return void _we58nResults();
-  const n = function (e) {
-      for (let n = t.nodes.length - 1; n >= 0; n--)
-        if (t.nodes[n].at <= e) return { n: t.nodes[n].n, o: Math.min(e - t.nodes[n].at, t.nodes[n].n.nodeValue.length) };
-      return null;
-    },
-    o = n(t.i),
-    a = n(t.i + t.len);
-  if (!o || !a) return;
-  const i = document.createRange();
-  (i.setStart(o.n, o.o), i.setEnd(a.n, a.o));
-  const s = window.getSelection();
-  (s.removeAllRanges(), s.addRange(i), _weKeep());
-  const r = document.getElementById("weScroll"),
-    l = i.getBoundingClientRect(),
-    c = r.getBoundingClientRect();
-  ((l.top < c.top + 40 || l.bottom > c.bottom - 40) && (r.scrollTop += (l.top - c.top - c.height / 3) / _vz()),
-    (WE58K.at = e),
-    document.querySelectorAll("#weNavList .we58n-res").forEach(function (t) {
-      t.classList.toggle("on", Number(t.dataset.k) === e);
-    }));
-}
-function weNavOpen() {
-  if (!we) return;
-  const e = document.getElementById("weNav");
-  if (!e) return;
-  if (!e.dataset.we58k) {
-    e.dataset.we58k = "1";
-    const t = document.getElementById("weNavList"),
-      n = document.createElement("div");
-    ((n.className = "we58n-top"),
-      (n.innerHTML =
-        '<label class="we58n-search">' +
-        _we58Svg('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>') +
-        '<input type="search" id="we58nQ" placeholder="Search document" aria-label="Search the document" autocomplete="off" spellcheck="false"></label><div class="we58n-tabs" role="tablist" aria-label="Navigation">' +
-        ["headings", "pages", "results"]
-          .map(function (e) {
-            return (
-              '<button type="button" role="tab" class="we58n-tab" id="we58nTab-' +
-              e +
-              '" data-k="' +
-              e +
-              '" aria-selected="false" tabindex="-1" onclick="we58NavTab(\'' +
-              _js(e) +
-              "')\">" +
-              e.charAt(0).toUpperCase() +
-              e.slice(1) +
-              "</button>"
-            );
-          })
-          .join("") +
-        "</div>"),
-      e.insertBefore(n, t));
-    const o = document.getElementById("we58nQ");
-    let a = 0;
-    (o.addEventListener("input", function () {
-      (clearTimeout(a),
-        (a = setTimeout(function () {
-          ((WE58K.q = o.value), we58NavTab(o.value.trim() ? "results" : "results" === WE58K.tab ? "headings" : WE58K.tab));
-        }, 160)));
-    }),
-      o.addEventListener("keydown", function (e) {
-        ("Enter" === e.key &&
-          (e.preventDefault(), (WE58K.q = o.value), WE58K.hits.length ? _we58nHit((WE58K.at + 1) % WE58K.hits.length) : we58NavTab("results")),
-          "Escape" === e.key && o.value && (e.preventDefault(), e.stopPropagation(), (o.value = ""), (WE58K.q = ""), we58NavTab("headings")));
-      }),
-      e.querySelector(".we58n-tabs").addEventListener("keydown", function (e) {
-        if ("ArrowRight" !== e.key && "ArrowLeft" !== e.key) return;
-        e.preventDefault();
-        const t = ["headings", "pages", "results"],
-          n = t.indexOf(WE58K.tab),
-          o = t[(n + ("ArrowRight" === e.key ? 1 : 2)) % 3];
-        (we58NavTab(o), document.getElementById("we58nTab-" + o).focus());
-      }),
-      t.setAttribute("role", "tabpanel"));
-  }
-  ((e.hidden = !1), document.getElementById("wordEd").classList.add("we-nav-open"));
-  const t = document.querySelector('#wePanel-view .we-btn[onclick*="weNavOpen"]');
-  (t && t.setAttribute("aria-pressed", "true"), we58NavTab(WE58K.tab), setTimeout(_weFit, 0));
-}
 
-document.addEventListener(
-  "scroll",
-  function (e) {
-    if (!e.target || "weScroll" !== e.target.id || !we) return;
-    const t = document.getElementById("weNav");
-    t && !t.hidden && (clearTimeout(WE58K.t3), (WE58K.t3 = setTimeout(_we58nMark, 120)));
-  },
-  !0,
-);
 
 function _we60Phone() {
   const e = document.getElementById("wordEd");
@@ -8550,149 +7624,6 @@ function _pf62Widen(e, t) {
   }
   return i() ? { from: e.slice(n, o), to: e.slice(n, t.at) + t.to + e.slice(t.at + t.from.length, o), kind: t.kind, title: t.title, why: t.why } : null;
 }
-function weProofAccept(e) {
-  weProofFix(e);
-}
-function weProofDismiss(e) {
-  weProofSkip(e);
-}
-function weProofAll() {
-  weProofFixAll();
-}
-(function () {
-  const e = function () {
-      try {
-        return "function" == typeof _fp62Free && _fp62Free();
-      } catch (e) {
-        return !1;
-      }
-    },
-    t = function () {
-      _schAsk(
-        "The rest of this research work",
-        "On Free, Ramz gives the plan and the statements for one part of a research work. More statements, and the other parts, come with Scholar.",
-        "The rest is written with Scholar",
-      );
-    };
-  var n;
-  ("function" == typeof weGuideMore &&
-    ((n = weGuideMore),
-    (weGuideMore = function () {
-      if (!e() || !_wg().items.length) return n.apply(this, arguments);
-      t();
-    })),
-    "function" == typeof weGuidePickSub &&
-      (weGuidePickSub = (function (n) {
-        return function (o) {
-          const a = _wg(),
-            i = a.subs[o];
-          if (!(e() && i && a.freeSub && a.freeSub !== i.title)) return (e() && i && (a.freeSub = i.title), n.apply(this, arguments));
-          t();
-        };
-      })(weGuidePickSub)),
-    "function" == typeof _wgPaintList &&
-      (_wgPaintList = (function (t) {
-        return function () {
-          const n = t.apply(this, arguments);
-          try {
-            const t = document.getElementById("wgListSub");
-            e() &&
-              t &&
-              -1 === t.textContent.indexOf("On Free") &&
-              (t.textContent += " On Free, Ramz gives the statements for one part. Scholar gives more, and the other parts.");
-          } catch (e) {}
-          return n;
-        };
-      })(_wgPaintList)));
-})();
-async function weProofread() {
-  if (!we) return;
-  const e = _wpText();
-  if (e.split(/\s+/).length < 4) return void showToast("Write a few sentences first, then Ramz can proofread them.");
-  (weAiOpen(), _weAiShow("busy"));
-  const t = document.getElementById("weAiBusyText");
-  t && (t.textContent = "Reading every sentence…");
-  let n = null,
-    o = null;
-  try {
-    const t = await authFetch(
-      "/api/word/ai",
-      { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "proofread", text: e }) },
-      12e4,
-    );
-    ((n = await t.json().catch(function () {
-      return {};
-    })),
-      t.ok || (o = n.error || "That didn’t work. Please try again."));
-  } catch (e) {
-    o = "No connection. Try again when you’re online.";
-  }
-  if (o) return (_weAiShow("start"), void showToast(o, 6e3));
-  try {
-    _refreshMe();
-  } catch (e) {}
-  const a = (n.issues || []).map(function (e) {
-    return Object.assign({}, e);
-  });
-  try {
-    _pf62Local(e).forEach(function (t) {
-      const n = _pf62Widen(e, t);
-      if (!n) return;
-      const o = e.indexOf(n.from),
-        i = o + n.from.length;
-      a.some(function (t) {
-        const n = e.indexOf(t.from);
-        return n >= 0 && o < n + t.from.length && n < i;
-      }) || a.push(n);
-    });
-  } catch (e) {}
-  ((WPR.issues = a), (WPR.done = {}), (WPR.summary = n.summary || ""), (WPR.tone = n.tone || []), _wpPaint());
-}
-function _wpPaint() {
-  ["weAiStart", "weAiBusy", "weAiResult"].forEach(function (e) {
-    const t = document.getElementById(e);
-    t && (t.hidden = !0);
-  });
-  const e = document.getElementById("weProof");
-  if (!e) return;
-  e.hidden = !1;
-  const t = _weDoc().innerText.replace(/ /g, " ");
-  WPR.issues.forEach(function (e, n) {
-    WPR.done[n] || -1 !== t.indexOf(e.from) || (WPR.done[n] = "gone");
-  });
-  const n = WPR.issues
-      .map(function (e, t) {
-        return { x: e, i: t };
-      })
-      .filter(function (e) {
-        return !WPR.done[e.i];
-      }),
-    o = n.length;
-  ((document.getElementById("weProofH").textContent = WPR.issues.length
-    ? o
-      ? o + (1 === o ? " thing to fix" : " things to fix")
-      : "All fixed"
-    : "Nothing to fix"),
-    (document.getElementById("weProofSum").textContent =
-      WPR.summary || (WPR.issues.length ? "Accept the ones you agree with." : "Ramz found no spelling or grammar mistakes.")),
-    (document.getElementById("weProofList").innerHTML =
-      _pf62Chips(
-        n.map(function (e) {
-          return e.x;
-        }),
-        "weProof",
-      ) +
-      '<div class="pf62-list">' +
-      n
-        .map(function (e) {
-          return _pf62Card(t, e.x, e.i, "weProof");
-        })
-        .join("") +
-      "</div>" +
-      _pf62Tone(WPR.tone, null)));
-  const a = document.getElementById("weProofAll");
-  a && (a.hidden = !0);
-}
 
 const WE71_MARK = /\[\[([cn]):(\d{1,3}(?:,\d{1,3})*)\]\]/g;
 function _we71CiteOn() {
@@ -8706,43 +7637,6 @@ function _we71CiteSet(e) {
   try {
     localStorage.setItem("mc_we71_cite", e ? "1" : "0");
   } catch (e) {}
-}
-function _we71Switch() {
-  const e = document.getElementById("weAiAsk");
-  if (!e || document.getElementById("we71Cite")) return;
-  const t = document.createElement("label");
-  ((t.className = "we71-cite"),
-    (t.htmlFor = "we71Cite"),
-    (t.innerHTML =
-      '<span class="we71-t"><b>Cite real sources</b><small>Papers, citations and the reference list</small></span><span class="switch"><input type="checkbox" id="we71Cite"' +
-      (_we71CiteOn() ? " checked" : "") +
-      '><span class="switch-track"></span></span>'),
-    e.insertAdjacentElement("afterend", t),
-    t.querySelector("input").addEventListener("change", function (e) {
-      _we71CiteSet(e.target.checked);
-    }));
-}
-weAiOpen = (function (e) {
-  return function () {
-    const t = e.apply(this, arguments);
-    try {
-      _we71Switch();
-    } catch (e) {}
-    return t;
-  };
-})(weAiOpen);
-let _we71BusyT = 0;
-function _we71Busy() {
-  clearInterval(_we71BusyT);
-  const e = Date.now(),
-    t = document.getElementById("weAiBusyText"),
-    n = function () {
-      if (!(we && we.ai && we.ai.busy && t)) return void clearInterval(_we71BusyT);
-      const n = (Date.now() - e) / 1e3;
-      t.textContent =
-        n < 7 ? "Ramz is finding papers on this…" : n < 32 ? "Ramz is writing from the papers…" : "Ramz is checking every sentence against its paper…";
-    };
-  (n(), (_we71BusyT = setInterval(n, 1e3)));
 }
 function _we71Clean(e) {
   const t = function (e, t) {
@@ -9043,14 +7937,4 @@ function _we78Insets() {
   return (e.remove(), n);
 }
 
-weGuideOpen = (function (e) {
-  return function () {
-    const t = e.apply(this, arguments);
-    try {
-      const e = document.getElementById("wgGateText");
-      e && "function" == typeof _a81ResearchWords && (e.textContent = _a81ResearchWords());
-    } catch (e) {}
-    return t;
-  };
-})(weGuideOpen);
 
