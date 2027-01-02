@@ -96,3 +96,25 @@ window.toolSave = async function (name) { await toolTest([0, 2, 4, 5, 6, 7, 8, 1
 
 // a ready-made document filled in the way a person fills it, then saved
 window.tplSave = async function (name) { var d = $("#weDoc"), w = document.createTreeWalker(d, NodeFilter.SHOW_TEXT), t, n = 0; while ((t = w.nextNode())) t.nodeValue = t.nodeValue.replace(/[\[\]]/g, ""); $$("#weDoc td .we-p, #weDoc td .we-tl").forEach(function (c) { if (!c.textContent.trim()) c.textContent = String(40 + 7 * n++); }); _weChanged(); await wait(200); await outSave(name); };
+
+// what comes from the clipboard: a page's look, words only, lines, a picture
+window.pasteTest = async function () {
+  var d = $("#weDoc"), has = function (t) { return d.textContent.indexOf(t) >= 0; }, line = function (t) { return $$("#weDoc .we-p").find(function (p) { return p.textContent === t; }); };
+  var put = function (h, t, f) { var x = new DataTransfer(); if (h) x.setData("text/html", h); if (t) x.setData("text/plain", t); if (f) x.items.add(f); d.dispatchEvent(new ClipboardEvent("paste", { clipboardData: x, bubbles: true, cancelable: true })); };
+  var at = async function (t) { d.focus(); words(t); getSelection().collapseToEnd(); await wait(120); };
+  await at("remedy"); var n = $$("#weDoc .we-tbl").length; put("<p>One <b>bold</b> <i>italic</i></p><ul><li>first<ul><li>inner</li></ul></li><li>second</li></ul><table><tr><td>a</td><td>b</td></tr></table>", "x"); await wait(250);
+  var inner = line("inner"); say("with its look: bold " + $$("#weDoc b").some(function (b) { return b.textContent === "bold"; }) + ", inner level " + (inner ? inner.dataset.level : "none") + ", tables " + n + " to " + $$("#weDoc .we-tbl").length); weUndo(); await wait(150); say("undone " + !has("inner"));
+  await at("Attendance"); WE58.textOnly = true; put("<b>plain words</b>", "plain words"); await wait(200); say("words only: bold " + $$("#weDoc b").some(function (b) { return /plain words/.test(b.textContent); }) + ", next one as usual " + !WE58.textOnly);
+  await at("Confidence"); put("", "line one\nline two"); await wait(200); say("two lines: " + !!line("line two"));
+  await at("Attendance"); n = $$("#weDoc .we-pic").length; put("", "", await pic(300, 200)); await wait(900); say("pictures " + n + " to " + $$("#weDoc .we-pic").length);
+};
+// another language chosen while a document is open
+window.tongueTest = async function () {
+  var eng = function () { return $$("#wordEd button, #wordEd label").filter(function (b) { return seen(b) && !b.closest("#weDoc") && /[A-Za-z]{4}/.test(b.textContent); }).map(function (b) { return b.textContent.trim(); }).slice(0, 14).join(" ; "); }, t0 = $("#weDoc").textContent, l = ["ar", "es", "hi", "en"];
+  say("en: " + eng()); for (var i = 0; i < l.length; i++) { x95.set(l[i]); await wait(1200); say(l[i] + " " + (document.documentElement.dir || "ltr") + ": " + eng() + " | " + $("#weWords").textContent + " | " + $("#wePageNo").textContent); } say("the document's own words untouched " + ($("#weDoc").textContent === t0));
+};
+window.typeTest = async function () {
+  var d = $("#weDoc"), has = function (t) { return d.textContent.indexOf(t) >= 0; }; d.focus(); words("remedy"); getSelection().collapseToEnd(); await wait(200); type(" and more"); await wait(200); say("typed " + has("remedy and more")); weFormat("bold"); type(" strong"); await wait(200);
+  say("bold as you type " + $$("#weDoc b").some(function (b) { return /strong/.test(b.textContent); })); var n = we.undo.length; weUndo(); weUndo(); await wait(150); say("undo from " + n + " to " + we.undo.length + ", left " + has("strong") + " " + has("and more"));
+  words("remedy"); getSelection().collapseToEnd(); await wait(100); type("\n"); type("- "); type("milk"); await wait(200); var p = $$("#weDoc .we-p").find(function (x) { return /milk/.test(x.textContent); }); say("a line started with a hyphen: " + (p ? (p.dataset.list || "no list") + " | " + p.textContent : "not found"));
+};

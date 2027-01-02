@@ -1011,13 +1011,7 @@ function _weStoreNow() {
     design: we.design || "",
     restyle: we.restyle || null,
     styles0: we.styles0 || null,
-    words: (function () {
-      try {
-        return _wxWordsIn(document.getElementById("weDoc").innerText);
-      } catch (e) {
-        return 0;
-      }
-    })(),
+    words: _wxWordsIn(_wxLive(_weDoc()).trim()),
   };
   return _weDb()
     .then(function (t) {

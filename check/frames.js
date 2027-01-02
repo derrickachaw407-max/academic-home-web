@@ -45,6 +45,7 @@ function pixels(name, bytes) {
 addEventListener("message", function (e) {
   if (e.origin !== location.origin || !e.data) return; var m = e.data, f = FR[m.i];
   if (m.kb != null && f) return keys(f, m.kb);
+  if (m.size && f) { f.w = m.size[0]; f.h = m.size[1]; f.box.style.width = f.w * f.sc + "px"; f.box.style.height = f.h * f.sc + "px"; Object.assign(f.box.querySelector("iframe").style, { width: f.w + "px", height: f.h + "px" }); return; }   // the phone turned
   if (m.sb && f && f.sb) { f.sb.style.color = m.sb; return; }
   if (m.ready) { RD[m.i] = 1; return turn(); }
   if (m.px) return pixels(m.px, new Uint8Array(m.bytes));
