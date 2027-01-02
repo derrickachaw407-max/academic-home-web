@@ -38,7 +38,8 @@
   ];
   S.chat = async function (n) {
     var k = (n || "") === "short" ? CHAT.slice(-1) : CHAT, l = [];
-    k.forEach(function (c, i) { l.push({ role: "user", content: c[0] }); var a = { role: "assistant", content: c[1] }; if (c[2]) a.next = c[2]; l.push(a); });
+    var t0 = new Date(); t0.setHours(9, 30, 0, 0); t0 = +t0;   // made-up times, two minutes apart, so each message shows its time
+    k.forEach(function (c, i) { l.push({ role: "user", content: c[0], at: t0 + i * 240000 }); var a = { role: "assistant", content: c[1], at: t0 + i * 240000 + 60000 }; if (c[2]) a.next = c[2]; l.push(a); });
     try { localStorage.setItem("mc_chats_7", JSON.stringify({ remy: l, cite: [] })); } catch (e) {}
     setRemySubmode("chat"); await wait(700); try { remyChatHistory.length = 0; restoreChats(); } catch (e) { say("restore: " + e.message); } await wait(1200);
     var p = D.getElementById("aiRemyPanel"); if (p) p.scrollTop = p.scrollHeight; await wait(600);
