@@ -72,6 +72,7 @@ window.toolTest = async function (from, to) {
     ["picture description", async function () { we58AltText($("#weDoc .we-img, #weDoc .we-pic")); set("we58AltIn", "A chart of marks"); await ok(); return $("#weDoc .we-img, #weDoc .we-pic").dataset.alt58; }],
     ["rename", async function () { we58Rename(); set("we58RenameIn", "Groups"); await ok(); return we.name; }]
   ];
+  if (Array.isArray(from)) { for (var z = 0; z < from.length; z++) try { await T[from[z]][1](); await wait(120); } catch (e) { say(T[from[z]][0] + " threw " + e.message); } return; }
   for (var i = from || 0; i < Math.min(to || T.length, T.length); i++) {
     d.focus(); var a = H(), n = we.undo.length, r = "", b, c, k = 0; try { r = await T[i][1](); } catch (e) { say(i + " " + T[i][0] + " THREW " + e.message + " " + String(e.stack).split("\n")[1]); $$("#wordEd .wx-page").forEach(function (x) { x.style.display = "none"; }); continue; }
     await wait(220); b = H(); var steps = we.undo.length - n, m = a === b ? "no change" : "changed"; for (var j = 0; j < steps; j++) { weUndo(); await wait(60); } await wait(160); c = H();
@@ -89,3 +90,6 @@ var keptDocs = function () {
   _w57All = function () { return Promise.resolve([me, doc("b", "Letter to Dr Nakamura", "letter", now - day, 96, 1), doc("c", "Cooling of water", "lab", now - 5 * day, 812, 1), doc("d", "How cities grow", "essay", now - 9 * day, 2310, 0), doc("e", "Minutes of the reading circle", "minutes", now - 30 * day, 244, 1)]); };
   var s = _we58Store(); s.pins = ["c"]; if (typeof we !== "undefined" && we) s.edit[we.docId] = { ms: 47 * 6e4, t: now }; _we58StoreSave(s);
 };
+
+// every tool used one after another in one document, then saved: what comes out goes to the real file writer
+window.toolSave = async function (name) { await toolTest([0, 2, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 20, 21, 23, 24, 25, 26, 27, 28, 29, 30, 31]); await wait(200); await outSave(name); };
