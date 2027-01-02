@@ -52,7 +52,7 @@ function _wxTplKids(lines, see) {
     if (l[0] === "table") { const d = document.createElement("div"); d.innerHTML = _weNewTableHtml(l[1].length, l[1][0].length, ((see && l[3]) || l[1]).map((r) => r.map(_wxTplSay)), true, _wxRtl()); out.push(d.firstElementChild); n = 0; continue; }
     const p = document.createElement("p"), t = p.dataset, say = _wxTplSay(l[1]), w = _weEsc((see && l[3] && _wxTplSay(l[3])) || (see ? say.replace(/[[\]]/g, "") : say)); p.className = "we-p" + (has("toc") ? " we58-tochere" : ""); t.style = l[0];
     p.innerHTML = has("cap") ? tab.replace(/_/g, " ") + ' <span class="we-atom we-seq" contenteditable="false" data-seq="' + tab + '">1</span>: ' + w : !w ? "<br>" : has("B") ? "<b>" + w + "</b>" : w; if (has("cap")) t.kn = t.kn58 = "1";
-    if (has("ph") && !see) t.ph = say; if (_wxRtl()) { t.rtl = "1"; p.dir = "rtl"; } if (has("c")) t.align = "center"; if (has("r")) t.align = "right"; if (has("pb")) t.pb = "1";
+    if (has("ph") && !see) t.ph = say; if (_wxRtl()) { t.rtl = "1"; p.dir = "rtl"; } if (has("c")) t.align = "center"; if (has("r")) t.align = _wxRtl() ? "left" : "right"; if (has("pb")) t.pb = "1";
     if (has("n") || has("b")) { n = has("n") ? n + 1 : 0; if (n === 1 && !see) key = "new" + we.nums++; t.list = has("n") ? "number" : "bullet"; t.level = "0"; t.num = has("n") ? key : ""; if (see) { t.n = has("n") ? n + "." : "•"; p.style.setProperty("--li", 36); p.style.setProperty("--lh", 18); } } else n = 0;
     out.push(p);
   }
