@@ -132,6 +132,18 @@
     if (inp) { var y1 = y(); inp.focus(); await wait(1500); var h1 = vv ? vv.height : innerHeight; out.push('keyboard up (seen ' + Math.round(h0 - h1) + ' px) ' + (y() - y1).toFixed(1)); inp.blur(); await wait(1200); out.push('keyboard down ' + (y() - y1).toFixed(1)); }
     say('no jump: ' + out.join(' | '));
   };
+  S.top = async function () {
+    await wait(1800);
+    var W=document.documentElement.clientWidth, top=document.querySelector('#screen-ai .ai-top'), out=[];
+    if(!top){ say('no top row'); } else {
+     var bs=[].filter.call(top.querySelectorAll('button, a'),function(b){return b.getClientRects().length && getComputedStyle(b).visibility!=='hidden'});
+     var bad=[], rs=bs.map(function(b){var r=b.getBoundingClientRect(); var n=(b.getAttribute('aria-label')||b.title||b.textContent||'').trim().slice(0,14); if(r.left<-0.5||r.right>W+0.5) bad.push(n+' '+Math.round(r.left)+'..'+Math.round(r.right)); return {n:n,r:r};});
+     var ov=[]; for(var i=0;i<rs.length;i++)for(var j=i+1;j<rs.length;j++){var a=rs[i].r,b=rs[j].r; if(a.width&&b.width&&a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1&&!rs[i].n.includes(rs[j].n)&&!rs[j].n.includes(rs[i].n)) ov.push(rs[i].n+'/'+rs[j].n);}
+     var home=rs.filter(function(x){return /^Home$/i.test(x.n)})[0];
+     var nm=top.querySelector('.rz77-name'); var cut=nm&&nm.scrollWidth>nm.clientWidth+1;
+     say('width '+W+' size '+(document.documentElement.getAttribute('data-text')||document.documentElement.getAttribute('data-text-vp')||'standard')+': Home '+(home?Math.round(home.r.left)+'..'+Math.round(home.r.right):'not found')+' | outside: '+(bad.join(', ')||'none')+' | overlap: '+(ov.join(', ')||'none')+' | name cut: '+(cut?'yes':'no'));
+    }
+  };
   // (END more)
   // which letters are really drawn: every face Ramz uses, whether it loaded, and every element with words in Ramz's places
   S.letters = async function (n) {
