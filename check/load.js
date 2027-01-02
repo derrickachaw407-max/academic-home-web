@@ -2,9 +2,7 @@
 (function () {
   var X = XMLHttpRequest, q = new URLSearchParams(location.search), O = JSON.parse(q.get("f") || "{}"), sha = /^[0-9a-f]{40}$/.test(q.get("sha") || "") ? q.get("sha") : "";
   var RAW = sha ? "https://raw.githubusercontent.com/derrickachaw407-max/academic-home-web/" + sha + "/" : "/";
-  // the Word part is joined from its sources, as src/word/build.js joins them
-  var WP = null; function word(k) { var b = RAW + "src/word/"; WP = WP || JSON.parse(raw(b + "parts.json")); return WP[k].map(function (f) { var t = raw(b + f); if (!/\.html$/.test(f)) return t; var o = {}, a = t.split(/<!--# (\w+) -->\n/).slice(1); for (var i = 0; i < a.length; i += 2) o[a[i]] = a[i + 1].trim(); return "_partFill(Object.fromEntries(Object.entries(" + JSON.stringify(o) + ").map(([k, v]) => [k, v.replace(/\\{\\{(\\w+)(?: (\\d+))?\\}\\}/g, (m, n, s) => wxIc(n, Number(s) || 22))])));"; }).join("\n"); }
-  function get(u) { var w = /\/p-word\.[0-9a-f]+\.(js|css)$/.exec(u); return w && sha ? word(w[1]) : raw(u); }
+  function get(u) { return raw(u); }
   // a font of this commit: the page may load fonts only from its own address, so it goes in whole
   function bin(u) { var x = new X(); x.open("GET", u, false); x.overrideMimeType("text/plain; charset=x-user-defined"); x.send(); var t = x.responseText, o = ""; for (var i = 0; i < t.length; i++) o += String.fromCharCode(t.charCodeAt(i) & 255); return btoa(o); }
   function raw(u) { var x = new X(); x.open("GET", u, false); x.send(); if (x.status !== 200) throw new Error(u + " " + x.status); return x.responseText; }

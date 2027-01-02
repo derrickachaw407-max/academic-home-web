@@ -98,7 +98,7 @@ function _wxDocsDraw() {
 function _wxDocPin(id) { const s = _we58Store(), i = s.pins.indexOf(id); if (i < 0) s.pins.push(id); else s.pins.splice(i, 1); _we58StoreSave(s); _wxDocsDraw(); _wxStartDraw(); const b = Array.from(document.querySelectorAll("[data-pin]")).find((x) => x.dataset.pin === id && x.offsetParent); if (b) b.focus({ preventScroll: true }); }
 function _wxDocBin(id) {
   const x = (WXF.list || []).find((e) => e.id === id); if (!x) return;
-  askConfirm({ title: "Remove this document?", message: (x.dirty || !x.savedAt ? "It has changes that were not saved as a Word file: they will be lost. " : "") + "It is removed from this " + _deviceWord() + ". A Word file you saved from it stays in Your files.", confirmLabel: "Remove" }).then((ok) => { if (ok) _w57Delete(id).then(() => { try { w57Hub(); homeContinueRefresh(); } catch (e) {} showToast("Removed."); return _wxDocsLoad(); }); });
+  askConfirm({ title: "Remove this document?", message: (x.dirty || !x.savedAt ? "Unsaved changes will be lost. " : "") + "Saved Word files stay in Your files.", confirmLabel: "Remove" }).then((ok) => { if (ok) _w57Delete(id).then(() => { try { w57Hub(); homeContinueRefresh(); } catch (e) {} showToast("Removed."); return _wxDocsLoad(); }); });
 }
 
 /* ---------- details ---------- */

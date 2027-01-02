@@ -120,6 +120,8 @@ This section|Esta sección|Cette section|Esta seção|هذا القسم|本节|�
 No changes yet|Aún sin cambios|Aucune modification|Ainda sem alterações|لا تغييرات بعد|尚无更改|अभी कोई बदलाव नहीं
 Offline|Sin conexión|Hors ligne|Off-line|غير متصل|离线|ऑफ़लाइन
 Saved on this {dev}|Guardado en este dispositivo|Enregistré sur cet appareil|Salvo neste dispositivo|محفوظ على هذا الجهاز|已保存在此设备上|इस डिवाइस पर सेव है
+Not saved on this {dev}|Sin guardar en este dispositivo|Non enregistré sur cet appareil|Não salvo neste dispositivo|غير محفوظ على هذا الجهاز|未保存在此设备上|इस डिवाइस पर सेव नहीं है
+No room on this {dev}: download the file to keep your changes.|No hay espacio en este dispositivo: descarga el archivo para conservar tus cambios.|Plus de place sur cet appareil : téléchargez le fichier pour garder vos modifications.|Sem espaço neste dispositivo: baixe o arquivo para manter suas alterações.|لا مساحة على هذا الجهاز: نزّل الملف للاحتفاظ بتغييراتك.|此设备空间不足：请下载文件以保留更改。|इस डिवाइस पर जगह नहीं है: बदलाव रखने के लिए फ़ाइल डाउनलोड करें।
 Saving…|Guardando…|Enregistrement…|Salvando…|جارٍ الحفظ…|正在保存…|सेव हो रहा है…
 One|Una|Une|Uma|واحد|一栏|एक
 Two|Dos|Deux|Duas|اثنان|两栏|दो
@@ -145,7 +147,7 @@ One row|Una fila|Une rangée|Uma linha|صف واحد|一行|एक पंक्�
 Tabs only|Solo pestañas|Onglets seulement|Só as abas|علامات التبويب فقط|仅选项卡|सिर्फ़ टैब
 Hidden|Oculta|Masquée|Oculta|مخفي|隐藏|छिपा हुआ
 Write for me|Escribir por mí|Écrire pour moi|Escrever para mim|اكتب لي|替我写|मेरे लिए लिखें
-Words in a paragraph, set the way this look sets them, line after line.|Palabras de un párrafo, con la forma que les da este aspecto, línea tras línea.|Les mots d’un paragraphe, disposés selon cet aspect, ligne après ligne.|Palavras de um parágrafo, no formato desta aparência, linha após linha.|كلمات في فقرة بالشكل الذي يمنحه هذا المظهر، سطرًا بعد سطر.|段落中的文字，按此外观逐行排列。|अनुच्छेद के शब्द, इस रूप के अनुसार, पंक्ति दर पंक्ति।
+Words in a paragraph, set the way this look sets them.|Palabras de un párrafo, con la forma que les da este aspecto.|Les mots d’un paragraphe, disposés selon cet aspect.|Palavras de um parágrafo, no formato desta aparência.|كلمات في فقرة بالشكل الذي يمنحه هذا المظهر، سطرًا بعد سطر.|段落中的文字，按此外观逐行排列。|अनुच्छेद के शब्द, इस रूप के अनुसार, पंक्ति दर पंक्ति।
 {0} word chosen|{0} palabra elegida|{0} mot choisi|{0} palavra escolhida|كلمة واحدة محددة ({0})|已选 {0} 个词|{0} शब्द चुना
 {0} words chosen|{0} palabras elegidas|{0} mots choisis|{0} palavras escolhidas|{0} كلمات محددة|已选 {0} 个词|{0} शब्द चुने
 {0} word|{0} palabra|{0} mot|{0} palavra|كلمة واحدة ({0})|{0} 个词|{0} शब्द

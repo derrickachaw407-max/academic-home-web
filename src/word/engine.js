@@ -35,11 +35,11 @@ const WE_FONTS = {
     ["#7F7F7F", "Grey"],
   ],
   WE_LOCK_WHY = {
-    changes: "This paragraph has tracked changes, so it’s kept as it is — change it in Word.",
-    comments: "This paragraph has comments, so it’s kept as it is — change it in Word.",
-    field: "This is part of a table of contents or a field, so it’s kept as it is. Word updates it.",
-    control: "This part is a content control, so it’s kept as it is — change it in Word.",
-    controls: "This table has content controls, so it’s kept as it is — change it in Word.",
+    changes: "This paragraph has tracked changes: change it in Word.",
+    comments: "This paragraph has comments: change it in Word.",
+    field: "Part of a table of contents or a field: Word updates it.",
+    control: "This part is a content control: change it in Word.",
+    controls: "This table has content controls: change it in Word.",
   };
 let we = null,
   _weSaveTimer = null,
@@ -91,7 +91,7 @@ function _weEsc(e) {
 }
 function _weFont(e) {
   const t = String(e || "").toLowerCase();
-  return WE_FONTS[t] || (e ? "'" + String(e).replace(/['"<>;]/g, "") + "', " + WE_FONTS.calibri : "");
+  return WE_FONTS[t] || (e ? "'" + String(e).replace(/[\x27\x22<>;]/g, "") + "', " + WE_FONTS.calibri : "");
 }
 function _wePx(e) {
   return "calc(var(--wk) * " + ((4 * Number(e)) / 3).toFixed(2) + "px)";
@@ -119,7 +119,7 @@ async function weOpen(e, t) {
   const n = document.getElementById("weOpenStatus");
   ((n.hidden = !1), (n.textContent = t ? "Starting a new document…" : "Opening " + e.name + "…"));
   const o = setTimeout(function () {
-      n.textContent = "Still opening… our server is waking up. This can take up to a minute the first time.";
+      n.textContent = "Still opening. The first time can take up to a minute.";
     }, 6e3),
     a = new FormData();
   let i;
@@ -151,7 +151,7 @@ async function weOpen(e, t) {
     });
     ((we.file = new File([e], we.name + ".docx", { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" })),
       delete i.docx,
-      showToast("This older Word file was made into a .docx — that’s what you’ll save."));
+      showToast("This older Word file was made into a .docx."));
   }
   if (((we.data = i), _wxLoadRv(), _wxLoadPages(), (we.docId = _we57NewId()), !t))
     try {
@@ -978,7 +978,7 @@ function _weChanged() {
 }
 
 function weRename(name) {
-  const n = String(name || "").replace(/[\\/:*?"<>|\u0000-\u001f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+  const n = String(name || "").replace(/[\\/:*?\x22<>|\u0000-\u001f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
   if (!we || !n || n === we.name) return;
   we.name = n; we.named = true; _weChanged();
 }
@@ -1016,26 +1016,43 @@ function _weStoreNow() {
     styles0: we.styles0 || null,
     words: _wxWordsIn(_wxLive(_weDoc()).trim()),
   };
-  return _weDb()
-    .then(function (t) {
-      return new Promise(function (n) {
-        const o = t.transaction("sessions", "readwrite");
-        (o.objectStore("sessions").put(e),
-          (o.oncomplete =
-            o.onerror =
-            o.onabort =
-              function () {
-                n();
-              }));
-      });
-    })
-    .catch(function () {})
-    .then(function () {
+  const put = () =>
+    _weDb()
+      .then(
+        (t) =>
+          new Promise((done) => {
+            const o = t.transaction("sessions", "readwrite"),
+              r = o.objectStore("sessions").put(e);
+            o.oncomplete = () => done("");
+            o.onerror = o.onabort = () => done((o.error || r.error || {}).name || "error");
+          }),
+      )
+      .catch((x) => (x && x.name) || "error");
+  const keep = () => put().then((bad) => (bad === "QuotaExceededError" ? _wxRoom(true).then((n) => (n ? keep() : bad)) : bad));
+  return keep()
+    .then(function (bad) {
+      if (!!bad !== !!at.unkept) {
+        at.unkept = !!bad;
+        if (at === we) _weSavedLabel();
+        if (bad) showToast("No room on this " + _deviceWord() + ": download the file to keep your changes.");
+      }
+      if (bad) return;
       if (old) { at.legacy57 = ""; _w57Delete(old); }
       if (at.drop57 && sid) return _w57Delete(sid).then(() => { w57Hub(); homeContinueRefresh(); });
-      _w57Prune();
+      return _wxRoom();
     })
     .catch(function () {});
+}
+// Room on the device. A document whose changes are in no Word file yet, or a pinned one, is never let go: only ones already
+// saved as a file go, the oldest first, past 30 documents or 160 MB in all, or one when the device itself is full
+const WX_ROOM = { n: 30, bytes: 167772160 };
+function _wxRoom(full) {
+  return _w57All().then((all) => {
+    const size = (e) => [e.file].concat(Object.values(e.assets || {})).reduce((n, f) => n + ((f && f.size) || 0), 0), now = _weSessionId(), pins = _wxPins(), out = [];
+    const may = all.filter((e) => !e.dirty && e.savedAt && e.id !== now && !pins.includes(e.id)); let n = all.length, b = all.reduce((t, e) => t + size(e), 0);
+    while (may.length && (full ? !out.length : n > WX_ROOM.n || b > WX_ROOM.bytes)) { const e = may.pop(); out.push(e.id); n--; b -= size(e); }
+    return Promise.all(out.map(_w57Delete)).then(() => { if (out.length) { w57Hub(); homeContinueRefresh(); } return out.length; });
+  });
 }
 function _weSessionDrop() {
   return _weDb()
@@ -1104,7 +1121,7 @@ function weResume() {
 function weResumeDiscard() {
   askConfirm({
     title: "Discard these changes?",
-    message: "The changes you made will be deleted. Your original file isn’t affected.",
+    message: "Your changes will be deleted. The original file stays.",
     confirmLabel: "Discard",
   }).then(function (e) {
     e &&
@@ -1175,7 +1192,7 @@ function weSave() {
         } catch (e) {}
         401 === a.status
           ? _weStoreNow().then(function () {
-              (weClose(), clearToken(), showAuthScreenUI(), showToast("Please log in again — then open the Word editor to carry on. Your changes are kept."));
+              (weClose(), clearToken(), showAuthScreenUI(), showToast("Log in again to carry on. Your changes are kept."));
             })
           : showToast(t.error || "Saving the Word file failed — please try again.");
       });
@@ -1485,7 +1502,7 @@ function weCase(e) {
     if ("upper" === e) r = i.toUpperCase();
     else if ("lower" === e) r = i.toLowerCase();
     else if ("title" === e)
-      r = i.toLowerCase().replace(/(^|[\s(\-–—"'“‘])(\p{L})/gu, function (e, t, n) {
+      r = i.toLowerCase().replace(/(^|[\s(\-–—\x22\x27“‘])(\p{L})/gu, function (e, t, n) {
         return t + n.toUpperCase();
       });
     else if ("sentence" === e) {
@@ -1545,13 +1562,14 @@ function _wxBackBefore() {
   const s = window.getSelection();
   if (s.rangeCount && !s.isCollapsed) s.collapseToStart();
 }
-function wePageBreak() {
+function wePageBreak(again) {
   if (!we) return;
   _wxBackBefore();
   const e = window.getSelection(),
     t = e.rangeCount ? _weParaOf(e.getRangeAt(0).startContainer) : null;
   if (!t || t.closest(".we-cell")) return void showToast("Put the cursor where the new page starts.");
-  (_weSnap("enter"), _weEnter());
+  again || _weSnap("enter");
+  _weEnter();
   const n = _weParaOf(window.getSelection().getRangeAt(0).startContainer);
   (n && (n.dataset.pb = "1"), _weChanged(), _wePagSoon());
 }
@@ -1855,7 +1873,7 @@ function weAiInsert(e) {
     _weAiShow("start"),
     _weAiSource(),
     showToast(
-      ("function" == typeof _we71Toast && _we71Toast(e)) ||
+      ("function" == typeof _we71Toast && _we71Toast()) ||
         (e ? "Replaced. Undo puts yours back." : "Ramz’s words are in"),
     ));
 }
@@ -2047,7 +2065,7 @@ function _weTocNewHtml(e, t, n, o) {
         s: "toc" === e ? "TOC1" : "TableofFigures",
         x:
           "toc" === e
-            ? "No headings yet. Give your headings the Heading 1, 2 or 3 style, then Update Table."
+            ? "No headings yet. Give them the Heading 1, 2 or 3 style."
             : "tables" === e ? "No table captions yet. Insert Caption adds one." : "No figure captions yet. Insert Caption adds one.",
       }),
     _weTocHtml({ toc: e, lab: t, title: "toc" === e ? n : null, lines: a, isNew: !0, rtl: _wxDocRtl() })
@@ -2148,7 +2166,7 @@ function weTocUpdate(e) {
       _weChanged(),
       _wePagSoon(),
       showToast(n.length > 1 ? "Tables updated." : "Table updated."))
-    : showToast("There’s no table of contents yet. Choose Table of Contents to add one.");
+    : showToast("No table of contents yet. Choose Table of Contents to add one.");
 }
 function weTocRemove() {
   if (!we || !we.tocAt || !we.tocAt.isConnected) return;
@@ -2702,8 +2720,8 @@ function _wgGroupOf(e) {
     (n = n.trim()),
     "*" === n.charAt(0)
       ? "t:" + t(n.slice(1).split("*")[0])
-      : /^[“"]/.test(n)
-        ? "t:" + t(n.slice(1).split(/[”"]/)[0])
+      : /^[“\x22]/.test(n)
+        ? "t:" + t(n.slice(1).split(/[”\x22]/)[0])
         : ((n = n.replace(/,?\s+(?:(?:1[5-9]|20)\d{2}[a-z]?|n\.\s?d\.(?:-[a-z])?|no date)(?:\s*,\s*(?:pp?|paras?|chap|ch|sec)\.?\s*[\w–\-]+)?\s*$/, "")),
           (n = n.replace(/^(?:[A-ZÀ-ɏ]\.\s*(?:-?[A-ZÀ-ɏ]\.\s*)*)/, "").trim()),
           t(n.split(/\s*(?:,|&|\band\b|\bet al\.?)\s*/)[0]))
@@ -2721,7 +2739,7 @@ function _wgPageKeys() {
       })
       .join("\n"),
     n = [],
-    o = /^[A-ZÀ-ɏ“"][^;()]{0,120}?,?\s+(?:(?:1[5-9]|20)\d{2}[a-z]?|n\.\s?d\.(?:-[a-z])?|no date)(?:\s*,\s*(?:p|pp|para|chap|ch|sec)\.?\s*[\w–\-]+)?$/;
+    o = /^[A-ZÀ-ɏ“\x22][^;()]{0,120}?,?\s+(?:(?:1[5-9]|20)\d{2}[a-z]?|n\.\s?d\.(?:-[a-z])?|no date)(?:\s*,\s*(?:p|pp|para|chap|ch|sec)\.?\s*[\w–\-]+)?$/;
   return (
     t.replace(/\(([^()]{2,400})\)/g, function (e, t) {
       return (
@@ -2733,7 +2751,7 @@ function _wgPageKeys() {
       );
     }),
     t.replace(
-      /([A-ZÀ-ɏ][\w'’\-]+(?:\s+(?:and|&)\s+[A-ZÀ-ɏ][\w'’\-]+|,?\s+et al\.)?)(?:['’]s)?\s*\(((?:1[5-9]|20)\d{2}[a-z]?|n\.\s?d\.(?:-[a-z])?)\)/g,
+      /([A-ZÀ-ɏ][\w\x27’\-]+(?:\s+(?:and|&)\s+[A-ZÀ-ɏ][\w\x27’\-]+|,?\s+et al\.)?)(?:[\x27’]s)?\s*\(((?:1[5-9]|20)\d{2}[a-z]?|n\.\s?d\.(?:-[a-z])?)\)/g,
       function (e, t, o) {
         return (n.push("(" + t + ", " + o + ")"), e);
       },
@@ -2985,7 +3003,7 @@ const WE57_TEMPLATES = {
       ["Title", "[Report title]", "ph", "Library use this year"],
       ["Subtitle", "[Prepared by, for whom, the date]", "ph"],
       ["Heading1", "Summary"],
-      ["Normal", "[The whole report in a few sentences: what was looked at, what was found, what should be done.]", "ph"],
+      ["Normal", "[The whole report in a few sentences: subject, findings, what to do.]", "ph"],
       ["Heading1", "Background@report"],
       ["Normal", "[Why this report was needed.]", "ph"],
       ["Heading1", "Findings"],
@@ -3023,7 +3041,7 @@ const WE57_TEMPLATES = {
       ["Title", "[Your name]", "ph", "Mateo Álvarez"],
       ["Subtitle", "[Phone, email, town]", "ph"],
       ["Heading1", "Profile"],
-      ["Normal", "[Two or three sentences: who you are and what you are looking for.]", "ph"],
+      ["Normal", "[Two or three sentences: who you are, what you want.]", "ph"],
       ["Heading1", "Education"],
       ["Normal", "[Qualification, school, years]", "ph b"],
       ["Normal", "[Qualification, school, years]", "ph b"],
@@ -3210,7 +3228,7 @@ async function we58Paste(e) {
   if (!we) return;
   _weBack();
   const t = function () {
-    (showToast(_wxT("Press {0} to paste: your browser asks you to use the keys for that.", _we58Mod() + (e ? "+Shift" : "") + "+V")), _weFocusDoc());
+    (showToast(_wxT("Your browser pastes by keys only: press {0}.", _we58Mod() + (e ? "+Shift" : "") + "+V")), _weFocusDoc());
   };
   if (navigator.clipboard)
     try {
@@ -3349,7 +3367,7 @@ function _we58Inline(e, t, n) {
       !/^(000000|0D0D0D|111111|1A1A1A|222222|202124|262626|333333)$/.test(w) &&
       "A" !== e &&
       (r("span"), s.setAttribute("data-w314", ""), (s.dataset.c = w), (s.style.color = "#" + w));
-    const p = (i("font-family") || ("FONT" === e && o.getAttribute("face")) || "").split(",")[0].replace(/["']/g, "").trim();
+    const p = (i("font-family") || ("FONT" === e && o.getAttribute("face")) || "").split(",")[0].replace(/[\x22\x27]/g, "").trim();
     p &&
       /^[\w .\-]{1,60}$/.test(p) &&
       !/^(inherit|initial|sans-serif|serif|monospace|system-ui|-apple-system|var\()/i.test(p) &&
@@ -3566,8 +3584,8 @@ function _we58PasteHtml(e) {
     s.pics &&
       showToast(
         1 === s.pics
-          ? "The picture in what you pasted was left out: paste it on its own."
-          : "The " + s.pics + " pictures in what you pasted were left out: paste each on its own.",
+          ? "The picture was left out: paste it on its own."
+          : s.pics + " pictures were left out: paste each on its own.",
         5e3,
       ));
 }
@@ -3597,7 +3615,7 @@ function we58Painter(e) {
       (WE58.sticky = !!e),
       t && t.setAttribute("aria-pressed", "true"),
       document.getElementById("wordEd").classList.add("we58-painting"),
-      showToast(e ? "Format Painter stays on: select words to give them this look. Esc stops." : "Now select the words that should look like these.", 3500),
+      showToast(e ? "Format Painter stays on: select words to use it. Esc stops." : "Now select the words that should look like these.", 3500),
       _weFocusDoc())
     : showToast("Put the cursor in the words whose look you want to copy.");
 }
@@ -4981,7 +4999,7 @@ function _weItems(e) {
       ["Heading2", "1.0 Background of the Study"],
       ["Normal", "[Start with the world, then the region, then the country and the place of the study. Cite a source for every claim.]", "ph"],
       ["Heading2", "1.1 Problem Statement"],
-      ["Normal", "[What is wrong, where and for whom; what is already known, and what is not yet known. Cite the evidence.]", "ph"],
+      ["Normal", "[The problem: where, for whom, and what is not known. Cite evidence.]", "ph"],
       ["Heading2", "1.2 Research Objectives"],
       ["Heading3", "1.2.1 General Objective"],
       ["Normal", "[To assess … among … in …]", "ph"],
@@ -5224,9 +5242,7 @@ const WE58_CST = {
   WE58_IEEE_MON = ["Jan.", "Feb.", "Mar.", "Apr.", "May", "Jun.", "Jul.", "Aug.", "Sept.", "Oct.", "Nov.", "Dec."],
   WE58_NLM_MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
   WE58_SMALL = new Set(
-    "a an the and but or nor for so yet as at by in of off on per to up via vs with from into onto over upon than versus about above after along around before near past among amongst amid between through throughout during without within against across behind below beneath beside besides beyond despite except inside outside toward towards under underneath unlike".split(
-      " ",
-    ),
+    "a,an,the,and,but,or,nor,for,so,yet,as,at,by,in,of,off,on,per,to,up,via,vs,with,from,into,onto,over,upon,than,versus,about,above,after,along,around,before,near,past,among,amongst,amid,between,through,throughout,during,without,within,against,across,behind,below,beneath,beside,besides,beyond,despite,except,inside,outside,toward,towards,under,underneath,unlike".split(","),
   );
 function _we58Clean(e) {
   return String(null == e ? "" : e)
@@ -5295,7 +5311,7 @@ function _we58TC(e) {
     n = [];
   return (
     t.forEach(function (e, o) {
-      const a = e.replace(/^[“”"'‘’()[\]]+|[“”"'‘’()[\].,;:!?]+$/g, ""),
+      const a = e.replace(/^[“”\x22\x27‘’()[\]]+|[“”\x22\x27‘’()[\].,;:!?]+$/g, ""),
         i = 0 === o || (n.length && /[:?!—]$/.test(n[n.length - 1])),
         s = o === t.length - 1;
       !a || /\d/.test(a) || /[A-ZÀ-ɏ]/.test(a.slice(1)) || /^(http|www)/.test(a)
@@ -5318,7 +5334,7 @@ function _we58TC(e) {
   );
 }
 function _we58Dot(e) {
-  return !(e = String(e || "").replace(/\s+$/, "")) || /[.?!]$/.test(e.replace(/[*”’"]+$/, "")) ? e : e + ".";
+  return !(e = String(e || "").replace(/\s+$/, "")) || /[.?!]$/.test(e.replace(/[*”’\x22]+$/, "")) ? e : e + ".";
 }
 function _we58NoDot(e) {
   return String(e || "")
@@ -5417,12 +5433,12 @@ function _we58When(e, t) {
             ? n.y + " " + WE58_NLM_MON[n.m - 1] + " " + n.d
             : WE58_MONTHS[n.m - 1] + " " + n.d + ", " + n.y;
 }
-const WE58_APA_SMALL = new Set("a an the and but or nor for so yet as at by in of off on per to up via vs".split(" "));
+const WE58_APA_SMALL = new Set("a,an,the,and,but,or,nor,for,so,yet,as,at,by,in,of,off,on,per,to,up,via,vs".split(","));
 function _we58TCapa(e) {
   const t = _we58Clean(e).split(" ");
   return t
     .map(function (e, n) {
-      const o = e.replace(/^[“”"'‘’()[\]]+|[“”"'‘’()[\].,;:!?]+$/g, "");
+      const o = e.replace(/^[“”\x22\x27‘’()[\]]+|[“”\x22\x27‘’()[\].,;:!?]+$/g, "");
       if (!o || /\d/.test(o) || /[A-ZÀ-ɏ]/.test(o.slice(1))) return e;
       return !(0 === n || /[:?!—]$/.test(t[n - 1])) && WE58_APA_SMALL.has(o.toLowerCase())
         ? e.replace(o, o.toLowerCase())
@@ -6241,7 +6257,7 @@ function we58Cite(e) {
     (-1 === t.indexOf(e) && t.push(e), (a.dataset.cite = t.join(",")), (a.dataset.pg = ""), (a.dataset.ct = ""), (i = a));
   } else {
     const t = 3 === n.startContainer.nodeType ? n.startContainer.nodeValue.slice(0, n.startOffset) : "";
-    if (/[\wÀ-ɏ.,;:!?)\]”’"']$/.test(t)) {
+    if (/[\wÀ-ɏ.,;:!?)\]”’\x22\x27]$/.test(t)) {
       const e = document.createTextNode(" ");
       (n.insertNode(e), n.setStartAfter(e), n.collapse(!0));
     }
@@ -6359,7 +6375,7 @@ function we58Bib(e) {
   if (t)
     return (
       t.items[0].scrollIntoView({ block: "center" }),
-      void showToast("The document has a list of references already: Update Citations and Bibliography brings it up to date.")
+      void showToast("There is a list of references already: Update Citations and Bibliography.")
     );
   const n = _we58BibHtml(!0);
   n.count
@@ -7201,7 +7217,7 @@ function _we58iSelectAll() {
   (n.removeAllRanges(), n.addRange(t), _weKeep());
 }
 function _we58iBlankPage() {
-  we && (wePageBreak(), _weKeep(), wePageBreak(), showToast("A blank page is in; your writing carries on after it."));
+  we && (wePageBreak(), _weKeep(), wePageBreak(true), showToast("A blank page is in; your writing carries on after it."));
 }
 
 
@@ -7543,17 +7559,12 @@ function _we71Done() {
   }
   e.done = !0;
 }
-function _we71Toast(e) {
+function _we71Toast() {
   const t = we && we.ai && we.ai.cite71;
   if (!t || !t.done) return "";
   const n = new Set(t.ids.filter(Boolean)).size;
   return (
-    (e ? "Replaced with Ramz’s words" : "Ramz’s words are in") +
-    ", with " +
-    n +
-    " source" +
-    (1 === n ? "" : "s") +
-    " and the list of references. Undo takes them out."
+    "Ramz’s words are in, with " + n + " source" + (1 === n ? "" : "s") + ". Undo takes them out."
   );
 }
 

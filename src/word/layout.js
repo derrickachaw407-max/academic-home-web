@@ -30,7 +30,7 @@ function _we58Look(p) {
 function _weStylesCss() { document.getElementById("weStyleCss").textContent = _wxStyleRules(we.data.styles || {}, we.data.default); }
 function _wxStyleRules(all, base) {
   const css = (v) => ["font-size:" + _wePx(v.sz || 11), "font-weight:" + (v.b ? 700 : "var(--tsb,400)"), "font-style:" + (v.i ? "italic" : "var(--tsi,normal)"), "text-decoration:" + (v.u ? "underline" : "none"), "color:" + (v.c ? "#" + v.c : "var(--tsc,#000)"), "text-align:" + ({ center: "center", justify: "justify", right: "end" }[v.align] || "start"), "margin:" + _wePx(v.before || 0) + " 0 " + _wePx(v.after || 0), "padding-inline-start:" + _wePx(Math.max(0, v.left || 0)), v.right ? "padding-inline-end:" + _wePx(v.right) : "", "text-indent:" + _wePx(v.first || 0), "line-height:" + (v.line > 0 ? Math.max(1, 1.17 * v.line).toFixed(3) : v.line < 0 ? _wePx(-v.line) : "1.2") + "!important", v.f ? "font-family:" + _weFont(v.f) : "", v.caps ? "text-transform:uppercase" : "", v.sc ? "font-variant:small-caps" : ""].filter(Boolean).join(";");
-  return "#weDoc .we-p,#weDoc .we-tl{" + css(all[base] || {}) + "}" + Object.keys(all).filter((k) => k !== base).map((k) => { const n = k.replace(/["\\]/g, ""); return '#weDoc .we-p[data-style="' + n + '"],#weDoc .we-tl[data-style="' + n + '"]{' + css(all[k]) + "}"; }).join("");
+  return "#weDoc .we-p,#weDoc .we-tl{" + css(all[base] || {}) + "}" + Object.keys(all).filter((k) => k !== base).map((k) => { const n = k.replace(/[\x22\\]/g, ""); return '#weDoc .we-p[data-style="' + n + '"],#weDoc .we-tl[data-style="' + n + '"]{' + css(all[k]) + "}"; }).join("");
 }
 function weSpacing(v) { if (!we) return; _weBack(); const all = _weSelParas(); if (!all.length) return; _weSnap("format"); all.forEach((p) => { p.dataset.ls = String(v); delete p.dataset.lx; delete p.dataset.ll; _we58Look(p); }); _weMenusClose(); _weChanged(); _wePagSoon(); _weFocusDoc(); }
 // the left indent a paragraph has now, in points
@@ -49,7 +49,7 @@ function weList(kind) {
 function weIndent(by) { if (!we) return; _weBack(); const all = _weSelParas().filter((p) => p.dataset.list); if (!all.length) return showToast("Levels are for lists. Make it a list first."); _weSnap("list"); all.forEach((p) => { const l = Math.max(0, Math.min(8, _wxLv(p) + by)); if (l === _wxLv(p)) return; _wxOwnInd(p); p.dataset.level = String(l); }); _weRenumber(); _weChanged(); _wePagSoon(); _weFocusDoc(); }
 // the end of a section stands at the end of its last paragraph, whichever paragraph that is now
 function _wxTakeBreak(to, from) { ["sect", "sec", "st", "seck"].forEach((k) => { if (from && from.dataset[k] != null) to.dataset[k] = from.dataset[k]; else delete to.dataset[k]; }); }
-const WX_SAME = "style align list level num lin noind ind first ind0 ls lx ll lr0 sb sa sp0 ri ri0 bdr bdr0 shd shd0 kn kl kn58 kl58 wc cs rtl rtl0 nln nln0".split(" ");
+const WX_SAME = "style,align,list,level,num,lin,noind,ind,first,ind0,ls,lx,ll,lr0,sb,sa,sp0,ri,ri0,bdr,bdr0,shd,shd0,kn,kl,kn58,kl58,wc,cs,rtl,rtl0,nln,nln0".split(",");
 function _weEnter() {
   const s = getSelection(); if (!s.rangeCount) return; const r = s.getRangeAt(0);
   if (!r.collapsed) { const a = _weParaOf(r.startContainer), b = _weParaOf(r.endContainer); r.deleteContents(); if (a && b && a !== b) { _weFixEmpty(a); _weFixEmpty(b); _weCaretAt(b, true); _weRenumber(); return void _weChanged(); } }
@@ -139,7 +139,7 @@ function _wxCaps() {
   _weDoc().querySelectorAll(".we-p[data-dc]").forEach((p) => { const c = getComputedStyle(p), fs = parseFloat(c.fontSize) || 16, lh = parseFloat(c.lineHeight) || fs * 1.17, n = Number(/\d+$/.exec(p.dataset.dc)) || 3, s = ((n - 1) * lh + 0.66 * fs) / 0.66, a = (s / fs).toFixed(3), b = ((n * lh) / s).toFixed(3); if (p.style.getPropertyValue("--cs") !== a) p.style.setProperty("--cs", a); if (p.style.getPropertyValue("--cl") !== b) p.style.setProperty("--cl", b); });
 }
 function wxDropCap(kind, lines) {
-  _weBack(); const p = _weSelParas().find((x) => x.parentNode === _weDoc()) || null; if (!p) return showToast("Put the cursor in a paragraph first."); if (kind && !/^[\s\u200b]*[“‘"'«¿¡(\[]?[\p{L}\p{N}]/u.test(_weTextOf(p))) return showToast("The paragraph has to start with a letter."); _weSnap("format"); if (kind) { const had = Number(/\d+$/.exec(p.dataset.dc || "")) || 3; p.dataset.dc = kind + (lines || had); } else { delete p.dataset.dc; ["--cs", "--cl"].forEach((v) => p.style.removeProperty(v)); } _wxCaps(); _weMenusClose(); _weChanged(); _wePagSoon();
+  _weBack(); const p = _weSelParas().find((x) => x.parentNode === _weDoc()) || null; if (!p) return showToast("Put the cursor in a paragraph first."); if (kind && !/^[\s\u200b]*[“‘\x22\x27«¿¡(\[]?[\p{L}\p{N}]/u.test(_weTextOf(p))) return showToast("The paragraph has to start with a letter."); _weSnap("format"); if (kind) { const had = Number(/\d+$/.exec(p.dataset.dc || "")) || 3; p.dataset.dc = kind + (lines || had); } else { delete p.dataset.dc; ["--cs", "--cl"].forEach((v) => p.style.removeProperty(v)); } _wxCaps(); _weMenusClose(); _weChanged(); _wePagSoon();
 }
 
 /* ---------- columns, and numbers beside the lines ---------- */

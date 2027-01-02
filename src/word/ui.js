@@ -161,19 +161,19 @@ const WX_TABS = [
   ["file", "File", "file info"],
 ];
 const WX_ROWS = {
-  text: "paste cut:9 copy:9 paint:4 | style font size grow:8 shrink:8 | b i u s:3 sup:7 sub:7 color hl | list num levels:4 inL:5 inR:5 | al:6 ac:6 ar:6 aj:6 align sp:2",
-  insert: "pic table box link eq sym date note foot brk blank pno cover head feet drop bmk",
-  page: "looks | marg ori psize cols brks indents lno hyph",
-  cite: "cite srcs cstyle bib | foot endn notes | toc cap lof xref upd manual",
-  check: "spell proof plain | human aid | find count:5 speak:4 check | notesp track accept reject compare",
-  ramz: "write outline cont rewrite fix proof sum explain translate manual",
-  file: "down share print saveas setup details rename new open opts account keys close",
-  table: "above below left right tdel | tlook thead tshade tval teq tdir | cap",
+  text: "paste,cut:9,copy:9,paint:4,|,style,font,size,grow:8,shrink:8,|,b,i,u,s:3,sup:7,sub:7,color,hl,|,list,num,levels:4,inL:5,inR:5,|,al:6,ac:6,ar:6,aj:6,align,sp:2",
+  insert: "pic,table,box,link,eq,sym,date,note,foot,brk,blank,pno,cover,head,feet,drop,bmk",
+  page: "looks,|,marg,ori,psize,cols,brks,indents,lno,hyph",
+  cite: "cite,srcs,cstyle,bib,|,foot,endn,notes,|,toc,cap,lof,xref,upd,manual",
+  check: "spell,proof,plain,|,human,aid,|,find,count:5,speak:4,check,|,notesp,track,accept,reject,compare",
+  ramz: "write,outline,cont,rewrite,fix,proof,sum,explain,translate,manual",
+  file: "down,share,print,saveas,setup,details,rename,new,open,opts,account,keys,close",
+  table: "above,below,left,right,tdel,|,tlook,thead,tshade,tval,teq,tdir,|,cap",
 };
-const WX_MORE = { text: "kase clear bdr shd dir marks all - fontset paraset" };
-const WX_VIEW = "print1 web read contents marks zoom full focus";
+const WX_MORE = { text: "kase,clear,bdr,shd,dir,marks,all,-,fontset,paraset" };
+const WX_VIEW = "print1,web,read,contents,marks,zoom,full,focus";
 const WX_DOCK = { plain: "style b i u lists cite ask", chosen: "b i u color hl note ask", table: "above below left right tdel tlook ask" };
-const _wxIds = (row) => row.split(" ").filter((x) => /\w/.test(x) && x !== "looks").map((x) => x.split(":")[0]);
+const _wxIds = (row) => row.split(/[ ,]/).filter((x) => /\w/.test(x) && x !== "looks").map((x) => x.split(":")[0]);
 
 /* ---------- menus: each a title and its rows ---------- */
 const _wxNow = (a, b) => String(a || "") === String(b || "");
@@ -238,7 +238,7 @@ const WX_M = {
   tlook: () => ["Look", [["Grid", "grid"], ["Lines", "lines"], ["Academic", "academic"], ["Banded", "banded"], ["No lines", "none"]].map((l) => ({ n: l[0], tb: l[1], on: !!WX.st.cell && WX.st.cell.dataset.tlook === l[1], f: () => we58TblLook(l[1]) }))],
   tshade: () => ["Cell shading", [{ sw: WE58_SHADES.map((c) => [c[0] ? "#" + c[0] : "", c[1], () => we58TblShade(c[0])]), any: (v) => we58TblShade(v) }]],
   tval: () => ["Place in the cell", [["Top", "top"], ["Centre", "center"], ["Bottom", "bottom"]].map((v) => ({ n: v[0], f: () => we58TblAlign(v[1]) }))],
-  more: () => ["More", (WX.over || []).map(_wxTool).concat(WX.over && WX.over.length ? ["-"] : [], (WX_MORE[WX.tab] || "").split(" ").filter(Boolean).map((t) => (t === "-" ? t : _wxTool(t))), WX.kept.length ? ["-", { n: "Kept tools", i: "keep", m: "kept" }] : [])],
+  more: () => ["More", (WX.over || []).map(_wxTool).concat(WX.over && WX.over.length ? ["-"] : [], (WX_MORE[WX.tab] || "").split(",").filter(Boolean).map((t) => (t === "-" ? t : _wxTool(t))), WX.kept.length ? ["-", { n: "Kept tools", i: "keep", m: "kept" }] : [])],
   kept: () => ["Kept tools", WX.kept.map((id) => ({ n: WX_T[id].n, i: WX_T[id].i, g: WX_T[id].g, on: true, stay: 1, f: () => wxKeep(id) }))],
   keep: () => [WX_T[WX.held].n, [{ n: WX.kept.indexOf(WX.held) < 0 ? "Keep at the top" : "Take from the top", i: "keep", f: () => wxKeep(WX.held) }].concat(WX_T[WX.held].h ? ["-"].concat(WX_M[WX_T[WX.held].h]()[1]) : [])],
   page: () => _wxCtx(),
@@ -292,7 +292,7 @@ function _wxBtn(id, rank, named) {
 }
 function _wxLine1(tab) {
   const named = tab !== "text";
-  return WX_ROWS[tab].split(" ").map((x) => {
+  return WX_ROWS[tab].split(",").map((x) => {
     if (x === "|") return '<i class="wx-v"></i>';
     if (x === "looks") return _wxLooks(44);
     const p = x.split(":");
@@ -301,7 +301,7 @@ function _wxLine1(tab) {
 }
 // the looks of the document, each a small page of its own
 function _wxLooks(w) {
-  const now = we.design || "file", s = w / 300, one = (k, n, ti, h1, tx) => '<button type="button" class="wx-look" aria-pressed="' + (now === k) + '" data-k="' + k + '"><span class="wx-lp" style="width:' + w + "px;height:" + Math.round(w * (w < 60 ? 0.92 : 1.05)) + 'px"><span style="transform:scale(' + s + ')"><u style="' + ti + '">Title</u><em style="' + h1 + '">Heading</em><i style="' + tx + '">Words in a paragraph, set the way this look sets them, line after line.</i></span></span><b>' + n + "</b></button>";
+  const now = we.design || "file", s = w / 300, one = (k, n, ti, h1, tx) => '<button type="button" class="wx-look" aria-pressed="' + (now === k) + '" data-k="' + k + '"><span class="wx-lp" style="width:' + w + "px;height:" + Math.round(w * (w < 60 ? 0.92 : 1.05)) + 'px"><span style="transform:scale(' + s + ')"><u style="' + ti + '">Title</u><em style="' + h1 + '">Heading</em><i style="' + tx + '">Words in a paragraph, set the way this look sets them.</i></span></span><b>' + n + "</b></button>";
   const css = (d, z) => { const f = (k) => { const c = d[k] || {}; return "font-family:" + _weEsc(_weFont(c.f || "")) + ";font-size:" + Math.round((c.sz || 12) * z) + "px;font-weight:" + (c.b ? 700 : 400) + ";font-style:" + (c.i ? "italic" : "normal") + ";text-align:" + (c.align || "left") + ";color:" + (c.c ? "#" + c.c : "#101010"); }; return [f("Title"), f("Heading1"), f("Normal")]; };
   return '<div class="wx-looks" role="group" aria-label="Look of the document">' + Object.keys(WE57_DESIGNS).map((k) => one(k, WE57_DESIGNS[k].name, ...css(WE57_DESIGNS[k].styles, 1.5))).join("") + (we.styles0 && Object.keys(we.styles0).length ? one("file", "As it came", ...css(Object.assign({ Normal: we.styles0[we.data.default] }, we.styles0), 1.5)) : "") + "</div>";
 }
@@ -365,7 +365,7 @@ function _weToolState() {
   wxPaint();
 }
 function _wxFont(n) {
-  const e = n.nodeType === 3 ? n.parentNode : n, f = String(getComputedStyle(e).fontFamily || "").split(",")[0].replace(/['"]/g, "").trim();
+  const e = n.nodeType === 3 ? n.parentNode : n, f = String(getComputedStyle(e).fontFamily || "").split(",")[0].replace(/[\x27\x22]/g, "").trim();
   return WE58_FONTS.concat(WE_FONT_LIST, _we58DocFonts()).find((k) => k.toLowerCase() === f.toLowerCase()) || f;
 }
 function wxPaint() {
@@ -379,7 +379,7 @@ function wxPaint() {
 }
 function _weSavedLabel() {
   const e = _wxId("weSaved"); if (!e || !we) return;
-  const n = WX.st.words, t = _wePhone() && n ? n.toLocaleString() + (n === 1 ? " word chosen" : " words chosen") : we.saving ? "Saving…" : _wePhone() && _wxOn() ? "Changes are marked" : we.dirty || we.savedAt ? "Saved on this " + _deviceWord() : we.isNew ? "New document" : "No changes yet";
+  const n = WX.st.words, t = _wePhone() && n ? n.toLocaleString() + (n === 1 ? " word chosen" : " words chosen") : we.saving ? "Saving…" : we.unkept ? "Not saved on this " + _deviceWord() : _wePhone() && _wxOn() ? "Changes are marked" : we.dirty || we.savedAt ? "Saved on this " + _deviceWord() : we.isNew ? "New document" : "No changes yet";
   if (e.textContent !== t) e.textContent = t;
 }
 function _weHistoryButtons() {
@@ -485,7 +485,7 @@ function wxPanel() {
   const pg = WX.stack[WX.stack.length - 1], sc = box.querySelector(".wx-pb"), top = sc && !pg && box.dataset.tab === WX.tab ? sc.scrollTop : 0; WX.rows = []; box.dataset.tab = WX.tab;
   if (pg) { const m = WX_M[pg.name](pg.arg); box.innerHTML = '<div class="wx-ph">' + (WX.short && WX.stack.length === 1 ? "" : '<button type="button" class="wx-tb" data-bk="1" aria-label="Back">' + wxIc("back", 21) + "</button>") + "<h2>" + _weEsc(m[0]) + '</h2></div><div class="wx-pb wx-list' + (m[2] ? " wx-" + m[2] : "") + '" role="menu">' + _wxDraw(m[1]) + "</div>"; const on = box.querySelector('.wx-row[aria-checked="true"]'); if (on) { const b = box.querySelector(".wx-pb"); b.scrollTop = Math.max(0, on.offsetTop - b.offsetTop - 80); } return wxPaint(); }
   const t = WX.tab === "table" && !WX.st.cell ? (WX.tab = "text") : WX.tab; let h = WX.kept.length ? '<div class="wx-kr">' + WX.kept.map((id) => _wxBtn(id)).join("") + "</div>" : "";
-  if (t === "text") h += '<div class="wx-two">' + _wxBtn("font") + '<span class="wx-stp"><button type="button" data-t="shrink" aria-label="Smaller text">−</button><button type="button" data-t="size" data-v="size" aria-haspopup="menu" aria-label="Size"></button><button type="button" data-t="grow" aria-label="Bigger text">+</button></span></div>' + _wxSegs("b i u s sup sub") + _wxSegs("al ac ar aj inL inR") + _wxTiles("color hl list num sp bdr shd kase clear cut copy paste paint all fontset paraset".split(" "));
+  if (t === "text") h += '<div class="wx-two">' + _wxBtn("font") + '<span class="wx-stp"><button type="button" data-t="shrink" aria-label="Smaller text">−</button><button type="button" data-t="size" data-v="size" aria-haspopup="menu" aria-label="Size"></button><button type="button" data-t="grow" aria-label="Bigger text">+</button></span></div>' + _wxSegs("b i u s sup sub") + _wxSegs("al ac ar aj inL inR") + _wxTiles("color,hl,list,num,sp,bdr,shd,kase,clear,cut,copy,paste,paint,all,fontset,paraset".split(","));
   else if (t === "page") h += _wxLooks(Math.min(78, Math.floor((innerWidth - 70) / 4))) + _wxTiles(_wxIds(WX_ROWS.page)) + "<h3>View</h3>" + _wxTiles(_wxIds(WX_VIEW).filter((id) => id !== "full" || _we58FullOk()));
   else if (t === "check") h += _wxTiles(_wxIds(WX_ROWS.check).concat("goto"));
   else h += _wxTiles(_wxIds(WX_ROWS[t]));
@@ -557,7 +557,7 @@ function _wxApp(t) { openSearch(); const q = _wxId("searchInput"); q.value = t.s
 const _wxMiniOk = () => { try { return localStorage.getItem("mc_we58_mini") !== "0"; } catch (e) { return true; } };
 function wxMini(x, y) {
   const b = _wxId("wxMini"); if (!we || !b || _wePhone() || !_wxMiniOk() || we.view === "read") return;
-  b.innerHTML = "font size grow shrink | b i u color hl | list num | link paint cut copy ask".split(" ").map((t) => (t === "|" ? '<i class="wx-v"></i>' : _wxBtn(t))).join("");
+  b.innerHTML = "font,size,grow,shrink,|,b,i,u,color,hl,|,list,num,|,link,paint,cut,copy,ask".split(",").map((t) => (t === "|" ? '<i class="wx-v"></i>' : _wxBtn(t))).join("");
   b.hidden = false; wxPaint(); const r = getSelection().rangeCount ? getSelection().getRangeAt(0).getBoundingClientRect() : { left: x, top: y, bottom: y, width: 0 }, z = _vz(), ed = _wxEd().getBoundingClientRect(), w = b.offsetWidth, h = b.offsetHeight, t = (Math.min(r.top, y) - ed.top) / z - h - 12, m = _wxId("weScroll").getBoundingClientRect();
   b.style.left = Math.max(12, Math.min((x - ed.left) / z - w / 2, ed.width / z - w - 12)) + "px"; b.style.top = (t < (m.top - ed.top) / z + 4 ? (Math.max(r.bottom, y) - ed.top) / z + 14 : t) + "px";
 }

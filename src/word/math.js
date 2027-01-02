@@ -5,7 +5,7 @@ const WXQ = (function () {
   const NARY = "∑∏∐∫∬∭∮⋃⋂", OPEN = "([{⟨⌊⌈‖|", SHUT = ")]}⟩⌋⌉‖|", OVER = { "\u0304": "¯", "\u0305": "¯", "\u0302": "^", "\u0303": "~", "\u0307": "˙", "\u0308": "¨", "\u20d7": "→" }, OVERN = { bar: "¯", hat: "^", tilde: "~", dot: "˙", ddot: "¨", vec: "→" };
   const WORDS = { alpha: "α", beta: "β", gamma: "γ", delta: "δ", epsilon: "ε", zeta: "ζ", eta: "η", theta: "θ", iota: "ι", kappa: "κ", lambda: "λ", mu: "μ", nu: "ν", xi: "ξ", pi: "π", rho: "ρ", sigma: "σ", tau: "τ", upsilon: "υ", phi: "φ", chi: "χ", psi: "ψ", omega: "ω", Gamma: "Γ", Delta: "Δ", Theta: "Θ", Lambda: "Λ", Xi: "Ξ", Pi: "Π", Sigma: "Σ", Phi: "Φ", Psi: "Ψ", Omega: "Ω",
     sum: "∑", prod: "∏", int: "∫", infinity: "∞", infty: "∞", sqrt: "√", partial: "∂", nabla: "∇", times: "×", cdot: "·", div: "÷", pm: "±", forall: "∀", exists: "∃", union: "∪", degree: "°" };
-  const NAMES = "sin cos tan sec csc cot arcsin arccos arctan sinh cosh tanh log ln lg exp lim max min sup inf det dim ker gcd mod Var Cov Cor SE SD SS MS MSE RMSE OR RR HR CI df se sd var cov".split(" "), UNDER = { lim: 1, max: 1, min: 1, sup: 1, inf: 1 };
+  const NAMES = "sin,cos,tan,sec,csc,cot,arcsin,arccos,arctan,sinh,cosh,tanh,log,ln,lg,exp,lim,max,min,sup,inf,det,dim,ker,gcd,mod,Var,Cov,Cor,SE,SD,SS,MS,MSE,RMSE,OR,RR,HR,CI,df,se,sd,var,cov".split(","), UNDER = { lim: 1, max: 1, min: 1, sup: 1, inf: 1 };
   const PAIRS = [["<=", "≤"], [">=", "≥"], ["!=", "≠"], ["+-", "±"], ["-+", "∓"], ["->", "→"], ["=>", "⇒"], ["<-", "←"], ["~=", "≈"], ["...", "…"]];
   const SIGN = { "-": "−", "*": "×", "'": "′", "¯": "¯" };
   const box = '<mi class="qb" mathvariant="normal">□</mi>';
@@ -31,7 +31,7 @@ const WXQ = (function () {
     function scripts(base, kind) {
       if (ALONE) return base;
       let up = "", low = "", pr = "";
-      while (/['′]/.test(s[i] || "")) { pr += "′"; i++; }
+      while (/[\x27′]/.test(s[i] || "")) { pr += "′"; i++; }
       if (pr) up = mo(pr);
       for (;;) {
         const k = i; gap();
@@ -154,7 +154,7 @@ const WXQ = (function () {
         return rows(k);
       }
       if (t === "mi" || t === "mn" || t === "mo") return txt(e);
-      if (t === "mtext") return '"' + e.textContent.replace(/"/g, "”") + '"';
+      if (t === "mtext") return '"' + e.textContent.replace(/\x22/g, "”") + '"';
       if (t === "mspace" || !t) return "";
       if (t === "mfrac") return e.getAttribute("linethickness") === "0" ? "binom(" + wr(k[0]) + ", " + wr(k[1]) + ")" : hold(k[0]) + "/" + hold(k[1]);
       if (t === "msqrt") { const x = k.length === 1 ? k[0] : null; return "√" + (x && plain(x) && name(solo(x)) !== "msqrt" ? wr(x) : "(" + rows(k) + ")"); }
@@ -185,7 +185,7 @@ const WXQ = (function () {
   const GREEK = "α β γ δ ε ζ η θ ι κ λ μ ν ξ ο π ρ σ ς τ υ φ χ ψ ω ϑ ϕ ϵ Α Β Γ Δ Ε Ζ Η Θ Ι Κ Λ Μ Ν Ξ Ο Π Ρ Σ Τ Υ Φ Χ Ψ Ω".split(" ");
   const ARROWS = "→ ← ↔ ↑ ↓ ↕ ⇒ ⇐ ⇔ ⇑ ⇓ ↦ ⟶ ⟵ ⟷ ⟹ ⟺ ↗ ↘ ↙ ↖ ⇌ ↪ ↩".split(" ");
   // only the parts of MathML, from a file or the clipboard: nothing that could run or load
-  const TAGS = "math mrow mi mn mo mtext ms mspace mfrac msqrt mroot msub msup msubsup munder mover munderover mmultiscripts mprescripts none mtable mtr mtd mstyle mpadded mphantom menclose".split(" "), ATTR = "mathvariant accent accentunder linethickness stretchy fence separator lspace rspace width columnalign displaystyle notation movablelimits".split(" ");
+  const TAGS = "math,mrow,mi,mn,mo,mtext,ms,mspace,mfrac,msqrt,mroot,msub,msup,msubsup,munder,mover,munderover,mmultiscripts,mprescripts,none,mtable,mtr,mtd,mstyle,mpadded,mphantom,menclose".split(","), ATTR = "mathvariant,accent,accentunder,linethickness,stretchy,fence,separator,lspace,rspace,width,columnalign,displaystyle,notation,movablelimits".split(",");
   function clean(mml) {
     const d = new DOMParser().parseFromString("<math>" + String(mml).replace(/^\s*<math[^>]*>|<\/math>\s*$/g, "") + "</math>", "text/html").querySelector("math"); if (!d) return "";
     const go = (n) => Array.from(n.childNodes).map((c) => {
