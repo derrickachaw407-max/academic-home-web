@@ -393,7 +393,7 @@ function weClose() {
   weAiClose();
   weGuideClose(true);
   weNavClose();
-  _weResumeRefresh();
+  w57Hub();
 }
 function _weViewport(e) {
   const t = window.visualViewport,
@@ -1034,17 +1034,6 @@ function _weSessionDrop() {
     })
     .catch(function () {});
 }
-function _weResumeRefresh() {
-  const e = document.getElementById("weResume");
-  e &&
-    _weSessionGet().then(function (t) {
-      !t || !t.dirty || Date.now() - t.at > 2592e6
-        ? (e.hidden = !0)
-        : ((e.hidden = !1),
-          (document.getElementById("weResumeName").textContent = t.name + (t.isNew ? "" : ".docx")),
-          (document.getElementById("weResumeSub").textContent = "last changed " + _peAgo(t.at)));
-    });
-}
 function weResume() {
   _weSessionGet().then(function (e) {
     if (!e) return;
@@ -1103,7 +1092,7 @@ function weResumeDiscard() {
   }).then(function (e) {
     e &&
       _weSessionDrop().then(function () {
-        (_weResumeRefresh(), homeContinueRefresh());
+        (w57Hub(), homeContinueRefresh());
       });
   });
 }
@@ -1209,7 +1198,7 @@ function _weAsPdf(e, t) {
       }));
 }
 function openWordEditor() {
-  (switchTab("word-editor"), _weResumeRefresh());
+  switchTab("word-editor");
 }
 function actOpenInWordEditor(e) {
   (openWordEditor(), weOpen(e));
@@ -3230,15 +3219,6 @@ _weStoreNow = (function (e) {
     );
   };
 })(_weStoreNow);
-_weResumeRefresh = (function (e) {
-  return function () {
-    const t = e.apply(this, arguments);
-    try {
-      w57Hub();
-    } catch (e) {}
-    return t;
-  };
-})(_weResumeRefresh);
 const WE58 = { painter: null, sticky: !1, fitRaf: 0, textOnly: !1, ctxAt: null, fonts: null };
 function _we58Svg(e) {
   return (

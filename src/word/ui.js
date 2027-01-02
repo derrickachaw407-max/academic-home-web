@@ -116,7 +116,7 @@ const WX_T = {
   down: { n: "Download", i: "down", f: () => weSave(), k: "+S", c: 1, w: "save word copy" },
   share: { n: "Share", i: "share", m: "share", c: 1, w: "send" },
   print: { n: "Print", i: "print", f: () => we58File("print"), k: "+P", c: 1, w: "quick print preview" },
-  saveas: { n: "Save as another kind", i: "saveas", f: () => we58File("copy"), k: "F12", c: 1, w: "save a copy export pdf word plain text" },
+  saveas: { n: "Save and share", i: "saveas", f: () => we58File("copy"), k: "F12", c: 1, w: "save a copy export pdf word plain text" },
   setup: { n: "Page setup", i: "setup", f: () => wxTab("page"), w: "layout" },
   check: { n: "Check the document", i: "person", f: () => we58Check(), c: 1, w: "check for issues easy to read accessibility" },
   details: { n: "Details", i: "info", f: () => we58File("info"), c: 1, w: "info properties" },

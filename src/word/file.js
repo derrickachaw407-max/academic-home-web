@@ -1,17 +1,16 @@
 /* ---------- the File page: new, open, details, save as another kind, print, share, account. On a wide screen its parts stand in a list beside it ---------- */
 const WXF = { part: "info", tab: "recent", q: "", list: null, k: 1, two: false, pages: 1 };
-const WXF_NAV = ["new", "open", "-", "info", "copy", "print", "share", "-", "setup", "check", "opts", "keys", "account", "-", "close"];
+const WXF_NAV = ["new", "open", "-", "info", "copy", "print", "-", "setup", "check", "opts", "keys", "account", "-", "close"];
 const WXF_PARTS = {
   new: { n: "New", i: "plus", body: _wxNewBody, after: _wxSeeAll },
   open: { n: "Open", i: "open", body: _wxOpenBody, after: () => _wxDocsLoad() },
   info: { n: "Details", i: "info", body: _wxInfoBody, after: _wxInfoAfter },
-  copy: { n: "Save as another kind", i: "saveas", body: _wxKindBody },
+  copy: { n: "Save and share", i: "saveas", body: _wxKindBody },
   print: { n: "Print", i: "print", body: _wxPrintBody, after: () => _wxPrintSee(), ok: () => { we58PrintPages(); return false; }, okName: "Print" },
-  share: { n: "Share", i: "share", body: () => _wxF.box(_wxF.row("Word file", 'data-save="docx"', { i: "pno", end: ".docx", go: 1 }), _wxF.row("PDF", 'data-save="pdf"', { i: "copy", end: ".pdf", go: 1 })) },
   account: { n: "Account", i: "user", body: _wxAccountBody },
 };
 function we58File(part) {
-  if (!we) return; part = { save: "copy", export: "copy", home: "open" }[part] || part; if (part === "close") return void (we58FileClose(), weClose()); if (part === "options") return void we58Options(); if (!WXF_PARTS[part]) part = "info";
+  if (!we) return; part = { save: "copy", export: "copy", share: "copy", home: "open" }[part] || part; if (part === "close") return void (we58FileClose(), weClose()); if (part === "options") return void we58Options(); if (!WXF_PARTS[part]) part = "info";
   const P = WXF_PARTS[part], page = _we58Modal("wxFile", P.n, P.body, P.ok, P.okName); WXF.part = part; page.classList.add("wx-file");
   if (!page.querySelector(".wx-fside")) page.insertAdjacentHTML("afterbegin", '<nav class="wx-fside" aria-label="File">' + WXF_NAV.map((k) => { const t = WXF_PARTS[k] || WX_T[k]; return k === "-" ? "<hr>" : '<button type="button" data-' + (WXF_PARTS[k] ? "part" : "tool") + '="' + k + '">' + wxIc(t.i, 20) + "<span>" + t.n + "</span></button>"; }).join("") + "</nav>");
   let now = null; page.querySelectorAll(".wx-fside [data-part]").forEach((b) => { if (b.dataset.part === part) { now = b; b.setAttribute("aria-current", "page"); } else b.removeAttribute("aria-current"); });
@@ -83,19 +82,20 @@ function _wxSeeAll(root) {
 }
 
 /* ---------- open: a file, or a document kept here ---------- */
+const _wxNWords = (n) => Number(n).toLocaleString() + (n === 1 ? " word" : " words");
 const _wxPins = () => _we58Store().pins;
 function _wxOpenBody() { WXF.q = ""; const F = _wxF; return F.box(F.row("Open a Word file", 'data-do="browse"', { i: "open", end: ".docx, .doc", go: 1 })) + F.h("Your documents") + '<div class="wx-f2">' + _wxLook("wxDocQ", "Search") + F.seg("tab", [["recent", "Recent"], ["pinned", "Pinned"]], WXF.tab, "Your documents") + '</div><div class="wx-ds" id="wxDocs"><div class="wx-sk"><i></i><i></i><i></i></div></div>'; }
 function _wxDocsLoad() { const now = _weSessionId(); return Promise.resolve(we ? _weStoreNow() : null).catch(() => {}).then(_w57All).then((all) => { WXF.list = all.filter((e) => e.dirty || e.savedAt || e.id === now); _wxDocsDraw(); }); }
 function _wxDayAt(ms) { try { const d = typeof _chatDay === "function" ? _chatDay(ms) : "", at = new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); return d === "Today" || d === "Yesterday" ? d + ", " + at : new Date(ms).toLocaleDateString([], { day: "numeric", month: "long", year: "numeric" }); } catch (e) { return ""; } }
 function _wxDocCard(e, pins, now) {
   const on = pins.includes(e.id), id = _weEsc(e.id), name = _weEsc(e.name || "Untitled document"), b = (k, i, n, x) => '<button type="button" class="wx-dl" data-' + k + '="' + id + '" aria-label="' + n + ": " + name + '"' + (x || "") + ">" + wxIc(i, 20) + "</button>";
-  return '<div class="wx-d' + (e.id === now ? " wx-now" : "") + '"><button type="button" class="wx-dm" data-open="' + id + '"><span class="wx-dp"><span data-small="d:' + id + '" data-w="74"></span></span><span class="wx-dt"><b>' + name + "</b><small>" + (e.id === now ? "Open now" : _weEsc(_wxDayAt(e.at))) + "</small>" + (e.words ? "<small>" + Number(e.words).toLocaleString() + (e.words === 1 ? " word" : " words") + "</small>" : "") + (e.id !== now && (e.dirty || !e.savedAt) ? "<small>Not saved as a file yet</small>" : "") + "</span></button>" + b("pin", "keep", on ? "Unpin" : "Pin", ' aria-pressed="' + on + '"') + (e.id === now ? "" : b("bin", "del", "Remove")) + "</div>";
+  return '<div class="wx-d' + (e.id === now ? " wx-now" : "") + '"><button type="button" class="wx-dm" data-open="' + id + '"><span class="wx-dp"><span data-small="d:' + id + '" data-w="74"></span></span><span class="wx-dt"><b>' + name + "</b><small>" + (e.id === now ? "Open now" : _weEsc(_wxDayAt(e.at))) + "</small>" + (e.words ? "<small>" + _wxNWords(e.words) + "</small>" : "") + (e.id !== now && (e.dirty || !e.savedAt) ? "<small>Not saved as a file yet</small>" : "") + "</span></button>" + b("pin", "keep", on ? "Unpin" : "Pin", ' aria-pressed="' + on + '"') + (e.id === now ? "" : b("bin", "del", "Remove")) + "</div>";
 }
 function _wxDocsDraw() {
   const box = _wxId("wxDocs"); if (!box || !WXF.list) return; const pins = _wxPins(), q = WXF.q.trim().toLowerCase(), now = we ? _weSessionId() : "", all = WXF.list.filter((e) => (WXF.tab !== "pinned" || pins.includes(e.id)) && (!q || String(e.name || "Untitled document").toLowerCase().includes(q))).sort((a, b) => pins.includes(b.id) - pins.includes(a.id) || (b.at || 0) - (a.at || 0));
   box.innerHTML = all.length ? all.map((e) => _wxDocCard(e, pins, now)).join("") : _wxF.none(q ? "Nothing has that name" : WXF.tab === "pinned" ? "Nothing pinned yet" : "No documents yet"); _wxSeeAll(box);
 }
-function _wxDocPin(id) { const s = _we58Store(), i = s.pins.indexOf(id); if (i < 0) s.pins.push(id); else s.pins.splice(i, 1); _we58StoreSave(s); _wxDocsDraw(); const b = Array.from(document.querySelectorAll("#wxDocs [data-pin]")).find((x) => x.dataset.pin === id); if (b) b.focus({ preventScroll: true }); }
+function _wxDocPin(id) { const s = _we58Store(), i = s.pins.indexOf(id); if (i < 0) s.pins.push(id); else s.pins.splice(i, 1); _we58StoreSave(s); _wxDocsDraw(); _wxStartDraw(); const b = Array.from(document.querySelectorAll("[data-pin]")).find((x) => x.dataset.pin === id && x.offsetParent); if (b) b.focus({ preventScroll: true }); }
 function _wxDocBin(id) {
   const x = (WXF.list || []).find((e) => e.id === id); if (!x) return;
   askConfirm({ title: "Remove this document?", message: (x.dirty || !x.savedAt ? "It has changes that were not saved as a Word file: they will be lost. " : "") + "It is removed from this " + _deviceWord() + ". A Word file you saved from it stays in Your files.", confirmLabel: "Remove" }).then((ok) => { if (ok) _w57Delete(id).then(() => { try { w57Hub(); homeContinueRefresh(); } catch (e) {} showToast("Removed."); return _wxDocsLoad(); }); });
@@ -107,7 +107,7 @@ const _wxPaperName = (p) => _wxPaper() || _wxCm(p.w) + " × " + _wxCm(p.h);
 const _wxUser = () => (_wxMe() === "You" ? "" : _wxMe());
 function _wxInfoBody() {
   const F = _wxF, c = _we58Counts(), p = _wePage(), n = (v) => Number(v).toLocaleString(), ms = ((_we58Store().edit[we.docId] || {}).ms) || 0, m = Math.round(ms / 6e4), t = ms < 6e4 ? "Less than a minute" : ms < 36e5 ? m + (m === 1 ? " minute" : " minutes") : (ms / 36e5).toFixed(1).replace(/\.0$/, "") + " hours";
-  return '<div class="wx-fb wx-me"><span class="wx-dp"><span data-small="m:" data-w="' + (_wePhone() ? 104 : 150) + '"></span></span><div><h3>' + _weEsc(we.name || "Untitled document") + "</h3><p>" + (we.view === "print" || !we.view ? n(we.pages || 1) + (we.pages > 1 ? " pages" : " page") + "<br>" : "") + n(c.words) + (c.words === 1 ? " word" : " words") + '</p><button type="button" class="wx-bt" data-do="rename">Rename</button></div></div>' +
+  return '<div class="wx-fb wx-me"><span class="wx-dp"><span data-small="m:" data-w="' + (_wePhone() ? 104 : 150) + '"></span></span><div><h3>' + _weEsc(we.name || "Untitled document") + "</h3><p>" + (we.view === "print" || !we.view ? n(we.pages || 1) + (we.pages > 1 ? " pages" : " page") + "<br>" : "") + _wxNWords(c.words) + '</p><button type="button" class="wx-bt" data-do="rename">Rename</button></div></div>' +
     F.h("Document") + F.box(F.line("Characters", n(c.chars)), F.line("Paragraphs", n(c.paras)), F.line("Tables", n(c.tables)), F.line("Pictures", n(c.pics)), F.row("Word count", 'data-do="count"', { go: 1 })) +
     F.h("Page") + F.box(F.line("Paper", _wxPaperName(p)), F.line("Orientation", p.w > p.h ? "Landscape" : "Portrait"), F.line("Top and bottom margins", _wxCm(p.mt) + ", " + _wxCm(p.mb)), F.line("Left and right margins", _wxCm(p.ml) + ", " + _wxCm(p.mr))) +
     F.h("Writing") + F.box(_wxUser() && F.line("Author", _wxUser()), F.line("Last changed", "", "wxMod"), F.line("Time spent writing", t), F.line("Saved as a Word file", we.savedAt ? _wxDayAt(we.savedAt) : "Not yet"), F.line("Kept", "On this " + _deviceWord()));
@@ -139,7 +139,7 @@ function _wxPrintSee() {
 /* ---------- account ---------- */
 function _wxAccountBody() {
   const F = _wxF, n = _wxUser(), plan = typeof _isProPlan === "function" && currentUser && _isProPlan(currentUser.plan) ? "Scholar" : "Free";
-  return '<div class="wx-fb wx-me wx-acc"><i>' + _weEsc((n || "You").split(/\s+/).map((w) => w.charAt(0)).join("").slice(0, 2).toUpperCase()) + "</i><div><h3>" + _weEsc(n || "You") + "</h3></div></div>" + F.box(F.line("Your plan", plan), F.line("Academic-Home", typeof APP_VERSION !== "undefined" ? APP_VERSION : ""));
+  return '<div class="wx-fb wx-me wx-acc"><i>' + _weEsc((n || "You").split(/\s+/).map((w) => w.charAt(0)).join("").slice(0, 2).toUpperCase()) + "</i><div><h3>" + _weEsc(n || "You") + "</h3></div></div>" + F.box(F.line("Your plan", plan));
 }
 
 /* ---------- time spent writing, and the keys that open these pages ---------- */
@@ -149,4 +149,4 @@ let _we58A11yT = 0;
 function _we58A11ySoon() { clearTimeout(_we58A11yT); _we58A11yT = setTimeout(() => { if (we && !_wxId("wordEd").hidden) try { _we58A11yShow(_we58Issues()); } catch (e) {} }, 1500); }
 function wePrint() { we58File("print"); }
 WE58_KEYS.push(["O", "Open", (e) => !e.shiftKey && !e.altKey && e.key.toLowerCase() === "o", () => we58File("open")], ["N", "New blank document", (e) => !e.shiftKey && !e.altKey && e.key.toLowerCase() === "n", () => _we58NewFrom("")]);
-WE58_FKEYS.push(["F12", "Save as another kind", (e) => !e.shiftKey && !e.altKey && e.key === "F12", () => we58File("copy")]);
+WE58_FKEYS.push(["F12", "Save and share", (e) => !e.shiftKey && !e.altKey && e.key === "F12", () => we58File("copy")]);
