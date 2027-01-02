@@ -26,7 +26,7 @@ const small = (t) => t.replace(/\/\*[\s\S]*?\*\//g, "").split("\n").map((l) => l
 // what the app itself held for the old editor and start page: [what stands there, what comes in its place]
 const cut = (from, to, put) => (t) => { const a = t.indexOf(from), b = t.indexOf(to, a); return a < 0 || b < 0 ? null : t.slice(0, a) + put + t.slice(b); };
 const swap = (from, to) => (t) => (t.split(from).length === 2 ? t.replace(from, () => to) : null);
-const HUB = 'function w57Hub(){const e=document.querySelector("#screen-word-editor .mini-list"),t=_partCall("word","w57Hub",this,arguments);return _part("word").catch(function(){e&&!document.getElementById("wxStart")&&(e.innerHTML=\'<button type="button" class="btn btn-block" onclick="w57Hub()">Try again</button>\')}),t}';
+const HUB = 'function w57Hub(){const e=document.querySelector("#screen-word-editor .mini-list"),t=_partCall("word","w57Hub",this,arguments);return _part("word").catch(function(){e&&!document.getElementById("wxStart")&&(e.innerHTML=\'<button type="button" class="btn btn-secondary btn-block" onclick="w57Hub()">Try again</button>\')}),t}';
 const EDITS = [
   ["the old pages' way back", swap("weCountBackdrop:weCountClose,weFileBackdrop:weFileClose,weHfBackdrop:weHfClose,weCapBackdrop:weCaptionClose,", ""), "weCountBackdrop"],
   ["their closing buttons", (t) => { const n = t.replace(/function (we(?:Caption|Count|File|Hf|Link)Close)\(\)\{return _part(?:Idle|Call)\("word","\1"(?:,null)?,this,arguments\)\}/g, ""); return n === t ? null : n; }, '"weHfClose"'],
