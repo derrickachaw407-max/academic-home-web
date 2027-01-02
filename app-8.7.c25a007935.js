@@ -1641,7 +1641,7 @@ var PR12 = (function () {
     if (u.plans || u.packs) fresh = { plans: u.plans || null, packs: u.packs || null, free_points: num(u.free_points_month), free_research: num(u.free_research_month) };
   }
   return { num: num, okPlan: okPlan, good: good, plan: plan, pack: pack, all: all, note: note,
-    fresh: function () { return fresh; }, state: function (s) { if (s) state = s; return state; }, WAIT: WAIT };
+    fresh: function () { return fresh; }, state: function (s) { if (s) state = s; return state; }, WAIT: WAIT, ASK: 20000, ROUND: 70000 };
 })();
 
 (function () {
@@ -1692,14 +1692,20 @@ var PR12 = (function () {
     if (_paystackLoading) { if (force && _paystackKick) _paystackKick(); return _paystackLoading; }
     if (!force && PR12.state() === "failed") return Promise.resolve(null);
     PR12.state("wait"); draw();
-    var n = 0;
+    var n = 0, t0 = Date.now();
     _paystackLoading = new Promise(function (done) {
-      var t = null, busy = false;
-      var next = function () { busy = false; n += 1; if (n < PR12.WAIT.length) t = setTimeout(go, PR12.WAIT[n]); else done(null); };
+      var t = null, busy = false, over = false, ask = 0;
+      var end = function (c) { if (!over) { over = true; clearTimeout(t); done(c); } };
+      // a sleeping server can take a while to answer: each ask waits up to PR12.ASK, and the round ends after PR12.ROUND
+      var next = function () { if (over) return; busy = false; n += 1; if (n < PR12.WAIT.length && Date.now() - t0 < PR12.ROUND) t = setTimeout(go, PR12.WAIT[n]); else end(null); };
       var go = function () {
-        clearTimeout(t); t = null; busy = true;
-        fetch(API_BASE + "/api/paystack/config").then(function (r) { return r.ok ? r.json() : null; })
-          .then(function (c) { if (PR12.good(c)) { paystackCfg = c; done(c); } else next(); }).catch(next);
+        if (over) return; clearTimeout(t); t = null; busy = true;
+        var me = ++ask, fin = false, ac = typeof AbortController === "function" ? new AbortController() : null;
+        var stop = function () { if (fin || me !== ask) return false; fin = true; clearTimeout(lim); return true; };   // each ask ends once
+        var lim = setTimeout(function () { if (stop()) { try { ac && ac.abort(); } catch (e) {} next(); } }, PR12.ASK);
+        fetch(API_BASE + "/api/paystack/config", ac ? { signal: ac.signal } : undefined).then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (c) { if (!stop() || over) return; if (PR12.good(c)) { paystackCfg = c; end(c); } else next(); })
+          .catch(function () { if (stop()) next(); });
       };
       _paystackKick = function () { if (!busy) go(); };
       go();
