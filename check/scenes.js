@@ -84,16 +84,19 @@
   S.hov = async function () { var a = W.$$("#remyChatMessages article.rzc-a"), p = a.length && a[a.length - 1].querySelector(".rzc-p"); if (!p) return say("hov: no answer"); p.scrollIntoView({ block: "center" }); await wait(300); p.dispatchEvent(new MouseEvent("mouseover", { bubbles: true, clientX: 10, clientY: 10 })); await wait(600); };
   // which letters are really drawn: every face Ramz uses, whether it loaded, and every element with words in Ramz's places
   S.letters = async function (n) {
-    await D.fonts.ready; await wait(400);
+    // words in the three other scripts, in Ramz's letters, so their files are fetched when they are needed
+    var pr = D.createElement("p"); pr.id = "ckProbe"; pr.style.cssText = "position:fixed;left:0;bottom:0;opacity:.01;font-family:var(--rz-font)"; pr.textContent = "مرحبا بك في رامز · नमस्ते, आपका स्वागत है · 你好，欢迎 · ăēīőű"; (D.getElementById("screen-ai") || D.body).appendChild(pr);
+    await wait(1500); await D.fonts.ready; await wait(400);
     var faces = []; D.fonts.forEach(function (f) { if (/^"?Ramz/.test(f.family)) faces.push(f.family.replace(/"/g, "") + " " + f.weight + (f.style === "italic" ? " italic" : "") + " " + f.status); });
     var places = "#screen-ai, #x93Full, #rzPanel, #aiMorePop, #chatsBackdrop, #memoryBackdrop, #aiIdeasBackdrop, #quizzesBackdrop, #quizSetupBackdrop, #aiToolsBackdrop, #studySession, #examBackdrop, #examSession";
     var bad = [], seen = 0;
     W.$$(places.split(", ").map(function (p) { return p + " *"; }).join(", ")).forEach(function (e) {
       if (!e.offsetWidth || ![].some.call(e.childNodes, function (c) { return c.nodeType === 3 && c.textContent.trim(); })) return;
-      if (e.closest(".rz-hand, .rzc-paper, .rzc-ta, .rzc-code, code, pre")) return; seen++;
+      if (e.closest(".rz-hand, .rzc-paper, .rzc-ta, .rzc-code, code, pre, #ckProbe")) return; seen++;
       var ff = getComputedStyle(e).fontFamily; if (!/^"?Ramz"?/.test(ff)) bad.push((e.id || e.className || e.tagName).toString().slice(0, 28) + ": " + ff.slice(0, 30));
     });
     var c = D.createElement("canvas").getContext("2d"), w = function (f) { c.font = f; return c.measureText("Delete all chats 10 messages 9:40 2,050").width.toFixed(1); };
+    pr.remove();
     say((n || "letters") + ": faces " + faces.join(", ") + " | elements " + seen + ", not Ramz " + bad.length + (bad.length ? " (" + bad.slice(0, 6).join("; ") + ")" : "") + " | width Ramz " + w("400 17px Ramz") + " vs Manrope " + w('400 17px "Ramz Wait"'));
   };
   // every button, field and choice on what is open now, by name, to compare one version with another
