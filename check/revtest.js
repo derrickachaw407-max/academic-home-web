@@ -80,3 +80,12 @@ window.toolTest = async function (from, to) {
     say(i + " " + T[i][0] + ": " + m + ", " + steps + " steps, " + back + ", " + again + " -> " + r + (ERRS.length ? " ERR " + ERRS.join(" | ") : "")); ERRS.length = 0;
   }
 };
+
+// documents kept on the device, made up for the pictures of the File page
+var keptDocs = function () {
+  var now = Date.now(), day = 864e5, all = JSON.parse(JSON.stringify(WE_BLANK.styles)); Object.keys(WE57_DESIGNS.academic.styles).forEach(function (k) { if (all[k]) Object.assign(all[k], WE57_DESIGNS.academic.styles[k]); });
+  var doc = function (id, name, tpl, at, words, saved) { var d = document.createElement("div"); _wxTplKids(WE57_TEMPLATES[tpl].lines, true).forEach(function (p) { d.appendChild(p); }); return { id: id, name: name, isNew: true, html: d.innerHTML, data: { styles: all, default: "Normal", end: { w: 595, h: 842, ml: 72, mr: 72, mt: 72, mb: 72 } }, at: at, words: words, dirty: !saved, savedAt: saved }; };
+  we.name = "Weekly study groups and first-year marks"; var me = { id: _weSessionId(), name: we.name, html: _weDoc().innerHTML, data: we.data, images: we.images, assets: we.assets, at: now - 6e5, words: 1204, dirty: true };
+  _w57All = function () { return Promise.resolve([me, doc("b", "Letter to Dr Nakamura", "letter", now - day, 96, 1), doc("c", "Cooling of water", "lab", now - 5 * day, 812, 1), doc("d", "How cities grow", "essay", now - 9 * day, 2310, 0), doc("e", "Minutes of the reading circle", "minutes", now - 30 * day, 244, 1)]); };
+  var s = _we58Store(); s.pins = ["c"]; s.edit[we.docId] = { ms: 47 * 6e4, t: now }; _we58StoreSave(s);
+};

@@ -371,9 +371,8 @@ function _weUrl(e, t) {
 function weClose() {
   if (!we) return;
   if (!we.dirty && !we.savedAt && !we.kept57) we.drop57 = true;
-  const file = document.getElementById("we58File"), ed = document.getElementById("wordEd");
-  if (file) file.hidden = true;
-  _we58hInert(false);
+  const ed = document.getElementById("wordEd");
+  ed.querySelectorAll(".wx-page").forEach((e) => (e.style.display = "none"));
   wxPlusOff();
   wxShut();
   _weStoreNow().then(homeContinueRefresh);
@@ -963,14 +962,10 @@ function _weChanged() {
   _we58nSoon();
 }
 
-function weRename(e) {
-  we &&
-    we.isNew &&
-    ((we.name =
-      String(e || "")
-        .trim()
-        .slice(0, 80) || "Untitled document"),
-    _weChanged());
+function weRename(name) {
+  const n = String(name || "").replace(/[\\/:*?"<>|\u0000-\u001f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+  if (!we || !n || n === we.name) return;
+  we.name = n; we.named = true; _weChanged();
 }
 function _weStoreSoon() {
   (clearTimeout(_weSaveTimer), (_weSaveTimer = setTimeout(_weStoreNow, 800)));
@@ -981,6 +976,7 @@ function _weStoreNow() {
     id: _weSessionId(),
     name: we.name,
     isNew: we.isNew,
+    named: we.named,
     file: we.file,
     data: we.data,
     html: _weDoc().innerHTML,
@@ -1056,6 +1052,7 @@ function weResume() {
       [
         "name",
         "isNew",
+        "named",
         "file",
         "data",
         "orig",
@@ -1152,7 +1149,7 @@ function weSave() {
     if ((i(), we)) {
       if (200 === a.status) {
         const e = a.response,
-          t = we.file && !we.isNew ? we.name + " (edited).docx" : (we.name || "Document") + ".docx";
+          t = (we.name || "Document") + (we.file && !we.isNew && !we.named ? " (edited)" : "") + ".docx";
         return (
           saveFileAs(e, t),
           _fileReady(e, t, { kind: "docx", label: we.isNew ? "New Word document" : "Edited Word file" }, "Your Word file is ready"),
@@ -1519,26 +1516,10 @@ function weCase(e) {
     _weChanged());
 }
 
-function _weNewTableHtml(e, t) {
-  let n = '<div class="we-tbl we-tbl-new" contenteditable="false" data-new="1"><table><tbody>';
-  for (let o = 0; o < e; o++) {
-    n += "<tr>";
-    for (let e = 0; e < t; e++)
-      n +=
-        '<td><div class="we-cell" data-cell="' +
-        o +
-        "." +
-        e +
-        '" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Table cell, row ' +
-        (o + 1) +
-        ", column " +
-        (e + 1) +
-        '"><p class="we-p" data-style="' +
-        _weEsc(we.data.default) +
-        '"><br></p></div></td>';
-    n += "</tr>";
-  }
-  return n + "</tbody></table></div>";
+// a new table, each cell with the small space above and below that its saved file has. words: what stands in the cells; head: the first row is a heading row
+function _weNewTableHtml(rows, cols, words, head) {
+  const st = _weEsc((we && we.data.default) || "Normal"), cell = (r, c) => { const w = words && words[r] ? _weEsc(words[r][c] || "") : "", h = head && !r; return '<td><div class="we-cell" data-cell="' + r + "." + c + '" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Table cell, row ' + (r + 1) + ", column " + (c + 1) + '"><p class="we-p" data-style="' + st + '" data-sb="2" data-sa="2" data-ls="1" style="margin-top:' + _wePx(2) + ";margin-bottom:" + _wePx(2) + ';line-height:1.17!important"' + (w && !h ? ' data-ph="' + w + '"' : "") + ">" + (w ? (h ? "<b>" + w + "</b>" : w) : "<br>") + "</p></div></td>"; };
+  return '<div class="we-tbl we-tbl-new" contenteditable="false" data-new="1" data-tb="t l b r h v" data-tlook="grid"' + (head ? ' data-thdr="1"' : "") + "><table><tbody>" + Array.from({ length: rows }, (_, r) => "<tr>" + Array.from({ length: cols }, (_, c) => cell(r, c)).join("") + "</tr>").join("") + "</tbody></table></div>";
 }
 function weTableInsert(e, t) {
   if (!we) return;
@@ -3672,7 +3653,7 @@ const WE57_TEMPLATES = {
     name: "Essay",
     file: "Essay",
     lines: [
-      ["Title", "[Essay title]", "ph"],
+      ["Title", "[Essay title]", "ph", "How cities grow"],
       ["Subtitle", "[Your name, your course, the date]", "ph"],
       ["Heading1", "Introduction"],
       ["Normal", "[Say what the essay is about, and what you will argue.]", "ph"],
@@ -3690,7 +3671,7 @@ const WE57_TEMPLATES = {
     name: "Report",
     file: "Report",
     lines: [
-      ["Title", "[Report title]", "ph"],
+      ["Title", "[Report title]", "ph", "Library use this year"],
       ["Subtitle", "[Prepared by, for whom, the date]", "ph"],
       ["Heading1", "Summary"],
       ["Normal", "[The whole report in a few sentences: what was looked at, what was found, what should be done.]", "ph"],
@@ -3699,6 +3680,8 @@ const WE57_TEMPLATES = {
       ["Heading1", "Findings"],
       ["Heading2", "[First finding]", "ph"],
       ["Normal", "[What was found, with the figures or examples that show it.]", "ph"],
+      ["Caption", "[What the table shows]", "ph cap"],
+      ["table", [["[What was counted]", "[First]", "[Second]"], ["", "", ""], ["", "", ""], ["", "", ""]], "", [["Term", "Visits", "Loans"], ["First", "4,210", "1,864"], ["Second", "5,032", "2,105"], ["Third", "4,771", "1,990"]]],
       ["Heading2", "[Second finding]", "ph"],
       ["Normal", "[Go on in the same way.]", "ph"],
       ["Heading1", "Recommendations"],
@@ -3726,7 +3709,7 @@ const WE57_TEMPLATES = {
     name: "CV",
     file: "CV",
     lines: [
-      ["Title", "[Your name]", "ph"],
+      ["Title", "[Your name]", "ph", "Mateo Álvarez"],
       ["Subtitle", "[Phone, email, town]", "ph"],
       ["Heading1", "Profile"],
       ["Normal", "[Two or three sentences: who you are and what you are looking for.]", "ph"],
@@ -4904,7 +4887,7 @@ function _we58Counts() {
       return e.textContent.replace(/[​\s]/g, "").length;
     }).length,
     tables: _weDoc().querySelectorAll(".we-tbl").length,
-    pics: _weDoc().querySelectorAll(".we-pic").length,
+    pics: _weDoc().querySelectorAll(".we-pic, .we-img").length,
   };
 }
 
@@ -5485,6 +5468,7 @@ function _we58NewTd(e) {
   const a = o && o.querySelector(".we-p");
   return (
     (n.innerHTML = '<p class="we-p" data-style="' + _weEsc(a ? a.dataset.style : we.data.default) + '"><br></p>'),
+    a && (["sp0", "sb", "sa", "ls", "lx", "ll", "lr0"].forEach((k) => a.dataset[k] != null && (n.firstChild.dataset[k] = a.dataset[k])), _we58Look(n.firstChild)),
     t.appendChild(n),
     e && e.dataset.va && ((t.dataset.va = e.dataset.va), (t.style.verticalAlign = e.style.verticalAlign)),
     t
@@ -5689,11 +5673,6 @@ function _weTableHtml(e) {
     o + "</tbody></table></div>"
   );
 }
-_weNewTableHtml = (function (e) {
-  return function () {
-    return e.apply(this, arguments).replace('data-new="1"', 'data-new="1" data-tb="t l b r h v" data-tlook="grid"');
-  };
-})(_weNewTableHtml);
 _weRender = (function (e) {
   return function () {
     const t = e.apply(this, arguments);
@@ -5909,7 +5888,7 @@ function _weItems(e) {
       name: "Lab report",
       file: "Lab report",
       lines: [
-        ["Title", "[Title of the experiment]", "ph"],
+        ["Title", "[Title of the experiment]", "ph", "How hot water cools"],
         ["Subtitle", "[Your name, the course, the date of the experiment]", "ph"],
         ["Heading1", "Aim"],
         ["Normal", "[What the experiment sets out to find or show, in one or two sentences.]", "ph"],
@@ -5924,6 +5903,8 @@ function _weItems(e) {
         ["Normal", "[What was done next]", "ph n"],
         ["Heading1", "Results"],
         ["Normal", "[What was observed and measured: tables and graphs, each numbered, with a caption.]", "ph"],
+        ["Caption", "[What the table shows]", "ph cap"],
+        ["table", [["[Time]", "[Trial 1]", "[Trial 2]"], ["", "", ""], ["", "", ""], ["", "", ""]], "", [["Time (s)", "Trial 1", "Trial 2"], ["10", "21.4", "21.9"], ["20", "24.8", "25.1"], ["30", "28.3", "28.0"]]],
         ["Heading1", "Discussion"],
         ["Normal", "[What the results mean, how they compare with the theory, and the sources of error.]", "ph"],
         ["Heading1", "Conclusion"],
@@ -5933,45 +5914,6 @@ function _weItems(e) {
       ],
     }));
 })();
-function _we57Fill() {
-  const e = we && WE57_TEMPLATES[we.tpl57];
-  if (!e) return !1;
-  let t = null,
-    n = !1,
-    o = !1;
-  if (
-    ((_weDoc().innerHTML = e.lines
-      .map(function (e) {
-        const a = " " + (e[2] || "") + " ",
-          i = ['class="we-p"', 'data-style="' + e[0] + '"'],
-          s = -1 !== a.indexOf(" n ");
-        if ((s && !n && (t = "new" + we.nums++), (n = s), -1 !== a.indexOf(" toc ")))
-          return (
-            (o = !0),
-            '<p class="we-p we58-tochere" data-style="' + _weEsc(we.data.default) + '"' + (-1 !== a.indexOf(" pb ") ? ' data-pb="1"' : "") + "><br></p>"
-          );
-        (-1 !== a.indexOf(" ph ") && i.push('data-ph="' + _weEsc(e[1]) + '"'),
-          -1 !== a.indexOf(" b ") && i.push('data-list="bullet"', 'data-level="0"', 'data-num=""'),
-          s && i.push('data-list="number"', 'data-level="0"', 'data-num="' + t + '"'),
-          -1 !== a.indexOf(" r ") && i.push('data-align="right"'),
-          -1 !== a.indexOf(" c ") && i.push('data-align="center"'),
-          -1 !== a.indexOf(" pb ") && i.push('data-pb="1"'));
-        let r = _weEsc(e[1]);
-        return (r && -1 !== a.indexOf(" B ") && (r = "<b>" + r + "</b>"), "<p " + i.join(" ") + ">" + (r || "<br>") + "</p>");
-      })
-      .join("")),
-    o)
-  )
-    try {
-      _weTocStyles();
-      const e = _weDoc().querySelector(".we58-tochere"),
-        t = document.createElement("div");
-      t.innerHTML = _weTocNewHtml("toc", "", "Contents", _weTocEntries("toc", ""));
-      const n = t.firstElementChild;
-      (e.dataset.pb && n && (n.dataset.pb = "1"), e.parentNode.replaceChild(n, e));
-    } catch (e) {}
-  return (_weRenumber(), _weCount(), !0);
-}
 _weItems315 = (function (e) {
   return function (t, n) {
     const o = n.length,
@@ -7917,7 +7859,7 @@ function we58ZoomFit(e) {
     _we58ZSave());
 }
 const WE58_PV_CSS =
-  "#wordEd.we58-pvroot{position:static!important;inset:auto!important;display:block!important;width:auto!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;background:transparent!important;transform:none!important;z-index:auto!important;padding:0!important;margin:0!important;border:0!important;box-shadow:none!important;animation:none!important;opacity:1!important;visibility:visible!important}.we58-pvgrid{display:grid;justify-content:center;justify-items:center;align-items:start;gap:22px 20px;padding:10px 24px 44px}.we58-pvtile{position:relative;overflow:hidden;background:#FFFFFF;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.07),0 2px 6px rgba(0,0,0,.12);cursor:pointer;content-visibility:auto;outline:none}.we58-pvtile:hover{box-shadow:0 0 0 2px #8AB4F0,0 2px 8px rgba(0,0,0,.14)}.we58-pvtile:focus-visible{box-shadow:0 0 0 3px #174A99,0 2px 8px rgba(0,0,0,.14)}.we58-pvscale{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}.we58-pvscale #wePaper{box-shadow:none!important;margin:0!important}.we58-pvscale .we-sheet{box-shadow:none!important}.we58-pvcap{grid-column:1/-1;margin:2px 0 -4px;color:#424242;font:400 13px var(--sans);text-align:center}";
+  "#wordEd.we58-pvroot{position:static!important;inset:auto!important;display:block!important;width:auto!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;background:transparent!important;transform:none!important;z-index:auto!important;padding:0!important;margin:0!important;border:0!important;box-shadow:none!important;animation:none!important;opacity:1!important;visibility:visible!important}.we58-prow{display:flex;justify-content:center;align-items:flex-start;gap:12px}.we58-prpage{position:relative;overflow:hidden;background:#fff}.we58-pvgrid{display:grid;justify-content:center;justify-items:center;align-items:start;gap:22px 20px;padding:10px 24px 44px}.we58-pvtile{position:relative;overflow:hidden;background:#FFFFFF;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.07),0 2px 6px rgba(0,0,0,.12);cursor:pointer;content-visibility:auto;outline:none}.we58-pvtile:hover{box-shadow:0 0 0 2px #8AB4F0,0 2px 8px rgba(0,0,0,.14)}.we58-pvtile:focus-visible{box-shadow:0 0 0 3px #174A99,0 2px 8px rgba(0,0,0,.14)}.we58-pvscale{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}.we58-pvscale #wePaper{box-shadow:none!important;margin:0!important}.we58-pvscale .we-sheet{box-shadow:none!important}.we58-pvcap{grid-column:1/-1;margin:2px 0 -4px;color:#424242;font:400 13px var(--sans);text-align:center}";
 function _we58PvSheets() {
   if (!WE58Z.base) {
     let e = "";
@@ -8157,851 +8099,6 @@ function _we58PvKey(e) {
 function _we58PvGo2() {
   _weFocusDoc();
 }
-
-const WE58H = { part: "home", tab: "recent", q: "", list: null, pv: { k: 1, two: !1 }, narrow: !1 },
-  WE58H_IC = {
-    back: '<path d="M19 12H5M11 18l-6-6 6-6"/>',
-    home: '<path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/>',
-    new: '<path d="M13.5 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8.5z"/><path d="M13.5 3.5v5h5M12 11v6M9 14h6"/>',
-    open: '<path d="M3.5 7A1.5 1.5 0 0 1 5 5.5h4l2 2h8A1.5 1.5 0 0 1 20.5 9v9a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18z"/>',
-    info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.2"/>',
-    copy: '<path d="M5 4.5h11l3 3V19a.5.5 0 0 1-.5.5h-13A.5.5 0 0 1 5 19z"/><path d="M8 4.5V9h7V4.5M8 19.5v-6h8v6"/>',
-    print: '<path d="M7 9V4.5h10V9"/><rect x="4" y="9" width="16" height="7.5" rx="1.5"/><path d="M7 14h10v6H7z"/>',
-    share: '<path d="M14.5 5.5 19 10l-4.5 4.5"/><path d="M19 10h-7a7 7 0 0 0-7 7v1"/>',
-    export: '<path d="M12 15V4M8 7.5l4-4 4 4"/><path d="M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13"/>',
-    close: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
-    account: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5a7 7 0 0 1 14 0"/>',
-    options: '<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6 18 18M6 18l1.4-1.4M16.6 7.4 18 6"/>',
-    search: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
-    pin: '<path d="M14.5 4.5 19.5 9.5l-3 1-3.5 3.5-.5 4-2-2-4.5 4.5M8.5 13.5 6.5 11.5l4-.5L14 7.5z"/>',
-    more: '<path d="m9 6 6 6-6 6"/>',
-    check:
-      '<path d="M9 4.5H6.5A1.5 1.5 0 0 0 5 6v13.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H15"/><path d="M9 3.5h6v2.5H9zM8.5 13l2.5 2.5 4.5-5"/>',
-    pdf: '<path d="M13.5 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8.5z"/><path d="M13.5 3.5v5h5M8.5 16.5h7M8.5 13h7"/>',
-    txt: '<path d="M13.5 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8.5z"/><path d="M13.5 3.5v5h5M8.5 12h7M8.5 15h7M8.5 18h4"/>',
-    prev: '<path d="m15 18-6-6 6-6"/>',
-    next: '<path d="m9 6 6 6-6 6"/>',
-  },
-  WE58H_NAV = [
-    ["home", "Home"],
-    ["new", "New"],
-    ["open", "Open"],
-    "-",
-    ["info", "Info"],
-    ["copy", "Save a Copy"],
-    ["print", "Print"],
-    ["share", "Share"],
-    ["export", "Export"],
-    ["close", "Close"],
-    "~",
-    ["account", "Account"],
-    ["options", "Options"],
-  ];
-function _we58hSvg(e) {
-  return _we58Svg(WE58H_IC[e] || "");
-}
-function _we58hEsc(e) {
-  return "function" == typeof _weEsc
-    ? _weEsc(String(null == e ? "" : e))
-    : String(null == e ? "" : e).replace(/[&<>"']/g, function (e) {
-        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[e];
-      });
-}
-function _we58hFirst() {
-  const e = String(("object" == typeof currentUser && currentUser && currentUser.name) || "").trim();
-  return e ? e.split(/\s+/)[0] : "";
-}
-function _we58hInert(e) {
-  const t = document.getElementById("wordEd"),
-    n = document.getElementById("we58File");
-  t &&
-    Array.prototype.forEach.call(t.children, function (t) {
-      if (e) {
-        if (t === n || t.classList.contains("wx-page") || "toast" === t.id || t.inert) return;
-        ((t.inert = !0), (t.dataset.we58inert = "1"));
-      } else t.dataset.we58inert && ((t.inert = !1), delete t.dataset.we58inert);
-    });
-}
-function _we58hView(e) {
-  const t = document.getElementById("we58File");
-  t && (t.dataset.view = WE58H.narrow ? e : "body");
-}
-function _we58hTpls() {
-  const e = [];
-  return (
-    document.querySelectorAll(".w57-tpl").forEach(function (t) {
-      const n = /weNew\((?:'([a-z0-9_-]*)')?\)/i.exec(t.getAttribute("onclick") || ""),
-        o = t.querySelector("svg"),
-        a = t.querySelector("strong");
-      n &&
-        a &&
-        (e.some(function (e) {
-          return e.id === (n[1] || "");
-        }) ||
-          e.push({ id: n[1] || "", name: a.textContent.trim(), label: t.getAttribute("aria-label") || a.textContent.trim(), svg: o ? o.outerHTML : "" }));
-    }),
-    e.some(function (e) {
-      return "" === e.id;
-    }) || e.unshift({ id: "", name: "Blank document", label: "Blank document", svg: "" }),
-    e.forEach(function (e) {
-      "" === e.id && ((e.name = "Blank document"), (e.svg = ""));
-    }),
-    e.sort(function (e, t) {
-      return ("" === e.id ? 0 : 1) - ("" === t.id ? 0 : 1);
-    }),
-    e
-  );
-}
-function _we58hTplCard(e) {
-  return (
-    '<button type="button" class="we58h-tpl" onclick="_we58NewFrom(\'' +
-    _js(e.id) +
-    '\')" aria-label="New: ' +
-    _we58hEsc(e.label) +
-    '"><span class="we58h-thumb' +
-    ("" === e.id ? " blank" : "") +
-    '" aria-hidden="true">' +
-    (e.svg || "") +
-    '</span><span class="we58h-tname">' +
-    _we58hEsc(e.name) +
-    "</span></button>"
-  );
-}
-function _we58hHome() {
-  const e = new Date().getHours(),
-    t = _we58hFirst();
-  return (
-    '<h1 class="we58h-h1">' +
-    ((e < 12 ? "Good morning" : e < 17 ? "Good afternoon" : "Good evening") + (t ? ", " + _we58hEsc(t) : "")) +
-    '</h1><section class="we58h-sec" aria-labelledby="we58hNewT"><h2 class="we58h-h2" id="we58hNewT">New</h2><div class="we58h-tplrow">' +
-    _we58hTpls().slice(0, 5).map(_we58hTplCard).join("") +
-    '<button type="button" class="we58h-moretpl" onclick="we58File(\'new\')"><span>More templates</span>' +
-    _we58hSvg("more") +
-    "</button></div></section>" +
-    _we58hFiles()
-  );
-}
-function _we58hNew() {
-  const e = _we58hTpls();
-  return (
-    '<h1 class="we58h-h1">New</h1><label class="we58h-search wide">' +
-    _we58hSvg("search") +
-    '<input type="search" id="we58hTq" placeholder="Search for a template" aria-label="Search for a template" oninput="_we58hTplFind(this.value)"></label><div class="we58h-tplgrid" id="we58hTpls">' +
-    e.map(_we58hTplCard).join("") +
-    '</div><p class="we58h-note" id="we58hTnone" hidden>No template has that name.</p><p class="we58h-note">A new document is kept in Your documents on this ' +
-    _we58hEsc(_deviceWord()) +
-    " as you type.</p>"
-  );
-}
-function _we58hTplFind(e) {
-  e = String(e || "")
-    .trim()
-    .toLowerCase();
-  let t = 0;
-  document.querySelectorAll("#we58hTpls .we58h-tpl").forEach(function (n) {
-    const o = !e || -1 !== n.textContent.toLowerCase().indexOf(e);
-    ((n.hidden = !o), o && t++);
-  });
-  const n = document.getElementById("we58hTnone");
-  n && (n.hidden = t > 0);
-}
-function _we58hOpen() {
-  return (
-    '<h1 class="we58h-h1">Open</h1><div class="we58h-open2"><div class="we58h-places" role="list" aria-label="Places"><div class="we58h-place on" role="listitem">' +
-    _we58hSvg("open") +
-    "<span><strong>Your documents</strong><small>Kept on this " +
-    _we58hEsc(_deviceWord()) +
-    '</small></span></div><button type="button" class="we58h-place" onclick="we58FileClose(); document.getElementById(\'weFileInput\').click()">' +
-    _we58hSvg("new") +
-    "<span><strong>Browse</strong><small>A Word file (.docx or .doc) on this " +
-    _we58hEsc(_deviceWord()) +
-    '</small></span></button></div><div class="we58h-opencol">' +
-    _we58hFiles(!0) +
-    "</div></div>"
-  );
-}
-function _we58hFiles(e) {
-  const t = function (e, t) {
-    return (
-      '<button type="button" role="tab" class="we58h-tab" id="we58hTab-' +
-      e +
-      '" aria-selected="' +
-      (WE58H.tab === e) +
-      '" tabindex="' +
-      (WE58H.tab === e ? 0 : -1) +
-      '" onclick="_we58hTab(\'' +
-      _js(e) +
-      "')\">" +
-      t +
-      "</button>"
-    );
-  };
-  return (
-    '<section class="we58h-files" aria-label="Your documents"><div class="we58h-ftop"><div class="we58h-tabs" role="tablist" aria-label="Your documents">' +
-    t("recent", "Recent") +
-    t("pinned", "Pinned") +
-    '</div><label class="we58h-search">' +
-    _we58hSvg("search") +
-    '<input type="search" id="we58hQ" placeholder="Search" aria-label="Search your documents" value="' +
-    _we58hEsc(WE58H.q) +
-    '" oninput="WE58H.q = this.value; _we58hDraw()"></label></div><div class="we58h-table" role="table" aria-label="Your documents"><div class="we58h-thead" role="row"><span role="columnheader">Name</span><span role="columnheader">Date modified</span><span role="columnheader" class="we58h-sr">Pin</span></div><div id="we58hRows" role="rowgroup"><p class="we58h-note">Looking…</p></div></div>' +
-    (e
-      ? ""
-      : '<p class="we58h-note">The newest documents are kept on this ' +
-        _we58hEsc(_deviceWord()) +
-        " only. They stay when you log out; a Word file you saved stays where you saved it.</p>") +
-    "</section>"
-  );
-}
-function _we58hTab(e) {
-  ((WE58H.tab = e),
-    document.querySelectorAll("#we58File .we58h-tab").forEach(function (t) {
-      const n = t.id === "we58hTab-" + e;
-      (t.setAttribute("aria-selected", String(n)), (t.tabIndex = n ? 0 : -1));
-    }),
-    _we58hDraw());
-}
-function _we58hRows() {
-  if (((WE58H.list = null), "function" != typeof _w57All)) return ((WE58H.list = []), void _we58hDraw());
-  _w57All().then(function (e) {
-    const t = "function" == typeof _weSessionId ? _weSessionId() : "";
-    ((WE58H.list = e.filter(function (e) {
-      return e.dirty || e.savedAt || e.id === t;
-    })),
-      (WE58H.open = t),
-      _we58hDraw());
-  });
-}
-function _we58hDraw() {
-  const e = document.getElementById("we58hRows");
-  if (!e) return;
-  if (!WE58H.list) return void (e.innerHTML = '<p class="we58h-note">Looking…</p>');
-  const t = _we58Store().pins,
-    n = String(WE58H.q || "")
-      .trim()
-      .toLowerCase();
-  let o = WE58H.list.slice();
-  ("pinned" === WE58H.tab &&
-    (o = o.filter(function (e) {
-      return -1 !== t.indexOf(e.id);
-    })),
-    n &&
-      (o = o.filter(function (e) {
-        return (
-          -1 !==
-          String(e.name || "Untitled document")
-            .toLowerCase()
-            .indexOf(n)
-        );
-      })),
-    o.sort(function (e, n) {
-      return (-1 !== t.indexOf(n.id)) - (-1 !== t.indexOf(e.id)) || (n.at || 0) - (e.at || 0);
-    }),
-    o.length
-      ? (e.innerHTML = o
-          .map(function (e) {
-            const n = _we58hEsc(e.id),
-              o = String(e.name || "Untitled document") + (e.isNew ? "" : ".docx"),
-              a = -1 !== t.indexOf(e.id),
-              i = e.id === WE58H.open,
-              s = i
-                ? "Open now"
-                : (e.dirty || !e.savedAt ? "Kept on this " + _deviceWord() + ", not saved as a file yet" : "Saved as a Word file") +
-                  (e.words ? " · " + Number(e.words).toLocaleString() + (1 === e.words ? " word" : " words") : "");
-            return (
-              '<div class="we58h-row" role="row"><button type="button" class="we58h-rmain" role="cell" onclick="' +
-              (i ? "we58FileClose()" : "_we58OpenKept('" + _js(n) + "')") +
-              '" aria-label="' +
-              _we58hEsc(o) +
-              ": " +
-              _we58hEsc(s) +
-              '"><span class="we58h-ric" aria-hidden="true">' +
-              _we58Mark() +
-              '</span><span class="we58h-rtxt"><strong>' +
-              _we58hEsc(o) +
-              "</strong><small>" +
-              _we58hEsc(s) +
-              '</small></span></button><span class="we58h-rdate" role="cell">' +
-              _we58hEsc(e.at ? _we58hWhen(e.at) : "") +
-              '</span><span role="cell" class="we58h-rpin"><button type="button" class="we58h-pin" data-id="' +
-              n +
-              '" aria-pressed="' +
-              a +
-              '" aria-label="' +
-              (a ? "Unpin " : "Pin ") +
-              _we58hEsc(o) +
-              '" title="' +
-              (a ? "Unpin" : "Pin to the list") +
-              '" onclick="_we58hPin(\'' +
-              _js(n) +
-              "')\">" +
-              _we58hSvg("pin") +
-              "</button></span></div>"
-            );
-          })
-          .join(""))
-      : (e.innerHTML =
-          '<p class="we58h-note">' +
-          (n ? "No document has that name." : "pinned" === WE58H.tab ? "Pin a document from Recent" : "Nothing is kept here yet.") +
-          "</p>"));
-}
-function _we58hPin(e) {
-  const t = _we58Store(),
-    n = t.pins.indexOf(e);
-  (-1 === n ? t.pins.push(e) : t.pins.splice(n, 1), _we58StoreSave(t), _we58hDraw());
-  const o = Array.prototype.find.call(document.querySelectorAll("#we58hRows .we58h-pin"), function (t) {
-    return t.dataset.id === e;
-  });
-  o && o.focus();
-}
-function _we58hInfo() {
-  const e = _we58Counts(),
-    t = _wePage(),
-    n = function (e) {
-      return ((e / 72) * 2.54).toFixed(1).replace(/\.0$/, "") + " cm";
-    },
-    o =
-      Math.abs(t.w - 595.3) < 3 || Math.abs(t.h - 595.3) < 3
-        ? "A4"
-        : Math.abs(t.w - 612) < 3 || Math.abs(t.h - 612) < 3
-          ? Math.max(t.w, t.h) > 900
-            ? "Legal"
-            : "Letter"
-          : n(t.w) + " × " + n(t.h),
-    a = function (e, t, n) {
-      return '<div class="we58h-prow"><span>' + e + "</span><b" + (n ? ' id="' + n + '"' : "") + ">" + t + "</b></div>";
-    },
-    i = String(("object" == typeof currentUser && currentUser && currentUser.name) || "").trim(),
-    s = we.isNew
-      ? "Your documents, on this " + _deviceWord()
-      : "Opened from a Word file; your changes are a new copy in Your documents, on this " + _deviceWord(),
-    r = function (e, t, n, o) {
-      return (
-        '<button type="button" class="we58h-big" onclick="' +
-        o +
-        '"><span class="we58h-bigic" aria-hidden="true">' +
-        e +
-        '</span><span class="we58h-bigt"><strong>' +
-        t +
-        "</strong><small>" +
-        n +
-        "</small></span></button>"
-      );
-    };
-  return (
-    '<h1 class="we58h-h1">Info</h1><div class="we58h-doc"><span class="we58h-docic" aria-hidden="true">' +
-    _we58Mark() +
-    '</span><span><strong class="we58h-docname">' +
-    _we58hEsc(we.name || "Untitled document") +
-    (we.isNew ? "" : ".docx") +
-    "</strong><small>" +
-    _we58hEsc(s) +
-    '</small></span></div><div class="we58h-info2"><div class="we58h-bigs">' +
-    r(
-      '<svg viewBox="0 0 24 24" class="wi" aria-hidden="true">' + WE58I.spell + "</svg>",
-      "Check for Issues",
-      "Pictures, headings, tables, pale words, links",
-      "we58Check()",
-    ) +
-    r('<svg viewBox="0 0 24 24" class="wi" aria-hidden="true">' + WE58I.save + "</svg>", "Save a Copy", "A Word file, to send or print", "we58File('copy')") +
-    r(
-      '<svg viewBox="0 0 24 24" class="wi" aria-hidden="true">' + WE58I.design + "</svg>",
-      "Page Setup",
-      "Paper " + o + (t.w > t.h ? ", sideways" : "") + "; margins " + n(t.mt) + ", " + n(t.mr) + ", " + n(t.mb) + ", " + n(t.ml) + ".",
-      "we58FileClose(); weTab('layout')",
-    ) +
-    '</div><aside class="we58h-props" aria-label="Properties"><h2 class="we58h-h3">Properties</h2>' +
-    ("print" === (we.view || "print") ? a("Pages", (we.pages || 1).toLocaleString()) : "") +
-    a("Words", e.words.toLocaleString()) +
-    a("Characters", e.chars.toLocaleString()) +
-    a("Paragraphs", e.paras.toLocaleString()) +
-    a("Tables", e.tables) +
-    a("Pictures", e.pics) +
-    a("Total editing time", "…", "we58hEdit") +
-    '<div class="we58h-prow"><span>Title</span><input type="text" id="we58hTitle" class="we58h-pin2" value="' +
-    _we58hEsc(we.name || "") +
-    '" maxlength="80" aria-label="Title" onchange="_we58hRename(this.value)"></div><h2 class="we58h-h3">Related dates</h2>' +
-    a("Last modified", "…", "we58hMod") +
-    a("Saved as a Word file", we.savedAt ? _we58hWhen(we.savedAt) : "Not yet") +
-    '<h2 class="we58h-h3">Related people</h2><div class="we58h-person"><span class="we58h-ava" aria-hidden="true">' +
-    _we58hEsc(_we58hIni(i)) +
-    "</span><span><small>Author</small><strong>" +
-    _we58hEsc(i || "You") +
-    "</strong></span></div></aside></div>"
-  );
-}
-function _we58hIni(e) {
-  return e
-    ? e
-        .split(/\s+/)
-        .map(function (e) {
-          return e.charAt(0);
-        })
-        .join("")
-        .slice(0, 2)
-        .toUpperCase()
-    : "?";
-}
-function _we58hWhen(e) {
-  try {
-    const t = new Date(e),
-      n = "function" == typeof _chatDay ? _chatDay(e) : "",
-      o = t.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-    return "Today" === n
-      ? "Today, " + o
-      : "Yesterday" === n
-        ? "Yesterday, " + o
-        : t.toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" }) + ", " + o;
-  } catch (e) {
-    return "";
-  }
-}
-function _we58hRename(e) {
-  if (!(e = String(e || "").trim()) || !we) return;
-  weRename(e);
-  try {
-    _we58Title();
-  } catch (e) {}
-  const t = document.querySelector("#we58File .we58h-docname");
-  t && (t.textContent = we.name + (we.isNew ? "" : ".docx"));
-  const n = document.getElementById("weName");
-  n && (n.value = we.name);
-}
-function _we58hInfoAsync() {
-  const e = _we58EditMs(),
-    t = document.getElementById("we58hEdit");
-  t &&
-    (t.textContent =
-      e < 6e4
-        ? "Less than a minute"
-        : e < 36e5
-          ? Math.round(e / 6e4) + " minute" + (1 === Math.round(e / 6e4) ? "" : "s")
-          : (e / 36e5).toFixed(1).replace(/\.0$/, "") + " hours");
-  const n = document.getElementById("we58hMod");
-  if (n) {
-    if ("function" != typeof _w57All) return void (n.textContent = "Today");
-    _w57All().then(function (e) {
-      const t = e.find(function (e) {
-        return e.id === _weSessionId();
-      });
-      n.textContent = t && t.at ? _we58hWhen(t.at) : "Now";
-    });
-  }
-}
-function we58File(e) {
-  if (!we) return;
-  if (
-    ("save" === e && (e = "copy"),
-    WE58H_NAV.some(function (t) {
-      return t[0] === e;
-    }) || (e = "info"),
-    "close" === e)
-  )
-    return (we58FileClose(), void weClose());
-  if ("options" === e) return void we58Options();
-  let t = document.getElementById("we58File");
-  (t && !t.classList.contains("we58h") && (t.remove(), (t = null)),
-    t ||
-      ((t = document.createElement("div")),
-      (t.id = "we58File"),
-      (t.className = "we58-file we58h"),
-      t.setAttribute("role", "dialog"),
-      t.setAttribute("aria-modal", "true"),
-      t.setAttribute("aria-label", "File"),
-      (t.innerHTML =
-        '<nav class="we58h-nav" aria-label="File"><button type="button" class="we58h-back" onclick="we58FileClose()" aria-label="Back to the document" title="Back to the document (Esc)">' +
-        _we58hSvg("back") +
-        '</button><div class="we58h-items">' +
-        WE58H_NAV.map(function (e) {
-          return "-" === e
-            ? '<div class="we58h-sep" role="separator"></div>'
-            : "~" === e
-              ? '<div class="we58h-gap"></div>'
-              : '<button type="button" class="we58h-item" data-part="' +
-                e[0] +
-                '" onclick="we58File(\'' +
-                _js(e[0]) +
-                "')\">" +
-                _we58hSvg(e[0]) +
-                "<span>" +
-                e[1] +
-                "</span></button>";
-        }).join("") +
-        '</div></nav><div class="we58h-mtop"><button type="button" class="we58h-mback" onclick="_we58hView(\'nav\')" aria-label="Back to File">' +
-        _we58hSvg("back") +
-        '<span>File</span></button></div><main class="we58h-main" id="we58FileBody" tabindex="-1"></main>'),
-      t.addEventListener("keydown", function (e) {
-        "Escape" === e.key &&
-          (document.querySelector("#wordEd .wx-page[style*='flex']") ||
-            (e.preventDefault(), e.stopPropagation(), WE58H.narrow && "body" === t.dataset.view ? _we58hView("nav") : we58FileClose()));
-      }),
-      document.getElementById("wordEd").appendChild(t)),
-    (WE58H.part = e),
-    (t.hidden = !1),
-    _we58hInert(!0),
-    _weKeep(),
-    (WE58H.narrow = (document.getElementById("wordEd").clientWidth || innerWidth) < 760),
-    t.classList.toggle("we58h-narrow", WE58H.narrow),
-    t.querySelectorAll(".we58h-item").forEach(function (t) {
-      t.dataset.part === e ? t.setAttribute("aria-current", "page") : t.removeAttribute("aria-current");
-    }));
-  const n = document.getElementById("we58FileBody");
-  ((n.innerHTML = {
-    home: _we58hHome,
-    new: _we58hNew,
-    open: _we58hOpen,
-    info: _we58hInfo,
-    copy: _we58hCopy,
-    print: _we58hPrint,
-    share: _we58hShare,
-    export: _we58hExport,
-    account: _we58hAccount,
-  }[e]()),
-    (n.scrollTop = 0),
-    ("home" !== e && "open" !== e) || _we58hRows(),
-    "print" === e && _we58hPreview(),
-    "info" === e && _we58hInfoAsync(),
-    _we58hView(WE58H.narrow && "nav" !== t.dataset.from && "info" === e ? "nav" : "body"),
-    (t.dataset.from = ""),
-    setTimeout(function () {
-      const e = "nav" === t.dataset.view ? t.querySelector('.we58h-item[aria-current="page"]') || t.querySelector(".we58h-item") : n.querySelector("h1");
-      if (e) {
-        "H1" === e.tagName && (e.tabIndex = -1);
-        try {
-          e.focus({ preventScroll: !0 });
-        } catch (e) {}
-      }
-    }, 30));
-}
-
-document.addEventListener(
-  "click",
-  function (e) {
-    if (e.target.closest && e.target.closest("#we58File.we58h .we58h-item") && WE58H.narrow) {
-      ((document.getElementById("we58File").dataset.from = "nav"),
-        setTimeout(function () {
-          _we58hView("body");
-        }, 0));
-    }
-  },
-  !0,
-);
-function we58FileClose() {
-  const e = document.getElementById("we58File");
-  (e && (e.hidden = !0), _we58hInert(!1), _we58hPvDrop(), _weBack(), _weFocusDoc());
-}
-document.addEventListener("keydown", function (e) {
-  if (!(e.target.closest && e.target.closest("#we58File .we58h-tab")) || ("ArrowRight" !== e.key && "ArrowLeft" !== e.key)) return;
-  e.preventDefault();
-  const t = "recent" === WE58H.tab ? "pinned" : "recent";
-  _we58hTab(t);
-  const n = document.getElementById("we58hTab-" + t);
-  n && n.focus();
-});
-const WE58T = { last: 0 };
-function _we58EditMs() {
-  const e = _we58Store(),
-    t = we && we.docId && e.edit[we.docId];
-  return (t && t.ms) || 0;
-}
-
-setInterval(function () {
-  if (!we || !we.docId || Date.now() - WE58T.last > 6e4 || document.hidden) return;
-  const e = document.getElementById("wordEd");
-  if (!e || e.hidden) return;
-  const t = _we58Store(),
-    n = t.edit[we.docId] || { ms: 0 };
-  ((n.ms = (n.ms || 0) + 3e4), (n.t = Date.now()), (t.edit[we.docId] = n), _we58StoreSave(t));
-}, 3e4);
-let _we58A11yT = 0;
-function _we58A11ySoon() {
-  (clearTimeout(_we58A11yT),
-    (_we58A11yT = setTimeout(function () {
-      if (we && !document.getElementById("wordEd").hidden)
-        try {
-          _we58A11yShow(_we58Issues());
-        } catch (e) {}
-    }, 1500)));
-}
-function _we58hTypes(e) {
-  return (
-    '<select id="we58hType" aria-label="Type of file">' +
-    [
-      ["docx", "Word Document (*.docx)"],
-      ["pdf", "PDF (*.pdf)"],
-      ["txt", "Plain Text (*.txt)"],
-    ]
-      .map(function (t) {
-        return '<option value="' + t[0] + '"' + (t[0] === e ? " selected" : "") + ">" + t[1] + "</option>";
-      })
-      .join("") +
-    "</select>"
-  );
-}
-
-function _we58hSaveCopy(e) {
-  const t = document.getElementById("we58hName"),
-    n = document.getElementById("we58hType"),
-    o = t ? String(t.value || "").trim() : "";
-  (o && o !== we.name && _we58hRename(o), _we58hSaveAs(e || (n ? n.value : "docx")));
-}
-function _we58hSaveAs(e) {
-  if ("txt" === e) {
-    const e =
-      Array.prototype.map
-        .call(_weDoc().children, function (e) {
-          return (e.innerText || "").replace(/​/g, "").replace(/\s+$/, "");
-        })
-        .join("\n\n")
-        .replace(/\n{3,}/g, "\n\n")
-        .trim() + "\n";
-    return (
-      saveFileAs(new Blob([e], { type: "text/plain;charset=utf-8" }), (we.name || "Document") + ".txt"),
-      showToast("Saved as plain text: only the words, without their look."),
-      void we58FileClose()
-    );
-  }
-  (we58FileClose(), "pdf" === e ? weSavePdf() : weSave());
-}
-function _we58hFileIc(e) {
-  return "docx" === e
-    ? _we58Mark()
-    : '<svg viewBox="0 0 24 24" class="wi" aria-hidden="true">' + WE58I["pdf" === e ? "pdffile" : "txt" === e ? "txtfile" : "save"] + "</svg>";
-}
-function _we58hShare() {
-  const e = function (e, t, n, o) {
-    return (
-      '<button type="button" class="we58h-big" onclick="' +
-      o +
-      '"><span class="we58h-bigic" aria-hidden="true">' +
-      _we58hFileIc(e) +
-      '</span><span class="we58h-bigt"><strong>' +
-      t +
-      "</strong><small>" +
-      n +
-      "</small></span></button>"
-    );
-  };
-  return (
-    '<h1 class="we58h-h1">Share</h1><p class="we58h-lead">Write makes the file, then your ' +
-    _we58hEsc(_deviceWord()) +
-    ' shows where to send it (a message, an email, a drive).</p><div class="we58h-bigs">' +
-    e("docx", "Share as a Word file", "Opens in Word and Google Docs", "_we58hSaveAs('docx')") +
-    e("pdf", "Share as a PDF", "Looks the same everywhere", "_we58hSaveAs('pdf')") +
-    "</div>"
-  );
-}
-function _we58hExport() {
-  const e = function (e, t, n, o) {
-    return (
-      '<button type="button" class="we58h-big" onclick="' +
-      o +
-      '"><span class="we58h-bigic" aria-hidden="true">' +
-      _we58hFileIc(e) +
-      '</span><span class="we58h-bigt"><strong>' +
-      t +
-      "</strong><small>" +
-      n +
-      "</small></span></button>"
-    );
-  };
-  return (
-    '<h1 class="we58h-h1">Export</h1><h2 class="we58h-h2">Create a PDF</h2><div class="we58h-bigs">' +
-    e("pdf", "Create a PDF", "Keeps the look of the pages: their fonts, pictures and page numbers.", "_we58hSaveAs('pdf')") +
-    '</div><h2 class="we58h-h2">Change the file type</h2><div class="we58h-bigs">' +
-    e("docx", "Word Document (.docx)", "The usual Word file.", "_we58hSaveAs('docx')") +
-    e("pdf", "PDF (.pdf)", "For sending and printing.", "_we58hSaveAs('pdf')") +
-    e("txt", "Plain Text (.txt)", "Only the words: no fonts, pictures or tables.", "_we58hSaveAs('txt')") +
-    "</div>"
-  );
-}
-function _we58hPrint() {
-  const e = _wePage(),
-    t = e.w > e.h,
-    n =
-      Object.keys(WE_PAPERS).find(function (t) {
-        const n = WE_PAPERS[t];
-        return Math.abs(Math.min(e.w, e.h) - n[0]) < 2 && Math.abs(Math.max(e.w, e.h) - n[1]) < 2;
-      }) || "",
-    o =
-      Object.keys(WE_MARGINS).find(function (t) {
-        const n = WE_MARGINS[t];
-        return Math.abs(n[0] - e.mt) < 1 && Math.abs(n[1] - e.mr) < 1 && Math.abs(n[2] - e.mb) < 1 && Math.abs(n[3] - e.ml) < 1;
-      }) || "",
-    a = function (e, t, n, o, a) {
-      return (
-        '<label class="we58h-lab" for="' +
-        e +
-        '">' +
-        t +
-        '</label><select id="' +
-        e +
-        '" onchange="' +
-        a +
-        '">' +
-        (o ? "" : '<option value="" selected>As the document has it</option>') +
-        n
-          .map(function (e) {
-            return '<option value="' + e[0] + '"' + (e[0] === o ? " selected" : "") + ">" + e[1] + "</option>";
-          })
-          .join("") +
-        "</select>"
-      );
-    };
-  return (
-    '<h1 class="we58h-h1">Print</h1><div class="we58h-print"><div class="we58h-pset"><button type="button" class="we58h-printbtn" onclick="we58PrintPages()"><svg viewBox="0 0 24 24" class="wi" aria-hidden="true">' +
-    WE58I.print +
-    '</svg><span>Print</span></button><p class="we58h-note">Choose the printer, copies and pages next</p><h2 class="we58h-h3">Settings</h2>' +
-    a(
-      "we58hOri",
-      "Orientation",
-      [
-        ["portrait", "Portrait"],
-        ["landscape", "Landscape"],
-      ],
-      t ? "landscape" : "portrait",
-      "weOrient(this.value); _we58hPreviewSoon()",
-    ) +
-    a(
-      "we58hSize",
-      "Paper",
-      Object.keys(WE_PAPERS).map(function (e) {
-        const t = WE_PAPERS[e];
-        return [e, e + " (" + ((t[0] / 72) * 2.54).toFixed(1) + " × " + ((t[1] / 72) * 2.54).toFixed(1) + " cm)"];
-      }),
-      n,
-      "wePaperSize(this.value); _we58hPreviewSoon()",
-    ) +
-    a(
-      "we58hMar",
-      "Margins",
-      Object.keys(WE_MARGINS).map(function (e) {
-        return [e, e];
-      }),
-      o,
-      "weMargins(this.value); _we58hPreviewSoon()",
-    ) +
-    '</div><div class="we58h-pview"><div class="we58h-pvbox" id="we58hPv" role="img" aria-label="Print preview"></div><div class="we58h-pvbar"><button type="button" class="we58h-pvb" id="we58hPvPrev" aria-label="Previous page" onclick="_we58hPvGo(-1)">' +
-    _we58hSvg("prev") +
-    '</button><span class="we58h-pvpg"><input type="number" id="we58hPvN" min="1" value="1" aria-label="Page" onchange="_we58hPvGo(0, Number(this.value))"><span id="we58hPvOf">of 1</span></span><button type="button" class="we58h-pvb" id="we58hPvNext" aria-label="Next page" onclick="_we58hPvGo(1)">' +
-    _we58hSvg("next") +
-    '</button><span class="we58h-pvsp"></span><button type="button" class="we58h-pvtwo" id="we58hPvTwo" aria-pressed="false" onclick="WE58H.pv.two = !WE58H.pv.two; _we58hPreview()">Two pages</button></div></div></div>'
-  );
-}
-
-let _we58hPvT = 0;
-function _we58hPreviewSoon() {
-  (clearTimeout(_we58hPvT), (_we58hPvT = setTimeout(_we58hPreview, 250)));
-}
-function _we58hPreview() {
-  const e = document.getElementById("we58hPv");
-  if (!e || !we) return;
-  const t = we.view || "print";
-  ("print" !== t && weView("print"), WE58Z.ov && _we58PvClose(), (WE58Z.forceR = 1), _weFit());
-  const n = _we58PagesInfo();
-  ((WE58H.pvInfo = n), delete WE58Z.forceR);
-  const o = n.P;
-  ((WE58H.pv.k = Math.max(1, Math.min(o, WE58H.pv.k || 1))), e.shadowRoot || e.attachShadow({ mode: "open" }));
-  const a = WE58H.pv.two && o > 1,
-    i = a ? (WE58H.pv.k % 2 ? WE58H.pv.k : WE58H.pv.k - 1) : WE58H.pv.k,
-    s = e.clientWidth - 40,
-    r = e.clientHeight - 40,
-    l = a ? 2 : 1,
-    c = Math.max(0.05, Math.min((s - 20 * (l - 1)) / l / n.W, r / n.H)),
-    u = _we58PvWrap(),
-    d = document.createElement("div");
-  d.className = "we58-prow";
-  for (let e = i; e < i + l && e <= o; e++) {
-    d.appendChild(_wxPgTile("we58-prpage", n, e - 1, c));
-  }
-  (u.appendChild(d),
-    (e.shadowRoot.adoptedStyleSheets = _we58PvSheets().concat([_we58hPvCss()])),
-    e.shadowRoot.replaceChildren(u),
-    "print" !== t ? weView(t) : _weFit());
-  const w = document.getElementById("we58hPvN"),
-    p = document.getElementById("we58hPvOf");
-  (w && ((w.max = String(o)), (w.value = String(WE58H.pv.k))), p && (p.textContent = "of " + o));
-  const h = document.getElementById("we58hPvPrev"),
-    f = document.getElementById("we58hPvNext"),
-    m = document.getElementById("we58hPvTwo");
-  (h && (h.disabled = i <= 1),
-    f && (f.disabled = i + l > o),
-    m && (m.setAttribute("aria-pressed", String(!!WE58H.pv.two)), (m.hidden = o < 2)),
-    e.setAttribute("aria-label", "Print preview: page " + WE58H.pv.k + " of " + o));
-}
-let _we58hPvSheet = null;
-function _we58hPvCss() {
-  return (
-    _we58hPvSheet ||
-      ((_we58hPvSheet = new CSSStyleSheet()),
-      _we58hPvSheet.replaceSync(
-        ".we58-prow{display:flex;justify-content:center;align-items:flex-start;gap:20px;padding:20px}.we58-prpage{position:relative;overflow:hidden;background:#FFFFFF;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 2px 8px rgba(0,0,0,.16)}",
-      )),
-    _we58hPvSheet
-  );
-}
-function _we58hPvGo(e, t) {
-  const n = (WE58H.pvInfo && WE58H.pvInfo.P) || 1,
-    o = WE58H.pv.two ? 2 : 1;
-  ((WE58H.pv.k = Math.max(1, Math.min(n, t || (WE58H.pv.k || 1) + e * o))), _we58hPreview());
-}
-function _we58hPvDrop() {
-  const e = document.getElementById("we58hPv");
-  e && e.shadowRoot && e.shadowRoot.replaceChildren();
-}
-function _we58hAccount() {
-  const e = String(("object" == typeof currentUser && currentUser && currentUser.name) || "").trim(),
-    t = "function" == typeof _isProPlan && currentUser && _isProPlan(currentUser.plan) ? "Scholar" : "Free";
-  return (
-    '<h1 class="we58h-h1">Account</h1><div class="we58h-acc"><section><h2 class="we58h-h3">User information</h2><div class="we58h-person big"><span class="we58h-ava" aria-hidden="true">' +
-    _we58hEsc(_we58hIni(e)) +
-    "</span><span><strong>" +
-    _we58hEsc(e || "You") +
-    '</strong><small>Signed in to Academic-Home</small></span></div><p class="we58h-note">Your name goes on your documents as their author.</p></section><section><h2 class="we58h-h3">Product information</h2><div class="we58h-prod"><span class="we58h-prodic" aria-hidden="true">' +
-    _we58Mark() +
-    "</span><span><strong>Write</strong><small>Part of Academic-Home " +
-    _we58hEsc("undefined" != typeof APP_VERSION ? APP_VERSION : "5.8") +
-    " · Your plan: " +
-    t +
-    '</small></span></div><p class="we58h-note">Word files (.docx), kept on this device' +
-    "</p></section></div>"
-  );
-}
-function wePrint() {
-  we58File("print");
-}
-WE58_KEYS.push(
-  [
-    "O",
-    "Open",
-    function (e) {
-      return !e.shiftKey && !e.altKey && "o" === e.key.toLowerCase();
-    },
-    function () {
-      we58File("open");
-    },
-  ],
-  [
-    "N",
-    "New blank document",
-    function (e) {
-      return !e.shiftKey && !e.altKey && "n" === e.key.toLowerCase();
-    },
-    function () {
-      _we58NewFrom("");
-    },
-  ],
-);
-WE58_FKEYS.push([
-  "F12",
-  "Save a Copy",
-  function (e) {
-    return !e.shiftKey && !e.altKey && "F12" === e.key;
-  },
-  function () {
-    we58File("copy");
-  },
-]);
 
 function _we58iParaNow() {
   const e = "function" == typeof _we58Here ? _we58Here() : null;
@@ -9462,48 +8559,6 @@ function weProofDismiss(e) {
 function weProofAll() {
   weProofFixAll();
 }
-!(function () {
-  const e = WE58H_NAV.findIndex(function (e) {
-    return Array.isArray(e) && "copy" === e[0];
-  });
-  (-1 !== e && (WE58H_NAV[e] = ["copy", "Download"]), (WE58H_IC.copy = WE62.dl));
-})();
-function _we58hCopy() {
-  const e = function (e, t, n, o) {
-      return (
-        '<button type="button" class="we58h-big" onclick="' +
-        o +
-        '"><span class="we58h-bigic" aria-hidden="true">' +
-        e +
-        '</span><span class="we58h-bigt"><strong>' +
-        t +
-        "</strong><small>" +
-        n +
-        "</small></span></button>"
-      );
-    },
-    t = '<svg viewBox="0 0 24 24" class="wi" aria-hidden="true">' + WE58I.pdffile + "</svg>",
-    n = '<svg viewBox="0 0 24 24" class="wi" aria-hidden="true">' + WE58I.txtfile + "</svg>";
-  return (
-    '<h1 class="we58h-h1">Download</h1><p class="we58h-lead">The Word file, to send or print ' +
-    _we58hEsc(_we62Where()) +
-    '</p><div class="we62-name"><label class="we58h-lab" for="we58hName">File name</label><input type="text" id="we58hName" class="we58h-input" maxlength="80" value="' +
-    _we58hEsc(we.name || "Document") +
-    '"></div><div class="we58h-bigs we62-opts">' +
-    e(_we58Mark(), "Download a Copy", "Opens in Word, Google Docs and Write", "_we58hSaveCopy('docx')") +
-    e(t, "Download as PDF", "Looks the same everywhere. For printing.", "_we58hSaveCopy('pdf')") +
-    e(n, "Download as plain text", "Only the words (.txt)", "_we58hSaveCopy('txt')") +
-    '</div><p class="we58h-note">Saved as you type</p>'
-  );
-}
-_we58hInfo = (function (e) {
-  return function () {
-    return e
-      .apply(this, arguments)
-      .replace('<svg viewBox="0 0 24 24" class="wi" aria-hidden="true">' + WE58I.save + "</svg>", _we62Svg(WE62.dl).replace("<svg ", '<svg class="wi" '))
-      .replace("<strong>Save a Copy</strong><small>The Word file, to send or print", "<strong>Download a Copy</strong><small>The Word file, to send or print");
-  };
-})(_we58hInfo);
 (function () {
   const e = function () {
       try {
@@ -9639,16 +8694,6 @@ function _wpPaint() {
   a && (a.hidden = !0);
 }
 
-_we58hInfo = (function (e) {
-  return function () {
-    return e
-      .apply(this, arguments)
-      .replace(
-        /(<svg class="wi"[^>]*>)<path d="M12 4v11M7\.5 10\.5 12 15l4\.5-4\.5"\/><path d="M5 19\.5h14"\/>/,
-        '$1<path class="k" d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path class="k" d="M5 19.5h14"/>',
-      );
-  };
-})(_we58hInfo);
 const WE71_MARK = /\[\[([cn]):(\d{1,3}(?:,\d{1,3})*)\]\]/g;
 function _we71CiteOn() {
   try {

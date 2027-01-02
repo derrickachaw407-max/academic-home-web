@@ -226,7 +226,7 @@ const WX_M = {
   lof: () => ["Lists of figures and tables", [{ n: "List of figures", i: "pic", c: 1, f: () => weTocInsert("figures") }, { n: "List of tables", i: "table", c: 1, f: () => weTocInsert("tables") }]],
   rewrite: () => ["Rewrite", ["improve", "shorter", "longer", "simpler", "formal", "friendly", "paraphrase", "academic", "confident", "plain", "bullets", "prose"].map((a) => ({ n: WE_AI_NAMES[a], c: 1, f: () => weAiRun(a) }))],
   translate: () => ["Translate", WE_LANGS.map((l) => ({ n: l, c: 1, f: () => weAiRun("translate", l) })), "langs"],
-  share: () => ["Share", [{ n: "Word file", s: ".docx", i: "pno", c: 1, f: () => _we58hSaveAs("docx") }, { n: "PDF", s: ".pdf", i: "copy", c: 1, f: () => _we58hSaveAs("pdf") }]],
+  share: () => ["Share", [{ n: "Word file", s: ".docx", i: "pno", c: 1, f: () => _wxSaveAs("docx") }, { n: "PDF", s: ".pdf", i: "copy", c: 1, f: () => _wxSaveAs("pdf") }]],
   zoom: () => ["Zoom", _wePhone() ? [{ n: "Smaller text", g: "A−", f: () => wxReadSize(-1), stay: 1 }, { n: "Bigger text", g: "A+", f: () => wxReadSize(1), stay: 1 }] : [["Page width", "width", "web"], ["One page", "page", "blank"], ["100%", "100", "zoom"]].map((z) => ({ n: z[0], i: z[2], on: !!we.z58 && we.z58.m === z[1], f: () => we58ZoomFit(z[1]) }))],
   view: () =>
     ["View", ["print1", "web", "read", "-", "full", "focus", "-", "contents", "ruler", "marks", "-"].map((t) => (t === "-" ? t : _wxTool(t))).filter((x) => x !== WX_T.full || _we58FullOk()).concat([
@@ -595,13 +595,12 @@ function _wxNet(e) {
   b.innerHTML = off ? wxIc("off", 17) + "<span>Offline</span>" : "<span>Back online</span>"; if (!off) WX.netT = setTimeout(() => (b.hidden = true), 2600);
 }
 function _we58BackStep() {
-  const ed = _wxEd(), m = Array.from(ed.querySelectorAll(".wx-page")).filter((e) => e.style.display !== "none").pop(), f = _wxId("we58File");
+  const ed = _wxEd(), m = Array.from(ed.querySelectorAll(".wx-page")).filter((e) => e.style.display !== "none").pop();
   if (WE58Z.ov) return _we58PvClose(), _weFocusDoc();
   if (m) return _we58ModalClose(m.id);
   if (WX.plus) return WX.stack.length > 1 || (WX.stack.length && !WX.short) ? (WX.stack.pop(), wxPanel()) : wxPlusOff();
   if (!_wxId("wxPop").hidden || _wxId("wxSeek")) return wxShut();
   if (WX.peek) return _wxPeekOff();
-  if (f && !f.hidden) return we58FileClose();
   if (!_wxId("weFind").hidden) return weFindClose();
   if (ed.classList.contains("we-focus")) return weFocusExit();
   if (we.view === "read") return weView("back");

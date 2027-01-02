@@ -6,7 +6,7 @@ function we58AltText(e) {
   _wxLiveForm("we58AltBackdrop", () => _wxShowIf("wxAltB", !_wxVal("we58AltDec")));
 }
 function we58Rename() {
-  if (!we) return; const F = _wxF; _we58Modal("we58RenameM", "Rename", () => F.box(F.text("we58RenameIn", "Name", we.name || "", 'maxlength="80" spellcheck="false"')), () => { weRename(_wxVal("we58RenameIn")); _we58Title(); }, "Done");
+  if (!we) return; const F = _wxF; _we58Modal("we58RenameM", "Rename", () => F.box(F.text("we58RenameIn", "Name", we.name || "", 'maxlength="80" spellcheck="false"')), () => { weRename(_wxVal("we58RenameIn")); _we58Title(); if (_wxFileOn("info")) setTimeout(() => we58File("info")); }, "Done");
 }
 function we58Options() {
   if (!we) return; const F = _wxF, ed = _wxId("wordEd"), spell = _weDoc().getAttribute("spellcheck") === "true", marks = ed.classList.contains("we-marks"), touch = ed.classList.contains("we58-touch"), mini = _wxMiniOk(), bar = WX.bar, phone = _wePhone();
@@ -36,7 +36,7 @@ function _we58Issues() {
 }
 function _we58A11yShow(all) { WX.easy = all.filter((x) => x.kind !== "Tip").length; wxPaint(); }
 function we58Check() {
-  if (!we) return; const all = (WE58H.issues = _we58Issues()), F = _wxF; _we58A11yShow(all);
+  if (!we) return; const all = _we58Issues(), F = _wxF; _we58A11yShow(all);
   _we58Modal("we58CheckBackdrop", "Check the document", () => (all.length ? [["Error", "To mend"], ["Warning", "To look at"], ["Tip", "Ideas"]].map((k) => { const l = all.map((x, i) => [x, i]).filter((x) => x[0].kind === k[0]); return l.length ? F.h(k[1]) + F.box(l.map((x) => F.row(x[0].what, 'data-t="' + x[1] + '"', { s: x[0].fix, go: 1 }))) : ""; }).join("") : '<div class="wx-good">' + wxIc("tick", 40) + "<b>No problems found</b></div>"));
   _wxId("we58CheckBackdrop").onclick = (e) => { const b = e.target.closest("[data-t]"), x = b && all[b.dataset.t]; if (!x) return; _we58ModalClose("we58CheckBackdrop"); we58FileClose(); if (!x.el) return we58Rename(); if (!x.el.isConnected) return; if (x.el.matches(".we-img, .we-pic")) { x.el.scrollIntoView({ block: "center" }); return we58AltText(x.el); } _wxGoPlace(x.el.closest(".we-p") || x.el.querySelector(".we-p") || x.el); };
 }
