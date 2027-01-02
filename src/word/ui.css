@@ -58,7 +58,7 @@ html[data-design="cover"] #wordEd .wx-tools { margin-top: 10px; }
 #wordEd .wx-ca { border-bottom: 3px solid #b3261e; line-height: .95; display: inline-block; }
 #wordEd .wx-pick { height: 38px; padding: 0 9px 0 12px; border-radius: 12px; background: var(--soft); display: inline-flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 600; font-size: 14.5px; flex: none; }
 #wordEd .wx-pick span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#wordEd .wx-style { width: 118px; } #wordEd .wx-font { width: 158px; } #wordEd .wx-font span { font-size: 16px; font-weight: 400; } #wordEd .wx-size { min-width: 58px; }
+#wordEd .wx-style { width: 118px; } #wordEd .wx-font { width: 172px; } #wordEd .wx-font span { font-size: 16px; font-weight: 400; } #wordEd .wx-size { min-width: 58px; }
 @media (hover: hover) { #wordEd .wx-b:not(:disabled):hover, #wordEd .wx-arr:hover, #wordEd .wx-row:not(:disabled):hover, #wordEd .wx-tile:not(:disabled):hover, #wordEd .wx-chs button:hover { background: var(--soft); } #wordEd .wx-tab:not([aria-selected="true"]):hover, #wordEd .wx-top .wx-tb:not(:disabled):hover { background: color-mix(in srgb, currentColor 9%, transparent); } }
 #wordEd .wx-b[aria-pressed="true"], #wordEd .wx-seg [aria-pressed="true"], #wordEd .wx-seg [aria-checked="true"] { background: var(--nv); color: var(--nvk); }
 #wordEd .wx-tile[aria-pressed="true"], #wordEd .wx-nb[aria-pressed="true"] { background: var(--soft); color: inherit; }
@@ -184,7 +184,7 @@ html:not([data-theme="light"]) #wordEd .wx-row b { color: inherit; }
 
 /* bars that lie by what they belong to */
 #wordEd .wx-mini, #wordEd .wx-float { position: absolute; z-index: 30; display: flex; align-items: center; gap: 1px; background: var(--b); border-radius: 15px; padding: 5px 8px; box-shadow: 0 14px 34px -10px rgba(27, 42, 85, .5), 0 0 0 1px rgba(27, 42, 85, .07); max-width: calc(100% - 24px); }
-#wordEd .wx-mini .wx-font { width: 148px; } #wordEd .wx-float button, #wordEd .wx-float span { height: 36px; padding: 0 12px; border-radius: 10px; font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; white-space: nowrap; }
+#wordEd .wx-mini .wx-font { width: 168px; } #wordEd .wx-float button, #wordEd .wx-float span { height: 36px; padding: 0 12px; border-radius: 10px; font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; white-space: nowrap; }
 #wordEd .wx-out { display: none; position: absolute; z-index: 20; top: calc(14px + env(safe-area-inset-top, 0px)); inset-inline-end: 16px; }
 
 /* full pages */

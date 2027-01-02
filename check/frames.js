@@ -1,5 +1,5 @@
 // address: /check/frames.html#<commit>/<name of a set in check/sets.json, or the set itself as JSON>
-var P0 = decodeURIComponent(location.hash.slice(1)), SHA = P0.split("/")[0], NAME = P0.slice(SHA.length + 1), W = document.getElementById("w"), out = document.getElementById("o"), left = 0, RUN = Date.now().toString(36), FR = [];
+var P0 = decodeURIComponent(location.hash.slice(1)), SHA = P0.split("/")[0], NAME = P0.slice(SHA.length + 1).replace(/^(\w+)\.\d$/, "$1"), ONE = +(/^[\w\/]+\.(\d)$/.exec(P0) || [0, 0])[1], W = document.getElementById("w"), out = document.getElementById("o"), left = 0, RUN = Date.now().toString(36), FR = [];
 var RAW = /^[0-9a-f]{40}$/.test(SHA) ? "https://raw.githubusercontent.com/derrickachaw407-max/academic-home-web/" + SHA + "/" : "/";
 var DEV = {
   phone: { w: 414, h: 896, touch: 1, kb: 414, sat: 48, sab: 34, r: 40 }, small: { w: 375, h: 667, touch: 1, kb: 304, sat: 20, sab: 0, r: 4 }, tiny: { w: 320, h: 568, touch: 1, kb: 260, sat: 20, sab: 0, r: 4 },
@@ -11,7 +11,7 @@ function el(t, c) { var e = document.createElement(t); if (c) e.style.cssText = 
 (async function () {
   if (NAME.indexOf("look:") === 0) { var lk = document.createElement("script"); lk.textContent = await (await fetch(RAW + "check/look.js")).text(); document.head.appendChild(lk); return LOOK(NAME.slice(5)); }
   var C = NAME[0] === "{" ? JSON.parse(NAME) : (await (await fetch(RAW + "check/sets.json")).json())[NAME] || { f: [] };
-  left = C.f.length; if (C.bg) document.body.style.background = C.bg; if (C.txt) W.style.visibility = "hidden";
+  if (ONE) C.f = [C.f[ONE - 1]]; left = C.f.length; if (C.bg) document.body.style.background = C.bg; if (C.txt) W.style.visibility = "hidden";
   C.f.forEach(function (f, i) {
     f = Object.assign({}, DEV[f.dev || (C.all || {}).dev] || {}, C.all || {}, DEV[f.dev] || {}, f); FR[i] = f;
     var s = f.s || C.s || 1, d = el("div"); d.className = "f"; var cap = el("div", "font-size:" + (C.cap || 13) + "px;height:" + Math.round((C.cap || 13) * 1.5) + "px"); cap.className = "c"; cap.textContent = f.t || ""; if (!C.nocap) d.appendChild(cap);
