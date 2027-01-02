@@ -158,7 +158,7 @@ function wxBookmarks() {
 }
 const WXX = { kind: "h", what: "", at: null };
 const _wxCapLabel = (p) => { const s = p.querySelector(".we-seq"); return s ? s.dataset.seq || "" : ""; };
-function _wxKinds() { const labs = new Set(["Table", "Figure"]); _weDoc().querySelectorAll(".we-seq").forEach((s) => labs.add(s.dataset.seq)); return [["h", "Headings"]].concat(Array.from(labs, (l) => ["c:" + l, l === "Table" ? "Tables" : l === "Figure" ? "Figures" : _wxLabSay(l)]), [["n", "Numbered lines"], ["b", "Bookmarks"]]); }
+function _wxKinds() { const T = _wxLabel("Table"), G = _wxLabel("Figure"), labs = new Set([T, G]); _weDoc().querySelectorAll(".we-seq").forEach((s) => labs.add(s.dataset.seq)); return [["h", "Headings"]].concat(Array.from(labs, (l) => ["c:" + l, l === T ? "Tables" : l === G ? "Figures" : _wxLabSay(l)]), [["n", "Numbered lines"], ["b", "Bookmarks"]]); }
 function _wxTargets(k) {
   const ps = Array.from(_weDoc().querySelectorAll(".we-p:not(.we-lockp)")); if (k === "h") return ps.filter((p) => _weOutline(p) != null && _weTextOf(p)).map((p) => ({ p: p, t: (p.dataset.list && p.dataset.list !== "bullet" ? p.dataset.n + " " : "") + _weTextOf(p), in: _weOutline(p) }));
   if (k === "n") return ps.filter((p) => p.dataset.list === "number" && _weOutline(p) == null).map((p) => ({ p: p, t: p.dataset.n + " " + _weTextOf(p), in: _wxLv(p) })); if (k === "b") return _wxMarksAll().map((m) => ({ p: m.p, t: m.n.replace(/_/g, " "), name: m.n, in: 0 })); const l = k.slice(2); return ps.filter((p) => _wxCapLabel(p) === l).map((p) => ({ p: p, t: _weTextOf(p), in: 0 }));
@@ -166,7 +166,7 @@ function _wxTargets(k) {
 const _wxWhats = (k) => (k === "h" ? [["text", "The heading"], ["no", "Its number"], ["page", "Page number"], ["above", "Above or below"]] : k === "n" ? [["no", "Its number"], ["text", "The words"], ["page", "Page number"], ["above", "Above or below"]] : k === "b" ? [["text", "The words"], ["page", "Page number"], ["above", "Above or below"]] : [["label", _wxLabSay(k.slice(2)) + " 1"], ["text", "The whole caption"], ["page", "Page number"], ["above", "Above or below"]]);
 // what a cross-reference says now
 function _wxRefText(p, w, name, from) {
-  const t = p.dataset; if (w === "page") return _wePageOfEl(p) || ""; if (w === "above") return from.compareDocumentPosition(p) & 2 ? "above" : "below"; if (w === "no") return String(t.n || "").replace(/\.$/, "") || "0";
+  const t = p.dataset; if (w === "page") return _wePageOfEl(p) || ""; if (w === "above") return from.compareDocumentPosition(p) & 2 ? _wxT("above") : _wxT("below"); if (w === "no") return String(t.n || "").replace(/\.$/, "") || "0";
   if (_wxNames(p).includes(name + "|n")) { const s = p.querySelector(".we-seq"), r = document.createRange(); if (s) { r.setStart(p, 0); r.setEndAfter(s); return r.toString().replace(/[\u200b\s]+/g, " ").trim(); } } return _weTextOf(p);
 }
 function _wxRefs() { _weDoc().querySelectorAll(".we-xref").forEach((x) => { const p = _wxSpot(x.dataset.to); x.classList.toggle("we-lost", !p); if (!p) return; const t = _wxRefText(p, x.dataset.w, x.dataset.to, x); if (t && x.textContent !== t) x.textContent = t; }); }

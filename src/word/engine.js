@@ -2000,7 +2000,7 @@ function _weIsCaption(e, t) {
     o = (we.data.styles || {})[n] || {};
   if ("Caption" !== n && !/^caption$/i.test(o.name || "")) return !1;
   const a = _weTextOf(e).toLowerCase();
-  return !t || 0 === a.indexOf(String(t).toLowerCase());
+  return !t || 0 === a.indexOf(String(t).replace(/_/g, " ").toLowerCase());
 }
 function _weTocEntries(e, t, n) {
   const o = [],
@@ -2023,7 +2023,7 @@ function _weTocEntries(e, t, n) {
             const n = _weTextOf(e);
             n && o.push([t + 1, (e.dataset.list && e.dataset.n && "bullet" !== e.dataset.list ? e.dataset.n + " " : "") + n, i(e, n)]);
           })
-      : ((t = t || ("tables" === e ? "Table" : "Figure")),
+      : ((t = t || _wxLabel("tables" === e ? "Table" : "Figure")),
         _weDoc()
           .querySelectorAll(":scope > .we-p")
           .forEach(function (e) {
@@ -2105,16 +2105,16 @@ function _wePlace(e) {
 function weTocInsert(e) {
   if (!we) return;
   (_weMenusClose(), _weBack(), (e = e || "toc"), _weTocStyles(), _weSnap("table"));
-  const t = "tables" === e ? "Table" : "figures" === e ? "Figure" : "";
+  const t = "tables" === e ? _wxLabel("Table") : "figures" === e ? _wxLabel("Figure") : "";
   let n = "";
   ("toc" !== e &&
     (n +=
       '<p class="we-p" data-style="' +
       ((we.data.styles || {}).TOCHeading ? "TOCHeading" : "Heading1") +
       '">' +
-      ("tables" === e ? "List of Tables" : "List of Figures") +
+      _weEsc(_wxT("tables" === e ? "List of Tables" : "List of Figures")) +
       "</p>"),
-    (n += _weTocNewHtml(e, t, "toc" === e ? "Contents" : null, _weTocEntries(e, t))),
+    (n += _weTocNewHtml(e, t, "toc" === e ? _wxT("Contents") : null, _weTocEntries(e, t))),
     _wePlace(n),
     _weChanged(),
     _wePagSoon(),
@@ -2127,7 +2127,7 @@ function _weTocRefresh(e) {
   let o = e.dataset.title;
   if (null == o) {
     const n = e.querySelector(".we-tl-title, .we-tl:not(.we-te)");
-    o = "toc" === t ? (n ? n.textContent.trim() : "Contents") : null;
+    o = "toc" === t ? (n ? n.textContent.trim() : _wxT("Contents")) : null;
   }
   const a = document.createElement("div");
   a.innerHTML = _weTocNewHtml(t, n, o, _weTocEntries(t, n, e));
@@ -2258,7 +2258,7 @@ function _weHfHasPage(e) {
   );
 }
 function _wePageWords(e, t) {
-  return "pageof" === we.numfmt ? "Page " + e + " of " + t : "page" === we.numfmt ? "Page " + e : String(e);
+  return "pageof" === we.numfmt ? _wxT("Page {0} of {1}", e, t) : "page" === we.numfmt ? _wxT("Page {0}", e) : String(e);
 }
 
 function _weHfSlots(e) {
@@ -2442,7 +2442,7 @@ function _wePlan315(e) {
     });
     t.length && (e.hf = t);
   }
-  (we.numfmt && (e.numfmt = we.numfmt),
+  (we.numfmt && ((e.numfmt = we.numfmt), (e.numwords = _wxT("page" === we.numfmt ? "Page {0}" : "Page {0} of {1}"))),
     Array.prototype.some.call(_weDoc().querySelectorAll(".we-seq[data-a]"), function (e) {
       return e.textContent !== e.dataset.n0;
     }) && (e.fields = !0));
@@ -2653,9 +2653,7 @@ function _wgRefsSection() {
   const e = _wg(),
     t = _weDoc(),
     n = Array.prototype.slice.call(t.querySelectorAll(":scope > .we-p")),
-    o = [e.refTitle, "References", "Reference list", "Works Cited", "Bibliography"].map(function (e) {
-      return String(e).toLowerCase();
-    });
+    o = WX_HEADS.concat(String(e.refTitle).toLowerCase());
   let a = null;
   for (let e = n.length - 1; e >= 0; e--)
     if (-1 !== o.indexOf(n[e].innerText.trim().toLowerCase())) {
@@ -2663,7 +2661,7 @@ function _wgRefsSection() {
       break;
     }
   if (!a) {
-    ((a = document.createElement("p")), (a.className = "we-p"), (a.dataset.style = _weStyleId(["Heading1"]) || we.data.default), (a.textContent = e.refTitle));
+    ((a = document.createElement("p")), (a.className = "we-p"), (a.dataset.style = _weStyleId(["Heading1"]) || we.data.default), (a.textContent = _wxT(e.refTitle)));
     let n = t.lastElementChild;
     n && n.classList.contains("we-p") && !_weHasWords(n) ? t.insertBefore(a, n) : t.appendChild(a);
   }
@@ -2853,9 +2851,7 @@ function _wgInsertHeading(e) {
 function _wgHasRefs() {
   const e = _wg(),
     t = _weDoc(),
-    n = [e.refTitle, "References", "Reference list", "Works Cited", "Bibliography"].map(function (e) {
-      return String(e).toLowerCase();
-    });
+    n = WX_HEADS.concat(String(e.refTitle).toLowerCase());
   return Array.prototype.some.call(t.querySelectorAll(":scope > .we-p"), function (e) {
     return -1 !== n.indexOf(e.innerText.trim().toLowerCase());
   });
@@ -5389,12 +5385,12 @@ WE58_KEYS.push(
   ],
 );
 const WE58_CST = {
-    apa: { name: "APA 7", head: "References", num: !1 },
-    harvard: { name: "Harvard", head: "Reference list", num: !1 },
-    mla: { name: "MLA 9", head: "Works Cited", num: !1 },
-    chicago: { name: "Chicago (author-date)", head: "References", num: !1 },
-    ieee: { name: "IEEE", head: "References", num: !0 },
-    vancouver: { name: "Vancouver", head: "References", num: !0 },
+    apa: { name: "APA 7", get head() { return _wxT("References"); }, num: !1 },
+    harvard: { name: "Harvard", get head() { return _wxT("Reference list"); }, num: !1 },
+    mla: { name: "MLA 9", get head() { return _wxT("Works Cited"); }, num: !1 },
+    chicago: { name: "Chicago (author-date)", get head() { return _wxT("References"); }, num: !1 },
+    ieee: { name: "IEEE", get head() { return _wxT("References"); }, num: !0 },
+    vancouver: { name: "Vancouver", get head() { return _wxT("References"); }, num: !0 },
   },
   WE58_SKIND = [
     ["book", "Book"],
@@ -6475,7 +6471,7 @@ function _we58BibFind() {
     .map(function (e) {
       return WE58_CST[e].head.toLowerCase();
     })
-    .concat(["bibliography", "works cited", "reference list", "references"]);
+    .concat(WX_HEADS);
   return (
     (n &&
       n.classList.contains("we-p") &&
@@ -6856,7 +6852,7 @@ function _we58ZPct() {
 function _we58ZShow(e) {
   null == e && (e = _we58ZPct());
   const t = document.getElementById("weZoomPct");
-  t && ((t.textContent = e + "%"), t.setAttribute("aria-label", "Zoom " + e + "%: choose a zoom"), (t.title = "Zoom (" + e + "%)"));
+  t && ((t.textContent = e + "%"), t.setAttribute("aria-label", _wxT("Zoom") + " " + e + "%"), (t.title = _wxT("Zoom") + " " + e + "%"));
   const n = document.getElementById("weZoom");
   (n && !WE58Z.drag && (n.value = String(Math.round(_we58ToSl(e)))), n && n.setAttribute("aria-valuetext", e + "%"));
 }
@@ -7713,7 +7709,7 @@ function _we71LoneHead() {
       .map(function (e) {
         return WE58_CST[e].head.toLowerCase();
       })
-      .concat(["bibliography", "works cited", "reference list", "references"]),
+      .concat(WX_HEADS),
     t = _weDoc().querySelectorAll(":scope > .we-p");
   for (let n = t.length - 1; n >= 0; n--) {
     const o = _weTextOf(t[n])

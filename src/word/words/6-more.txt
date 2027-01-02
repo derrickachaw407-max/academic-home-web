@@ -17,3 +17,8 @@ tOGGLE cASE|iNVERTIR mAYÚSCULAS|iNVERSER lA cASSE|iNVERTER mAIÚSCULAS|عكس �
 {0} lines|{0} líneas|{0} lignes|{0} linhas|{0} أسطر|{0} 行|{0} पंक्तियाँ
 lines|líneas|lignes|linhas|أسطر|行|पंक्तियाँ
 Absolute value|Valor absoluto|Valeur absolue|Valor absoluto|القيمة المطلقة|绝对值|निरपेक्ष मान
+Figure|Figura|Figure|Figura|شكل|图|चित्र
+above|más arriba|ci-dessus|acima|أعلاه|上文|ऊपर
+below|más abajo|ci-dessous|abaixo|أدناه|下文|नीचे
+{0} of {1} words|{0} de {1} palabras|{0} mots sur {1}|{0} de {1} palavras|{0} من {1} كلمة|{1} 个词中的 {0} 个|{1} में से {0} शब्द
+{0} of {1}|{0} de {1}|{0} sur {1}|{0} de {1}|{0} من {1}|{0} / {1}|{0} / {1}

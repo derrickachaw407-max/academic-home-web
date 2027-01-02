@@ -27,3 +27,8 @@ function _wxWordsLoad() {
   }));
 }
 window.addEventListener("x95lang", () => { WX_SAYS.now = ""; _wxWordsLoad().then(() => { if (typeof _wxStartDraw === "function") _wxStartDraw(); }); });
+/* words the editor puts in a document follow the chosen language too: labels of captions, the heading over a list, "Page 3 of 9" */
+// what stands over a list of references, in every language of the app, so that a list is known whoever wrote it
+const WX_HEADS = "references|reference list|works cited|bibliography|referencias|lista de referencias|obras citadas|bibliografía|références|liste de références|ouvrages cités|bibliographie|referências|lista de referências|bibliografia|referências bibliográficas|referencias bibliográficas|références bibliographiques|المراجع|قائمة المراجع|المصادر والمراجع|الأعمال المستشهد بها|参考文献|参考文献列表|参考书目|引用作品|संदर्भ|संदर्भ सूची|ग्रंथसूची|उद्धृत कृतियाँ".split("|");
+// "Table" or "Figure" as this document already says it, or else as the chosen language does
+function _wxLabel(kind) { const own = _wxT(kind).replace(/\s+/g, "_"), has = (l) => !!we && !!_weDoc().querySelector('.we-seq[data-seq="' + l + '"]'); return has(own) || !has(kind) ? own : kind; }

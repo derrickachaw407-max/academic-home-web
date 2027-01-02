@@ -24,8 +24,8 @@ window.langTest = async function (part) {
     at("few universities"); for (var t of WX_TABS) await go("tab " + t[0], async function () { wxTab(t[0]); });
     if (_wePhone()) await go("panel", async function () { wxPlus(); });
     cell(); await go("table tools", async function () { wxTab("table"); });
-    for (var k of Object.keys(WX_M)) { if (/^(keep|citation|one)$/.test(k)) continue; if (/^t/.test(k)) cell(); else at("few universities"); await go("menu " + k, async function () { wxMenu(k); }); }
-    WX.held = "cite"; await go("menu keep", async function () { wxMenu("keep"); });
+    for (var k of Object.keys(WX_M)) { if (/^(keep|citation|one)$/.test(k)) continue; if (/^t/.test(k)) cell(); else at("few universities"); await go("menu " + k, async function () { wxMenu(k, _wePhone() ? undefined : q('[data-t="' + k + '"]') || q("#wxTabs button")); }); }
+    WX.held = "cite"; await go("menu keep", async function () { wxMenu("keep", _wePhone() ? undefined : q("#wxTabs button")); });
     at("few universities"); _wxIndex().forEach(function (x) { var s = _wxT(x.n); if (left(s)) out["(search) " + s] = "search"; if (x.where && left(_wxT(x.where))) out["(search in) " + x.where] = "search"; });
     await go("search", async function () { wxSearch(); q("#wxQ").value = "a"; q("#wxQ").dispatchEvent(new Event("input", { bubbles: true })); });
   }
