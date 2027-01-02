@@ -2779,3 +2779,334 @@
     var w = function () { var r = f.apply(this, arguments); soon(120); return r; }; w.x99z = 1; window[n] = w;
   });
 })();
+/* 12.1.1: how a new version reaches the phone
+   1. The phone looks for a new version each time the app comes back to the front, not only every half hour while it
+      is in view: an installed iPhone app resumes without loading the page again, so it never looked.
+   2. Whether a new version waits is asked of the phone's own store of versions. The mark on the page it was compared
+      with had not changed since 11.9, so the bar could come with nothing waiting, then reload the same version.
+   3. Taking the new version after time away starts the waiting version first. A plain reload opened the old one again.
+   4. An app opened fresh, with nothing typed and nothing open yet, takes a waiting version at once (an installed
+      iPhone app swiped away and opened again could still show the old one).
+   5. The bar stands above every page, Ramz's pages, the Word editor and study included, with one name for its button,
+      Update now, in seven languages. What is being typed is saved first, as before. */
+(function () {
+  var D = document, H = D.documentElement, SW = navigator.serviceWorker;
+  if (!SW || !SW.getRegistration) return;
+  var WORDS = {
+    "A new version of Academic-Home is ready.": { es: "Hay una nueva versión de Academic-Home lista.", fr: "Une nouvelle version d’Academic-Home est prête.", pt: "Uma nova versão do Academic-Home está pronta.", ar: "إصدار جديد من Academic-Home جاهز.", zh: "Academic-Home 新版本已就绪。", hi: "Academic-Home का नया संस्करण तैयार है।" },
+    "Update now": { es: "Actualizar ahora", fr: "Mettre à jour", pt: "Atualizar agora", ar: "حدّث الآن", zh: "立即更新", hi: "अभी अपडेट करें" }
+  };
+  function lang() { try { return (window.x95 && x95.lang && x95.lang()) || H.lang || "en"; } catch (e) { return "en"; } }
+  function T(s) { var l = lang(), w = WORDS[s]; if (w && w[l]) return w[l]; try { if (l !== "en" && window.x95 && x95.t) return x95.t(s); } catch (e) {} return s; }
+  var busy = false;
+  function words() {
+    var bar = D.getElementById("updateBar");
+    if (bar) {
+      bar.classList.add("u101");
+      var sp = bar.querySelector("span"), go = bar.querySelector(".update-go"), la = bar.querySelector(".update-later");
+      if (sp && !busy && sp.textContent !== T("A new version of Academic-Home is ready.")) sp.textContent = T("A new version of Academic-Home is ready.");
+      if (go && go.textContent !== T("Update now")) go.textContent = T("Update now");
+      if (la && la.textContent !== T("Later")) la.textContent = T("Later");
+    }
+    var n = D.getElementById("u78Now");
+    if (n) { var s2 = n.querySelector("span"), b2 = n.querySelector("button"); if (s2 && s2.textContent !== T("A new version of Academic-Home is ready.")) s2.textContent = T("A new version of Academic-Home is ready."); if (b2 && b2.textContent !== T("Update now")) b2.textContent = T("Update now"); }
+  }
+  var st = D.createElement("style");
+  st.textContent = "html body #updateBar.u101{z-index:2147483000!important}html body #updateBar.u101 span{overflow-wrap:anywhere}html body #updateBar.u101 button{height:auto!important;min-height:44px}" +
+    "@media (max-width:899px){html body #updateBar.u101{top:calc(env(safe-area-inset-top,0px) + 8px)!important;bottom:auto!important;left:10px!important;right:10px!important;max-width:520px;margin:0 auto!important}}" +
+    "@media (min-width:900px){html body #updateBar.u101{top:78px!important;bottom:auto!important;right:20px!important;left:auto!important}}";
+  (D.head || H).appendChild(st);
+
+  var REG = null, STARTED = Date.now(), last = Date.now();
+  var FRESH = (function () { try { var n = performance.getEntriesByType("navigation")[0]; return !n || n.type === "navigate"; } catch (e) { return true; } })();
+  function waiting() { return !!(REG && REG.waiting && SW.controller); }
+  function autoOk() {
+    if (!FRESH || Date.now() - STARTED > 45000) return false;
+    try { var t = +sessionStorage.getItem("u101_auto") || 0; if (Date.now() - t < 300000) return false; } catch (e) { return false; }
+    try { return typeof _u78Safe === "function" && _u78Safe(); } catch (e) { return false; }
+  }
+  function take() {
+    try { sessionStorage.setItem("u101_auto", String(Date.now())); } catch (e) {}
+    try { showAppUpdate(); } catch (e) {}
+    words(); window.applyAppUpdate();
+  }
+  function offer() {
+    if (!waiting()) return;
+    if (autoOk()) return take();
+    try { showAppUpdate(); } catch (e) {}
+    words();
+  }
+  function check() {
+    last = Date.now(); if (!REG) return;
+    var p = null; try { p = REG.update(); } catch (e) {}
+    Promise.resolve(p).catch(function () {}).then(offer);
+  }
+  // the reload after time away starts the waiting version, and only where nothing would be lost (as before)
+  window._u78Go = function () {
+    try { if (!U78.waiting || !_u78Safe()) return false; _u78Keep(); } catch (e) { return false; }
+    window.applyAppUpdate(); return true;
+  };
+  window._u78Check = check;
+  var up = window.applyAppUpdate;
+  window.applyAppUpdate = function () { busy = true; try { _u78Keep(); } catch (e) {} return up.apply(this, arguments); };
+  SW.getRegistration().then(function (reg) {
+    if (!reg) return; REG = reg;
+    reg.addEventListener("updatefound", function () { var n = reg.installing; if (n) n.addEventListener("statechange", function () { if (n.state === "installed") offer(); }); });
+    if (reg.installing) reg.installing.addEventListener("statechange", function (e) { if (e.target.state === "installed") offer(); });
+    offer();
+  }).catch(function () {});
+  D.addEventListener("visibilitychange", function () { if (D.visibilityState === "visible" && Date.now() - last > 60000) check(); });
+  addEventListener("pageshow", function (e) { if (e.persisted) check(); });
+  addEventListener("online", function () { check(); });
+  var mo = new MutationObserver(function () { words(); });
+  var watch = function () { var bar = D.getElementById("updateBar"); if (bar) mo.observe(bar, { attributes: true, attributeFilter: ["hidden"] }); var acc = D.getElementById("appVersionLabel"); if (acc && acc.parentNode) mo.observe(acc.parentNode, { childList: true }); words(); };
+  if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", watch); else watch();
+  new MutationObserver(words).observe(H, { attributes: true, attributeFilter: ["lang"] });
+})();
+/* 12.1.1: nothing can hold the page still once what held it has gone, and a press that never reaches its button
+   is pressed for you. When either happens, the phone says so once, in measurements and part names only. */
+(function () {
+  var D = document, H = D.documentElement, W = window;
+  if (W.__ah121f) return; W.__ah121f = 1;
+  // every class the app puts on the page to keep it still while something is open over it
+  var LOCKS = ["orient-open", "notif-open", "pe-open", "we-open", "meet-open", "study-open", "tr47-open", "b50-open", "d70-on",
+    "x93-full-open", "x89-focusing", "studio-open", "rzc-sheet-on"];
+  var RAMZ = ["rz-tab", "rzc-stage", "x99-rzfix"];
+  function now() { return W.performance && performance.now ? performance.now() : Date.now(); }
+  function vis(e) {
+    if (!e || !e.getClientRects || !e.getClientRects().length) return false;
+    var c = getComputedStyle(e); if (c.display === "none" || c.visibility === "hidden" || +c.opacity < 0.05) return false;
+    var r = e.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+  }
+  function part(e) {
+    if (!e || e.nodeType !== 1) return "-";
+    var c = typeof e.className === "string" ? e.className.trim().split(/\s+/)[0] : "";
+    return e.tagName.toLowerCase() + (e.id ? "#" + e.id : "") + (c ? "." + c : "");
+  }
+  // a page can be an empty frame whose panel inside is what shows (the side list on a tablet or laptop)
+  function ownVis(e) { if (vis(e)) return true; var k = e.children; for (var i = 0; i < k.length && i < 12; i++) { if (vis(k[i])) return true; var g = k[i].children; for (var j = 0; j < g.length && j < 12; j++) if (vis(g[j])) return true; } return false; }
+  // something really covers the screen: a page, sheet, menu or panel that stays put while the rest scrolls
+  // the app's own pages, sheets and panels that hold the page while they show
+  var OWNERS = 'dialog[open], .modal-backdrop, #notifBackdrop, .sh70:not([hidden]), .x99-dim, .x99-menu, #drawer70:not([hidden]), #tr47:not([hidden]), #x93Full, #wordEd, #slideStudio:not([hidden]), #meetJoin:not([hidden]), #rzcSheet:not([hidden]), [role="dialog"]:not([hidden])';
+  function covered() {
+    var own = [].filter.call(D.querySelectorAll(OWNERS), ownVis); if (own.length) return part(own[0]);
+    var pts = [[0.5, 0.5], [0.5, 0.3], [0.5, 0.75], [0.25, 0.5], [0.75, 0.5]];
+    for (var i = 0; i < pts.length; i++) {
+      var n = D.elementFromPoint(innerWidth * pts[i][0], innerHeight * pts[i][1]);
+      for (; n && n !== D.body && n !== H; n = n.parentElement) {
+        var c = getComputedStyle(n); if (c.position !== "fixed") continue;
+        if (n.classList.contains("screen") && n.id !== "screen-ai") continue;
+        var r = n.getBoundingClientRect(); if (r.width >= Math.min(280, innerWidth * 0.6) && r.height >= innerHeight * 0.5 && vis(n)) return part(n);
+      }
+    }
+    return "";
+  }
+  function ramzShown() { var s = D.getElementById("screen-ai"); return !!s && s.classList.contains("active") && vis(s); }
+  var STALE = {}, FREED = [];
+  function sweep(why) {
+    var t = now(), over = null, changed = false;
+    function stale(k, yes) {
+      if (!yes) { delete STALE[k]; return; }
+      if (!STALE[k]) { STALE[k] = t; return; }
+      // a sheet that is still sliding in is not yet on the screen: only what stays gone for over a second counts
+      if (t - STALE[k] < 1200) return;
+      H.classList.remove(k); delete STALE[k]; FREED.push(k); changed = true;
+    }
+    var on = LOCKS.filter(function (k) { return H.classList.contains(k); });
+    if (on.length) { over = covered(); on.forEach(function (k) { stale(k, !over); }); } else LOCKS.forEach(function (k) { delete STALE[k]; });
+    RAMZ.forEach(function (k) { stale(k, H.classList.contains(k) && !ramzShown()); });
+    // the one page (the slide studio) that holds the page with a style of its own instead of a class
+    if (D.body && D.body.style.overflow === "hidden" && !H.classList.contains("studio-open")) {
+      if (over === null) over = covered();
+      if (over) delete STALE.body; else if (!STALE.body) STALE.body = t; else if (t - STALE.body >= 1200) { D.body.style.overflow = ""; delete STALE.body; FREED.push("body-overflow"); changed = true; }
+    } else delete STALE.body;
+    if (changed) count("freed");
+    if (changed) report("freed-lock", { why: why, freed: FREED.slice(-6).join(",") });
+  }
+  setInterval(function () { if (D.visibilityState !== "hidden") sweep("time"); }, 1000);
+  D.addEventListener("touchstart", function () { sweep("finger"); }, { passive: true, capture: true });
+  D.addEventListener("visibilitychange", function () { if (D.visibilityState === "visible") sweep("back"); });
+
+  // a press that never lands: a finger down and up on a button, without a slide, and no press reaches it
+  var SEL = 'button, [role="button"], [role="tab"], [role="menuitem"], [role="menuitemradio"], [role="option"], [role="switch"], summary, .chip, [onclick]';
+  var SKIP = 'input, textarea, select, label:not([data-hx]), [contenteditable="true"], a[href], [draggable="true"], #weDoc, .studio-canvas, .pe-pages, .scan-stage, .meet-tiles, #remyChatMessages';
+  // only buttons that open, move or close something are ever pressed for you; anything that pays, deletes, logs out,
+  // sends, submits, shares, starts work that uses points, or can't be taken back is left to a real press
+  var RISK = /pay|buy|checkout|purchase|delete|del[A-Z]|remove|logout|logOut|signOut|send|submit|spend|upgrade|subscribe|confirm|trash|wipe|clear|erase|reset|cancel|renew|redeem|gift|refund|share|publish|post|apply|restore|replace|overwrite|discard|generate|make|write|create|start|ask|convert|save|download|export|print|invite|join|leave|end|stop|record|upload|attach|grant|allow|verify|resend|regenerate|retry|undo|rate|report|contact|support|mailto|bgRow|manage|copy|referral|install|permission/i;
+  var RISKW = ["point", "points", "Pay", "Buy", "Delete", "Remove", "Log out", "Sign out", "Send", "Submit", "Upgrade", "Subscribe", "Confirm", "Clear", "Erase", "Discard", "Replace", "Reset", "Share", "Publish", "Cancel", "Renew", "Redeem", "Restore", "Apply", "Post", "Invite", "Generate", "Make", "Write", "Create", "Start", "Ask", "Save", "Download", "Export", "Print", "Upload", "Verify", "Try again", "Undo", "Update now", "Join", "Leave", "End", "Stop", "Copy", "Manage", "Alerts", "Install", "Contact"];
+  var RISKT = null;
+  function riskWords() { if (RISKT) return RISKT; var t = function (w) { try { return W.x95 && x95.t ? x95.t(w) : w; } catch (e) { return w; } }; RISKT = []; RISKW.forEach(function (w) { RISKT.push(w.toLowerCase()); var x = String(t(w) || "").toLowerCase(); if (x && x !== w.toLowerCase()) RISKT.push(x); }); return RISKT; }
+  var SAFEW = ["Close", "Back", "Home", "Menu", "Search", "Notifications", "More", "Open the menu", "Done"];
+  function label(b) { return ((b.getAttribute("aria-label") || "") + " " + (b.textContent || "")).replace(/\s+/g, " ").trim().toLowerCase(); }
+  function risky(b) {
+    if (b.closest("form") || b.form || b.closest(".x99-menu, #x98Sel, .x99-chip, [role=alertdialog]")) return true;
+    var code = (b.getAttribute("onclick") || "") + " " + (b.id || "") + " " + (typeof b.className === "string" ? b.className : "") + " " + (b.getAttribute("data-act") || "") + " " + (b.getAttribute("data-action") || "");
+    if (RISK.test(code) || /danger|destruct|primary|gold|cta/i.test(code)) return true;
+    var l = label(b); if (!l) return true;
+    var ws = riskWords(); for (var i = 0; i < ws.length; i++) { var w = ws[i]; if (w.length < 3 ? false : new RegExp("(^|[^a-z\u00C0-\uFFFF])" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "($|[^a-z\u00C0-\uFFFF])").test(l) || (/[^\x00-\x7f]/.test(w) && l.indexOf(w) >= 0)) return true; }
+    return false;
+  }
+  function safeKind(b) {
+    if (/^(tab|menuitem|option|menuitemradio)$/.test(b.getAttribute("role") || "")) return true;
+    if (b.closest("#screen-you, #drawer70, header.topbar, .mini-top, .x97-safe-head, #screen-ai .ai-top")) return true;
+    var c = typeof b.className === "string" ? b.className : ""; if (/(^|[\s_-])(row|item|tile|card|tab|back|close|x)([\s_-]|$)|-row|-item|-tile|-back|-close/i.test(c)) return true;
+    var l = label(b), t = function (w) { try { return (W.x95 && x95.t ? x95.t(w) : w).toLowerCase(); } catch (e) { return w.toLowerCase(); } };
+    return SAFEW.some(function (w) { return l === w.toLowerCase() || l === t(w); });
+  }
+  function rescuable(b) { return safeKind(b) && !risky(b); }
+  W.__ah121rescuable = rescuable;
+  var P = null, DONE = null, LOG = { dead: 0, drags: 0, blocked: 0 };
+  function scrollerOf(n) { for (; n && n !== D.body && n !== H; n = n.parentElement) { var o = getComputedStyle(n).overflowY; if ((o === "auto" || o === "scroll") && n.scrollHeight > n.clientHeight + 2) return n; } return D.scrollingElement || H; }
+  W.addEventListener("pointerdown", function (e) {
+    P = null; if (e.pointerType !== "touch" || !e.isPrimary || !e.target || !e.target.closest) return;
+    var t = e.target.closest("label[data-hx]") ? e.target.closest("label[data-hx]").parentElement : e.target;
+    var b = t && t.closest && t.closest(SEL); if (!b || b.disabled || b.getAttribute("aria-disabled") === "true" || (t.closest(SKIP) && !e.target.closest("label[data-hx]"))) return;
+    var sc = scrollerOf(b);
+    P = { b: b, x: e.clientX, y: e.clientY, at: now(), far: 0, hit: false, end: 0, sc: sc, s0: sc.scrollTop, y0: W.scrollY, down: 1, up: 0, cancel: 0, tEnd: 0 };
+  }, true);
+  W.addEventListener("pointermove", function (e) { if (P && e.isPrimary) P.far = Math.max(P.far, Math.hypot(e.clientX - P.x, e.clientY - P.y)); }, true);
+  D.addEventListener("touchend", function (e) { if (P) P.tEnd = 1; }, { passive: true, capture: true });
+  W.addEventListener("touchend", function (e) { if (P && e.defaultPrevented) P.tEndBlocked = 1; }, { passive: true });
+  W.addEventListener("touchmove", function (e) { if (e.defaultPrevented) LOG.blocked++; }, { passive: true });
+  // any press that reaches the button (not only its invisible press layer) counts as landed
+  W.addEventListener("click", function (e) {
+    var t = e.target;
+    if (DONE && t && DONE.b && (DONE.b === t || DONE.b.contains(t)) && now() - DONE.at < 1000 && e.isTrusted) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+    if (!P || !t || !t.closest) return; if (t.closest("label[data-hx]")) { P.layer = 1; return; }
+    if (P.b === t || P.b.contains(t)) P.hit = true;
+  }, true);
+  function end(e) {
+    var p = P; if (!p || !e.isPrimary) return; p.up = e.type === "pointerup" ? 1 : 0; p.cancel = e.type === "pointercancel" ? 1 : 0; p.end = now();
+    var ms = p.end - p.at; if (p.far > 10 || ms > 450) return;
+    setTimeout(function () {
+      if (P !== p || p.hit || !p.b.isConnected) return; P = null;
+      var moved = Math.abs(p.sc.scrollTop - p.s0) + Math.abs(W.scrollY - p.y0); if (moved > 2) return;
+      var under = D.elementFromPoint(p.x, p.y); if (!under || !(p.b === under || p.b.contains(under) || (under.closest && under.closest("label[data-hx]") && p.b.contains(under)))) return;
+      if (!rescuable(p.b)) { report("dead-press", { part: part(p.b), rescued: 0 }); return; }
+      LOG.dead++; count("rescued");
+      report("dead-press", { part: part(p.b), under: part(under), down: p.down, up: p.up, cancelled: p.cancel, layer: p.layer ? 1 : 0, touchend: p.tEnd, touchendBlocked: p.tEndBlocked ? 1 : 0, dragsBlocked: LOG.blocked });
+      DONE = { b: p.b, at: now() };
+      try { p.b.click(); } catch (x) {}
+    }, 650);
+  }
+  W.addEventListener("pointerup", end, true); W.addEventListener("pointercancel", end, true);
+
+  // a drag that moves nothing on a page that has room to move
+  var G = null;
+  D.addEventListener("touchstart", function (e) { if (e.touches.length !== 1) { G = null; return; } var t = e.touches[0], sc = scrollerOf(e.target); G = { x: t.clientX, y: t.clientY, sc: sc, s0: sc.scrollTop, y0: W.scrollY, dy: 0, tgt: e.target }; }, { passive: true, capture: true });
+  D.addEventListener("touchmove", function (e) { if (G && e.touches[0]) G.dy = Math.max(G.dy, Math.abs(e.touches[0].clientY - G.y)); }, { passive: true, capture: true });
+  D.addEventListener("touchend", function () {
+    var g = G; G = null; if (!g || g.dy < 60) return;
+    setTimeout(function () {
+      var room = g.sc.scrollHeight - g.sc.clientHeight, moved = Math.abs(g.sc.scrollTop - g.s0) + Math.abs(W.scrollY - g.y0);
+      if (room < 40 || moved > 2) return; LOG.drags++;
+      if (LOG.drags >= 2) report("dead-drag", { finger: Math.round(g.dy), moved: Math.round(moved), scroller: part(g.sc), room: Math.round(room), under: part(g.tgt), dragsBlocked: LOG.blocked });
+      sweep("drag");
+    }, 350);
+  }, { passive: true, capture: true });
+
+  function count() {}
+  // the report: once per kind per opening of the app, measurements and part names only
+  var SENT = {};
+  var REPORT_ON = false;   // stays off until the person says yes
+  function report(kind, d) {
+    if (!REPORT_ON || SENT[kind]) return; SENT[kind] = 1;
+    try {
+      var vv = W.visualViewport, scr = D.querySelector(".screen.active"), ua = navigator.userAgent, m = /Version\/([\d.]+)/.exec(ua), os = /OS (\d+)_/.exec(ua);
+      var st = [
+        "page " + (scr ? scr.id : "-"),
+        Object.keys(d).map(function (k) { return k + " " + d[k]; }).join(", "),
+        "locks " + (LOCKS.concat(RAMZ).filter(function (k) { return H.classList.contains(k); }).join(",") || "none") + " covered " + (covered() || "no"),
+        "html " + getComputedStyle(H).overflowY + " body " + (D.body ? getComputedStyle(D.body).overflowY + "/" + getComputedStyle(D.body).position : "-"),
+        "open " + ([].filter.call(D.querySelectorAll("dialog[open], .modal-backdrop, .sh70:not([hidden]), #notifBackdrop, .x99-dim"), vis).map(part).slice(0, 5).join(",") || "none"),
+        "zoom " + (vv ? (Math.round(vv.scale * 100) / 100) + " at " + Math.round(vv.offsetLeft) + "," + Math.round(vv.offsetTop) + " seen " + Math.round(vv.width) + "x" + Math.round(vv.height) : "-") + " window " + innerWidth + "x" + innerHeight,
+        "app " + ((navigator.standalone || (W.matchMedia && matchMedia("(display-mode: standalone)").matches)) ? "home screen" : "browser") + " ios " + (os ? os[1] : "-") + " safari " + (m ? m[1] : "-")
+      ].join(" | ");
+      fetch((typeof API_BASE === "string" ? API_BASE : "") + "/api/client-error", { method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true,
+        body: JSON.stringify({ message: ("Phone check: " + kind).slice(0, 300), where: "f121", stack: st.slice(0, 900) }) }).catch(function () {});
+    } catch (x) {}
+  }
+  W.__ah121report = report;
+})();
+/* 12.1.1: the iPhone repairs, second round. Each one works whatever order the phone fires its events in. */
+(function () {
+  var D = document, H = D.documentElement, W = window;
+  if (W.__ah121s) return; W.__ah121s = 1;
+  function vis(e) { if (!e || !e.getClientRects().length) return false; var c = getComputedStyle(e); return c.display !== "none" && c.visibility !== "hidden" && +c.opacity > 0.05; }
+
+  /* 3. Word: with More open, typing in the document closes More. It goes by the words changing, not by one kind of key
+     event, so the phone's own keyboard, its suggestions and dictation all count; a button pressed inside More does not */
+  var MORE_AT = 0;
+  function moreOpen() { var n = D.getElementById("wePhoneMore"); return !!n && !n.hidden; }
+  function moreShut() { try { if (typeof wpMoreClose === "function") wpMoreClose(); } catch (e) {} }
+  D.addEventListener("pointerdown", function (e) { if (e.target && e.target.closest && e.target.closest("#wePhoneMore, #wpMoreBtn, .we-menu")) MORE_AT = Date.now(); }, true);
+  function typed() { return moreOpen() && Date.now() - MORE_AT > 700; }
+  function weWatch() {
+    var d = D.getElementById("weDoc"); if (!d || d.__ah121) return; d.__ah121 = 1;
+    new MutationObserver(function (l) {
+      if (!typed()) return;
+      var a = D.activeElement; if (!a || !(a === d || d.contains(a))) return;
+      if (l.some(function (m) { return m.type === "characterData" || [].some.call(m.addedNodes, function (n) { return n.nodeType === 3; }); })) moreShut();
+    }).observe(d, { characterData: true, childList: true, subtree: true });
+  }
+  setInterval(weWatch, 1500);
+  D.addEventListener("input", function (e) { if (typed() && e.target && e.target.closest && e.target.closest("#weDoc")) moreShut(); }, true);
+
+  /* 4. The small More button under chosen words goes as soon as anything covers the words, such as Word's File page
+     sliding in after the press, not only at the moment of a press */
+  function chipCheck() {
+    var c = D.querySelector(".x99-chip"); if (!c || c.hidden) return;
+    var a = D.activeElement, s = getSelection(), host = null, r = null;
+    if (a && (a.tagName === "TEXTAREA" || a.tagName === "INPUT") && a.selectionStart !== a.selectionEnd) { host = a; r = a.getBoundingClientRect(); }
+    else if (s && s.rangeCount && !s.isCollapsed) { var n = s.anchorNode; n = n && (n.nodeType === 1 ? n : n.parentElement); host = n && n.closest && n.closest('[contenteditable=""], [contenteditable=true]'); if (host) { var rs = s.getRangeAt(0).getClientRects(); r = rs[rs.length - 1] || s.getRangeAt(0).getBoundingClientRect(); } }
+    if (!host || !r || (!r.width && !r.height)) { c.hidden = true; return; }
+    var x = Math.max(1, Math.min(innerWidth - 2, r.left + Math.min(r.width, 40) / 2)), y = Math.max(1, Math.min(innerHeight - 2, r.top + Math.min(r.height, 24) / 2));
+    if (r.bottom < 0 || r.top > innerHeight) { c.hidden = true; return; }
+    c.style.pointerEvents = "none"; var hit = D.elementFromPoint(x, y); c.style.pointerEvents = "";
+    if (!hit || !(hit === host || host.contains(hit))) c.hidden = true;
+  }
+  setInterval(chipCheck, 300);
+
+  /* 5. After typing in a small box the page goes back to its own size. The phone only zooms back out when the page
+     says how far it may zoom, and the page no longer said it (pinch to zoom stays on), so it says it for a moment */
+  (function () {
+    var vv = W.visualViewport, m = D.querySelector('meta[name="viewport"]'); if (!vv || !m) return;
+    var busy = 0;
+    function field(t) { return !!t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)); }
+    function back() {
+      if (busy || vv.scale <= 1.02 || field(D.activeElement)) return;
+      busy = 1; var base = m.getAttribute("content") || "";
+      var one = base.replace(/,\s*(initial|maximum|minimum)-scale=[\d.]+/g, "").replace(/,\s*user-scalable=\w+/g, "") + ", initial-scale=1, maximum-scale=1";
+      m.setAttribute("content", one);
+      setTimeout(function () { m.setAttribute("content", base); busy = 0; }, 400);
+    }
+    D.addEventListener("focusout", function (e) { if (field(e.target)) { setTimeout(back, 450); setTimeout(back, 900); } }, true);
+    vv.addEventListener("resize", function () { if (!field(D.activeElement)) setTimeout(back, 300); });
+    ["switchTab", "goBack", "weClose"].forEach(function (k) { var f = W[k]; if (typeof f !== "function" || f.__ah121) return; var w = function () { var r = f.apply(this, arguments); setTimeout(back, 450); return r; }; w.__ah121 = 1; W[k] = w; });
+  })();
+
+  /* 6 and the strip above the top bar: the gap above the floating top bar shows the page's own background, never the
+     page's words sliding under the clock */
+  function z(e) { var v = parseInt(getComputedStyle(e).zIndex, 10); return isNaN(v) ? 1 : v; }
+  function strip() {
+    var tb = D.querySelector("header.topbar"), s = D.getElementById("ah121Top");
+    var on = !!tb && vis(tb) && !H.classList.contains("rzc-stage") && !H.classList.contains("x99-rzfix");
+    var r = on ? tb.getBoundingClientRect() : null, h = r ? Math.round(r.top) : 0;
+    if (!on || h < 12 || r.bottom < 0) { if (s) s.hidden = true; return; }
+    if (!s) { s = D.createElement("div"); s.id = "ah121Top"; s.setAttribute("aria-hidden", "true"); D.body.appendChild(s); }
+    var b = getComputedStyle(D.body, "::before");
+    var css = "position:fixed;inset:0;pointer-events:none;z-index:" + Math.max(1, z(tb) - 1) + ";background-color:" + b.backgroundColor + ";background-image:" + b.backgroundImage + ";background-size:" + b.backgroundSize + ";background-position:" + b.backgroundPosition + ";background-repeat:" + b.backgroundRepeat + ";clip-path:inset(0 0 calc(100% - " + h + "px) 0);-webkit-clip-path:inset(0 0 calc(100% - " + h + "px) 0)";
+    if (s.__css !== css) { s.style.cssText = css; s.__css = css; }
+    s.hidden = false;
+  }
+  setInterval(strip, 700); addEventListener("resize", strip); addEventListener("scroll", function () { if (!D.getElementById("ah121Top")) strip(); }, { passive: true });
+  try { new MutationObserver(strip).observe(H, { attributes: true, attributeFilter: ["class", "data-theme", "data-design", "style"] }); } catch (e) {}
+
+  /* 7. Ramz's background reaches the very bottom of the screen, under the message box and the phone's home bar */
+  var st = D.createElement("style");
+  st.textContent = "html.rzc-stage:not(#a#b#c#d) body #rzcBg { position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; bottom: calc(0px - env(safe-area-inset-bottom, 0px)) !important; height: auto !important; min-height: calc(100lvh + env(safe-area-inset-bottom, 0px)) !important; }" +
+    /* 1. an answer is drawn as one flat part while it scrolls: it only moves sideways while a finger swipes it to reply */
+    "html.rzc-stage body #remyChatMessages .rzc-p:not(.rzc-swipe):not(.rzc-swback) { transform: none !important; }";
+  (D.head || H).appendChild(st);
+
+})();
