@@ -69,3 +69,60 @@
   } catch (e) {}
   soon(); window.lookDesign = { now: now, set: set, all: IDS };
 })();
+/* 12.1.2: Check my citations' writing box works as Proofread's does. Copy stands beside Clear, and both show once there is
+   writing. The count is in words; the character limit shows once the writing nears it. Clear can be undone, results too.
+   Proofread's "Cleared." is said in the person's language. */
+(function () {
+  "use strict";
+  var D = document, W = window;
+  var CLEARED = { es: "Borrado.", fr: "Effacé.", pt: "Apagado.", ar: "مُسح.", zh: "已清除。", hi: "मिटा दिया गया।" };
+  function lang() { try { return (W.x95 && W.x95.lang && W.x95.lang()) || "en"; } catch (e) { return "en"; } }
+  function $(id) { return D.getElementById(id); }
+  function max() { try { return typeof CC66 !== "undefined" && CC66.MAX || 30000; } catch (e) { return 30000; } }
+  function bar() {
+    var t = $("ccText"), clr = D.querySelector("#ccPage .pf-row .pf-link[onclick^='ccClear']"); if (!t || !clr) return;
+    var cp = $("ccCopy");
+    if (!cp) {
+      cp = D.createElement("button"); cp.type = "button"; cp.className = "pf-link"; cp.id = "ccCopy"; cp.textContent = "Copy";
+      cp.addEventListener("click", function () { var v = $("ccText") ? $("ccText").value : ""; if (v) { try { copyToClipboard(v, "Copied"); } catch (e) {} } });
+      clr.parentNode.insertBefore(cp, clr);
+    }
+    if (!clr.id) clr.id = "ccClear";
+    var v = t.value, n = (v.trim().match(/\S+/g) || []).length, m = max(), c = $("ccCount");
+    cp.hidden = clr.hidden = !v;
+    var s = n ? n + (n === 1 ? " word" : " words") + (v.length >= m * 0.8 ? " · " + v.length.toLocaleString() + " / " + m.toLocaleString() : "") : "";
+    if (c && c.dataset.bx !== s) { c.dataset.bx = s; c.textContent = s; }
+  }
+  function wrap(name, after, before) {
+    var o = W[name]; if (typeof o !== "function" || o.bx) return;
+    var f = function () { var k = before ? before.apply(this, arguments) : null; var r = o.apply(this, arguments); try { after.call(this, k); } catch (e) {} return r; };
+    f.bx = 1; W[name] = f;
+  }
+  function hook() {
+    wrap("ccOpen", bar); wrap("ccInput", bar);
+    wrap("ccClear", function (k) {
+      if (!k || !k.text) return;
+      try {
+        showUndoSnackbar("Cleared.", function () {
+          var t = $("ccText"), out = $("ccOut"); if (!t) return;
+          t.value = k.text; if (out && k.out) { out.innerHTML = k.out.html; out.hidden = k.out.hidden; }
+          try { if (typeof CC66 !== "undefined") CC66.out = k.data; } catch (e) {}
+          W.ccInput();
+        });
+      } catch (e) {}
+    }, function () {
+      var t = $("ccText"), out = $("ccOut"), data = null; try { data = typeof CC66 !== "undefined" ? CC66.out : null; } catch (e) {}
+      return { text: t ? t.value : "", out: out ? { html: out.innerHTML, hidden: out.hidden } : null, data: data };
+    });
+    var snack = W.showUndoSnackbar;
+    if (typeof snack === "function" && !snack.bx) {
+      W.showUndoSnackbar = function (m) { var a = [].slice.call(arguments), l = lang(); if (m === "Cleared." && CLEARED[l]) a[0] = CLEARED[l]; return snack.apply(this, a); };
+      W.showUndoSnackbar.bx = 1;
+    }
+    bar();
+  }
+  hook();
+  if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", hook);
+  W.addEventListener("load", hook);
+  W.addEventListener("x95lang", bar);
+})();
