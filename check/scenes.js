@@ -109,6 +109,17 @@
   S.press = async function () {
     await wait(1500); var m=document.querySelectorAll('#remyChatMessages .rzc-p'); var el=m[m.length-1]; if(!el){say('no answer');} else { var r=el.getBoundingClientRect(); el.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:r.left+40,clientY:r.top+30})); } await wait(1200);
   };
+  S.exam = async function () {
+    openAITool('quiz'); await wait(900); try { await (W.part ? W.part('study') : 0); } catch (e) {} await wait(300);
+    try { quizGeneratedData = { questions: JSON.parse(JSON.stringify(QUIZ)), title: 'Photosynthesis', audience: 'students', kind: 'mixed' }; studyExamSetup(); await wait(600); exSet.per = 60; studyExamStart(); } catch (e) { say('exam ' + e.message); }
+    await wait(1400);
+  };
+  S.examsetup = async function () {
+    openAITool('quiz'); await wait(900); try { await (W.part ? W.part('study') : 0); } catch (e) {} await wait(300);
+    try { quizGeneratedData = { questions: JSON.parse(JSON.stringify(QUIZ)), title: 'Photosynthesis', audience: 'students', kind: 'mixed' }; studyExamSetup(); } catch (e) { say('exam ' + e.message); }
+    await wait(1200);
+  };
+  S.plus = async function () { await wait(900); try { aiAttach(); } catch (e) { say('plus ' + e.message); } await wait(1000); };
   // (END more)
   // which letters are really drawn: every face Ramz uses, whether it loaded, and every element with words in Ramz's places
   S.letters = async function (n) {
