@@ -1691,13 +1691,15 @@ var PR12 = (function () {
     if (PR12.good(paystackCfg) && !force) return Promise.resolve(paystackCfg);
     if (_paystackLoading) { if (force && _paystackKick) _paystackKick(); return _paystackLoading; }
     if (!force && PR12.state() === "failed") return Promise.resolve(null);
+    // the phone says it is offline: no waiting, the note and Try again at once; it asks again when the connection is back
+    if (navigator.onLine === false) { PR12.state("failed"); draw(); return Promise.resolve(null); }
     PR12.state("wait"); draw();
     var n = 0, t0 = Date.now();
     _paystackLoading = new Promise(function (done) {
       var t = null, busy = false, over = false, ask = 0;
       var end = function (c) { if (!over) { over = true; clearTimeout(t); done(c); } };
       // a sleeping server can take a while to answer: each ask waits up to PR12.ASK, and the round ends after PR12.ROUND
-      var next = function () { if (over) return; busy = false; n += 1; if (n < PR12.WAIT.length && Date.now() - t0 < PR12.ROUND) t = setTimeout(go, PR12.WAIT[n]); else end(null); };
+      var next = function () { if (over) return; busy = false; n += 1; if (navigator.onLine !== false && n < PR12.WAIT.length && Date.now() - t0 < PR12.ROUND) t = setTimeout(go, PR12.WAIT[n]); else end(null); };
       var go = function () {
         if (over) return; clearTimeout(t); t = null; busy = true;
         var me = ++ask, fin = false, ac = typeof AbortController === "function" ? new AbortController() : null;
@@ -1779,6 +1781,9 @@ var PR12 = (function () {
     try { if (t === "pricing") { if (PR12.state() === "failed") PR12.state("wait"); if (!PR12.good(paystackCfg)) _loadPaystack(); draw(); } } catch (e) {}
     return r;
   };
+  // the connection is back: ask again, also after a round that ran out, unless a usable list is already here
+  addEventListener("online", function () { try { if (!PR12.good(paystackCfg)) { if (PR12.state() === "failed") PR12.state("wait"); _loadPaystack(true); } } catch (e) {} });
+  addEventListener("offline", function () { try { if (!PR12.good(paystackCfg) && !_paystackLoading) { PR12.state("failed"); draw(); } } catch (e) {} });
   // the app asks for the price list as it opens, as before (a usable list now, or the rounds above)
   if (!_inStoreApp()) setTimeout(function () { try { _loadPaystack(); } catch (e) {} }, 0);
 })();
