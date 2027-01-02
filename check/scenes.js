@@ -122,14 +122,13 @@
   S.plus = async function () { await wait(900); try { aiAttach(); } catch (e) { say('plus ' + e.message); } await wait(1000); };
   S.jump = async function () {
     await wait(1500);
-    function pick(){ var best=null,bd=1e9; document.querySelectorAll('#remyChatMessages .rzc-p').forEach(function(p){var r=p.getBoundingClientRect(); var d=Math.abs(r.top-innerHeight*0.4); if(r.height>0&&d<bd){bd=d;best=p}}); return best; }
-    var s=document.querySelector('#remyChatMessages'); var sc=s; while(sc&&sc!==document.body){ var o=getComputedStyle(sc).overflowY; if((o==='auto'||o==='scroll')&&sc.scrollHeight>sc.clientHeight) break; sc=sc.parentElement; }
-    if(sc&&sc!==document.body){ sc.scrollTop=Math.max(0,sc.scrollHeight*0.45); } await wait(800);
-    var p=pick(); var y0=p.getBoundingClientRect().top; var out=[];
-    var more=[].filter.call(document.querySelectorAll('#rz3Row button, #aiComposer button'),function(b){return /^More/.test(b.textContent.trim())})[0];
-    if(more){ more.click(); await wait(900); out.push('More opens: '+(p.getBoundingClientRect().top-y0).toFixed(1)); var fewer=[].filter.call(document.querySelectorAll('#rz3Row button, #aiComposer button, .rz3-more button'),function(b){return /^Fewer/.test(b.textContent.trim())})[0]; if(fewer){fewer.click(); await wait(900); out.push('Fewer: '+(p.getBoundingClientRect().top-y0).toFixed(1));} else out.push('no Fewer'); } else out.push('no More');
-    var y1=p.getBoundingClientRect().top; var inp=document.getElementById('remyInput'); if(inp){ inp.focus(); await wait(1500); out.push('keyboard up: '+(p.getBoundingClientRect().top-y1).toFixed(1)); inp.blur(); await wait(1200); out.push('keyboard down: '+(p.getBoundingClientRect().top-y1).toFixed(1)); }
-    say('no jump, scroller '+(sc&&sc.id||sc&&sc.className||'?').toString().slice(0,30)+': '+out.join(' | '));
+    function pick() { var best = null, bd = 1e9; D.querySelectorAll('#remyChatMessages .rzc-p').forEach(function (p) { var r = p.getBoundingClientRect(); var d = Math.abs(r.top - innerHeight * 0.4); if (r.height > 0 && d < bd) { bd = d; best = p; } }); return best; }
+    var p = pick(); if (!p) return say('no jump: no message'); var out = [], y = function () { return p.getBoundingClientRect().top; };
+    var more = [].filter.call(D.querySelectorAll('#aiComposer button, #rz3Row button'), function (b) { return /^More/.test(b.textContent.trim()) && b.getClientRects().length; })[0];
+    if (more) { var y0 = y(); more.click(); await wait(900); out.push('More opens ' + (y() - y0).toFixed(1)); var t = more.textContent.trim(); y0 = y(); more.click(); await wait(900); out.push('"' + t.slice(0, 8) + '" closes ' + (y() - y0).toFixed(1)); } else out.push('More not shown');
+    var inp = D.getElementById('remyInput'), vv = W.visualViewport, h0 = vv ? vv.height : innerHeight;
+    if (inp) { var y1 = y(); inp.focus(); await wait(1500); var h1 = vv ? vv.height : innerHeight; out.push('keyboard up (seen ' + Math.round(h0 - h1) + ' px) ' + (y() - y1).toFixed(1)); inp.blur(); await wait(1200); out.push('keyboard down ' + (y() - y1).toFixed(1)); }
+    say('no jump: ' + out.join(' | '));
   };
   // (END more)
   // which letters are really drawn: every face Ramz uses, whether it loaded, and every element with words in Ramz's places
