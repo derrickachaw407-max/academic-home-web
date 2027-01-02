@@ -1,6 +1,8 @@
 /* Check files: a made-up person and made-up answers. Every call to the server is answered here; nothing leaves the page. */
 (function () {
   var W = window, O = W.CK || {}, RAW = W.CKRAW;
+  // the frame page passes only "a" on: for the price checks it carries "kind:price list", as "np:late" or "out:live"
+  if (O.a && O.a.indexOf(":") > 0) { var AA = O.a.split(":"); O.a = AA[0]; O.p = AA[1]; if (O.a === "np") { O.a = ""; O.u = "np"; } }
   function box(seed) { var m = new Map(Object.entries(seed)); var o = { getItem: function (k) { k = String(k); return m.has(k) ? m.get(k) : null; }, setItem: function (k, v) { m.set(String(k), String(v)); }, removeItem: function (k) { m.delete(String(k)); }, clear: function () { m.clear(); }, key: function (i) { return Array.from(m.keys())[i] || null; } };
     return new Proxy(o, { get: function (t, k) { if (k === "length") return m.size; if (k in t) return t[k]; return typeof k === "string" && m.has(k) ? m.get(k) : undefined; }, ownKeys: function () { return Array.from(m.keys()); }, getOwnPropertyDescriptor: function (t, k) { return m.has(k) ? { value: m.get(k), enumerable: true, configurable: true, writable: true } : undefined; }, set: function (t, k, v) { m.set(k, String(v)); return true; }, deleteProperty: function (t, k) { m.delete(k); return true; } }); }
   var FREE = O.a === "free";
