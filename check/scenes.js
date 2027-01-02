@@ -80,6 +80,8 @@
   };
   // open one of the app's own pages by its function's name (openChats, openMemory, openAIIdeas, openQuizzes, openQuizSetup, openAITools ...)
   S.call = async function (n) { var a = n.split(":"), f = a.shift(); try { W[f].apply(W, a); } catch (e) { say(f + ": " + e.message); } await wait(1200); };
+  // with a mouse over the newest answer's first part: the bar at its corner (laptop)
+  S.hov = async function () { var a = W.$$("#remyChatMessages article.rzc-a"), p = a.length && a[a.length - 1].querySelector(".rzc-p"); if (!p) return say("hov: no answer"); p.scrollIntoView({ block: "center" }); await wait(300); p.dispatchEvent(new MouseEvent("mouseover", { bubbles: true, clientX: 10, clientY: 10 })); await wait(600); };
   // for the picture: the words let go of the keyboard, the keyboard stays drawn, and the caret is drawn where it stood
   async function still() {
     var a = D.activeElement; if (!a || a === D.body) return; W.CKHOLD = true; var s = getSelection(), r = s.rangeCount ? s.getRangeAt(0) : null, b = null;
