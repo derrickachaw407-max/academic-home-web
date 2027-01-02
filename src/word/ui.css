@@ -3,7 +3,7 @@
 @font-face { font-family: "Wx Caslon"; src: url(/fonts/caslon-latin-700.3ddbe22355.woff2) format("woff2"); font-weight: 700; font-display: swap; }
 :is(#wordEd, #wxStart) {
   --g: #c6d0ec; --b: #fff; --k: #1b2a55; --k2: #4a567a; --ln: #e1e6f3; --nv: #1f3068; --nvk: #fff; --ac: #0f7a5c; --ack: #fff;
-  --top: var(--g); --topk: var(--k); --topk2: var(--k2); --rb: var(--b); --soft: #e9edf8; --on: #dbe2f4; --panel: #fff; --red: #a8231c;
+  --top: var(--g); --topk: var(--k); --topk2: var(--k2); --rb: var(--b); --soft: #e9edf8; --on: #dbe2f4; --panel: #fff; --red: #a8231c; --at: var(--ac);
   --cn: "Wx Caslon", "Times New Roman", serif; --ui: "Manrope", "Noto Sans Arabic", "Noto Sans SC", "Noto Sans Devanagari", system-ui, sans-serif;
   --ash: var(--k2); --ash-dim: var(--k2); --bone: var(--k); --charcoal: var(--b); --obsidian: var(--g); --steel: var(--soft); --sans: var(--ui); --serif: var(--cn); --champagne: var(--ac); --champagne-dim: var(--soft); --chosen: var(--nv); --chosen-ink: var(--nvk); --b-line: var(--ln); --b-line-soft: var(--ln); --b-hairline: var(--ln); --wash: var(--soft);
   --w-bar: var(--g); --w-blue: var(--nv); --w-blue-dk: var(--nv); --w-blue-ink: var(--k); --w-canvas: var(--g); --w-down: var(--on); --w-field: var(--soft); --w-field-line: transparent; --w-hov: var(--soft); --w-ink: var(--k); --w-ink2: var(--k2); --w-ink3: var(--k2); --w-line: var(--ln); --w-menu: var(--b); --w-on: var(--on); --w-rib: var(--b); --we-blue: var(--k); --we-desk: var(--g); --we-red: var(--red);
@@ -11,9 +11,9 @@
 #wordEd {
   background: var(--g); color: var(--k); font: 500 15px/1.35 var(--ui); padding-top: 0; box-shadow: 0 0 0 100vmax var(--g);
 }
-html:not([data-theme="light"]) :is(#wordEd, #wxStart) { --g: #28324f; --b: #3f4a69; --k: #f3f5fc; --k2: #c3cadf; --ln: #525d7e; --nv: #121a33; --nvk: #f3f5fc; --ac: #127f5f; --soft: #35405f; --on: #55618a; --panel: #3f4a69; --red: #ffb4ab; }
-html[data-design="cover"] :is(#wordEd, #wxStart) { --g: #c5d0e6; --nv: #1e316c; --ac: #f3b732; --ack: #1b2a55; --top: #1e316c; --topk: #fff; --topk2: #d3dbf1; --rb: #384b8f; }
-html:not([data-theme="light"])[data-design="cover"] :is(#wordEd, #wxStart) { --g: #28324f; --nv: #121a33; --top: #121a33; --rb: #33406b; }
+html:not([data-theme="light"]) :is(#wordEd, #wxStart) { --g: #28324f; --b: #3f4a69; --k: #f3f5fc; --k2: #c3cadf; --ln: #525d7e; --nv: #121a33; --nvk: #f3f5fc; --ac: #127f5f; --soft: #35405f; --on: #55618a; --panel: #3f4a69; --red: #ffb4ab; --at: #7fd8ba; }
+html[data-design="cover"] :is(#wordEd, #wxStart) { --g: #c5d0e6; --nv: #1e316c; --ac: #f3b732; --ack: #1b2a55; --top: #1e316c; --topk: #fff; --topk2: #d3dbf1; --rb: #384b8f; --at: #1e316c; }
+html:not([data-theme="light"])[data-design="cover"] :is(#wordEd, #wxStart) { --g: #28324f; --nv: #121a33; --top: #121a33; --rb: #33406b; --at: var(--ac); }
 :is(#wordEd, #wxStart) [hidden] { display: none !important; }
 :is(#wordEd, #wxStart) button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 :is(#wordEd, #wxStart) button:focus { outline: none; }
@@ -97,9 +97,7 @@ html:not([data-theme="light"]) #wordEd .wx-look[aria-pressed="true"] .wx-lp { ou
 #wordEd .wx-row b { flex: 1; min-width: 0; font-weight: 600; font-size: 14.5px; line-height: 1.3; color: var(--ink, inherit); overflow-wrap: anywhere; }
 #wordEd .wx-row small, #wordEd .wx-row kbd { font: 500 13px/1.3 var(--ui); color: var(--k2); }
 #wordEd .wx-row .wx-l { width: 20px; text-align: center; }
-#wordEd .wx-row[aria-checked="true"] .wx-ic:last-of-type { color: var(--ac); }
-html:not([data-theme="light"]) #wordEd .wx-row[aria-checked="true"] .wx-ic:last-of-type { color: #7fd8ba; }
-html[data-design="cover"] #wordEd .wx-row[aria-checked="true"] .wx-ic:last-of-type { color: inherit; }
+#wordEd .wx-row[aria-checked="true"] .wx-ic:last-of-type { color: var(--at); }
 #wordEd .wx-bk b { font-weight: 700; font-size: 15px; }
 #wordEd .wx-dots { width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; color: var(--k2); flex: none; border-radius: 11px; }
 #wordEd .wx-pop hr, #wordEd .wx-list hr { border: 0; height: 1px; background: var(--ln); margin: 5px 12px; }
@@ -191,7 +189,7 @@ html:not([data-theme="light"]) #wordEd .wx-row b { color: inherit; }
 
 /* full pages */
 #wordEd .wx-page { position: absolute; inset: 0; box-sizing: border-box; padding: 0 env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px); z-index: 50; background: var(--g); display: none; }
-#wordEd .wx-pgi { display: flex; flex-direction: column; flex: 1; min-width: 0; } #wordEd .wx-pgh { display: flex; align-items: center; gap: 14px; min-height: 68px; padding: env(safe-area-inset-top, 0px) 20px 0; background: var(--top); color: var(--topk); flex: none; } #wordEd .wx-pgh h2 { flex: 1; font: 700 27px/1.1 var(--cn); }
+#wordEd .wx-pgi { display: flex; flex-direction: column; flex: 1; min-width: 0; } #wordEd .wx-pgh { display: flex; align-items: center; gap: 14px; min-height: calc(64px + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) 20px 0; background: var(--top); color: var(--topk); flex: none; } #wordEd .wx-pgh h2 { flex: 1; font: 700 27px/1.1 var(--cn); }
 #wordEd .wx-pgb { flex: 1; min-height: 0; overflow: auto; padding: 14px max(20px, calc((100% - 720px) / 2)) 40px; }
 
 /* what a full page is made of */
@@ -251,7 +249,7 @@ html:not([data-theme="light"]) #wordEd .wx-row b { color: inherit; }
 #wordEd .wx-av { width: 32px; height: 32px; flex: none; border-radius: 50%; background: var(--nv); color: var(--nvk); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
 #wordEd .wx-card p { margin: 9px 0 2px; font-size: 14.5px; line-height: 1.42; overflow-wrap: anywhere; } #wordEd .wx-card q { quotes: "“" "”"; }
 #wordEd .wx-cr { margin: 12px 0 0 12px; } #wordEd .wx-cr .wx-av { width: 26px; height: 26px; font-size: 10.5px; }
-#wordEd .wx-ca2 { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 2px 0 0; } #wordEd .wx-ca2 button { min-height: 36px; font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; gap: 7px; } #wordEd .wx-ca2 .wx-yes { color: var(--ac); } html:not([data-theme="light"]) #wordEd .wx-ca2 .wx-yes { color: #7fd8ba; }
+#wordEd .wx-ca2 { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 2px 0 0; } #wordEd .wx-ca2 button { min-height: 36px; font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; gap: 7px; } #wordEd .wx-ca2 .wx-yes { color: var(--at); }
 #wordEd .wx-ci { display: block; width: 100%; margin-top: 10px; padding: 10px 12px; border: 0; outline: 0; border-radius: 12px; background: var(--soft); color: var(--k); font: 500 16px/1.4 var(--ui); resize: none; }
 #wordEd .wx-none2 { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 34px 12px; text-align: center; } #wordEd .wx-none2 b { font-weight: 600; } #wordEd .wx-none2 .wx-bt { min-width: 190px; justify-content: center; }
 #wordEd .wx-rn { display: flex; align-items: center; } #wordEd .wx-rn small { font-weight: 600; font-size: 14px; color: var(--k2); min-width: 58px; text-align: center; } #wordEd .wx-fl .wx-ic { transform: scaleX(-1); } html[dir="rtl"] #wordEd .wx-rn .wx-ic { transform: scaleX(-1); } html[dir="rtl"] #wordEd .wx-rn .wx-fl .wx-ic { transform: none; }
@@ -309,9 +307,9 @@ html:not([data-theme="light"]) #wordEd.we-phone .wx-dk { box-shadow: 0 0 0 1px #
 #wordEd .wx-plus .wx-looks { justify-content: space-between; padding: 4px 6px 8px; } #wordEd .wx-plus .wx-row { min-height: 48px; } #wordEd .wx-plus .wx-row b { font-size: 15.5px; } #wordEd .wx-plus .wx-sw { width: 46px; height: 46px; } #wordEd .wx-plus .wx-grid { grid-template-columns: repeat(8, 32px); } #wordEd .wx-plus .wx-grid button { width: 32px; height: 32px; } #wordEd .wx-plus .wx-chs { grid-template-columns: repeat(7, 1fr); } #wordEd .wx-plus .wx-chs button { width: 100%; height: 46px; }
 #wordEd.we-phone .wx-side { position: absolute; inset: 0; width: auto !important; margin: 0 !important; padding: 0 calc(14px + env(safe-area-inset-right, 0px)) 0 calc(14px + env(safe-area-inset-left, 0px)); background: var(--g); z-index: 8; } #wordEd.we-phone:is(.we-ai-open, .we-nav-open, .we58-notes-open) :is(.wx-top, .wx-dk) { display: none; }
 #wordEd .wx-top, #wordEd .wx-pgh { --bb: var(--rb); }
-#wordEd.we-phone .wx-side:not(.wx-one) .wx-sh { min-height: 68px; margin: 0 calc(-14px - env(safe-area-inset-right, 0px)) 8px calc(-14px - env(safe-area-inset-left, 0px)); padding: env(safe-area-inset-top, 0px) calc(18px + env(safe-area-inset-right, 0px)) 0 calc(18px + env(safe-area-inset-left, 0px)); gap: 14px; background: var(--top); color: var(--topk); } #wordEd.we-phone .wx-side:not(.wx-one) .wx-sh small { color: var(--topk2); } #wordEd.we-phone .wx-side:not(.wx-one) .wx-sh h2 { font-size: 24px; } #wordEd.we-phone .wx-side:not(.wx-one) .wx-sh .wx-tb { order: -1; width: 44px; height: 44px; border-radius: 50%; background: var(--rb); } #wordEd.we-phone .wx-side:not(.wx-one) .wx-sb { padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
+#wordEd.we-phone .wx-side:not(.wx-one) .wx-sh { min-height: calc(64px + env(safe-area-inset-top, 0px)); margin: 0 calc(-14px - env(safe-area-inset-right, 0px)) 8px calc(-14px - env(safe-area-inset-left, 0px)); padding: env(safe-area-inset-top, 0px) calc(18px + env(safe-area-inset-right, 0px)) 0 calc(18px + env(safe-area-inset-left, 0px)); gap: 14px; background: var(--top); color: var(--topk); } #wordEd.we-phone .wx-side:not(.wx-one) .wx-sh small { color: var(--topk2); } #wordEd.we-phone .wx-side:not(.wx-one) .wx-sh h2 { font-size: 24px; } #wordEd.we-phone .wx-side:not(.wx-one) .wx-sh .wx-tb { width: 44px; } #wordEd.we-phone .wx-side:not(.wx-one) .wx-sh .wx-tb:not(.wx-un) { order: -1; border-radius: 50%; background: var(--rb); } #wordEd .wx-sh .wx-un { display: none; } #wordEd.we-phone .wx-sh .wx-un { display: inline-flex; } #wordEd.we-phone .wx-side:not(.wx-one) .wx-sb { padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
 #wordEd.we-phone .wx-seek { inset: 0; top: 0; width: auto; max-width: none; max-height: none; border-radius: 0; padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 0; box-shadow: none; background: var(--g); } #wordEd.we-phone .wx-sq { background: var(--b); } #wordEd.we-phone .wx-hits { background: var(--b); border-radius: 18px; padding: 6px; } #wordEd.we-phone .wx-hits:empty { display: none; }
-#wordEd.we-phone .wx-rev { background: var(--g); border-radius: 0; } #wordEd.we-phone .wx-rev.wx-one { position: static; max-height: 62vh; padding: 0; background: var(--b); border-radius: 22px 22px 0 0; } #wordEd.we-phone.wx-rev1 .wx-main { flex-direction: column; } #wordEd.we-phone.wx-rev1 .wx-dk, #wordEd.we-phone.wx-rev2 .wx-dk { display: none; } #wordEd.we-phone.wx-rev1 .we-scroll { min-height: 0; border-radius: 22px 22px 0 0; }
+#wordEd.we-phone .wx-rev { background: var(--g); border-radius: 0; } #wordEd.we-phone .wx-rev.wx-one { position: static; max-height: 62vh; padding: 0; background: var(--b); border-radius: 22px 22px 0 0; } #wordEd.we-phone.wx-rev1 .wx-main { flex-direction: column; } #wordEd.we-phone.wx-rev1 .wx-dk, #wordEd.we-phone.wx-rev2 :is(.wx-top, .wx-dk) { display: none; } #wordEd.we-phone.wx-rev1 .we-scroll { min-height: 0; border-radius: 22px 22px 0 0; }
 #wordEd .wx-one .wx-sh, #wordEd .wx-one .wx-rt, #wordEd.we-kb .wx-one .wx-rb2, #wordEd.we-kb .wx-one .wx-rn { display: none; } #wordEd .wx-rev.wx-one .wx-sb { gap: 0; padding: 8px 16px calc(8px + env(safe-area-inset-bottom, 0px)); } #wordEd .wx-one .wx-card { background: none; border-radius: 0; padding: 4px 2px 6px; } #wordEd .wx-one .wx-card.wx-now { box-shadow: none; } #wordEd .wx-one .wx-card p { font-size: 16px; margin: 10px 0 8px; } #wordEd .wx-one .wx-av { width: 36px; height: 36px; font-size: 13px; } #wordEd .wx-one .wx-ch b { font-size: 16px; }
 #wordEd .wx-one .wx-ca2 { gap: 8px; margin-top: 8px; } #wordEd .wx-one .wx-ca2 button { flex: 1 1 auto; min-height: 46px; padding: 0 14px; border-radius: 15px; background: var(--soft); justify-content: center; font-size: 15.5px; } #wordEd .wx-one .wx-ca2 .wx-yes, html:not([data-theme="light"]) #wordEd .wx-one .wx-ca2 .wx-yes { background: var(--ac); color: var(--ack); }
 #wordEd.we-phone .wx-find { margin-inline: 12px; }

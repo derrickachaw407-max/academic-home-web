@@ -383,7 +383,7 @@ function _weSavedLabel() {
   if (e.textContent !== t) e.textContent = t;
 }
 function _weHistoryButtons() {
-  _wxId("weUndo").disabled = !we || !we.undo.length;
+  _wxEd().querySelectorAll("#weUndo, .wx-un").forEach((b) => (b.disabled = !we || !we.undo.length));
   _wxId("weRedo").disabled = !we || !we.redo.length;
 }
 
@@ -459,7 +459,7 @@ function wxDock() {
   const s = WX.st, mode = s.words ? "chosen" : s.cell ? "table" : "plain", key = mode + (WX.plus ? 1 : 0) + (_wxEd().classList.contains("wx-low") ? "low" : ""), low = key.endsWith("low");
   if (d.dataset.k === key) return;
   d.dataset.k = key; d.style.setProperty("--n", WX_DOCK[mode].split(" ").length + (low ? 3 : 1));
-  d.innerHTML = (low ? '<button type="button" class="wx-b" onclick="weUndo()" aria-label="Undo">' + wxIc("undo", 21) + "</button>" : "") + WX_DOCK[mode].split(" ").map((id) => (id === "style" ? '<button type="button" class="wx-b wx-aa" data-t="style" aria-haspopup="menu" aria-label="Style">Aa</button>' : _wxBtn(id))).join("") + '<button type="button" class="wx-b wx-add" id="wxAdd" aria-haspopup="dialog" aria-expanded="' + WX.plus + '" aria-label="' + (WX.plus ? "Close" : "All tools") + '">' + wxIc(WX.plus ? "x" : "plus", 22) + "</button>" + (low ? '<button type="button" class="wx-b" onclick="wxDone()" aria-label="Done">' + wxIc("tick", 21) + "</button>" : "");
+  d.innerHTML = (low ? '<button type="button" class="wx-b wx-un" onclick="weUndo()" aria-label="Undo"' + (we && we.undo.length ? "" : " disabled") + ">" + wxIc("undo", 21) + "</button>" : "") + WX_DOCK[mode].split(" ").map((id) => (id === "style" ? '<button type="button" class="wx-b wx-aa" data-t="style" aria-haspopup="menu" aria-label="Style">Aa</button>' : _wxBtn(id))).join("") + '<button type="button" class="wx-b wx-add" id="wxAdd" aria-haspopup="dialog" aria-expanded="' + WX.plus + '" aria-label="' + (WX.plus ? "Close" : "All tools") + '">' + wxIc(WX.plus ? "x" : "plus", 22) + "</button>" + (low ? '<button type="button" class="wx-b" onclick="wxDone()" aria-label="Done">' + wxIc("tick", 21) + "</button>" : "");
 }
 // the keyboard or the tools put away
 function wxDone() { if (WX.plus) return wxPlusOff(); try { document.activeElement.blur(); } catch (e) {} }
