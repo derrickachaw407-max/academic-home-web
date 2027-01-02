@@ -194,10 +194,10 @@ const _wxRefBar = () => { const b = (n, f) => '<button type="button" onclick="' 
 /* ---------- a box of words beside the text ---------- */
 const WXB = { at: null, b: null };
 const WX_SIDES = [["left", "Left"], ["right", "Right"], ["center", "Middle"], ["line", "In the line"]];
-function _wxBoxCss(b) { return "width:" + _wePx(b.w || 180) + ";" + (b.h && b.a ? "min-height:" + _wePx(b.h) + ";" : "") + (b.ln ? "border:calc(var(--wk) * 1px) solid #000;" : "") + (b.fill ? "background:#" + b.fill + ";" : ""); }
+function _wxBoxCss(b) { return "width:" + _wePx(b.w || 180) + ";" + (b.h && b.a ? "min-height:" + _wePx(b.h) + ";" : "") + (b.ln ? "border:calc(var(--wk) * 1px) solid #" + (/^[0-9A-F]{6}$/.test(b.lc || "") ? b.lc : "000") + ";" : "") + (b.fill ? "background:#" + b.fill + ";" : ""); }
 const _wxBoxLines = (b) => b.ps.map((p) => { const s = p.sp || []; return '<span class="we-bl" style="' + (p.al ? "text-align:" + p.al + ";" : "") + (p.sz ? "font-size:" + _wePx(p.sz) + ";" : "") + (p.f ? "font-family:" + _weFont(p.f) + ";" : "") + (p.c ? "color:#" + p.c + ";" : "") + (p.b ? "font-weight:700;" : "") + (p.i ? "font-style:italic;" : "") + (p.u ? "text-decoration:underline;" : "") + "margin:" + _wePx(s[0] || 0) + " 0 " + _wePx(s[1] || 0) + ";line-height:" + (s[2] > 0 ? Math.max(1, 1.17 * s[2]).toFixed(3) : s[2] < 0 ? _wePx(-s[2]) : "1.2") + '">' + (_weEsc(p.x) || "&nbsp;") + "</span>"; }).join("");
 function _wxBoxHtml(b) {
-  if (b.x != null && b.at === "left") { const p = _wxEnd(); if (b.x > (p.w - p.ml - p.mr) * 0.45) b = Object.assign({}, b, { at: "right" }); } const keep = Object.assign({}, b); delete keep.a;
+  if (b.x != null && b.at === "left") { const all = (we.data.blocks || []).map((k) => k.sect).filter((k) => k && k.w).concat(_wxEnd()); if (b.x > Math.min(...all.map((p) => p.w - p.ml - p.mr)) * 0.45) b = Object.assign({}, b, { at: "right" }); } const keep = Object.assign({}, b); delete keep.a;
   return '<span class="we-atom we-box" contenteditable="false"' + (b.a ? ' data-a="' + _weEsc(b.a) + '"' : "") + ' data-at="' + b.at + '" data-box="' + _weEsc(JSON.stringify(keep)) + '" style="' + _wxBoxCss(b) + '">' + _wxBoxLines(b) + "</span>";
 }
 const _wxBoxOf = (a) => Object.assign(JSON.parse(a.dataset.box), a.dataset.a ? { a: a.dataset.a } : {});

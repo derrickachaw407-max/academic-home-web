@@ -80,7 +80,6 @@ function _wpPaint() {
   const t = _weDoc().innerText.replace(/\u00a0/g, " "); WPR.issues.forEach((x, i) => { if (!WPR.done[i] && !t.includes(x.from)) WPR.done[i] = "gone"; }); const open = WPR.issues.map((x, i) => ({ x, i })).filter((o) => !WPR.done[o.i]), n = open.length;
   _wxId("weProof").innerHTML = "<h3>" + (WPR.issues.length ? (n ? n + (n === 1 ? " thing to fix" : " things to fix") : "All fixed") : "Nothing to fix") + "</h3>" + (WPR.summary ? '<p class="wx-sum">' + _weEsc(WPR.summary) + "</p>" : "") + _pf62Chips(open.map((o) => o.x), "weProof") + '<div class="pf62-list">' + open.map((o) => _pf62Card(t, o.x, o.i, "weProof")).join("") + "</div>" + _pf62Tone(WPR.tone, null) + '<div class="wx-foot2"><button type="button" class="wx-bt" onclick="weAiBack()">Done</button></div>'; if (_wxId("weProof").hidden) _weAiShow("proof");
 }
-const weProofAccept = (i) => weProofFix(i), weProofDismiss = (i) => weProofSkip(i), weProofAll = () => weProofFixAll();
 
 /* ---------- manual research: statements from real papers, each put in with its citation ---------- */
 const WXG_STY = [["apa", "APA 7"], ["harvard", "Harvard"], ["mla", "MLA 9"], ["chicago", "Chicago"], ["vancouver", "Vancouver"], ["ieee", "IEEE"]];

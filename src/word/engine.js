@@ -474,7 +474,9 @@ function _weRender(e) {
       .map(_weBlockHtml)
       .join("") || '<p class="we-p" data-style="' + _weEsc(we.data.default) + '"' + (we.isNew && _wxRtl() ? ' data-rtl="1" dir="rtl"' : "") + "><br></p>"),
     _weRenumber(),
-    _weCount());
+    _weCount(),
+    _we58LookAll(),
+    _we58TblDrawAll());
 }
 
 function _weNumText(e, t) {
@@ -518,7 +520,7 @@ function _weCount() {
     _wePagSoon());
 }
 function _weFmt(e, t) {
-  const n = { o: null, b: null, i: null, u: null, s: null, c: null, h: null, va: null, f: null, z: null, hl: null },
+  const n = { o: null, b: null, i: null, u: null, s: null, c: null, h: null, va: null, f: null, z: null, hl: null, sc: null, caps: null, ds: null, uk: null, sp: null },
     o = {};
   for (let a = e.parentNode; a && a !== t; a = a.parentNode) {
     if (1 !== a.nodeType) continue;
@@ -548,8 +550,11 @@ function _weFmt(e, t) {
         (!o.f && a.dataset.f && ((n.f = a.dataset.f), (o.f = 1)),
         !o.z && a.dataset.z && ((n.z = Number(a.dataset.z) || null), (o.z = 1)),
         !o.hl && a.dataset.hl && ((n.hl = "none" === a.dataset.hl ? "" : a.dataset.hl), (o.hl = 1))));
+    const d = a.dataset, one = (k, v) => o[k] || d[k] == null || ((n[k] = v), (o[k] = 1));
+    one("sc", d.sc === "1"); one("caps", d.caps === "1"); one("ds", d.ds === "1"); one("uk", WE58_UK[d.uk] || d.uk === "single" ? d.uk : null); one("sp", Number(d.sp) || 0);
   }
-  return n;
+  if (n.uk && n.uk !== "single") n.u = !0;
+  return _wxMarksOf(e, t, n);
 }
 function _weHex(e) {
   let t = (e = String(e || "").trim()).match(/^#?([0-9a-f]{6})$/i);
@@ -719,12 +724,15 @@ function _weSelParas() {
 function _wePaste(e) {
   if ((e.preventDefault(), !we)) return;
   const t = e.clipboardData,
+    html = t && t.getData && !WE58.textOnly ? t.getData("text/html") : "",
     n =
       t &&
       Array.prototype.find.call(t.files || [], function (e) {
         return /^image\//.test(e.type);
       });
+  WE58.textOnly = !1;
   if (n) return void _weInsertPicture(n);
+  if (html) return void _we58PasteHtml(html);
   const o = ((t && t.getData("text/plain")) || "").replace(/\r\n?/g, "\n");
   o &&
     (_weSnap("paste"),
@@ -976,8 +984,10 @@ function _weStoreSoon() {
 }
 function _weStoreNow() {
   if ((clearTimeout(_weSaveTimer), !we)) return Promise.resolve();
+  const at = we, old = we.legacy57, sid = _weSessionId();
+  if (we.dirty || we.savedAt) we.kept57 = !0;
   const e = {
-    id: _weSessionId(),
+    id: sid,
     name: we.name,
     isNew: we.isNew,
     named: we.named,
@@ -1021,6 +1031,12 @@ function _weStoreNow() {
                 n();
               }));
       });
+    })
+    .catch(function () {})
+    .then(function () {
+      if (old) { at.legacy57 = ""; _w57Delete(old); }
+      if (at.drop57 && sid) return _w57Delete(sid).then(() => { w57Hub(); homeContinueRefresh(); });
+      _w57Prune();
     })
     .catch(function () {});
 }
@@ -1256,7 +1272,6 @@ const WE_FONT_LIST = [
   ],
   WE_PAPERS = { A4: [595.3, 841.9], Letter: [612, 792], Legal: [612, 1008], A5: [419.5, 595.3] },
   WE_MARGINS = { Normal: [72, 72, 72, 72], Narrow: [36, 36, 36, 36], Moderate: [72, 54, 72, 54], Wide: [72, 144, 72, 144] },
-  WE_GAP = 18,
   WE_AI_NAMES = {
     write: "Write",
     continue: "Continue writing",
@@ -1418,20 +1433,6 @@ function _weSizeHere() {
     o = parseFloat(getComputedStyle(document.getElementById("wePaper")).getPropertyValue("--wk")) || 1;
   return Math.round((((n / o) * 3) / 4) * 2) / 2;
 }
-function _weFontHere() {
-  const e = window.getSelection();
-  if (!e.rangeCount || !_weDoc().contains(e.anchorNode)) return "";
-  const t = 3 === e.anchorNode.nodeType ? e.anchorNode.parentNode : e.anchorNode,
-    n = String(getComputedStyle(t).fontFamily || "")
-      .split(",")[0]
-      .replace(/['"]/g, "")
-      .trim();
-  return (
-    WE_FONT_LIST.find(function (e) {
-      return e.toLowerCase() === n.toLowerCase();
-    }) || ""
-  );
-}
 function weHighlight(e) {
   if (we) {
     _weWrapSel("hl", e || "none", { background: (e && WE_HL[e]) || "transparent" });
@@ -1440,13 +1441,6 @@ function weHighlight(e) {
     } catch (e) {}
     (_weMenusClose(), _weFocusDoc());
   }
-}
-function weHighlightLast() {
-  let e = "yellow";
-  try {
-    e = localStorage.getItem("mc_we_hl") || "yellow";
-  } catch (e) {}
-  weHighlight(e);
 }
 function weClearFmt() {
   if (!we) return;
@@ -1528,6 +1522,7 @@ function weTableInsert(e, t) {
     const e = document.createElement("p");
     ((e.className = "we-p"), (e.dataset.style = we.data.default), (e.innerHTML = "<br>"), _wxDirs([e], _wxRtlAt(i)), i.parentNode.appendChild(e));
   }
+  _we58TblDraw(i);
   const s = i.querySelector(".we-cell");
   (s.focus(), _weCaretAt(s.querySelector(".we-p"), !0), _weChanged(), _wePagSoon(), showToast("Table added — Tab moves to the next cell."));
 }
@@ -1880,7 +1875,6 @@ document.addEventListener(
   },
   !0,
 );
-let _weBound314 = !1;
 
 const WE_PX = 4 / 3,
   WE_TOC_NAMES = { toc: "Table of contents", tables: "List of tables", figures: "List of figures" };
@@ -1968,7 +1962,7 @@ function _weSeqNumber() {
 function _weItems315(e, t) {
   if (e.dataset.newToc) {
     const n = e.dataset.newToc;
-    return void t.push({ toc: n, lab: e.dataset.lab || "", title: e.dataset.title || "", entries: _weTocEntries(n, e.dataset.lab, e), rtl: e.dataset.rtl === "1" });
+    return void t.push({ toc: n, lab: e.dataset.lab || "", title: e.dataset.title || "", entries: _weTocEntries(n, e.dataset.lab, e), rtl: e.dataset.rtl === "1", pb: e.dataset.pb ? !0 : undefined });
   }
   e.dataset.ids
     ? e.dataset.ids.split(" ").forEach(function (e) {
@@ -1984,7 +1978,7 @@ function _weTextOf(e) {
       else if (1 === o.nodeType) {
         if (o.classList.contains("we-gap")) continue;
         if (o.classList.contains("we-atom")) {
-          o.classList.contains("we-seq") && (t += o.textContent);
+          o.matches(".we-seq, .we-xref, .we58-cite") && (t += o.textContent);
           continue;
         }
         "BR" === o.tagName ? (t += " ") : n(o);
@@ -2312,7 +2306,7 @@ function weMarks() {
   document.getElementById("wordEd").classList.toggle("we-marks");
   _wePagSoon();
 }
-const WE_GALLERY = ["Normal", "NoSpacing", "Heading1", "Heading2", "Heading3", "Title", "Subtitle", "Quote", "Caption"];
+const WE_GALLERY = ["Normal", "NoSpacing", "Heading1", "Heading2", "Heading3", "Title", "Subtitle", "Quote", "IntenseQuote", "ListParagraph", "Caption"];
 
 function _weStyleName(e, t) {
   return String((t && t.name) || e)
@@ -2450,6 +2444,12 @@ function _wePlan315(e) {
     Array.prototype.some.call(_weDoc().querySelectorAll(".we-seq[data-a]"), function (e) {
       return e.textContent !== e.dataset.n0;
     }) && (e.fields = !0));
+  we.restyle && (e.restyle = we.restyle);
+  const notes = {};
+  _weDoc().querySelectorAll(".we-note[data-fn][data-nt]").forEach((n) => { const d = n.dataset; if (d.ntext0 != null && d.ntext !== d.ntext0) notes[d.nt + ":" + d.fn] = d.ntext || ""; });
+  if (Object.keys(notes).length) e.notes = notes;
+  if (!we.isNew) e.tidy_notes = !0;
+  _wxPlanSrc(e);
 }
 
 const WG_KINDS = {
@@ -2610,11 +2610,6 @@ function weGuideEditSave(i) {
   const v = a.value.replace(/\s+/g, " ").trim().slice(0, 600);
   if (!v) return void showToast("Type the statement first.");
   (v !== (t.paraphrase || t.text) && ((t.paraphrase = v), (t.edited = !0)), (e.editing = ""), _wgPaintList(), _weStoreSoon());
-}
-function _wgShortRef(e) {
-  if (!e) return "";
-  const t = String(e.title || "").split(/[:.]/)[0];
-  return (t.length > 60 ? t.slice(0, 57) + "…" : t) + (e.year ? ", " + e.year : "");
 }
 function _wgSentence(e) {
   let t = String(e.paraphrase || e.text || "").trim();
@@ -2872,55 +2867,6 @@ function _wgTextBefore(e) {
 const WPR = { issues: [], done: {} };
 function _wpText() { const g = getSelection(), r = g.rangeCount && _weDoc().contains(g.getRangeAt(0).commonAncestorContainer) ? g.getRangeAt(0) : null, t = r && !r.collapsed ? _wxStands(r) : ""; return (t.length > 20 ? t : _wxStands()).replace(/\u00a0/g, " "); }
 
-function _wpApply(e) {
-  const t = _weDoc(),
-    n = Array.prototype.slice.call(t.querySelectorAll(".we-p"));
-  for (const t of n) {
-    const n = t.innerText.replace(/ /g, " ").indexOf(e.from);
-    if (n < 0) continue;
-    const o = document.createTreeWalker(t, NodeFilter.SHOW_TEXT, null);
-    let a,
-      i = 0,
-      s = null,
-      r = 0,
-      l = null,
-      c = 0;
-    for (; (a = o.nextNode());) {
-      const t = a.nodeValue.length;
-      if ((!s && i + t > n && ((s = a), (r = n - i)), s && i + t >= n + e.from.length)) {
-        ((l = a), (c = n + e.from.length - i));
-        break;
-      }
-      i += t;
-    }
-    if (!s || !l) continue;
-    const u = document.createRange();
-    (u.setStart(s, r), u.setEnd(l, c));
-    const d = window.getSelection();
-    return (d.removeAllRanges(), d.addRange(u), document.execCommand("insertText", !1, e.to), !0);
-  }
-  return !1;
-}
-function weProofFix(e) {
-  const t = WPR.issues[e];
-  t && !WPR.done[e] && (_weSnap("ai"), (WPR.done[e] = _wpApply(t) ? "yes" : "gone"), _weNormalize(), _weRenumber(), _weChanged(), _wePagSoon(), _wpPaint());
-}
-function weProofSkip(e) {
-  ((WPR.done[e] = "skip"), _wpPaint());
-}
-function weProofFixAll() {
-  _weSnap("ai");
-  let e = 0;
-  (WPR.issues.forEach(function (t, n) {
-    WPR.done[n] || ((WPR.done[n] = _wpApply(t) ? "yes" : "gone"), "yes" === WPR.done[n] && e++);
-  }),
-    _weNormalize(),
-    _weRenumber(),
-    _weChanged(),
-    _wePagSoon(),
-    _wpPaint(),
-    showToast(e + (1 === e ? " fix" : " fixes") + " made."));
-}
 function _wePhone() {
   try {
     return window.innerWidth < 700 || (window.matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 600);
@@ -2988,7 +2934,7 @@ function _we57Put(e) {
   const o = {};
   return (
     Object.keys(t.styles).forEach(function (e) {
-      n[e] && (Object.assign(n[e], t.styles[e]), (o[e] = Object.assign({}, t.styles[e])), delete o[e].left, delete o[e].first);
+      n[e] && (Object.assign(n[e], t.styles[e]), (o[e] = Object.assign({}, t.styles[e])), ["left", "first"].forEach((k) => o[e][k] || delete o[e][k]));
     }),
     (we.design = e),
     (we.restyle = o),
@@ -3193,62 +3139,7 @@ document.addEventListener("input", function (e) {
   we && e.target && "weDoc" === e.target.id && _we57Ph();
 });
 
-_wePlan315 = (function (e) {
-  return function (t) {
-    const n = e.apply(this, arguments);
-    return (we && we.restyle && (t.restyle = we.restyle), n);
-  };
-})(_wePlan315);
-
-_weStoreNow = (function (e) {
-  return function () {
-    const t = we,
-      n = t && t.legacy57,
-      o = t ? _weSessionId() : "";
-    return (
-      t && (t.dirty || t.savedAt) && (t.kept57 = !0),
-      Promise.resolve(e.apply(this, arguments)).then(function (e) {
-        try {
-          if ((n && t && ((t.legacy57 = ""), _w57Delete(n)), t && t.drop57 && o))
-            return _w57Delete(o).then(function () {
-              try {
-                (w57Hub(), homeContinueRefresh());
-              } catch (e) {}
-              return e;
-            });
-          _w57Prune();
-        } catch (e) {}
-        return e;
-      })
-    );
-  };
-})(_weStoreNow);
 const WE58 = { painter: null, sticky: !1, fitRaf: 0, textOnly: !1, ctxAt: null, fonts: null };
-function _we58Svg(e) {
-  return (
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-    e +
-    "</svg>"
-  );
-}
-const WE58_IC = {
-  paste: '<path d="M9 4h6v3H9z"/><path d="M15 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h4"/>',
-  cut: '<circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.2 16 19 4M15.8 16 5 4"/>',
-  copy: '<rect x="9" y="9" width="11" height="12" rx="2"/><path d="M15 9V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3"/>',
-  brush: '<rect x="4" y="3" width="13" height="6" rx="1.5"/><path d="M17 6h2.5v5H11v3"/><rect x="9.5" y="14" width="3" height="7" rx="1"/>',
-  chev: '<path d="m6 9 6 6 6-6"/>',
-  keys: '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
-  page: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',
-  width: '<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/>',
-  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
-  plus: '<path d="M12 5v14M5 12h14"/>',
-  open: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
-  save: '<path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/>',
-  pdf: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h1.5a1.5 1.5 0 0 1 0 3H9v-3zM9 16v2"/>',
-  print: '<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
-  close: '<path d="M6 6l12 12M18 6 6 18"/>',
-  rename: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',
-};
 function _we58Mod() {
   return /Mac|iPhone|iPad/.test(navigator.platform || "") ? "⌘" : "Ctrl";
 }
@@ -3751,24 +3642,6 @@ function _we58Paint() {
     _weToolState(),
     WE58.sticky || _we58PainterOff());
 }
-_wePaste = (function (e) {
-  try {
-    (_weDoc().removeEventListener("paste", e),
-      _weDoc().addEventListener("paste", function (e) {
-        return _wePaste(e);
-      }));
-  } catch (e) {}
-  return function (t) {
-    const n = t && t.clipboardData,
-      o = n && n.getData && !WE58.textOnly ? n.getData("text/html") : "",
-      a =
-        n &&
-        Array.prototype.some.call(n.files || [], function (e) {
-          return /^image\//.test(e.type);
-        });
-    return ((WE58.textOnly = !1), o && !a && we ? (t.preventDefault(), void _we58PasteHtml(o)) : e.apply(this, arguments));
-  };
-})(_wePaste);
 document.addEventListener("mouseup", function (e) {
   WE58.painter && e.target.closest && e.target.closest("#weDoc") && setTimeout(_we58Paint, 0);
 });
@@ -4289,23 +4162,6 @@ window.addEventListener(
 
 const WE58_RUNKEYS = ["ins", "del", "fd", "o", "b", "i", "u", "s", "c", "h", "va", "f", "z", "hl", "sc", "caps", "ds", "uk", "sp"],
   WE58_UK = { double: "Double", thick: "Thick", dotted: "Dotted", dash: "Dashed", wave: "Wavy", words: "Words only" };
-_weFmt = (function (e) {
-  return function (t, n) {
-    const o = e.apply(this, arguments);
-    ((o.sc = null), (o.caps = null), (o.ds = null), (o.uk = null), (o.sp = null));
-    const a = {};
-    for (let e = t.parentNode; e && e !== n; e = e.parentNode) {
-      if (1 !== e.nodeType || !e.dataset) continue;
-      const t = e.dataset;
-      (a.sc || null == t.sc || ((o.sc = "1" === t.sc), (a.sc = 1)),
-        a.caps || null == t.caps || ((o.caps = "1" === t.caps), (a.caps = 1)),
-        a.ds || null == t.ds || ((o.ds = "1" === t.ds), (a.ds = 1)),
-        a.uk || null == t.uk || ((o.uk = WE58_UK[t.uk] || "single" === t.uk ? t.uk : null), (a.uk = 1)),
-        a.sp || null == t.sp || ((o.sp = Number(t.sp) || 0), (a.sp = 1)));
-    }
-    return (o.uk && "single" !== o.uk && (o.u = !0), _wxMarksOf(t, n, o));
-  };
-})(_weFmt);
 function _weP(e) {
   const t = e.dataset,
     n = {
@@ -4400,15 +4256,6 @@ function _we58Here() {
   }
   return { p: o, r: t, st: _weStyleOf(o.dataset.style), f: a ? _weFmt(a, o) : {}, sel: !t.collapsed, text: n };
 }
-_weRender = (function (e) {
-  return function () {
-    const t = e.apply(this, arguments);
-    try {
-      _we58LookAll();
-    } catch (e) {}
-    return t;
-  };
-})(_weRender);
 const WE58_SHADES = [
   ["", "No colour"],
   ["F2F2F2", "Light grey"],
@@ -4670,39 +4517,6 @@ function _we58Before12() {
     WE57_DESIGNS[e] && Object.assign(WE57_DESIGNS[e].styles, n[e]);
   });
 })();
-_we57Put = (function (e) {
-  return function (t) {
-    const n = e.apply(this, arguments),
-      o = WE57_DESIGNS[t];
-    return (
-      n &&
-        o &&
-        we.restyle &&
-        Object.keys(we.restyle).forEach(function (e) {
-          ["left", "right", "first"].forEach(function (t) {
-            o.styles[e] && o.styles[e][t] && (we.restyle[e][t] = o.styles[e][t]);
-          });
-        }),
-      n
-    );
-  };
-})(_we57Put);
-WE_GALLERY.splice(
-  0,
-  WE_GALLERY.length,
-  "Normal",
-  "NoSpacing",
-  "Heading1",
-  "Heading2",
-  "Heading3",
-  "Title",
-  "Subtitle",
-  "Quote",
-  "IntenseQuote",
-  "ListParagraph",
-  "Caption",
-);
-
 WE58_KEYS.push(
   [
     "D",
@@ -5053,27 +4867,6 @@ function _weTableHtml(e) {
     o + "</tbody></table></div>"
   );
 }
-_weRender = (function (e) {
-  return function () {
-    const t = e.apply(this, arguments);
-    try {
-      _we58TblDrawAll();
-    } catch (e) {}
-    return t;
-  };
-})(_weRender);
-weTableInsert = (function (e) {
-  return function () {
-    const t = e.apply(this, arguments);
-    try {
-      _we58TblDrawAll();
-    } catch (e) {}
-    return t;
-  };
-})(weTableInsert);
-function weTableOp(e) {
-  we58TblOp({ row: "below", col: "right", delrow: "delrow", delcol: "delcol", del: "del" }[e] || e);
-}
 
 function _weCellMove(e, t) {
   const n = e.closest(".we-tbl"),
@@ -5304,13 +5097,6 @@ function _weItems(e) {
       ],
     }));
 })();
-_weItems315 = (function (e) {
-  return function (t, n) {
-    const o = n.length,
-      a = e.apply(this, arguments);
-    return (t.dataset.newToc && t.dataset.pb && n.length > o && n[n.length - 1].toc && (n[n.length - 1].pb = !0), a);
-  };
-})(_weItems315);
 const WE58_ROMAN = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii", "xiii", "xiv", "xv", "xvi", "xvii", "xviii", "xix", "xx"];
 function _we58Roman(e) {
   if (e <= 20) return WE58_ROMAN[e - 1];
@@ -5377,23 +5163,6 @@ function we58Note(e) {
   const s = document.createRange();
   (s.setStartAfter(i), s.collapse(!0), t.removeAllRanges(), t.addRange(s), _weKeep(), _we58NotesNumber(), _weChanged(), we58NotesOpen("new:" + a));
 }
-_wePlan315 = (function (e) {
-  return function (t) {
-    const n = e.apply(this, arguments);
-    if (!we) return n;
-    const o = {};
-    return (
-      _weDoc()
-        .querySelectorAll(".we-note[data-fn][data-nt]")
-        .forEach(function (e) {
-          null != e.dataset.ntext0 && e.dataset.ntext !== e.dataset.ntext0 && (o[e.dataset.nt + ":" + e.dataset.fn] = e.dataset.ntext || "");
-        }),
-      Object.keys(o).length && (t.notes = o),
-      we.isNew || (t.tidy_notes = !0),
-      n
-    );
-  };
-})(_wePlan315);
 
 document.addEventListener(
   "click",
@@ -5517,9 +5286,6 @@ function _we58Au(e) {
   return (e.au || []).filter(function (e) {
     return e && (_we58Clean(e.o) || _we58Clean(e.f) || _we58Clean(e.g));
   });
-}
-function _we58Join(e, t) {
-  return e.length < 2 ? e.join("") : 2 === e.length ? e[0] + t + e[1] : e.slice(0, -1).join(", ") + "," + t + e[e.length - 1];
 }
 function _we58TC(e) {
   const t = _we58Clean(e).split(" "),
@@ -6625,54 +6391,17 @@ function we58CiteStyle(e) {
   (wxPaint(), _weChanged(), _wePagSoon(), showToast(_wxT(n ? "Citations and references now in {0}." : "Citations now in {0}.", WE58_CST[e].name)));
 }
 
-_wePlan315 = (function (e) {
-  return function (t) {
-    const n = e.apply(this, arguments),
-      o = we && we.data.src58;
-    if (o && (o.list.length || o.file)) {
-      const e = _we58Order();
-      t.sources58 = {
-        style: o.style,
-        list: o.list.map(function (t) {
-          const n = {};
-          ([
-            "id",
-            "type",
-            "au",
-            "ed",
-            "year",
-            "title",
-            "cont",
-            "vol",
-            "iss",
-            "pages",
-            "edn",
-            "pub",
-            "place",
-            "url",
-            "doi",
-            "acc",
-            "inst",
-            "deg",
-            "rno",
-            "keep",
-          ].forEach(function (e) {
-            null == t[e] || "" === t[e] || (Array.isArray(t[e]) && !t[e].length) || (n[e] = t[e]);
-          }),
-            n.acc || t.keep || !/^\d{4}-\d{2}-\d{2}$/.test(t.added || "") || ("web" !== t.type && !t.url && !t.doi) || (n.acc = t.added));
-          const o = e.indexOf(t.id);
-          return (-1 !== o && (n.n = o + 1), n);
-        }),
-      };
-    }
-    return n;
-  };
-})(_wePlan315);
+// the sources of the document, for its references in Word
+const WX_SRC_KEYS = ["id", "type", "au", "ed", "year", "title", "cont", "vol", "iss", "pages", "edn", "pub", "place", "url", "doi", "acc", "inst", "deg", "rno", "keep"];
+function _wxPlanSrc(plan) {
+  const o = we.data.src58; if (!o || !(o.list.length || o.file)) return; const order = _we58Order();
+  plan.sources58 = { style: o.style, list: o.list.map((t) => {
+    const n = {}, at = order.indexOf(t.id); WX_SRC_KEYS.forEach((k) => { const v = t[k]; if (v != null && v !== "" && !(Array.isArray(v) && !v.length)) n[k] = v; });
+    if (!n.acc && !t.keep && /^\d{4}-\d{2}-\d{2}$/.test(t.added || "") && (t.type === "web" || t.url || t.doi)) n.acc = t.added; if (at !== -1) n.n = at + 1; return n;
+  }) };
+}
 
 let _we58CiteAt = null;
-function _we58MenusOff() {
-  _weMenusClose();
-}
 function _we58CiteCaretAfter(e) {
   const t = document.createRange();
   (t.setStartAfter(e), t.collapse(!0));
@@ -6763,9 +6492,6 @@ function _we58Open() {
   return !(!we || !e || e.hidden);
 }
 
-function _we58EscGuard(e) {
-  "Escape" === e.key && _we58Open() && (WE58F.peek && !e.defaultPrevented && _we58Peek(!1), e.preventDefault());
-}
 
 _miniCloseTop = (function (e) {
   return function () {
@@ -6773,9 +6499,6 @@ _miniCloseTop = (function (e) {
   };
 })(_miniCloseTop);
 
-function weFileOpen() {
-  we && we58File("info");
-}
 
 WE58_KEYS.push([
   "F1",
@@ -7122,6 +6845,7 @@ function _weFit314() {
       t.style.setProperty("--wk", r.toFixed(3)),
       (t.style.width = Math.round(o.w * WE_PX * r) + "px"),
       (n.style.padding = Math.round(o.mt * WE_PX * r) + "px " + Math.round(o.mr * WE_PX * r) + "px 0 " + Math.round(o.ml * WE_PX * r) + "px"));
+  _wxEd().classList.toggle("wx-pgs", t.classList.contains("paged"));
   ((we.zoom = r),
     _we58ZShow(),
     _wePaginate(),
@@ -7826,15 +7550,6 @@ function _we71Toast(e) {
     (1 === n ? "" : "s") +
     " and the list of references. Undo takes them out."
   );
-}
-function _we78Insets() {
-  const e = document.createElement("div");
-  ((e.style.cssText =
-    "position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)"),
-    document.body.appendChild(e));
-  const t = getComputedStyle(e),
-    n = { l: parseFloat(t.paddingLeft) || 0, r: parseFloat(t.paddingRight) || 0 };
-  return (e.remove(), n);
 }
 
 
