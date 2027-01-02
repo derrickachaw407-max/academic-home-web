@@ -843,7 +843,7 @@ html.ios59:not(#a#b#c#d) body header.topbar { top: calc(env(safe-area-inset-top,
 html.ios59:not(#a#b#c#d) body .screen.mini .mini-top, html.ios59:not(#a#b#c#d) body .x97-safe-head { padding-top: calc(env(safe-area-inset-top, 0px) + 10px + min(16px, env(safe-area-inset-top, 0px))) !important; }
 html.ios59.rzc-stage:not(#a#b#c#d) body #screen-ai#screen-ai .ai-top.ai-top { padding-top: calc(max(var(--x97-top, 0px), env(safe-area-inset-top, 0px)) + 10px + min(20px, env(safe-area-inset-top, 0px))) !important; }
 /* 12.1: every card and answer from Ramz on the same white, and the chat's picture to the very bottom of the screen */
-html body #remyChatMessages .chat-bubble-assistant.rzc-pl, html body #remyChatMessages .chat-bubble-assistant.rp-card { background: #fff !important; }
+html body #remyChatMessages .chat-bubble-assistant.rzc-pl, html body #remyChatMessages .chat-bubble-assistant.rp-card { background: var(--lk-box) !important; }
 html.rzc-stage:not(#a#b#c) body #rzcBg { height: max(var(--rzc-full, 100vh), calc(100lvh + env(safe-area-inset-bottom, 0px))) !important; }
 
 /* 11.8: a line whose words were taken out takes no room */

@@ -636,7 +636,6 @@
     }
     var far = onScreen() && L().length > 0 && yMax() - yNow() > 180 && !(ST.follow && ST.follow.on && ST.follow.mode === "end");
     if (b.hidden === far) { b.hidden = !far; b.setAttribute("aria-label", T("Go to the newest")); }
-    if (far) place121(b, c);
     var w = !!pending(L()) || Object.keys(ST.A).length > 0; b.classList.toggle("rzc-more", w);
   }
   // the app's older button for the same thing gives way in this chat (it stays elsewhere)
@@ -1607,4 +1606,346 @@
   window.rzc = { partsOf: partsOf, render: render, send: send, stop: stop, state: ST, tell: tell, T: T, plain: plain, react: react, edit: edit, version: version, find: find };
   if (D.readyState !== "loading") watch(); else D.addEventListener("DOMContentLoaded", watch);
   start();
+})();
+/* ==== Academic-Home: Ramz's chat, Version 3 (Atkinson). Drawing only: no request to the server, no AI call.
+   1. The first line of an answer (leadOf, from the pattern's lead.js) for answers that are whole when first drawn.
+   2. The row above the message box: the newest answer's suggestions (the same buttons, pressed through), Latest messages,
+      or what a made thing offers next. Only whole suggestions, then More.
+   3. rz-mid and rz-slim on <html>, from the width left after the letter size setting. ==== */
+(function () {
+  "use strict";
+  var D = document, H = D.documentElement;
+  // The first line of an answer, set large. Pure: takes the first paragraph's words and says how many characters of it are the first line (0 = none).
+  // more = anything follows this paragraph (another paragraph, list, table, card) or is still to come; whole = this paragraph has finished arriving
+  var NOEND = /(?:^|[\s(])(?:e\.g|i\.e|etc|al|vs|cf|approx|no|nos|fig|figs|eq|dr|mr|mrs|ms|prof|st|vol|pp?|ed|eds|p\. ej|ej|sr|sra|dra|m|mme|mlle|env|art|cap|n|núm|nº|[A-Z]|\d+)\.$/i;
+  function leadOf(t, more, whole) {
+    t = String(t || ""); var s = t.replace(/\s+$/, ""), cjk = /[\u3040-\u30FF\u4E00-\u9FFF]/.test(s.slice(0, 12)), MAX = cjk ? 64 : 170, MIN = cjk ? 8 : 24;
+    if (!s || /^(?:[\s>•]|[*+\-]\s|\d+[.)]\s)/.test(s)) return 0;
+    var re = /[.!?\u061F\u06D4\u0964\u3002\uFF01\uFF1F]+["'”’»)\]]*/g, m, end = 0;
+    while ((m = re.exec(s))) {
+      var at = m.index + m[0].length, next = s.slice(at, at + 1), wide = /[\u3002\uFF01\uFF1F]/.test(m[0]);
+      if (next && !wide && !/\s/.test(next)) continue;                                  // 0.9, example.org, a citation tag
+      if (/^\.$/.test(m[0]) && NOEND.test(s.slice(0, at))) continue;                    // e.g., Dr., J.
+      if (!next && !whole) return -1;                                                   // may go on: wait
+      end = at; break;
+    }
+    if (!end) { if (!whole) return s.length > MAX ? 0 : -1; end = s.length; }
+    if (end > MAX || end < MIN) return 0;                                               // too long to be a first line, or only "Yes."
+    if (/[:\uFF1A]$/.test(s.slice(0, end))) return 0;                                   // it only introduces a list
+    if (end >= s.length && !more) return whole ? 0 : -1;                                // one short sentence is the whole answer: ordinary size
+    if ((s.slice(0, end).match(/\*\*/g) || []).length % 2) return 0;                    // bold words that run past the cut
+    return end;
+  }
+  
+  function $(id) { return D.getElementById(id); }
+  var LANGS = ["es", "fr", "pt", "ar", "zh", "hi"];
+  function lang() { try { return (window.x95 && x95.lang && x95.lang()) || H.lang || "en"; } catch (e) { return "en"; } }
+  function T(s) { var i = LANGS.indexOf(lang()), w = window.RZCW && RZCW[s]; if (i >= 0 && w && w[i]) return w[i]; try { if (i >= 0 && window.x95 && x95.t) return x95.t(s); } catch (e) {} return s; }
+  function zoom() { try { return _x76Zoom() || 1; } catch (e) { return 1; } }
+
+  /* ---- 3. sizes ---- */
+  function widths() {
+    var w = (H.clientWidth || innerWidth) / zoom();
+    H.classList.toggle("rz-mid", w <= 370); H.classList.toggle("rz-slim", w < 330);
+    name();
+  }
+  // the mode stands beside Ramz's name where name, mode and arrow fit before the next button; where they don't, under the name
+  function name() {
+    var t = D.querySelector("#screen-ai .ai-top .ai-top-title.rz77"), lk = t && t.querySelector(".rz77-lock"); if (!lk || !t.getClientRects().length) return;
+    var top = t.parentNode, tr = t.getBoundingClientRect(), rtl = getComputedStyle(t).direction === "rtl", room = Infinity;
+    // every button on the row counts, the page's own ones too (Start again on slides, New draft on writing)
+    [].forEach.call(top.querySelectorAll("button"), function (b) { if (!b.getClientRects().length || b.contains(t) || t.contains(b) || getComputedStyle(b).visibility === "hidden") return; var r = b.getBoundingClientRect();
+      if (!rtl && r.left >= tr.left + 4) room = Math.min(room, r.left - tr.left); if (rtl && r.right <= tr.right - 4) room = Math.min(room, tr.right - r.right); });
+    if (room === Infinity) return;
+    var was = lk.classList.contains("rz3-two"); if (was) lk.classList.remove("rz3-two");
+    // the far edge of what is drawn in the title (the star, the name and mode, the arrow), leaving out hidden helpers laid over it
+    // measured by the words themselves, not their boxes: a box can be narrower than the words it holds
+    var reach = function () { var m = 0, rg = D.createRange(); [].forEach.call(t.querySelectorAll("*"), function (c) { if (!c.getClientRects().length || c.closest(".hx") || getComputedStyle(c).position === "absolute" || getComputedStyle(c).visibility === "hidden") return;
+        var r = c.getBoundingClientRect(); if (c.children.length === 0 && c.firstChild) { rg.selectNodeContents(c); var q = rg.getBoundingClientRect(); if (q.width) r = q; }
+        m = Math.max(m, rtl ? tr.right - r.left : r.right - tr.left); }); return m; };
+    var need = reach() + 8;
+    // on a phone the mode always stands under the name, so the row is the same on every page and in every language
+    var two = innerWidth < 700 || need > room - 4; lk.classList.toggle("rz3-two", two);
+    // still too long under the name (long modes in Spanish and French on phones of 320): smaller letters, then a second line, never cut
+    lk.classList.remove("rz3-tight", "rz3-wrap"); t.classList.remove("rz3-tight"); H.removeAttribute("data-rz3-wrap"); lk.style.maxWidth = ""; if (!two) return;
+    var over = function () { return reach() > room - 4; };   // the pen's sign sits 11 inside its 44 area
+    if (over()) { lk.classList.add("rz3-tight"); t.classList.add("rz3-tight"); if (over()) { lk.classList.add("rz3-wrap"); H.setAttribute("data-rz3-wrap", lk.textContent.trim()); var z = t.offsetWidth ? tr.width / t.offsetWidth : 1, lr = lk.getBoundingClientRect(), off = rtl ? tr.right - lr.right : lr.left - tr.left; lk.style.maxWidth = Math.max(40, Math.floor((room - 6 - off) / z)) + "px"; } }
+  }
+
+  /* ---- 1. the first line ---- */
+  function splitAt(p, n) {
+    // the first n characters of p's words become their own paragraph, with every mark inside them kept
+    var w = D.createTreeWalker(p, NodeFilter.SHOW_TEXT), t, left = n, r = D.createRange();
+    r.setStart(p, 0);
+    while ((t = w.nextNode())) { if (t.length >= left) { r.setEnd(t, left); break; } left -= t.length; }
+    if (!t) return;
+    var lead = D.createElement("p"); lead.className = (p.className ? p.className + " " : "") + "rz-lead"; lead.appendChild(r.extractContents());
+    var rest = p.textContent.replace(/^\s+/, ""); if (p.firstChild && p.firstChild.nodeType === 3) p.firstChild.nodeValue = p.firstChild.nodeValue.replace(/^\s+/, "");
+    p.parentNode.insertBefore(lead, p); if (!rest) p.remove();
+  }
+  function leads() {
+    var list = $("remyChatMessages"); if (!list) return;
+    [].forEach.call(list.querySelectorAll("article.rzc-a:not(.rzc-on):not([data-rz3])"), function (a) {
+      a.setAttribute("data-rz3", "1");
+      if (a.getAttribute("data-rz3-live")) return;                                 // arrived while on the screen: ordinary size, so nothing changes size once seen
+      var part = a.querySelector(":scope > .rzc-p.rzc-t"); if (!part || part !== a.querySelector(":scope > .rzc-p")) return;
+      var bl = part.querySelector(":scope > .rzc-bl"), p = bl && bl.firstElementChild; if (!p || p.tagName !== "P" || p.classList.contains("rz-lead")) return;
+      var more = !!(p.nextElementSibling || part.nextElementSibling && part.nextElementSibling.classList.contains("rzc-p"));
+      var n = leadOf(p.textContent, more, true); if (n > 0) splitAt(p, n);
+    });
+    // the time goes to the end of the answer's foot
+    [].forEach.call(list.querySelectorAll("article.rzc-a"), function (a) {
+      var f = a.querySelector(":scope > .rzc-foot"), tm = [].filter.call(a.querySelectorAll(".rzc-tm"), function (n) { return !n.closest(".rzc-foot"); })[0]; if (!f || !tm) return;
+      var my = f.querySelector(".rz3-time"); if (!my) { my = D.createElement("span"); my.className = "rz3-time"; my.setAttribute("translate", "no"); f.appendChild(my); }
+      var t = tm.textContent.trim(); if (my.textContent !== t) my.textContent = t; if (!tm.classList.contains("rz3-tm-moved")) tm.classList.add("rz3-tm-moved");
+    });
+    // Full screen stands in the newest answer's foot, after More and before the time; it presses the answer's own Full screen button
+    [].forEach.call(list.querySelectorAll("article.rzc-a"), function (a) {
+      var f = a.querySelector(":scope > .rzc-foot"), g = a.querySelector(":scope > .rzc-grow"), mine = f && f.querySelector(".rz3-grow");
+      var want = !!(f && g && !a.classList.contains("rzc-old") && !f.classList.contains("rzc-old") && !a.classList.contains("rzc-on"));
+      if (!want) { if (mine) mine.remove(); a.classList.remove("rz3-has-grow"); return; }
+      if (!mine) { mine = g.cloneNode(true); mine.removeAttribute("hidden"); mine.removeAttribute("data-rz"); mine.removeAttribute("data-f"); mine.classList.remove("x93-grow", "rzc-grow"); mine.classList.add("rz3-grow");
+        mine.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); var o = a.querySelector(":scope > .rzc-grow"); if (o) o.click(); });
+        var tm = f.querySelector(".rz3-time"); f.insertBefore(mine, tm || null); }
+      else { var tm2 = f.querySelector(".rz3-time"); if (tm2 && mine.nextSibling !== tm2) f.insertBefore(mine, tm2); }
+      a.classList.add("rz3-has-grow");
+    });
+    // an answer that is arriving now is marked, so its first line stays ordinary once it is whole
+    [].forEach.call(list.querySelectorAll("article.rzc-a.rzc-on:not([data-rz3-live])"), function (a) { a.setAttribute("data-rz3-live", "1"); });
+  }
+
+  /* ---- 2. the row above the box ---- */
+  var row = null, mo = null, busy = false;
+  function box() { return $("aiComposer"); }
+  function ensureRow() {
+    var c = box(); if (!c) return null;
+    if (!row || !row.isConnected) {
+      row = D.createElement("div"); row.id = "rz3Row"; row.hidden = true;
+      var b = c.querySelector(".ai-box"); c.insertBefore(row, b || c.firstChild);
+    }
+    var dn = $("rzcDown"); if (dn && dn.parentNode !== row) row.appendChild(dn);
+    if (dn && !dn.querySelector(".rz3-lbl")) { var s = D.createElement("span"); s.className = "rz3-lbl"; dn.appendChild(s); }
+    if (dn) { var l = dn.querySelector(".rz3-lbl"), t = T("Latest messages"); if (l.textContent !== t) l.textContent = t; if (dn.getAttribute("aria-label") !== t) dn.setAttribute("aria-label", t); }
+    return row;
+  }
+  function typing() {
+    var i = $("remyInput"), f = $("rzcFiles"), bar = $("rzcBar");
+    return !!((i && i.value.trim()) || (f && !f.hidden && f.children.length) || (bar && !bar.hidden && bar.offsetHeight) || D.querySelector("#aiComposer .rzc-rec:not([hidden])"));
+  }
+  function newestNext() {
+    var list = $("remyChatMessages"); if (!list) return null;
+    var last = list.lastElementChild; while (last && last.offsetHeight === 0 && !last.classList.contains("rzc-next")) last = last.previousElementSibling;
+    return last && last.classList.contains("remy-followups") && last.classList.contains("rzc-next") ? last : null;
+  }
+  function mirror(src) {
+    // the same buttons, drawn in the row; a press goes to the real one, so every step works as it does today
+    var old = row.querySelector(".remy-followups"); if (old) old.remove();
+    var cp = src.cloneNode(true); cp.removeAttribute("id"); cp.setAttribute("data-rz3-of", src.getAttribute("data-of") || "");
+    [].forEach.call(cp.querySelectorAll("[id]"), function (n) { n.removeAttribute("id"); });
+    var real = [].slice.call(src.querySelectorAll("button")), mine = [].slice.call(cp.querySelectorAll("button"));
+    mine.forEach(function (b, k) { b.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); if (real[k]) real[k].click(); }); });
+    cp.setAttribute("data-rz3-len", String(src.innerHTML.length)); row.insertBefore(cp, row.firstChild);
+    return cp;
+  }
+  function fit(cp) {
+    var all = cp.querySelectorAll(".rzc-chip"), more = cp.querySelector(".rzc-chip-m"), open = more && more.getAttribute("aria-expanded") === "true";
+    row.classList.toggle("rz3-all", !!open);
+    // measure every button at its own width first, then set each class once
+    var want = new Map(); [].forEach.call(all, function (b) { want.set(b, { gone: false, two: false, arrow: false }); b.classList.remove("rz3-gone", "rz3-two", "rz3-arrow"); });
+    if (!open && more) {
+      var W = row.clientWidth, gap = 7, used = more.offsetWidth, shown = 0, rest = [].filter.call(all, function (b) { return b !== more; });
+      rest.forEach(function (b) { var w = b.offsetWidth; if (used + gap + w <= W) { used += gap + w; shown++; } else want.get(b).gone = true; });
+      if (!shown && rest[0]) { want.get(more).arrow = true; want.get(rest[0]).gone = false; if (rest[0].offsetWidth + gap + 44 > W) want.get(rest[0]).two = true; }
+    }
+    want.forEach(function (v, b) { b.classList.toggle("rz3-gone", v.gone); b.classList.toggle("rz3-two", v.two); b.classList.toggle("rz3-arrow", v.arrow); if (v.arrow && !b.getAttribute("aria-label")) b.setAttribute("aria-label", b.textContent.trim()); });
+  }
+  // More opens over the messages: a 44 place keeps the box where it was, so nothing under the eye moves
+  function hold(r) {
+    var c = box(), open = !r.hidden && r.classList.contains("rz3-all"), sp = c && c.querySelector(":scope > .rz3-hold");
+    if (!open || !c) { if (sp) sp.remove(); if (r.classList.contains("rz3-over")) { r.classList.remove("rz3-over"); ["left", "right", "bottom", "paddingLeft", "paddingRight", "maxHeight"].forEach(function (k) { r.style[k] = ""; }); } return; }
+    if (!sp) { sp = D.createElement("div"); sp.className = "rz3-hold"; sp.setAttribute("aria-hidden", "true"); }
+    if (sp.nextSibling !== r) c.insertBefore(sp, r);
+    r.classList.add("rz3-over");
+    var cs = getComputedStyle(c), cr = c.getBoundingClientRect(), sr = sp.getBoundingClientRect();
+    r.style.left = "0px"; r.style.right = "0px"; r.style.paddingLeft = cs.paddingLeft; r.style.paddingRight = cs.paddingRight;
+    r.style.bottom = Math.round(cr.bottom - (parseFloat(cs.borderBottomWidth) || 0) - sr.bottom) + "px";
+    // the open list leaves part of the answer in sight: at most half the screen, and never within 140 of the row at the top
+    var tp = D.querySelector("#screen-ai .ai-top"), tb = tp && tp.getClientRects().length ? tp.getBoundingClientRect().bottom : cr.top - innerHeight / 2, z = c.offsetWidth ? cr.width / c.offsetWidth : 1;
+    var most = Math.max(2 * 45 + 16, Math.min(innerHeight / 2, sr.top - tb - 140));
+    r.style.maxHeight = Math.round(most / z) + "px";
+  }
+  function draw() {
+    if (busy) return; busy = true;
+    try {
+      var r = ensureRow(); if (!r) return;
+      var dn = $("rzcDown"), far = dn && !dn.hidden, src = newestNext();
+      // the chat's suggestions belong to the chat: on slides, a mind map, a quiz or writing the row stays away
+      var inChat = true; try { inChat = typeof _aiTool !== "function" || _aiTool() === "chat"; } catch (e) {}
+      if (!inChat) { far = false; src = null; }
+      var list = $("remyChatMessages");
+      if (list) [].forEach.call(list.querySelectorAll(".remy-followups.rzc-next"), function (n) { var on = n === src; if (n.classList.contains("rz3-moved") !== on) n.classList.toggle("rz3-moved", on); });
+      var cp = r.querySelector(".remy-followups");
+      if (far || !src || typing()) { if (cp) cp.remove(); cp = null; }
+      else if (!cp || cp.getAttribute("data-rz3-of") !== (src.getAttribute("data-of") || "") || cp.getAttribute("data-rz3-len") !== String(src.innerHTML.length)) cp = mirror(src);
+      var was = !r.hidden; r.hidden = !(far || cp);
+      if (cp) fit(cp);
+      hold(r);
+      if (was === r.hidden) window.dispatchEvent(new Event("resize"));
+    } finally { busy = false; }
+  }
+  /* ---- 4. flashcards: the line shows where you are, Home on the tray, Previous beside Listen once there is an earlier card ---- */
+  var marks = null;
+  function flash() { try { var s = typeof studyS !== "undefined" ? studyS : window.studyS; return s && s.kind === "flash" ? s : null; } catch (e) { return null; } }
+  function wrapStudy() {
+    if (typeof window._stHead !== "function" || window._stHead.rz3) return;
+    var head = window._stHead, knew = window._stKnew;
+    window._stHead = function (a, b, f) { head.apply(this, arguments); var s = flash(), bar = $("stBar"); if (s && bar && s.idx < s.order.length) bar.style.width = Math.round(100 * (s.idx + 1) / s.order.length) + "%"; studyBits(); try { counts(); } catch (e) {} };
+    window._stHead.rz3 = 1;
+    if (typeof knew === "function") window._stKnew = function (yes) { var s = flash(); if (s && s.flipped) { if (!s.rz3m || s.rz3o !== s.order) { s.rz3m = {}; s.rz3o = s.order; } s.rz3m[s.idx] = !!yes; } return knew.apply(this, arguments); };
+  }
+  function studyBack() {
+    var s = flash(); if (!s || s.idx < 1) return;
+    s.idx--; var m = s.rz3m && s.rz3o === s.order ? s.rz3m[s.idx] : undefined;
+    if (m === true) s.knew = Math.max(0, s.knew - 1);
+    else if (m === false) { var q = s.order[s.idx], k = s.missed.lastIndexOf(q); if (k >= 0) s.missed.splice(k, 1); }
+    if (s.rz3m) delete s.rz3m[s.idx];
+    try { _stRender(); } catch (e) {}
+  }
+  function studyBits() {
+    var top = D.querySelector("#studySession .st-top"); if (!top) return;
+    var home = top.querySelector(".rz3-st-home");
+    if (!home) { home = D.createElement("button"); home.type = "button"; home.className = "rz3-st-home"; home.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h5v-6h4v6h5V9.5"/></svg>';
+      home.addEventListener("click", function () { try { studyClose(); } catch (e) {} try { switchTab("home"); } catch (e) {} }); top.appendChild(home); }
+    home.setAttribute("aria-label", T("Home")); home.title = T("Home");
+    var s = flash(), say = D.querySelector("#stBody .st-card .st-say"), card = D.querySelector("#stBody .st-card"), prev = card && card.querySelector(".rz3-st-prev");
+    if (!s || !card || s.idx < 1 || s.idx >= s.order.length) { if (prev) prev.remove(); return; }
+    if (!prev) { prev = D.createElement("button"); prev.type = "button"; prev.className = "rz3-st-prev"; prev.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span></span>';
+      prev.addEventListener("click", studyBack); }
+    prev.querySelector("span").textContent = T("Previous");
+    var row = card.querySelector(".rz3-st-row"); if (!row) { row = D.createElement("div"); row.className = "rz3-st-row"; }
+    if (say) { if (say.parentNode !== row) { card.insertBefore(row, say); row.appendChild(say); } }
+    else if (!row.parentNode) card.appendChild(row);
+    if (prev.parentNode !== row) row.insertBefore(prev, row.firstChild);
+  }
+  /* ---- 5. writing: what Ramz wrote stands on paper (black Times New Roman on white) inside the answer, in every look ---- */
+  var PAPER_SKIP = /\b(x93-grow|rzc-grow|chat-action-bar|chat-continue-btn|chat-thinking|ai-thinking|ai-think|ai-noted|remy-followups|rz3-paper)\b/;
+  function paper() {
+    var list = $("citeChatMessages"); if (!list) return;
+    [].forEach.call(list.querySelectorAll(".chat-bubble-assistant:not(.chat-bubble-error):not(.chat-bubble-clarify)"), function (b) {
+      if (b.querySelector(":scope > .rz3-paper")) return;
+      var kids = [].slice.call(b.children).filter(function (k) { return k.tagName !== "BUTTON" && !PAPER_SKIP.test(k.className || "") && !k.hasAttribute("data-think"); });
+      if (!kids.length) return;
+      var w = D.createElement("div"); w.className = "rz3-paper rz-hand"; b.insertBefore(w, kids[0]);
+      kids.forEach(function (k) { w.appendChild(k); });
+    });
+  }
+  function paperWatch() {
+    if (typeof window.renderCiteChatMessages !== "function" || window.renderCiteChatMessages.rz3) return;
+    var f = window.renderCiteChatMessages; window.renderCiteChatMessages = function () { var r = f.apply(this, arguments); try { paper(); } catch (e) {} return r; }; window.renderCiteChatMessages.rz3 = 1; try { paper(); } catch (e) {}
+  }
+  var toolsSeen = false;
+  function toolWatch() { if (toolsSeen) return; var ids = ["aiRemyPanel", "remySlidesView", "remyChatView", "aiQuizPanel", "aiCitePanel", "aiDeckPanel"], got = 0, m = new MutationObserver(function () { soon(); });
+    ids.forEach(function (i) { var e = $(i); if (e) { got++; m.observe(e, { attributes: true, attributeFilter: ["style", "hidden"] }); } }); if (got) toolsSeen = true; }
+  function studyWatch() { toolWatch(); paperWatch(); wrapStudy(); var st = $("studySession"); if (st && !st.rz3) { st.rz3 = 1; new MutationObserver(function () { studyBits(); }).observe($("stBody") || st, { childList: true }); } }
+
+  /* ---- 6. the + sheet says what it is for, in the words the + button already has in each language ---- */
+  function sheetHead() {
+    var z = $("rzcSheet"); if (!z || z.hidden) return;
+    var h = z.querySelector(".rz3-sheet-h"), plus = D.querySelector("#aiComposer .ai-plus"), w = T("Add a photo or a file");
+    if (plus && plus.getAttribute("aria-label") !== w) plus.setAttribute("aria-label", w);
+    [].forEach.call(z.querySelectorAll("[data-pick]"), function (b) {
+      var n = [].slice.call(b.querySelectorAll("span, b, small")).filter(function (x) { return !x.children.length && x.textContent.trim(); }).pop();
+      if (!n) return; if (!n.hasAttribute("data-rz3-en")) n.setAttribute("data-rz3-en", n.textContent.trim());
+      var v = T(n.getAttribute("data-rz3-en")); if (n.textContent !== v) n.textContent = v;
+    });
+    if (!h) { h = D.createElement("p"); h.className = "rz3-sheet-h"; h.setAttribute("aria-hidden", "true"); z.insertBefore(h, z.firstChild); }
+    if (h.textContent !== w) h.textContent = w;
+    var c = $("aiComposer"); if (c) { var b = Math.max(0, Math.round(innerHeight - c.getBoundingClientRect().top)) + "px"; if (D.documentElement.style.getPropertyValue("--rz3-sheet-top") !== b) D.documentElement.style.setProperty("--rz3-sheet-top", b); }
+  }
+  var t = 0; function soon() { if (!t) t = requestAnimationFrame(function () { t = 0; leads(); draw(); try { sheetHead(); } catch (e) {} try { hints(); } catch (e) {} }); }
+
+  /* ---- the count under the exam's and the flashcards' title, in the person's language (the words layer had no sentence for these two,
+     so Arabic showed the English line with its number thrown to the far end) ---- */
+  var CNT = [
+    [/^(\d+) of (\d+) answered$/, { es: "{1} de {2} respondidas", fr: "{1} sur {2} répondues", pt: "{1} de {2} respondidas", ar: "تمت الإجابة عن {1} من {2}", zh: "已答 {1} / {2} 题", hi: "{2} में से {1} के उत्तर दिए" }],
+    [/^Card (\d+) of (\d+)$/, { es: "Tarjeta {1} de {2}", fr: "Carte {1} sur {2}", pt: "Cartão {1} de {2}", ar: "البطاقة {1} من {2}", zh: "第 {1} 张卡片，共 {2} 张", hi: "कार्ड {1} / {2}" }]
+  ];
+  function counts() {
+    var el = $("stSub"); if (!el) return;
+    var now = el.textContent.trim(); if (now !== el.dataset.rz3out) el.dataset.rz3en = now;
+    var en = el.dataset.rz3en || now, l = "en"; try { l = (window.x95 && x95.lang && x95.lang()) || H.lang || "en"; } catch (e) {}
+    var out = en;
+    if (l !== "en") CNT.forEach(function (c) { var m = c[0].exec(en); if (m && c[1][l]) out = c[1][l].replace("{1}", m[1]).replace("{2}", m[2]); });
+    el.dataset.rz3out = out; if (out !== now) el.textContent = out;
+  }
+  /* ---- the words in an empty box are whole at every letter size: measured as drawn, so the app's zoomed letters count too.
+     The room is taken from the box around it, never from the field itself, whose size can follow its own hint ---- */
+  var HL = { remyInput: ["Ask Ramz anything", "Ask Ramz", "Ramz"], quizInput: ["Paste notes or type a topic", "Notes or a topic", "A topic"], deckInput: ["Your topic, in a few words", "Your topic", "Topic"], summarizeInput: ["Paste your notes", "Your notes", "Notes"], citeInput: ["Ask for a draft, or paste your work", "Ask for a draft", "Your work", "Draft"] }, probe = null, hx = false, HM = {}, hn = 0, hq = 0;
+  // the one-word hints for the narrowest boxes, in every language the app speaks
+  var HW = { Notes: ["Notas", "Notes", "Notas", "ملاحظات", "笔记", "नोट्स"], Topic: ["Tema", "Sujet", "Tema", "الموضوع", "主题", "विषय"], Draft: ["Borrador", "Brouillon", "Rascunho", "مسودة", "草稿", "ड्राफ़्ट"] };
+  function TH(w) { var i = LANGS.indexOf(lang()); if (HW[w]) return i >= 0 && HW[w][i] ? HW[w][i] : w; return T(w); }
+  function hintRoom(t) {
+    // the field that holds the box is as wide as the room left beside the round buttons, whatever the hint says
+    var bx = t.closest(".ai-box") || t.parentNode, fd = t.closest(".rzc-field") || bx, c = getComputedStyle(t), rtl = c.direction === "rtl", tr = t.getBoundingClientRect(), fr = fd.getBoundingClientRect(), s = t.offsetWidth ? tr.width / t.offsetWidth : 1;
+    var fc = getComputedStyle(fd), pl = (parseFloat(c.paddingLeft) + parseFloat(c.borderLeftWidth)) * s, pr = (parseFloat(c.paddingRight) + parseFloat(c.borderRightWidth)) * s;
+    var l0 = fr.left + (parseFloat(fc.paddingLeft) + parseFloat(fc.borderLeftWidth)) * s + pl, r0 = fr.right - (parseFloat(fc.paddingRight) + parseFloat(fc.borderRightWidth)) * s - pr, br = fr;
+    [].forEach.call(bx.querySelectorAll("button"), function (b) { if (!b.getClientRects().length || getComputedStyle(b).visibility === "hidden") return; var q = b.getBoundingClientRect(); if (!q.width || q.bottom <= tr.top || q.top >= tr.bottom) return;
+      if (!rtl && q.left > l0 + 8 && q.left < r0) r0 = q.left; if (rtl && q.right < r0 - 8 && q.right > l0) l0 = q.right; });
+    return { room: r0 - l0 - 4, key: Math.round(br.width) + "|" + (H.getAttribute("data-text") || "") + "|" + (H.lang || "") };
+  }
+  function hints() {
+    if (hx) return; hx = true;
+    // two writers of one hint must never take turns: past 12 changes in two seconds, stop for a while
+    var now = Date.now(); if (now - hq > 2000) { hq = now; hn = 0; } if (hn > 12) { hx = false; return; }
+    try {
+      Object.keys(HL).forEach(function (id) {
+        var t = $(id); if (!t || !t.offsetWidth || !t.parentNode) return;
+        var list = HL[id].map(TH), p = t.getAttribute("placeholder") || "", k = list.indexOf(p); if (k < 0) k = HL[id].indexOf(p); if (k < 0) return;
+        var m = hintRoom(t), pick = HM[id] && HM[id].key === m.key ? HM[id].i : -1;
+        if (pick < 0) {
+          var c = getComputedStyle(t);
+          if (!probe) { probe = D.createElement("span"); probe.setAttribute("aria-hidden", "true"); probe.style.cssText = "position:absolute;visibility:hidden;white-space:pre;left:-9999px;top:0;pointer-events:none"; }
+          probe.style.font = c.font; probe.style.letterSpacing = c.letterSpacing; t.parentNode.appendChild(probe);
+          for (pick = 0; pick < list.length - 1; pick++) { probe.textContent = list[pick]; if (probe.getBoundingClientRect().width <= m.room) break; }
+          probe.remove(); HM[id] = { key: m.key, i: pick };
+        }
+        if (list[pick] !== p) { hn++; t.setAttribute("placeholder", list[pick]); t._hint = list[pick]; }
+      });
+    } finally { hx = false; }
+  }
+  /* laptop: Ramz's page stands 10 below the app's bar, as the side list does, and ends at the foot of the screen at every letter size */
+  function railFix() {
+    var s = $("screen-ai"); if (!s) return;
+    var t = parseFloat(s.style.top), h = parseFloat(s.style.height), on = innerWidth >= 900 && isFinite(t) && isFinite(h) && H.classList.contains("rzc-stage");
+    if (!on) { if (H.classList.contains("rz3-rail")) { H.classList.remove("rz3-rail"); H.style.removeProperty("--rz3-top"); H.style.removeProperty("--rz3-h"); } return; }
+    var z = parseFloat(getComputedStyle(H).zoom) || 1, g = 10 / z, a = (Math.round((t + g) * 100) / 100) + "px", b = (Math.round((h - g) * 100) / 100) + "px";
+    if (H.style.getPropertyValue("--rz3-top") !== a) H.style.setProperty("--rz3-top", a);
+    if (H.style.getPropertyValue("--rz3-h") !== b) H.style.setProperty("--rz3-h", b);
+    if (!H.classList.contains("rz3-rail")) H.classList.add("rz3-rail");
+  }
+  function start() {
+    var list = $("remyChatMessages"), c = box(); if (!list || !c) return setTimeout(start, 400);
+    ensureRow(); widths();
+    mo = new MutationObserver(function (l) { if (l.some(function (m) { return m.type !== "attributes" || m.attributeName !== "class" || !/\brz3-moved\b/.test((m.target.className || "") + " " + (m.oldValue || "")); })) soon(); });
+    mo.observe(list, { childList: true, subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ["class", "aria-expanded"] });
+    // the row's own changes are not news: only what happens elsewhere in the foot is
+    new MutationObserver(function (l) { if (l.some(function (m) { return !(row && row.contains(m.target)) || m.target.id === "rzcDown"; })) soon(); }).observe(c, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "class"] });
+    D.addEventListener("input", function (e) { if (e.target && e.target.id === "remyInput") soon(); }, true);
+    addEventListener("resize", function () { widths(); soon(); setTimeout(hints, 120); railFix(); });
+    var sa = $("screen-ai"); if (sa) new MutationObserver(railFix).observe(sa, { attributes: true, attributeFilter: ["style"] }); railFix();
+    var hb = []; Object.keys(HL).forEach(function (id) { var e = $(id); if (e) hb.push(e); });
+    var ho = new MutationObserver(function () { if (!hx) requestAnimationFrame(hints); }); hb.forEach(function (e) { ho.observe(e, { attributes: true, attributeFilter: ["placeholder"] }); });
+    new MutationObserver(function () { setTimeout(hints, 80); }).observe(H, { attributes: true, attributeFilter: ["data-text", "data-text-vp", "lang"] });
+    if (D.fonts && D.fonts.ready) D.fonts.ready.then(hints);
+    // a new mode or a new language under the name: measure it again
+    var tp = D.querySelector("#screen-ai .ai-top"), nt = 0;
+    if (tp) new MutationObserver(function () { if (!nt) nt = requestAnimationFrame(function () { nt = 0; name(); }); }).observe(tp, { childList: true, subtree: true, characterData: true });
+    new MutationObserver(function () { name(); try { counts(); } catch (e) {} setTimeout(name, 300); }).observe(H, { attributes: true, attributeFilter: ["lang", "dir", "data-text", "data-text-vp"] });
+    setTimeout(name, 600); if (D.fonts && D.fonts.ready) D.fonts.ready.then(name);
+    new MutationObserver(function () { try { sheetHead(); } catch (e) {} }).observe(D.documentElement, { attributes: true, attributeFilter: ["class"] });
+    // the study code can arrive later than this file: look every 2 s until it is wrapped and watched
+    var sw = setInterval(function () { studyWatch(); if (window._stHead && window._stHead.rz3 && $("studySession") && $("studySession").rz3 && window.renderCiteChatMessages && window.renderCiteChatMessages.rz3) clearInterval(sw); }, 2000); studyWatch();
+    soon();
+  }
+  if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", start); else start();
 })();

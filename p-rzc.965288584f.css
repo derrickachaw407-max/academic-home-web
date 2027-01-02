@@ -1,0 +1,929 @@
+/* Academic-Home 11.6: Ramz's chat, live (p-rzc). The same paper, ink, navy and brass as the rest of the app. */
+html body #remyChatMessages { gap: 10px; overflow-anchor: none; }
+html body #remyChatMessages > * { flex: 0 0 auto; }
+
+/* the bar at the top: no blur under it, and on a laptop it stays below the app's own bar instead of sliding under it */
+html body #screen-ai#screen-ai .ai-top::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: linear-gradient(var(--d-base) 74%, transparent) !important; }
+html.x96-rail body #screen-ai#screen-ai .ai-top { top: 78px !important; }
+
+/* ---- your message ---- */
+.rzc-me { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; align-self: stretch; margin-top: 10px; scroll-margin-top: 90px; }
+html body #remyChatMessages .rzc-me .rzc-u.rzc-u { max-width: min(82%, 620px); border-radius: 20px !important; border-end-end-radius: 6px !important; padding: 11px 16px !important; font: 500 16px/1.45 var(--sans) !important; white-space: pre-wrap; overflow-wrap: anywhere; outline: none; }
+.rzc-f { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 13px; font-weight: 500; opacity: .85; }
+.rzc-f svg { width: 16px; height: 16px; flex: none; }
+.rzc-q { display: flex; align-items: flex-start; gap: 6px; max-width: min(82%, 620px); padding: 2px 4px; border: 0; background: none; color: var(--d-muted); font: 400 13px/1.4 var(--sans); text-align: start; cursor: pointer; }
+.rzc-q svg { width: 15px; height: 15px; flex: none; margin-top: 1px; }
+.rzc-q span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.rzc-ver { display: flex; align-items: center; gap: 2px; color: var(--d-muted); font: 500 13px var(--sans); }
+.rzc-vb { width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+.rzc-vb svg { width: 16px; height: 16px; }
+html[dir=rtl] .rzc-vb svg, html[dir=rtl] .rzc-q svg, html[dir=rtl] .rzc-i[data-rz=reply] svg { transform: scaleX(-1); }
+.rzc-vb:disabled { opacity: .3; cursor: default; }
+.rzc-w { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 6px; color: var(--d-muted); font: 500 13px var(--sans); }
+.rzc-w > svg { width: 14px; height: 14px; }
+.rzc-wb { min-height: 32px; padding: 0 8px; border: 0; background: none; color: var(--d-text); font: 600 13px var(--sans); cursor: pointer; }
+.rzc-waits .rzc-u { opacity: .62; }
+.rzc-edited .rzc-u { opacity: .62; }
+.rzc-time { align-self: center; margin: 10px 0 0; color: var(--d-muted); font: 500 12.5px var(--sans); }
+
+/* ---- Ramz's answer: short parts on paper ---- */
+html body #remyChatMessages .rzc-a.rzc-a.rzc-a, html body #x93FullBody .rzc-a.rzc-a.rzc-a { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 0; align-self: stretch; max-width: 100% !important; padding: 0 !important; margin: 0; background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+.rzc-a > * { grid-column: 1 / -1; min-width: 0; }
+.rzc-p { position: relative; box-sizing: border-box; justify-self: start; max-width: min(94%, 700px); padding: 12px 16px; border-radius: 16px; background: var(--d-paper); color: var(--d-ink); box-shadow: 0 1px 2px rgba(20, 30, 60, .1); outline: none; transform: translateX(var(--sw, 0px)); overflow-wrap: break-word; }
+.rzc-p.rzc-long { max-width: min(100%, 760px); padding: 16px 20px; }
+.rzc-a > .rzc-p:first-child, .rzc-did + .rzc-p { border-start-start-radius: 5px; }
+.rzc-p:focus-visible, .rzc-u:focus-visible { outline: 2px solid var(--d-brass) !important; outline-offset: 2px !important; }
+html body .rzc-p .rzc-bl > *, html body .rzc-p .rzc-bl p, html body .rzc-p .rzc-bl li { font: 400 16px/1.55 var(--rz-font); color: #000; }
+.rzc-p .rzc-bl p { margin: 0; }
+.rzc-p > * + .rzc-bl, .rzc-p > * + .rzc-h { margin-top: 9px; }
+.rzc-p > .rzc-h + .rzc-bl { margin-top: 3px; }
+.rzc-h { margin: 0; font: 700 16px/1.4 var(--rz-font) !important; color: #000 !important; }
+.rzc-bl ul, .rzc-bl ol { margin: 0; padding-inline-start: 22px; }
+.rzc-bl li + li { margin-top: 5px; }
+.rzc-bl li::marker { color: #565656; }
+.rzc-end > :last-child::after, .rzc-end > :is(ol, ul) > li:last-child::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-inline-start: 5px; border-radius: 50%; background: var(--d-brass); vertical-align: 1px; animation: rzcDot 1s ease-in-out infinite; }
+.rzc-end > :is(ol, ul):last-child::after { display: none; }
+@keyframes rzcDot { 50% { opacity: .25; transform: scale(.7); } }
+
+/* ---- cards ---- */
+.rzc-card { width: min(100%, 560px); max-width: 100%; padding: 14px 16px; }
+.rzc-k-table { width: auto; max-width: min(100%, 760px); }
+:is(#remyChatMessages, #x93FullBody) .rzc-card p.rzc-k { margin: 0 0 8px; font: 600 13px/1.3 var(--sans) !important; color: #565656 !important; }
+:is(#remyChatMessages, #x93FullBody) .rzc-card p.rzc-qq { margin: 0 0 12px; font: 700 17px/1.4 var(--rz-font) !important; color: #000 !important; }
+.rzc-opts { display: grid; gap: 8px; }
+.rzc-opt { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid rgba(20, 30, 60, .16); border-radius: 12px; background: #fff; color: #000; font: 400 16px/1.35 var(--rz-font); text-align: start; cursor: pointer; transition: background-color .18s, border-color .18s, opacity .18s, transform .12s; }
+.rzc-opt b { flex: none; width: 1.1em; color: #565656; font: 700 14px var(--sans); }
+.rzc-opt span { flex: 1; min-width: 0; }
+.rzc-opt svg { flex: none; width: 20px; height: 20px; }
+.rzc-opt:active:not([aria-disabled]) { transform: scale(.985); }
+.rzc-opt[aria-disabled] { cursor: default; }
+.rzc-opt.ok { border-color: #12896a; background: #e6f4ee; } .rzc-opt.ok svg, .rzc-opt.ok b { color: #0c6b52; }
+.rzc-opt.no { border-color: #b5483f; background: #fbeceb; } .rzc-opt.no svg, .rzc-opt.no b { color: #97352d; }
+.rzc-opt.off { opacity: .5; }
+:is(#remyChatMessages, #x93FullBody) .rzc-card p.rzc-fb { margin: 12px 0 0; font: 400 16px/1.5 var(--rz-font) !important; color: #000 !important; }
+:is(#remyChatMessages, #x93FullBody) .rzc-card .rzc-fb b { font-family: var(--sans); font-size: 14.5px; } .rzc-fb.ok b { color: #0c6b52; } .rzc-fb.no b { color: #97352d; }
+.rzc-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 12px; }
+.rzc-b1, .rzc-b2 { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 12px; font: 600 14.5px/1.2 var(--sans); cursor: pointer; }
+.rzc-b1 { background: var(--d-main); color: var(--d-main-ink); }
+.rzc-b2 { padding: 0 8px; font-size: 14px; background: none; color: #1d2535; }
+.rzc-row > .rzc-b2:first-child { margin-inline-start: -8px; }
+.rzc-b1 svg, .rzc-b2 svg { width: 17px; height: 17px; flex: none; }
+:is(#remyChatMessages, #x93FullBody) .rzc-card p.rzc-score { margin: 0 0 10px; font: 700 22px/1.2 var(--sans) !important; color: #565656 !important; } .rzc-score b { font-size: 40px; color: #1d2535; }
+.rzc-dots { display: flex; gap: 5px; } .rzc-dots i { flex: 1; max-width: 44px; height: 6px; border-radius: 3px; background: #12896a; } .rzc-dots i.no { background: #c98079; }
+:is(#remyChatMessages, #x93FullBody) .rzc-paper p { margin: 0 0 10px; font: 400 16px/1.55 "Times New Roman", Times, serif !important; color: #000 !important; } :is(#remyChatMessages, #x93FullBody) .rzc-paper p:last-child { margin: 0; }
+.rzc-paper { padding-inline-start: 14px; border-inline-start: 3px solid #dcdce1; }
+.rzc-ta { display: block; box-sizing: border-box; width: 100%; padding: 12px; border: 1px solid rgba(20, 30, 60, .18); border-radius: 12px; background: #fff; color: #000; font: 400 16px/1.55 "Times New Roman", Times, serif; resize: none; overflow: hidden; outline: none; box-shadow: none; }
+.rzc-tl { margin: 0; padding: 0; list-style: none; }
+.rzc-tl button { display: flex; align-items: flex-start; gap: 12px; width: 100%; min-height: 44px; padding: 10px 0; border: 0; background: none; color: #000; font: 400 16px/1.45 var(--rz-font); text-align: start; cursor: pointer; }
+.rzc-tl i { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border: 1.6px solid #7a7a7a; border-radius: 50%; color: transparent; transition: background-color .2s, border-color .2s; }
+.rzc-tl i svg { width: 14px; height: 14px; stroke-width: 2.6; }
+.rzc-tl [aria-checked=true] i { background: #12896a; border-color: #12896a; color: #fff; } .rzc-tl [aria-checked=true] span { color: #565656; text-decoration: line-through; }
+.rzc-prog { height: 5px; margin-bottom: 6px; border-radius: 3px; background: rgba(20, 30, 60, .1); overflow: hidden; } .rzc-prog i { display: block; height: 100%; border-radius: 3px; background: #12896a; transition: width .35s cubic-bezier(.2, .8, .3, 1); }
+.rzc-tw { overflow-x: auto; margin: -2px -4px; padding: 2px 4px; outline: none; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+.rzc-tw table, .rzc-fulltable table { width: 100%; border-collapse: collapse; }
+:is(#remyChatMessages, #x93FullBody) :is(.rzc-tw, .rzc-fulltable) :is(th, td) { min-width: 84px; padding: 9px 12px; border: 0; border-bottom: 1px solid rgba(20, 30, 60, .12); background: none; font: 400 16px/1.4 var(--rz-font) !important; color: #000 !important; text-align: start; vertical-align: top; }
+:is(#remyChatMessages, #x93FullBody) :is(.rzc-tw, .rzc-fulltable) th { font-weight: 700 !important; border-bottom-color: rgba(20, 30, 60, .35); }
+:is(#remyChatMessages, #x93FullBody) :is(.rzc-tw, .rzc-fulltable) tr:last-child td { border-bottom: 0; }
+.rzc-fulltable { padding: 16px; border-radius: 16px; background: var(--d-paper); overflow-x: auto; }
+.rzc-code { margin: 0; overflow-x: auto; font: 400 14px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #14213f; white-space: pre; direction: ltr; text-align: left; background: none; border: 0; padding: 0; }
+.rzc-code code { background: none; padding: 0; font: inherit; color: inherit; }
+
+/* ---- under an answer ---- */
+html body #remyChatMessages .rzc-src, html body #x93FullBody .rzc-src { display: flex; flex-wrap: nowrap; gap: 8px; margin: 2px 0 0; padding: 2px 0 4px !important; border: 0; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; }
+.rzc-src::-webkit-scrollbar { display: none; }
+html body .rzc-src .rzc-s.x96-tab { flex: 0 0 auto; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr auto; gap: 2px 9px; align-items: start; width: 232px; min-height: 72px; height: auto; padding: 10px 12px; border: 0; border-radius: 14px; background: var(--d-paper); color: #000; box-shadow: 0 1px 0 rgba(20, 30, 60, .07); text-align: start; white-space: normal; scroll-snap-align: start; cursor: pointer; }
+.rzc-src .rzc-s:only-child { width: min(100%, 420px) !important; }
+.rzc-s-n { grid-row: 1 / 3; display: grid; place-items: center; min-width: 20px; height: 20px; border-radius: 6px; background: #ececef; color: #000; font: 700 12px var(--sans); }
+.rzc-s-t { font: 700 15px/1.3 var(--rz-font); color: #000; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.rzc-s-by { font: 500 12.5px/1.3 var(--sans); color: #565656; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rzc-refs { display: none; }
+#x93FullBody .rzc-refs { display: block; padding: 4px 4px 0; } #x93FullBody .rzc-refs :is(ol, li, .rzc-h) { font: 400 16px/1.55 var(--rz-font) !important; color: var(--d-text) !important; } #x93FullBody .rzc-refs .rzc-h { font-weight: 700 !important; } #x93FullBody .rzc-refs ol { padding-inline-start: 24px; } #x93FullBody .rzc-refs li { margin: 6px 0; overflow-wrap: anywhere; }
+#x93FullBody .rzc-a .rzc-src { display: none !important; }
+html body #x93FullBody .rzc-a .rzc-p { max-width: 100%; width: 100%; padding: 18px 22px; }
+#x93FullBody .rzc-a .rzc-grow { display: none; }
+:is(#remyChatMessages, #x93FullBody) .rzc-notes p { margin: 0; font: 500 13.5px/1.45 var(--sans) !important; color: var(--d-muted) !important; }
+.rzc-notes button { min-height: 32px; border: 0; background: none; color: var(--d-text); font: 600 13.5px var(--sans); cursor: pointer; }
+.rzc-stopped { display: flex; align-items: center; gap: 10px; color: var(--d-muted); font: 500 14px var(--sans); }
+html body .rzc-a > .rzc-foot { grid-column: 1; display: flex; align-items: center; margin-inline-start: -8px; min-height: 40px; }
+.rzc-i { width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--d-muted); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color .15s, transform .12s; }
+.rzc-i svg { width: 19px; height: 19px; }
+.rzc-i:active { transform: scale(.88); }
+.rzc-i[aria-pressed=true], .rzc-i.on { color: var(--d-brass); }
+html body #screen-ai .rzc-a > .x93-grow.rzc-grow { position: relative; inset: auto; grid-column: 2; justify-self: start; align-self: center; width: 40px; height: 40px; display: grid; place-items: center; background: none !important; border: 0 !important; box-shadow: none !important; opacity: 1; color: var(--d-muted) !important; }
+html body #screen-ai .rzc-a > .x93-grow.rzc-grow svg { width: 18px; height: 18px; }
+html body #screen-ai .rzc-a > .x93-grow.rzc-grow[hidden] { display: none; }
+html body #screen-ai #remyChatMessages .rzc-foot .x93-amore.rzc-i { position: relative; inset: auto; width: 40px; height: 40px; opacity: 1; background: none; color: var(--d-muted) !important; }
+.rzc-old > .rzc-i:not(.x93-amore) { display: none; }
+html body .rzc-a > .rzc-foot.rzc-old { min-height: 28px; } html body #screen-ai #remyChatMessages .rzc-foot.rzc-old .x93-amore.rzc-i { height: 28px; position: relative; } .rzc-old > .x93-amore::after { content: ""; position: absolute; inset: -8px 0; } html body #screen-ai .rzc-old ~ .x93-grow.rzc-grow { display: none; }
+@media (hover: hover) and (pointer: fine) { .rzc-i:hover { color: var(--d-text); } html body #screen-ai #remyChatMessages .rzc-foot .x93-amore.rzc-i:hover, html body #screen-ai .rzc-a > .x93-grow.rzc-grow:hover { color: var(--d-text) !important; transform: none; } .rzc-opt:hover:not([aria-disabled]) { border-color: #1d2535; } .rzc-b2:hover { text-decoration: underline; text-underline-offset: 3px; } }
+html body .rzc-a > .rzc-why { padding: 12px 14px; border-radius: 16px; background: var(--d-paper); justify-self: start; }
+.rzc-did { color: var(--d-muted); font: 500 14px/1.4 var(--sans); }
+.rzc-did-b { display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.rzc-did-b svg { width: 16px; height: 16px; } .rzc-did-b svg:first-child { color: var(--d-brass); } .rzc-chev { transition: transform .2s; } .rzc-did.open .rzc-chev { transform: rotate(180deg); }
+.rzc-did ol { margin: 0 0 6px; padding-inline-start: 24px; } .rzc-did li { margin: 3px 0; }
+.rzc-rxs { position: absolute; bottom: -11px; inset-inline-end: 12px; margin: 0 !important; }
+.rzc-has-rx { margin-bottom: 9px; }
+.rzc-rxc { position: relative; width: 28px; height: 28px; display: grid; place-items: center; padding: 0; border: 2px solid var(--d-base); border-radius: 50%; background: var(--d-surface); color: var(--d-text); cursor: pointer; }
+.rzc-rxc::after { content: ""; position: absolute; inset: -8px; }
+.rzc-rxc svg { width: 16px; height: 16px; }
+.rzc-rx-love { color: #b03a55 !important; } .rzc-rx-got { color: #0c6b52 !important; } .rzc-rx-aha { color: #8a6412 !important; }
+.rzc-huh { margin-top: 10px !important; }
+
+/* ---- next steps and choices ---- */
+html body #remyChatMessages .rzc-next, html body #remyChatMessages .rzc-choose { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 4px; padding: 0; overflow: visible; }
+html body .rzc-chip, html body #remyChatMessages .rzc-next .rzc-chip { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; min-height: 42px; padding: 9px 15px; border: 1px solid var(--d-line); border-radius: 21px; background: var(--d-surface); color: var(--d-text); font: 550 15px/1.3 var(--sans); text-align: start; white-space: normal; cursor: pointer; box-shadow: none; transition: transform .12s, border-color .15s; }
+.rzc-chip svg { width: 17px; height: 17px; flex: none; }
+.rzc-chip:active, .rzc-c:active { transform: scale(.97); }
+html body .rzc-p .rzc-chip { border-color: rgba(20, 30, 60, .16); background: #fff; color: #1d2535; }
+html body #remyChatMessages .rzc-next .rzc-chip-m { border-color: transparent; background: none; color: var(--d-muted); }
+html body #remyChatMessages .rzc-choose { flex-direction: column; align-items: stretch; max-width: 460px; }
+.rzc-c { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 50px; padding: 11px 16px; border: 1px solid var(--d-line); border-radius: 16px; background: var(--d-surface); color: var(--d-text); font: 600 16px/1.3 var(--sans); text-align: start; cursor: pointer; transition: transform .12s, border-color .15s; }
+.rzc-c-o { border-color: transparent; background: none; color: var(--d-muted); font-weight: 550; } .rzc-c-o svg { width: 18px; height: 18px; }
+@media (hover: hover) and (pointer: fine) { html body #remyChatMessages .rzc-next .rzc-chip:hover, .rzc-c:hover { border-color: var(--d-brass); } }
+
+/* ---- what Ramz is doing ---- */
+.rzc-now { align-self: stretch; padding: 4px 2px; }
+.rzc-now-l { display: flex; align-items: center; gap: 10px; min-height: 30px; color: var(--d-text); font: 550 15px/1.35 var(--sans); }
+.rzc-star { flex: none; width: 22px; height: 22px; color: var(--d-brass); animation: rzcStar 2.4s ease-in-out infinite; } .rzc-star svg { width: 22px; height: 22px; display: block; }
+@keyframes rzcStar { 0%, 100% { transform: rotate(0) scale(1); } 50% { transform: rotate(90deg) scale(.78); } }
+.rzc-now-w { min-width: 0; } .rzc-now-t { color: var(--d-muted); font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rzc-ph { display: grid; gap: 9px; } .rzc-ph i { height: 11px; border-radius: 6px; background: linear-gradient(90deg, rgba(120, 126, 145, .2) 25%, rgba(120, 126, 145, .36) 45%, rgba(120, 126, 145, .2) 65%); background-size: 300% 100%; animation: rzcSh 1.5s linear infinite; } .rzc-ph i:nth-child(2) { width: 86%; } .rzc-ph i:nth-child(3) { width: 58%; }
+.rzc-ph-a { width: min(94%, 520px); margin-top: 8px; padding: 16px; border-radius: 5px 16px 16px 16px; background: color-mix(in srgb, var(--d-surface) 80%, transparent); box-sizing: border-box; }
+html[dir=rtl] .rzc-ph-a { border-radius: 16px 5px 16px 16px; }
+@keyframes rzcSh { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+
+/* ---- something went wrong; short notes; Ramz's plan cards ---- */
+html body #remyChatMessages .rzc-err { align-self: stretch; max-width: 560px; margin: 0; padding: 14px 16px; border: 0; border-radius: 16px; background: var(--d-surface); color: var(--d-text); }
+.rzc-err p { margin: 0; font: 500 15.5px/1.45 var(--sans); }
+html[data-theme] .rzc-err .rzc-b2 { color: var(--d-text); }
+html body #remyChatMessages .rzc-err .rzc-b1 { background: var(--d-main); color: var(--d-main-ink); border: 0; margin: 0; text-decoration: none; }
+.rzc-note { align-self: flex-start; color: var(--d-muted); font: 500 15px/1.45 var(--sans); }
+.rzc-old1 { display: grid; gap: 8px; }
+html body #remyChatMessages .rzc-old1 .rzc-pl.rzc-pl { max-width: 560px !important; border-radius: 16px !important; border-start-start-radius: 5px !important; padding: 16px !important; box-shadow: 0 1px 0 rgba(20, 30, 60, .07) !important; }
+
+/* ---- something Ramz makes: being made, ready, or not made ---- */
+.rzc-job { align-self: flex-start; display: grid; gap: 12px; width: min(100%, 460px); box-sizing: border-box; padding: 14px 16px; border-radius: 5px 16px 16px 16px; background: var(--d-surface); color: var(--d-text); box-shadow: 0 1px 0 rgba(20, 30, 60, .07); }
+html[dir=rtl] .rzc-job { border-radius: 16px 5px 16px 16px; }
+.rzc-jh { display: flex; align-items: flex-start; gap: 12px; } .rzc-jh > div { min-width: 0; } .rzc-ji { flex: none; color: var(--d-brass); } .rzc-ji svg { width: 24px; height: 24px; display: block; }
+.rzc-jn { margin: 0; font: 650 16px/24px var(--sans); } .rzc-js { margin: 1px 0 0; font: 450 15px/1.4 var(--sans); color: var(--d-muted); overflow-wrap: anywhere; }
+.rzc-jw { min-height: 24px; } .rzc-je p { margin: 0; font: 500 15px/1.45 var(--sans); }
+.rzc-jb { align-items: center; margin: 0; } .rzc-jr { display: inline-flex; align-items: center; gap: 6px; font: 550 14.5px var(--sans); color: var(--d-muted); margin-inline-start: auto; } .rzc-jr svg { width: 18px; height: 18px; color: var(--d-brass); }
+
+/* ---- the box to write in ---- */
+html body #aiComposer .rzc-stop { background: var(--d-main) !important; color: var(--d-main-ink) !important; }
+.rzc-bar { pointer-events: auto; display: flex; align-items: center; gap: 9px; margin: 0 6px 6px; padding: 4px 4px 4px 14px; border-radius: 16px; background: var(--d-surface); color: var(--d-text); font: 500 14px/1.35 var(--sans); }
+html[dir=rtl] .rzc-bar { padding: 4px 14px 4px 4px; }
+.rzc-bar > svg { width: 17px; height: 17px; flex: none; color: var(--d-brass); } html[dir=rtl] .rzc-bar > svg { transform: scaleX(-1); }
+.rzc-bar-t { flex: 1; min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.rzc-down { pointer-events: auto; position: absolute; top: -54px; inset-inline-start: calc(50% - 21px); z-index: 3; width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid var(--d-line); border-radius: 50%; background: var(--d-surface); color: var(--d-text); box-shadow: 0 4px 14px rgba(10, 18, 40, .18); cursor: pointer; animation: rzcUp .22s ease-out; }
+.rzc-down[hidden] { display: none; } .rzc-down svg { width: 19px; height: 19px; }
+.rzc-down.rzc-more::after { content: ""; position: absolute; top: 1px; inset-inline-end: 1px; width: 10px; height: 10px; border-radius: 50%; background: var(--d-brass); }
+
+/* ---- menus, reactions, the small bar beside a part ---- */
+.rzc-rx { display: flex; justify-content: space-between; gap: 2px; padding: 4px 6px 6px; }
+.rzc-rx button { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; transition: transform .14s; }
+.rzc-rx button svg { width: 25px; height: 25px; } .rzc-rx button:active { transform: scale(1.2); } .rzc-rx [aria-checked=true] { background: color-mix(in srgb, var(--d-brass) 26%, transparent); }
+:is(.x93-menu, .x99-menu) > .rzc-rx { border-bottom: 1px solid var(--d-line); margin-bottom: 4px; }
+html:not([data-theme=light]) :is(.x93-menu, .x99-menu, .rzc-hov) .rzc-rx-love { color: #f0a2b2 !important; } html:not([data-theme=light]) :is(.x93-menu, .x99-menu, .rzc-hov) .rzc-rx-got { color: #7fd6b8 !important; } html:not([data-theme=light]) :is(.x93-menu, .x99-menu, .rzc-hov) .rzc-rx-aha { color: #ecc873 !important; }
+#remyChatView { position: relative; }
+.rzc-hov { position: absolute; z-index: 4; display: flex; padding: 2px; border: 1px solid var(--d-line); border-radius: 20px; background: var(--d-surface); color: var(--d-text); box-shadow: 0 4px 14px rgba(10, 18, 40, .16); }
+.rzc-hov[hidden] { display: none; } .rzc-hov > button { width: 34px; height: 34px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; } .rzc-hov > button svg { width: 18px; height: 18px; } .rzc-hov > button:hover { color: var(--d-brass); }
+.rzc-hov .rzc-rx { padding: 0; } .rzc-hov .rzc-rx button { width: 36px; height: 36px; } .rzc-hov .rzc-rx button svg { width: 21px; height: 21px; } .rzc-hov .rzc-rx button:hover { transform: scale(1.18); }
+.rzc-ask { position: fixed; z-index: 60; display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 20px; background: var(--d-main); color: var(--d-main-ink); font: 600 14.5px var(--sans); box-shadow: 0 6px 18px rgba(10, 18, 40, .28); cursor: pointer; } .rzc-ask[hidden] { display: none; } .rzc-ask svg { width: 17px; height: 17px; }
+.rzc-lit { animation: rzcLit 1.6s ease-out; } @keyframes rzcLit { 0%, 45% { box-shadow: 0 0 0 3px var(--d-brass); } 100% { box-shadow: 0 0 0 3px transparent; } }
+.rzc-swipe { transition: none; } .rzc-swback { transition: transform .22s cubic-bezier(.2, .8, .3, 1); }
+.rzc-swipe::before { content: ""; position: absolute; top: calc(50% - 16px); inset-inline-start: -46px; width: 32px; height: 32px; opacity: var(--swo, 0); background: var(--d-brass); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 6L4.500 11.500 10 17'/%3E%3Cpath d='M5 11.500h8.500a6 6 0 0 1 6 6V19'/%3E%3C/svg%3E") center/24px no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 6L4.500 11.500 10 17'/%3E%3Cpath d='M5 11.500h8.500a6 6 0 0 1 6 6V19'/%3E%3C/svg%3E") center/24px no-repeat; }
+/* on a touch screen a long press opens the one menu: the phone's own text selection and its bubble never start in the chat; Select text turns them on for that part */
+@media (pointer: coarse) { #remyChatView, #remyChatView *, #remyWelcome *, #aiComposer { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; } .rzc-p, .rzc-u { touch-action: pan-y pinch-zoom; }
+  #remyChatView :is(input, textarea, [contenteditable=true], .rzc-ta, .rzc-sel, .rzc-sel *), #aiComposer :is(input, textarea) { -webkit-touch-callout: default; -webkit-user-select: text; user-select: text; } .rzc-tw, .rzc-code { touch-action: auto; } }
+
+/* ---- moving in ---- */
+.rzc-in { animation: rzcIn .34s cubic-bezier(.2, .85, .3, 1) backwards; }
+.rzc-me.rzc-in { animation-name: rzcUp; } .rzc-foot.rzc-in, .rzc-src.rzc-in { animation-duration: .45s; }
+.rzc-next.rzc-in > *, .rzc-choose.rzc-in > * { animation: rzcIn .34s cubic-bezier(.2, .85, .3, 1) backwards; } .rzc-next.rzc-in > :nth-child(2), .rzc-choose.rzc-in > :nth-child(2) { animation-delay: .07s; } .rzc-next.rzc-in > :nth-child(3), .rzc-choose.rzc-in > :nth-child(3) { animation-delay: .14s; } .rzc-next.rzc-in > :nth-child(n+4), .rzc-choose.rzc-in > :nth-child(n+4) { animation-delay: .2s; } .rzc-next.rzc-in, .rzc-choose.rzc-in { animation: none; }
+@keyframes rzcIn { from { opacity: 0; transform: translateY(8px); } } @keyframes rzcUp { from { opacity: 0; transform: translateY(22px) scale(.97); } }
+@media (prefers-reduced-motion: reduce) { .rzc-in, .rzc-in > *, .rzc-star, .rzc-ph i, .rzc-down, .rzc-end > *::after, .rzc-end li::after, .rzc-lit { animation: none !important; } .rzc-i, .rzc-chip, .rzc-c, .rzc-opt, .rzc-prog i { transition: none !important; } }
+@media (min-width: 900px) { .rzc-p { max-width: min(88%, 720px); } }
+@media (forced-colors: active) { .rzc-p, .rzc-u, .rzc-opt, .rzc-s, .rzc-chip, .rzc-c { border: 1px solid CanvasText !important; } }
+
+/* What's new: the thin line icons of the side list, in place of the one old coloured drawing on every row */
+html body #whatsNewBackdrop .wn-icon[data-ic] { position: relative !important; flex: 0 0 24px !important; width: 24px !important; height: 24px !important; min-width: 24px !important; margin: 1px 8px 0 4px; background: none !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important; color: inherit !important; animation: none !important; transform: none !important; }
+html body #whatsNewBackdrop .wn-icon[data-ic] > svg { visibility: hidden !important; }
+html body #whatsNewBackdrop .wn-icon[data-ic]::before { display: none !important; content: none !important; }
+html body #whatsNewBackdrop .wn-icon[data-ic]::after { content: "" !important; display: block !important; position: absolute !important; inset: 0 !important; background: currentColor !important; -webkit-mask: var(--x99-ic) center / 22px 22px no-repeat; mask: var(--x99-ic) center / 22px 22px no-repeat; opacity: 1 !important; transform: none !important; border: 0 !important; box-shadow: none !important; }
+
+/* ================================================================ the screen: the chat fills it, over a background that stays still */
+@property --rzc-head { syntax: "<length>"; inherits: false; initial-value: 80px; }
+@property --rzc-foot { syntax: "<length>"; inherits: false; initial-value: 76px; }
+html.rzc-stage, html.rzc-stage body { overflow: hidden !important; overscroll-behavior: none; }
+html.rzc-stage #screen-ai#screen-ai.active { position: fixed !important; z-index: 6; margin: 0 !important; padding: 0 !important; max-width: none !important; min-height: 0 !important; display: block !important; overflow: visible; background: none !important; transform: none !important; }
+/* the messages scroll in the space between the name at the top and the box to write in: nothing is laid over them, nothing fades them
+   (a fading edge over a long scrolling list made Safari drop whole blocks of messages while scrolling, and looked blurred) */
+html.rzc-stage #screen-ai#screen-ai :is(#aiRemyPanel, #aiQuizPanel, #aiDeckPanel, #aiCitePanel) { position: absolute; inset: var(--rzc-head, 80px) 0 var(--rzc-foot, 76px); display: block; overflow: hidden auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; box-sizing: border-box; max-width: none !important; margin: 0 !important; padding: 0 !important; scroll-padding: 0; min-height: 0 !important; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--d-muted) 45%, transparent) transparent; }
+html.rzc-chat #screen-ai#screen-ai.ai-empty #aiRemyPanel { pointer-events: none; }
+html.rzc-stage #remyChatView { max-width: 860px; margin: 0 auto; padding: 0 !important; min-height: 0 !important; }
+/* under a finger no scroll line is drawn over the words, as on the rest of the app */
+@media (hover: none) { html.rzc-stage #screen-ai#screen-ai :is(#aiRemyPanel, #aiQuizPanel, #aiDeckPanel, #aiCitePanel) { scrollbar-width: none; } html.rzc-stage #screen-ai#screen-ai :is(#aiRemyPanel, #aiQuizPanel, #aiDeckPanel, #aiCitePanel)::-webkit-scrollbar { display: none; } }
+html.rzc-stage #screen-ai#screen-ai :is(#remySlidesView, #aiQuizPanel > *, #aiDeckPanel > *, #aiCitePanel > *) { max-width: 836px; margin-inline: auto !important; }
+html.rzc-stage #screen-ai#screen-ai :is(#remySlidesView, #aiQuizPanel, #aiDeckPanel, #aiCitePanel) { padding-inline: max(12px, env(safe-area-inset-left, 0px)) !important; }
+/* messages far above the ones in view are not drawn until they are near (far(), in l.js, keeps the exact height of each) */
+.rzc-far { content-visibility: auto; overflow-clip-margin: 24px; }
+html.rzc-stage body #remyChatMessages#remyChatMessages { gap: 8px; padding: 6px max(12px, env(safe-area-inset-right, 0px)) 10px max(12px, env(safe-area-inset-left, 0px)) !important; min-height: 0 !important; margin: 0 !important; }
+
+/* what floats at the top: a round button, Ramz's name, and two more */
+html.rzc-stage body #screen-ai#screen-ai .ai-top.ai-top { position: absolute !important; top: 0 !important; inset-inline: 0; z-index: 8; display: flex; align-items: center; gap: 8px; width: auto !important; max-width: 884px; margin: 0 auto !important; padding: calc(max(var(--x97-top, 0px), env(safe-area-inset-top, 0px)) + 10px) max(12px, env(safe-area-inset-right, 0px)) 6px max(12px, env(safe-area-inset-left, 0px)) !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; pointer-events: none; }
+html.rzc-stage body #screen-ai#screen-ai .ai-top::before, html.rzc-stage body #screen-ai#screen-ai .ai-top::after { display: none !important; }
+html.rzc-stage #screen-ai .ai-top > * { pointer-events: auto; }
+html.rzc-stage body #screen-ai#screen-ai .ai-top .ai-round, html.rzc-stage .rzc-round, html.rzc-stage body #screen-ai#screen-ai .ai-top .ai-top-title.rz77 { background: var(--d-surface) !important; border: 1px solid var(--d-line) !important; }
+html.rzc-stage body #screen-ai#screen-ai .ai-top .ai-round { flex: none; width: 46px; height: 46px; border-radius: 50% !important; }
+html.rzc-stage body #screen-ai#screen-ai .ai-top .ai-top-title.rz77 { flex: 0 1 auto !important; min-width: 0; margin: 0 auto 0 0 !important; padding: 0 12px 0 5px !important; height: 46px; border-radius: 23px !important; display: inline-flex; align-items: center; gap: 8px; box-sizing: border-box; }
+html[dir=rtl].rzc-stage body #screen-ai#screen-ai .ai-top .ai-top-title.rz77 { margin: 0 0 0 auto !important; padding: 0 5px 0 12px !important; }
+html.rzc-stage #screen-ai .ai-top .rz77-lock { flex: 0 1 auto; }
+html.rzc-stage #screen-ai .ai-top .rz77-name { font-size: 16.5px; line-height: 20px; }
+html.rzc-stage #screen-ai .ai-top .rz77-way { line-height: 14px; }
+html.rzc-stage #x93Find { position: absolute; z-index: 8; inset-inline: 12px; top: var(--rzc-head, 80px); max-width: 836px; margin: 0 auto; background: var(--d-surface); }
+html.rzc-stage #screen-ai#screen-ai #aiHello { position: absolute; z-index: 1; inset-inline: 0; top: var(--rzc-head, 80px); bottom: var(--rzc-foot, 76px); margin: 0 !important; padding: 8px 18px !important; min-height: 0 !important; max-height: none !important; overflow: hidden auto; box-sizing: border-box; }
+html.rzc-stage #screen-ai#screen-ai:not(.ai-empty) #aiHello { display: none; }
+html.rzc-stage #screen-ai#screen-ai.rzc-fill #aiHello { top: auto; padding: 4px 12px !important; overflow: visible; } html.rzc-stage #screen-ai#screen-ai.rzc-fill #aiHello > :not(.c87-strip) { display: none !important; } html.rzc-stage #screen-ai#screen-ai.rzc-fill :is(#aiQuizPanel, #aiDeckPanel, #aiCitePanel) { bottom: 42px; }
+html.rzc-stage #screen-ai#screen-ai .quiz-mine { border-radius: 18px; padding: 8px 14px 10px; } html.rzc-stage #screen-ai#screen-ai .quiz-mine .chat-recent-list { background: none !important; border: 0 !important; box-shadow: none !important; padding-inline: 0; }
+
+/* ---- bubbles ---- */
+html.rzc-stage body #remyChatMessages .rzc-me .rzc-u.rzc-u { display: block; width: fit-content; max-width: min(84%, 560px); padding: 8px 12px 7px !important; border-radius: 19px !important; border-end-end-radius: 5px !important; font: 450 16.5px/1.36 var(--sans) !important; white-space: normal; }
+.rzc-ut { white-space: pre-wrap; }
+.rzc-tm { display: inline-flex; align-items: center; gap: 3px; font: 500 11.5px/1 var(--sans); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rzc-u .rzc-tm { float: right; float: inline-end; margin: 9px 0 -1px; margin-inline-start: 12px; color: inherit; opacity: .86; position: relative; top: 2px; }
+.rzc-mk { display: inline-flex; } .rzc-mk svg { width: 17px; height: 17px; stroke-width: 2.1; } .rzc-mk-sent { opacity: .8; }
+.rzc-u::after { content: ""; display: block; clear: both; }
+.rzc-u.rzc-u-q, .rzc-u.rzc-u-p { padding-top: 5px !important; }
+.rzc-q.rzc-q { display: block; box-sizing: border-box; width: calc(100% + 14px); max-width: none; margin: 0 -7px 6px; padding: 7px 12px 8px; border: 0; border-inline-start: 4px solid currentColor; border-radius: 13px; background: rgba(0, 0, 0, .2); color: inherit; font: 450 14px/1.35 var(--sans); text-align: start; cursor: pointer; }
+.rzc-q.rzc-q b { display: block; font-weight: 700; font-size: 14px; } .rzc-q.rzc-q span { opacity: .92; }
+.rzc-pics { display: grid; gap: 3px; margin: 0 -7px 6px; width: 260px; max-width: calc(100% + 14px); } .rzc-pics-2, .rzc-pics-3, .rzc-pics-4 { grid-template-columns: 1fr 1fr; } .rzc-pics-3 > :first-child { grid-column: 1 / -1; }
+.rzc-pic { padding: 0; border: 0; background: rgba(0, 0, 0, .15); border-radius: 14px; overflow: hidden; cursor: pointer; aspect-ratio: 4 / 3; } .rzc-pics-1 .rzc-pic { aspect-ratio: auto; max-height: 300px; } .rzc-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.rzc-u .rzc-f { display: flex; margin: 1px 0 6px; padding: 8px 10px; border-radius: 12px; background: rgba(0, 0, 0, .16); opacity: 1; font-size: 14px; font-weight: 550; } .rzc-u .rzc-f span { overflow-wrap: anywhere; }
+.rzc-big { display: block; max-width: 100%; max-height: 80vh; margin: 0 auto; border-radius: 14px; }
+.rzc-stage .rzc-p { max-width: min(92%, 640px); padding: 9px 13px 10px; border-radius: 19px; }
+.rzc-stage .rzc-p.rzc-long, .rzc-stage .rzc-card { max-width: 100%; } .rzc-stage .rzc-p.rzc-long { padding: 13px 16px 14px; }
+html.rzc-stage body #remyChatMessages .rzc-a.rzc-a.rzc-a { gap: 4px 0; }
+.rzc-stage .rzc-a > .rzc-p:first-child, .rzc-stage .rzc-did + .rzc-p { border-start-start-radius: 19px; } .rzc-stage .rzc-p.rzc-lastp, .rzc-stage .rzc-on > .rzc-p:last-child { border-end-start-radius: 5px; }
+.rzc-p > .rzc-tm { display: block; text-align: end; margin: 3px -2px -3px; color: #565656; }
+.rzc-time.rzc-time { align-self: center; margin: 12px 0 6px; } .rzc-time span { display: inline-block; padding: 5px 13px; border: 1px solid var(--d-line); border-radius: 11px; background: var(--d-surface); color: var(--d-text); font: 650 13px/1.2 var(--sans); }
+/* the small tail that says who is speaking */
+html.rzc-stage body #remyChatMessages .rzc-me .rzc-u.rzc-u { position: relative; border-end-end-radius: 12px !important; } .rzc-stage .rzc-p.rzc-lastp, .rzc-stage .rzc-on > .rzc-p:last-child { border-end-start-radius: 12px; }
+.rzc-stage .rzc-u::before, .rzc-stage .rzc-lastp::after { content: ""; position: absolute; bottom: 0; width: 20px; height: 18px; background: inherit; clip-path: path("M13 0C13 8 15.500 14 20 17.600C14 18.400 9 17 6 14L6 0Z"); pointer-events: none; }
+.rzc-stage .rzc-u::before { right: -7px; } .rzc-stage .rzc-lastp::after { left: -7px; transform: scaleX(-1); } html[dir=rtl].rzc-stage .rzc-u::before { right: auto; left: -7px; transform: scaleX(-1); } html[dir=rtl].rzc-stage .rzc-lastp::after { left: auto; right: -7px; transform: none; }
+/* what lies straight on the background gets a surface of its own, so it reads over any picture */
+.rzc-stage .x93-grow.rzc-grow { align-self: center; width: 40px; height: 40px; margin: 2px 0 0 6px !important; border-radius: 50%; background: var(--d-surface); } html[dir=rtl].rzc-stage .x93-grow.rzc-grow { margin: 2px 6px 0 0 !important; }
+.rzc-stage .rzc-foot.rzc-foot { justify-self: start; margin: 2px 0 0; padding: 0 4px; border-radius: 22px; background: var(--d-surface); }
+.rzc-stage .rzc-now { align-self: flex-start; padding: 9px 14px; border-radius: 19px; border-end-start-radius: 5px; background: var(--d-surface); max-width: 92%; box-sizing: border-box; } .rzc-stage .rzc-now.rzc-first { width: min(92%, 420px); } .rzc-stage .rzc-now .rzc-ph-a { width: 100%; padding: 4px 0 6px; background: none; }
+.rzc-stage :is(.rzc-ver, .rzc-w, .rzc-stopped, .rzc-notes, .rzc-refs, .rzc-did) { background: var(--d-surface); border-radius: 14px; padding: 4px 10px; box-sizing: border-box; } .rzc-stage .rzc-refs { padding: 10px 14px; } .rzc-stage .rzc-did { justify-self: start; }
+.rzc-stage .rzc-c { background: var(--d-surface); }
+
+.rzc-stage .rzc-foot.rzc-old { display: inline-flex; align-items: center; min-height: 0; padding: 0; border-radius: 16px; } .rzc-stage .rzc-foot.rzc-old .rzc-i { width: 44px; height: 32px; margin: 0; }
+
+/* ---- the box to write in ---- */
+html.rzc-stage #screen-ai#screen-ai #aiComposer#aiComposer { position: absolute !important; inset-inline: 0; bottom: 0 !important; z-index: 7; width: auto !important; max-width: 884px; margin: 0 auto !important; padding: 6px max(12px, env(safe-area-inset-right, 0px)) max(10px, calc(env(safe-area-inset-bottom, 0px) - var(--rzc-gap, 0px))) max(12px, env(safe-area-inset-left, 0px)) !important; box-sizing: border-box; pointer-events: none; background: none !important; }
+html.rzc-stage.rzc-kb #screen-ai#screen-ai #aiComposer#aiComposer { padding-bottom: 8px !important; }
+html.rzc-stage.rzc-sheet-on #screen-ai#screen-ai #aiComposer#aiComposer { bottom: var(--rzc-sheet, 176px) !important; padding-bottom: 8px !important; }
+html.rzc-stage body #aiComposer#aiComposer .ai-box { display: flex !important; align-items: flex-end; gap: 8px; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; }
+html.rzc-stage #aiComposer .ai-box > * , html.rzc-stage #aiComposer .ai-row > * { pointer-events: auto; }
+html.rzc-stage body #aiComposer#aiComposer :is(.ai-plus, #rzcCam, #aiMic, .chat-send-btn) { flex: none; width: 46px !important; height: 46px !important; margin: 0 !important; padding: 0; display: grid; place-items: center; border-radius: 50% !important; cursor: pointer; }
+html.rzc-stage body #aiComposer#aiComposer :is(.ai-plus, #rzcCam) { background: var(--d-surface) !important; color: var(--d-text) !important; border: 1px solid var(--d-line) !important; }
+html.rzc-stage body #aiComposer#aiComposer .ai-plus { order: 0; transition: transform .2s; } html.rzc-sheet-on body #aiComposer#aiComposer .ai-plus svg { transform: rotate(45deg); }
+html.rzc-stage body #aiComposer#aiComposer :is(#aiMic, .chat-send-btn) { order: 3; background: var(--d-main) !important; color: var(--d-main-ink) !important; border: 0 !important; }
+html.rzc-stage #aiComposer #rzcCam { order: 2; } html.rzc-stage #aiComposer :is(.ai-plus, #rzcCam, #aiMic, .chat-send-btn) svg { width: 23px; height: 23px; }
+html.rzc-stage #aiComposer #rzcCam[hidden], html.rzc-stage #aiComposer .rzc-has #rzcCam { display: none !important; }
+html.rzc-stage.x93 #aiComposer#aiComposer .ai-box.rzc-has #aiMic, html.rzc-stage.x93 #aiComposer#aiComposer .ai-box:not(.rzc-has) .chat-send-btn.chat-send-btn, html.rzc-stage.x93 #aiComposer#aiComposer .chat-send-btn.chat-send-btn:not(.rzc-go) { display: none !important; }
+html.rzc-stage.x93 #aiComposer#aiComposer .ai-box.rzc-has .chat-send-btn.rzc-go, html.rzc-stage.x93 #aiComposer#aiComposer .ai-box:not(.rzc-has) #aiMic { display: grid !important; }
+#rzcField, #rzcCam { display: none; }
+html.rzc-stage #rzcField { order: 1; flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; min-height: 46px; box-sizing: border-box; border: 1px solid var(--d-line); border-radius: 23px; background: var(--d-surface); overflow: hidden; }
+html.rzc-chat body #aiComposer#aiComposer #rzcField #remyInput { display: block !important; }
+html.rzc-stage body #aiComposer#aiComposer #rzcField .chat-textarea.chat-textarea { field-sizing: content; flex: none !important; width: 100%; min-height: 44px; max-height: min(132px, calc(var(--rzc-vis, 800px) * .34)); margin: 0; padding: 11px 16px !important; align-self: stretch; box-sizing: border-box; font: 450 16.5px/22px var(--sans) !important; resize: none; }
+html.rzc-stage #aiComposer .rzc-bar { margin: 5px 5px 0; padding: 7px 4px 7px 12px; border-radius: 16px; border-inline-start: 4px solid var(--d-brass); background: color-mix(in srgb, var(--d-text) 7%, transparent); } html[dir=rtl].rzc-stage #aiComposer .rzc-bar { padding: 7px 12px 7px 4px; }
+html.rzc-stage .rzc-down { pointer-events: auto; top: -46px; inset-inline-start: auto; inset-inline-end: 14px; width: 44px; height: 44px; }
+.rzc-files { display: flex; gap: 8px; padding: 9px 9px 2px; overflow-x: auto; scrollbar-width: none; } .rzc-files[hidden] { display: none; } .rzc-files::-webkit-scrollbar { display: none; }
+.rzc-fc { position: relative; flex: none; display: flex; flex-direction: column; max-width: 190px; } .rzc-fo { display: flex; align-items: center; gap: 8px; box-sizing: border-box; min-height: 60px; padding: 8px 36px 8px 12px; border: 1px solid var(--d-line); border-radius: 15px; background: color-mix(in srgb, var(--d-text) 5%, transparent); color: var(--d-text); font: 550 14px/1.25 var(--sans); text-align: start; cursor: pointer; overflow: hidden; } html[dir=rtl] .rzc-fo { padding: 8px 12px 8px 36px; }
+.rzc-fo svg { flex: none; width: 21px; height: 21px; color: var(--d-brass); } .rzc-fo span { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.rzc-fc-pic { max-width: 110px; } .rzc-fc-pic .rzc-fo { width: 84px; height: 84px; padding: 0 !important; } .rzc-fo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rzc-fx { position: absolute; top: 4px; inset-inline-end: 4px; width: 28px; height: 28px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--d-text); color: var(--d-surface); cursor: pointer; } .rzc-fx::before { content: ""; position: absolute; inset: -8px; } .rzc-fx svg { width: 16px; height: 16px; } .rzc-fc-pic .rzc-fx { inset-inline-end: auto; inset-inline-start: 52px; }
+.rzc-fc-read .rzc-fo { color: var(--d-muted); } .rzc-fc-read .rzc-fo > * { animation: rzcRead 1.2s ease-in-out infinite; } @keyframes rzcRead { 50% { opacity: .42; } }
+.rzc-fc-bad .rzc-fo { opacity: .6; } .rzc-fw { padding: 3px 3px 0; font: 550 12.5px/1.25 var(--sans); color: var(--d-text); }
+
+@supports (field-sizing: content) { html.rzc-stage body #aiComposer#aiComposer #rzcField .chat-textarea.chat-textarea { height: auto !important; } }
+/* ---- the sheet that + opens ---- */
+.rzc-sheet { position: absolute; z-index: 9; inset-inline: 0; bottom: 0; box-sizing: border-box; max-width: 884px; margin: 0 auto; padding: 8px 14px max(16px, env(safe-area-inset-bottom, 0px)); border: 1px solid var(--d-line); border-bottom: 0; border-radius: 26px 26px 0 0; background: var(--d-surface); color: var(--d-text); box-shadow: 0 -6px 24px rgba(10, 18, 40, .14); animation: rzcSheet .28s cubic-bezier(.2, .85, .3, 1); } .rzc-sheet[hidden] { display: none; }
+@keyframes rzcSheet { from { transform: translateY(60%); opacity: 0; } }
+.rzc-sh-top { display: flex; align-items: center; } .rzc-sh-top i { width: 40px; height: 5px; margin: 0 auto; border-radius: 3px; background: var(--d-line); transform: translateX(-23px); } html[dir=rtl] .rzc-sh-top i { transform: translateX(23px); } .rzc-round { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border-radius: 50%; color: var(--d-text); cursor: pointer; } .rzc-round svg { width: 22px; height: 22px; }
+.rzc-sheet .rzc-round { box-shadow: none !important; } .rzc-sh-l { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; } .rzc-sh-l button { display: grid; justify-items: center; gap: 7px; padding: 15px 6px 13px; border: 1px solid var(--d-line); border-radius: 18px; background: color-mix(in srgb, var(--d-text) 4%, transparent); color: var(--d-text); font: 600 15px var(--sans); cursor: pointer; } .rzc-sh-l svg { width: 27px; height: 27px; color: var(--d-brass); }
+
+/* ---- voice ---- */
+.rzc-wave { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 2px; height: 30px; } .rzc-wave i { flex: 1; max-width: 3px; min-height: 3px; border-radius: 2px; background: currentColor; opacity: .5; } .rzc-wave i.on { opacity: 1; }
+.rzc-vc { display: flex; align-items: center; gap: 9px; width: 238px; max-width: 100%; } .rzc-vp { flex: none; width: 40px; height: 40px; margin-inline-start: -6px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; } .rzc-vp svg { width: 27px; height: 27px; } .rzc-vt { font: 550 12.5px var(--sans); font-variant-numeric: tabular-nums; }
+.rzc-u-v .rzc-vc { margin-bottom: 3px; } .rzc-u-v .rzc-ut { font-size: 15px; opacity: .95; }
+.rzc-vw { padding: 9px 6px 0 16px; } .rzc-vw > div { display: flex; align-items: center; gap: 4px; } .rzc-vw .rzc-vc { flex: 1; width: auto; min-width: 0; } #aiComposer .rzc-vw p { margin: 0; font: 550 14px/1.3 var(--sans); color: var(--d-text); }
+.rzc-rec { display: block; } html.rzc-stage.rzc-rec-on body #aiComposer#aiComposer #rzcField#rzcField > :not(.rzc-rec) { display: none !important; } html.rzc-stage.rzc-rec-on body #aiComposer#aiComposer .ai-plus { display: none !important; }
+.rzc-rec-r { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 6px 0 4px; color: var(--d-text); } .rzc-rec-r b { width: 10px; height: 10px; border-radius: 50%; background: #c0392b; animation: rzcDot 1.1s ease-in-out infinite; } #rzcRecT { min-width: 34px; font: 600 15px var(--sans); font-variant-numeric: tabular-nums; } .rzc-rec-e { flex: none; min-height: 40px; padding: 0 8px; border: 0; background: none; color: var(--d-text); font: 600 14px var(--sans); cursor: pointer; }
+:is(#aiComposer, #rzcField) p.rzc-heard { margin: 0; padding: 0 14px 10px; max-height: 96px; overflow-y: auto; font: 450 15.5px/1.4 var(--sans); color: var(--d-text); } .rzc-heard:empty { display: none; }
+@media (prefers-reduced-motion: reduce) { .rzc-sheet, .rzc-rec-r b, .rzc-fc-read .rzc-fo > * { animation: none; } }
+@media (min-width: 700px) { html.rzc-stage .rzc-p { max-width: min(86%, 680px); } html.rzc-stage body #remyChatMessages#remyChatMessages { padding-bottom: 18px !important; } }
+
+/* ---- the picture behind the messages: it never moves ---- */
+#rzcBg { display: none; }
+/* below the ground, where an iPhone opened from its icon leaves a strip, the page goes on */
+#rzcBg::after { content: ""; position: absolute; top: 100%; inset-inline: 0; height: 160px; background: var(--pic-bot, var(--lk-ground, var(--lk-page, var(--d-base)))); }
+html.rzc-stage #rzcBg { display: block; position: absolute; z-index: 0; top: 0; inset-inline: 0; height: var(--rzc-full, 100vh); pointer-events: none; background: var(--w-wash, linear-gradient(transparent, transparent)), var(--w-photo, none) center/cover no-repeat, var(--d-base); }
+/* nothing is blurred: neither under the box to write in nor under the name */
+html.rzc-stage body #screen-ai#screen-ai :is(#aiComposer, .ai-top)::before, html.rzc-stage body #screen-ai#screen-ai :is(#aiComposer, .ai-top)::after { content: none !important; display: none !important; }
+html.rzc-stage body #screen-ai .rzc-a > .x93-grow.rzc-grow { background: var(--d-surface) !important; }
+html.rzc-stage body #remyChatMessages .rzc-next .rzc-chip-m { background: var(--d-surface); border-color: var(--d-line); }
+html.rzc-stage body #screen-ai #remyChatMessages .rzc-foot.rzc-old .x93-amore.rzc-i { display: grid; place-items: center; width: 44px; height: 30px; margin: 0; padding: 0; }
+#x94Bg { scroll-margin-top: 84px; }
+html.rzc-stage body #screen-ai #aiComposer .ai-box { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+/* each paragraph reads in its own direction: English words in an Arabic chat, and the other way round */
+html[dir=rtl] #remyChatMessages :is(.rzc-p p, .rzc-p li, .rzc-p h3, .rzc-p h4, .rzc-ut, .rzc-q span, .rzc-chip), html[dir=ltr] #remyChatMessages :is(.rzc-p p, .rzc-ut) { unicode-bidi: plaintext; }
+/* the words that wait in the empty box stay on one line */
+#screen-ai #rzcField .chat-textarea::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* an iPhone's taps are felt through a switch the app lays over each button, as large as the nearest thing that holds a place:
+   that must be the button itself, or one button's switch covers the whole chat and takes every press */
+:where(#remyChatView, #aiComposer, #rzcSheet, .ai-top, #rzcBar) :where(button, [role=button], [role=option], [role=tab]) { position: relative; }
+/* the strip an iPhone paints behind its clock: here the picture itself reaches the top of the screen */
+html.rzc-stage .top59 { background: transparent !important; }
+/* words that run the other way from the app's language: the time has a line of its own, so it never sits on them */
+.rzc-u-x .rzc-tm { float: none; display: flex; justify-content: flex-end; margin: 5px 0 -1px; top: 0; }
+/* the papers run to the edge of the screen, so it shows that there are more */
+html.rzc-stage body #remyChatMessages .rzc-src { margin-inline: -12px; padding-inline: 12px !important; scroll-padding-inline: 12px; }
+/* every shape of screen: a phone held sideways gives the chat all of it, above the app's bar and list; with its keyboard up, the buttons at the top make room for the words */
+#rzcSafe { position: absolute; top: 0; left: 0; width: 0; height: env(safe-area-inset-top, 0px); visibility: hidden; pointer-events: none; }
+html.rzc-stage.rzc-low #screen-ai#screen-ai.active { z-index: 120; }
+html.rzc-stage.rzc-low #aiHello .ai-spark { display: none; } html.rzc-stage.rzc-low #aiHello .ai-hello-h br { display: none; }
+html.rzc-stage.rzc-low .rzc-sheet { padding-bottom: max(10px, env(safe-area-inset-bottom, 0px)); } html.rzc-stage.rzc-low .rzc-sh-l { margin-top: 2px; } html.rzc-stage.rzc-low .rzc-sh-l button { grid-auto-flow: column; justify-content: center; align-items: center; padding: 9px; } html.rzc-stage.rzc-low .rzc-sh-top { height: 40px; } html.rzc-stage.rzc-low .rzc-sh-top i { visibility: hidden; }
+html.rzc-stage.rzc-tiny body #screen-ai#screen-ai .ai-top.ai-top { visibility: hidden; opacity: 0; } html.rzc-stage.rzc-tiny .rzc-down { display: none; }
+/* on the narrowest phones the camera is in the + sheet only, so the words in the box have room */
+@media (max-width: 359px) { html.rzc-stage #aiComposer #rzcCam { display: none !important; } }
+/* a very narrow screen (a small phone, or large display text): the round buttons keep their size and Ramz's name stays whole */
+@media (max-width: 359px) {
+  html.rzc-stage #screen-ai .ai-top .ai-top-title.rz77 .x93-hchev { display: none !important; }
+  html.rzc-stage body #screen-ai#screen-ai .ai-top .ai-top-title.rz77::before { margin: 0 !important; }
+  html.rzc-stage body #screen-ai#screen-ai .ai-top .ai-top-title.rz77 { max-width: none !important; } html.rzc-stage body #screen-ai#screen-ai .ai-top .rz77-lock { flex: 0 0 auto !important; }
+}
+@media (max-width: 299px) {
+  html.rzc-stage body #screen-ai#screen-ai .ai-top .ai-top-title.rz77::before { display: none !important; }
+  html.rzc-stage body #screen-ai#screen-ai .ai-top .ai-top-title.rz77.rz77 { padding: 0 12px !important; }
+}
+/* ---- Ramz's other pages on the same screen: what stands on the picture has a surface of its own, and a page that nearly fits, fits ---- */
+html.rzc-stage #screen-ai#screen-ai :is(.output-card, .study-card, .quiz-mine, .ai-store, .ai-deck, .notes-card) { background: var(--d-surface) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.rzc-stage #screen-ai#screen-ai :is(.output-card, .study-card) { margin-top: 6px !important; }
+html.rzc-stage #quizOutput .quiz-practice { margin-bottom: 4px; } html.rzc-stage #quizOutput .qp-feedback:empty { margin: 0; }
+/* the app's own arrow and fade for long pages: here the words end above the box by themselves */
+html.rzc-stage :is(#rz76Down, #rz76Fade) { display: none !important; }
+/* a full view opens and closes with its own words sharp from the first moment: nothing shows through it */
+#x93Full, #x93FullBody { opacity: 1 !important; } #x93FullBody { transform: none !important; }
+/* the writing page is a chat too, so it reads like one */
+html.rzc-stage #screen-ai#screen-ai #citeChatMessages { gap: 10px; padding: 8px 0 12px !important; }
+html.rzc-stage #screen-ai#screen-ai #citeChatMessages > .chat-bubble { border: 0 !important; border-radius: 19px !important; box-sizing: border-box; }
+html.rzc-stage #screen-ai#screen-ai #citeChatMessages > .chat-bubble-assistant { width: auto; max-width: 100% !important; padding: 13px 16px 14px !important; background: var(--d-surface) !important; }
+html.rzc-stage #screen-ai#screen-ai #citeChatMessages > .chat-bubble-user { max-width: min(88%, 560px) !important; padding: 9px 78px 10px 14px !important; background: var(--d-main) !important; color: var(--d-main-ink) !important; border-end-end-radius: 12px !important; } html[dir=rtl].rzc-stage #screen-ai#screen-ai #citeChatMessages > .chat-bubble-user { padding: 9px 14px 10px 78px !important; }
+html.rzc-stage #screen-ai#screen-ai #citeChatMessages > .chat-bubble-user .chat-copy-btn-user { top: 50% !important; translate: 0 -50%; background: none !important; border: 0 !important; box-shadow: none !important; color: inherit !important; opacity: .9; }
+html.rzc-stage #screen-ai#screen-ai #citeChatMessages > .ai-wait { padding: 12px 16px; border-radius: 19px; background: var(--d-surface) !important; }
+html.rzc-stage #screen-ai#screen-ai #aiCitePanel > .c87-strip { justify-content: center; margin-block: 8px 10px; } html.rzc-stage #screen-ai#screen-ai .c87-strip .c87-strip-go { margin-inline: 0; }
+/* ================================================================ one design: the same letters on every page of Ramz's (11.6.3), in the colours of the look you chose (p-look)
+   - letters: the app's own font (--sans) for everything pressed and for all pages; the heading font only for the one big line of an empty page and a
+     page's title; Times New Roman, black on white, for what Ramz writes: an answer in the chat, a draft to keep, an essay, a Word file, the handout
+   - colours: every colour here is a name that p-look gives, one for each job: page, box, quiet button, main button, mark. Green and red only for right and wrong */
+html { --rz-soft: color-mix(in srgb, var(--d-text) 74%, var(--d-surface)); --rz-ok: var(--lk-ok); --rz-no: var(--lk-no); --d-paper: var(--d-surface); --d-ink: var(--d-text); }
+
+/* ---- the chat ----
+   Ramz's answers are what a person reads and hands on: black Times New Roman, 12 point, on white paper, in the light and the dark look (the owner's choice of
+   Dec 21 and again of Dec 25). On the paper the colours are plain greys, whatever the rest of the screen wears */
+:is(#remyChatMessages, #x93FullBody) .rzc-a .rzc-p, #x93FullBody .rzc-p { --d-surface: #fff; --d-raised: #e0e3e9; --d-text: #000; --d-muted: #565656; --d-line: rgba(20, 30, 60, .16); --rz-quiet: #e0e3e9; --rz-quiet-2: #ccd0d9; --rz-gold: #565656; --d-main: var(--lk-paper-main); --d-main-ink: var(--lk-paper-main-ink); --rz-mark: var(--lk-paper-mark); --d-brass: var(--lk-paper-mark); --rz-ok: #0f6f55; --rz-no: #a63a31; background: #fff; color: #000; }
+html body :is(#remyChatMessages, #x93FullBody) .rzc-p:not(.rzc-k-draft) .rzc-bl:is(.rzc-bl, .rzc-bl) :is(p, li), html body :is(#remyChatMessages, #x93FullBody) .rzc-p:not(.rzc-k-draft) .rzc-bl > :is(p, ol, ul, div, blockquote) { font: 400 16px/1.5 var(--rz-font) !important; color: var(--d-text) !important; }
+html body :is(#remyChatMessages, #x93FullBody) .rzc-p:not(.rzc-k-draft) :is(.rzc-h, p.rzc-qq) { font: 700 16px/1.4 var(--rz-font) !important; color: var(--d-text) !important; }
+html body :is(#remyChatMessages, #x93FullBody) .rzc-p:not(.rzc-k-draft) :is(p.rzc-fb, th, td) { font: 400 16px/1.45 var(--rz-font) !important; color: var(--d-text) !important; } html body :is(#remyChatMessages, #x93FullBody) :is(.rzc-tw, .rzc-fulltable) :is(th, td) { font: 400 16px/1.4 var(--rz-font) !important; color: var(--d-text) !important; border-bottom-color: var(--d-line); } html body :is(#remyChatMessages, #x93FullBody) .rzc-p:not(.rzc-k-draft) :is(.rzc-tw, .rzc-fulltable, table) th, html body :is(#remyChatMessages, #x93FullBody) .rzc-fulltable th { font-weight: 700 !important; }
+html body :is(#remyChatMessages, #x93FullBody) .rzc-p:not(.rzc-k-draft) :is(p.rzc-k, p.rzc-score) { color: var(--d-muted) !important; } .rzc-score b { color: var(--d-text); }
+.rzc-p:not(.rzc-k-draft) .rzc-bl li::marker { color: var(--rz-gold, var(--d-main)); } .rzc-p:not(.rzc-k-draft) > .rzc-tm { color: var(--d-muted); }
+.rzc-opt { border-color: transparent; background: var(--rz-quiet); color: var(--d-text); font: 400 16px/1.35 var(--rz-font); } .rzc-opt b { color: var(--rz-gold, var(--d-main)); }
+.rzc-opt.ok { border-color: var(--rz-ok); background: color-mix(in srgb, var(--rz-ok) 18%, var(--d-surface)); } .rzc-opt.no { border-color: var(--rz-no); background: color-mix(in srgb, var(--rz-no) 18%, var(--d-surface)); } .rzc-opt.ok :is(svg, b), .rzc-fb.ok b, .rzc-opt.ok svg { color: var(--rz-ok); } .rzc-opt.no :is(svg, b), .rzc-fb.no b { color: var(--rz-no); }
+.rzc-p:not(.rzc-k-draft) .rzc-b2 { color: var(--d-text); } .rzc-tl button { color: var(--d-text); font: 400 16px/1.45 var(--rz-font); } .rzc-tl [aria-checked=true] span { color: var(--d-muted); } .rzc-tl i { border-color: var(--d-muted); }
+.rzc-code { color: var(--d-text); } .rzc-prog { background: var(--rz-quiet-2); }
+html body .rzc-src .rzc-s.x96-tab { background: var(--d-surface); color: var(--d-text); } .rzc-s-t { font: 650 14.5px/1.3 var(--sans); color: var(--d-text); } .rzc-s-by { color: var(--d-muted); } .rzc-s-n { background: var(--rz-quiet-2); color: var(--d-text); }
+#x93FullBody .rzc-refs :is(ol, li, .rzc-h) { font: 450 15.5px/1.5 var(--sans) !important; }
+/* a draft to keep is a sheet of paper in every look */
+html body .rzc-p.rzc-k-draft { background: #fff; color: #121212; } .rzc-k-draft .rzc-b2 { color: #16181f; }
+
+/* ---- quiz, summary, slides, writing, and the pages the quiz opens ---- */
+html body :is(#studySession, #examBackdrop, #examSession, #x93Full) :is(.btn-secondary, .qp-option, .chip:not(.selected, .on, [aria-pressed=true], [aria-checked=true]), .ex-cell:not(.right, .wrong, .ok, .no), .q70-btn, .copy-btn), html.rzc-stage body #screen-ai :is(.btn-secondary, .qp-option:not(.correct, .wrong, .right), .x93-grow:not(.rzc-grow), .copy-btn, .chip:not(.selected, .on, [aria-pressed=true], [aria-checked=true]), .q70-btn, .ex-cell:not(.right, .wrong, .ok, .no), .ex-key:not([class*=" "]), .sum-seg button:not([aria-pressed=true])) { background-color: var(--rz-quiet) !important; background-image: none !important; color: var(--d-text) !important; border-color: transparent !important; box-shadow: none !important; }
+html.rzc-stage body #screen-ai .ex-cell.now { box-shadow: 0 0 0 2px var(--d-main) !important; }
+html.rzc-stage body #quizPractice #qpRevealBtn { background: var(--d-main) !important; color: var(--d-main-ink) !important; }
+html.rzc-stage body #quizOutput .qp-question { font-weight: 650; line-height: 1.45; }
+/* flashcards and the exam: the same floating round button and the same page as the chat's */
+html body :is(#studySession, #examBackdrop, #examSession) :is(.btn-secondary, .chip:not(.selected, .on, [aria-pressed=true], [aria-checked=true])) { background-color: var(--d-surface) !important; }
+html body :is(#examBackdrop, #examSession) .modal-sheet { background: var(--d-base) !important; } html body #examBackdrop .modal-sheet::before { background: var(--d-base) !important; }
+html.rzc-stage body #quizOutput :is(h2, h3, .quiz-title) { font-family: var(--sans) !important; }
+html body :is(#studySession, #examBackdrop, #examSession) :is(.x93-q:not(.done, .flag), .ex70-map, .textarea) { background-color: var(--d-surface) !important; }
+html body #examBackdrop .modal-sheet :is(.modal-close, .x99-home) { background-color: var(--d-surface) !important; color: var(--d-text) !important; }
+html body .rzc-u .rzc-tm { color: var(--d-main-ink) !important; opacity: 1; }
+html body #x93Full #x93Shrink { background-color: var(--d-surface) !important; }
+/* ================================================================ one main button a screen; everything else pressed is quiet (the looks themselves are in p-look) */
+/* your own words: a soft bubble, dark words on it in the light looks */
+html.rzc-stage body #remyChatMessages#remyChatMessages .rzc-me .rzc-u.rzc-u, html.rzc-stage #screen-ai#screen-ai #citeChatMessages#citeChatMessages > .chat-bubble-user { background: var(--rz-own) !important; color: var(--rz-own-ink) !important; }
+html body .rzc-u.rzc-u .rzc-tm { color: var(--rz-own-ink) !important; opacity: .92; }
+.rzc-u .rzc-q.rzc-q, .rzc-u .rzc-f, .rzc-u .rzc-pic { background: color-mix(in srgb, var(--rz-own-ink) 12%, transparent); }
+/* the box: the microphone is as quiet as + and the camera; the arrow has the colour only when it is the thing to press */
+html.rzc-stage body #aiComposer#aiComposer#aiComposer #aiMic, html.rzc-stage:not(.rzc-chat) body #screen-ai:has(#quizOutput:not([style*="none"])) #aiComposer#aiComposer#aiComposer:not(:focus-within) .chat-send-btn { background: var(--d-surface) !important; color: var(--d-text) !important; border: 1px solid var(--d-line) !important; }
+html.rzc-stage body #aiComposer#aiComposer .chat-send-btn svg { color: inherit; stroke: currentColor; }
+/* cards in the chat */
+.rzc-k-draft .rzc-b1 { background: var(--rz-quiet); color: #16181f; } html.rzc-stage body #remyChatMessages .rzc-a:has(~ .rzc-a) .rzc-b1:not(:disabled) { background: var(--rz-quiet); color: var(--d-text); } .rzc-paper { border-inline-start-color: #ccd0d9; } .rzc-p .rzc-bl li::marker { color: var(--d-muted) !important; }
+.rzc-fo svg, .rzc-sh-l svg { color: var(--d-text); }
+html.rzc-stage #aiComposer .rzc-bar { border-inline-start-color: var(--rz-quiet-2); }
+/* the sheet behind Ramz's list, and the short message at the foot */
+html.rzc-stage body #rzPanelBack.rzp-back { background: rgba(20, 24, 36, .45); }
+html:is(.rzc-stage, .x93-full-open) body .toast.toast { background: var(--d-text) !important; color: var(--d-surface) !important; } html:is(.rzc-stage, .x93-full-open) body #toast.tl72.show::after { background: var(--d-muted); }
+/* round buttons at the top */
+html.rzc-stage body #screen-ai#screen-ai .ai-top .ai-round, html.rzc-stage body #screen-ai#screen-ai .ai-top .ai-round svg { color: var(--d-text) !important; }
+/* quiz, flashcards and exam: words are words */
+html.rzc-stage body :is(#quizOutput, #x93Full, #studySession) .quiz-kicker { color: var(--d-muted) !important; }
+html.rzc-stage body :is(#quizOutput, #x93Full, #studySession) :is(.qp-answer, .st-answer, .key-right, .quiz-key > summary) { color: var(--d-text) !important; }
+html.rzc-stage body #quizPractice .qp60-mark:not(.ok, .no) { background: var(--rz-quiet-2) !important; } html.rzc-stage body #quizPractice .qp60-mark.now:not(.ok, .no) { background: var(--rz-mark) !important; }
+html.rzc-stage body #quizPractice .qp-letter { background: var(--d-surface) !important; color: var(--d-text) !important; } html.rzc-stage body #quizPractice .qp-option.correct .qp-letter { background: var(--rz-ok) !important; color: var(--d-surface) !important; } html.rzc-stage body #quizPractice .qp-option.wrong .qp-letter { background: var(--rz-no) !important; color: var(--d-surface) !important; }
+/* a choice you made: tinted, with a thin line in the colour of the look; the full colour stays with the button that goes on */
+html.rzc-stage body :is(#screen-ai, #studySession, #examBackdrop, #examSession, #x93Full, .rzc-sheet) :is(.chip.selected, .chip.on, .chip[aria-checked=true], .chip[aria-pressed=true], .seg-btn.active, .sum-seg button[aria-pressed=true]), html body :is(#studySession, #examBackdrop, #examSession) :is(.chip.selected, .chip[aria-checked=true], .seg-btn.active) { background: var(--rz-pick) !important; color: var(--d-text) !important; box-shadow: inset 0 0 0 1.5px var(--rz-mark) !important; }
+html.rzc-stage body :is(#studySession, #examBackdrop, #examSession) :is(.chip.selected, .chip[aria-checked=true], .seg-btn.active):is(.chip, .seg-btn), html body :is(#studySession, #examBackdrop, #examSession) :is(.chip.selected, .chip[aria-checked=true], .seg-btn.active):is(.chip, .seg-btn), html body #studySession .qp-option.ex-opt:not(.out) { background-color: var(--d-surface) !important; background-image: none !important; }   /* these stand on the page itself */
+/* a tick is a choice too */
+html.rzc-stage body input:is([type=checkbox], [type=radio]), html body :is(#studySession, #examBackdrop, #examSession) input:is([type=checkbox], [type=radio]) { accent-color: var(--d-main) !important; }
+html.rzc-stage body .qp-ask-remy, html body #studySession .qp-ask-remy { color: var(--d-text) !important; }
+/* Ramz's list: where you are is tinted, as every other choice */
+html.rzc-stage body #rzPanel .rz-mode.on.on, html.rzc-stage body #rzPanel #rzPanelX { background: var(--d-surface) !important; } html.rzc-stage body #rzPanel .rz-mode.on.on { color: var(--d-text) !important; box-shadow: inset 0 0 0 1.5px var(--rz-mark) !important; } html.rzc-stage body #rzPanel #rzPanelX, html.rzc-stage body #rzPanel #rzPanelX svg { color: var(--d-text) !important; }
+html body #studySession .st-progress { background: var(--rz-quiet-2) !important; } html body #studySession .st-progress i { background: var(--rz-mark) !important; }
+html body #studySession .ex-opt:not(.picked) .qp-letter { background: var(--rz-quiet) !important; color: var(--d-text) !important; }
+/* Flashcards and Exam mode: a longer name in another language keeps its picture and takes a second line if it has to */
+html.rzc-stage body #quizOutput#quizOutput .st-modes .btn { white-space: normal; line-height: 1.2; padding-inline: 8px; min-width: 0; flex: 1 1 auto; overflow: visible; } html.rzc-stage body #quizOutput#quizOutput .st-modes .btn svg { flex: none; }
+/* ==== Academic-Home: Ramz's chat, Version 3 (Atkinson). One flat top row, one flat foot, one sheet for each answer, Atkinson letters.
+   Written after everything else in this file on purpose: it is the last word on Ramz's places. Handed-in work (.rzc-paper, .rzc-ta, .rz-hand) stays
+   black Times New Roman on white. ==== */
+/* Ramz's letters, Version 3: Atkinson Hyperlegible Next (SIL Open Font License 1.1, the licence files go with the fonts).
+   Give each font file the build's hash, and put the same names in index.html (preload, the first file only) and sw.js (FILES, the first file only).
+   A space stands in the Latin file alone: with U+20 in the other ranges too, every page would fetch every file. */
+@font-face { font-family: "Ramz"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("/fonts/atkinson-latin.4d7c340c2a.woff2") format("woff2"); unicode-range: U+20-7E, U+A0-AC, U+AE-B4, U+B6-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2009, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215; }
+@font-face { font-family: "Ramz"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("/fonts/atkinson-latin-ext.350d215463.woff2") format("woff2"); unicode-range: U+100-107, U+10A-113, U+116-11B, U+11E-123, U+126-127, U+12A-12B, U+12E-130, U+132-133, U+136-137, U+139-13E, U+141-148, U+150-151, U+154-155, U+158-15B, U+15E-165, U+16A-16B, U+16E-17E, U+192, U+218-21B, U+237, U+2C7, U+2C9, U+2DD, U+302, U+306-307, U+30A-30C, U+326-328, U+1E80-1E85, U+1E9E, U+1EF2-1EF3, U+2020, U+20B9, U+2113; }
+@font-face { font-family: "Ramz"; font-style: italic; font-weight: 400 700; font-display: swap; src: url("/fonts/atkinson-latin-italic.8d05921a1f.woff2") format("woff2"); unicode-range: U+20-7E, U+A0-AC, U+AE-B4, U+B6-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2009, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215; }
+@font-face { font-family: "Ramz Ar"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("/fonts/sans-arabic.2e74dac6dd.woff2") format("woff2"); unicode-range: U+600-6FF, U+750-77F, U+870-88E, U+890-891, U+898-89F, U+200C-200E, U+204F, U+2E41; }
+@font-face { font-family: "Ramz Hi"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("/fonts/sans-hindi.bb04b83348.woff2") format("woff2"); unicode-range: U+900-97F, U+1CD0-1CF4, U+1CF8-1CF9, U+200C-200D, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF; }
+/* While the letters arrive, the app's own Manrope stands in at their width (the file the app already has: use its hashed name), so no line moves.
+   Safari leaves out ascent-override and descent-override; the lines keep their height anyway, because every line height here is a number. */
+@font-face { font-family: "Ramz Wait"; font-weight: 400; src: url("/fonts/manrope-latin.b42951014c.woff2") format("woff2"); size-adjust: 96.9%; ascent-override: 101.5%; descent-override: 32.6%; line-gap-override: 0%; }
+@font-face { font-family: "Ramz Wait"; font-weight: 500; src: url("/fonts/manrope-latin.b42951014c.woff2") format("woff2"); size-adjust: 98.3%; ascent-override: 100.1%; descent-override: 32.2%; line-gap-override: 0%; }
+@font-face { font-family: "Ramz Wait"; font-weight: 600; src: url("/fonts/manrope-latin.b42951014c.woff2") format("woff2"); size-adjust: 98.7%; ascent-override: 99.7%; descent-override: 32%; line-gap-override: 0%; }
+@font-face { font-family: "Ramz Wait"; font-weight: 700; src: url("/fonts/manrope-latin.b42951014c.woff2") format("woff2"); size-adjust: 99.3%; ascent-override: 99.1%; descent-override: 31.8%; line-gap-override: 0%; }
+
+html { --rz-font: "Ramz", "Ramz Ar", "Ramz Hi", "Ramz Wait", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+html:lang(hi) { --rz-font: "Ramz", "Ramz Hi", "Ramz Ar", "Ramz Wait", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+html:lang(zh) { --rz-font: "Ramz", "Ramz Wait", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif; }
+
+/* Everywhere Ramz speaks, and nowhere else. The app's top bar and side list keep Manrope.
+   Both are needed: the name, for every rule that says var(--sans) or var(--serif), and the letters themselves, for what only inherits them from the page. */
+:is(#screen-ai, #x93Full, #x93Find, #rzPanel, #aiMorePop, #rzcSheet, #studySession, #examBackdrop, #examSession,
+    #aiToolsBackdrop, #aiIdeasBackdrop, #chatsBackdrop, #memoryBackdrop, #quizzesBackdrop, #quizSetupBackdrop,
+    .rzc-hov, .rzc-ask), html.rzc-stage :is(.x93-menu, .x99-menu, .toast) { --sans: var(--rz-font); --serif: var(--rz-font); font-family: var(--rz-font); }
+/* Work that is handed in stays black Times New Roman on white, 12 point, in the light and the dark look. */
+:is(#screen-ai, #x93Full) .rz-hand { --sans: "Times New Roman", Times, serif; --serif: "Times New Roman", Times, serif; background: #fff; color: #000; font: 400 16px/1.5 "Times New Roman", Times, serif; }
+
+/* Ramz's colours, Version 3. Only what p-look does not have yet; everything else is one of its names (--lk-page, --lk-box, --lk-quiet, --lk-ink, --lk-soft, --lk-main, --lk-mark, --lk-mine ...).
+   --rz-tray: the top row and, in Folders, the foot; --rz-foot: the foot. Both are one flat, solid colour, the same on every one of the twelve pictures. */
+html[data-design=folders]                         { --rz-tray: #1f2942; --rz-foot: #1f2942; --rz-tray-ink: #f4f5f8; --rz-tray-soft: #dadde2; --rz-star: #ffffff; --rz-dot: #a9c0f7; --rz-sheet-ink: #f8f9fb; }
+html[data-design=folders][data-theme=light]       { --rz-tray: #aab8e3; --rz-foot: #aab8e3; --rz-tray-ink: #20203a; --rz-tray-soft: #31324e; --rz-star: #2b55cf; --rz-dot: #2b55cf; --rz-sheet-ink: #14141f; }
+html[data-design=cover]                           { --rz-tray: #30478c; --rz-foot: #1a2239; --rz-tray-ink: #ffffff; --rz-tray-soft: #e6e9f1; --rz-star: #f4b731; --rz-dot: #f4b731; --rz-sheet-ink: #f8f9fb; }
+html[data-design=cover][data-theme=light]         { --rz-tray: #1f3166; --rz-foot: #a3b5d9; --rz-tray-ink: #ffffff; --rz-tray-soft: #e4e6ed; --rz-star: #f4b731; --rz-dot: #bd8004; --rz-sheet-ink: #14141f; }
+
+html.rzc-stage { --rz3-z: 1; }
+/* ---- 3.1 the top row: one solid bar from the top of the glass ---- */
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai .ai-top.ai-top {
+  position: absolute !important; top: 0 !important; inset-inline: 0 !important; max-width: none !important; width: auto !important; margin: 0 !important;
+  box-sizing: border-box; height: calc(var(--rz3-in, 0px) + 56px) !important; padding: calc(var(--rz3-in, 0px) + 6px) 4px 6px !important;
+  display: flex !important; align-items: center; gap: 0 !important; background: var(--rz-tray) !important; color: var(--rz-tray-ink) !important;
+  border: 0 !important; box-shadow: none !important; z-index: 8; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai .ai-top.ai-top { --rz3-in: env(safe-area-inset-top, 0px); }
+html.ios59.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai .ai-top.ai-top { height: calc(env(safe-area-inset-top, 0px) + 70px) !important; padding-top: calc(env(safe-area-inset-top, 0px) + 26px) !important; padding-bottom: 0 !important; }
+@media (min-width: 700px) { html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai .ai-top.ai-top { padding-inline: 12px !important; } }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai .ai-top :is(.ai-round, .ai-top-title.rz77) {
+  background: transparent !important; border: 0 !important; box-shadow: none !important; color: var(--rz-tray-ink) !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai .ai-top .ai-round { width: 44px !important; height: 44px !important; min-width: 44px; padding: 0 !important; border-radius: 50% !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai .ai-top .ai-round svg { width: 22px !important; height: 22px !important; color: var(--rz-tray-ink) !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai .ai-top .ai-top-title.rz77 { height: 44px !important; padding: 0 4px !important; margin-inline: 0 auto !important; gap: 8px !important; border-radius: 0 !important; }
+html[dir=rtl].rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai .ai-top .ai-top-title.rz77 { margin-inline: 0 auto !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai .ai-top .ai-top-title.rz77 :is(svg, .rz77-spark) { color: var(--rz-star) !important; fill: var(--rz-star) !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai .ai-top .ai-top-title.rz77::before { display: none !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai .ai-top .ai-top-title.rz77 .rz77-spark { display: block !important; width: 22px !important; height: 22px !important; flex: none; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai .ai-top .rz77-lock { display: inline-flex !important; flex-direction: row !important; align-items: baseline !important; gap: 8px; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai .ai-top .rz77-name { font: 700 17.5px/1.2 var(--rz-font) !important; color: var(--rz-tray-ink) !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai .ai-top :is(.rz77-way, .x93-busy) { font: 600 15px/1.2 var(--rz-font) !important; color: var(--rz-tray-soft) !important; }
+html.rz-mid.rzc-stage:not(#z1#z2#z3#z4#z6) body #screen-ai .ai-top .rz77-lock.rz3-two { flex-direction: column !important; align-items: flex-start !important; gap: 0; }
+html.rz-mid.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai .ai-top .rz77-lock.rz3-two :is(.rz77-way, .x93-busy) { font-size: 12.5px !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai .ai-top .x93-hchev { color: var(--rz-tray-ink) !important; }
+/* the trays of Ramz's other full pages take the same bar */
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body :is(#x93Full, #studySession) :is(.x93-full-head, .qz-top, .ss-top) { background: var(--rz-tray) !important; color: var(--rz-tray-ink) !important; }
+/* ---- 3.2 the foot: one solid tray to the bottom of the glass ---- */
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai #aiComposer.ai-composer {
+  background: var(--rz-foot) !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important;
+  inset-inline: 0 !important; left: 0 !important; right: 0 !important; max-width: none !important; width: auto !important; margin: 0 !important; box-sizing: border-box;
+  padding: 9px max(12px, calc((100% - 736px) / 2)) max(14px, env(safe-area-inset-bottom, 0px)) !important; }
+@media (min-width: 700px) { html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai #aiComposer.ai-composer { padding-inline: max(20px, calc((100% - 736px) / 2)) !important; } }
+html.rzc-stage.rzc-kb:not(#z1#z2#z3#z4#z5) body #screen-ai #aiComposer.ai-composer { padding-bottom: 8px !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai #aiComposer.ai-composer::after { content: "" !important; display: block !important; position: absolute; inset-inline: 0; top: 100%; height: 160px; background: var(--rz-foot); pointer-events: none; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai #aiComposer .ai-box {
+  background: var(--lk-box) !important; border: 0 !important; box-shadow: none !important; outline: 0 !important; border-radius: 24px !important; min-height: 48px; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai #aiComposer .ai-box:focus-within { box-shadow: none !important; outline: 0 !important; border: 0 !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai #aiComposer .ai-box textarea.chat-textarea { font: 500 16.5px/1.32 var(--rz-font) !important; color: var(--lk-ink) !important; background: transparent !important; border: 0 !important; outline: 0 !important; box-shadow: none !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai #aiComposer .ai-box :is(.ai-plus, .rzc-round, .mic-btn) { background: transparent !important; border: 0 !important; box-shadow: none !important; color: var(--lk-soft) !important; min-width: 44px; min-height: 44px; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai #aiComposer .ai-box .chat-send-btn { width: 38px !important; height: 38px !important; min-width: 38px; border-radius: 50% !important; margin: 3px 5px !important; background: var(--lk-main) !important; color: var(--lk-main-ink) !important; border: 0 !important; box-shadow: none !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai #aiComposer .ai-box .chat-send-btn::after { content: ""; position: absolute; inset: -3px; }
+/* the row above the box: suggestions, Latest messages, or what a made thing offers next */
+#rz3Row { display: flex; align-items: center; gap: 7px; margin: -3px 0 6px; padding: 3px 0; min-height: 44px; box-sizing: border-box; overflow: hidden; }
+#rz3Row[hidden] { display: none !important; }
+#rz3Row.rz3-all { flex-wrap: wrap; max-height: 50vh; max-height: 50dvh; overflow-y: auto; overscroll-behavior: contain; }
+#rz3Row .remy-followups { display: contents !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #rz3Row :is(.rzc-chip, .rzc-c) {
+  flex: none; height: 38px !important; min-height: 38px !important; padding: 0 14px !important; margin: 0 !important; border-radius: 19px !important; border: 0 !important; box-shadow: none !important;
+  background: var(--lk-box) !important; color: var(--lk-ink) !important; font: 500 14.5px/1.15 var(--rz-font) !important; white-space: nowrap; max-width: 100%; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #rz3Row .rzc-chip::after { content: ""; position: absolute; inset: -3px 0; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #rz3Row .rzc-chip-m { font-weight: 700 !important; }
+#rz3Row .rz3-gone { display: none !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #rz3Row .rzc-chip.rz3-two { white-space: normal; font-size: 13px !important; line-height: 1.15 !important; flex: 1 1 0; min-width: 0; text-align: start; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #rz3Row .rzc-chip-m.rz3-arrow { width: 44px; padding: 0 !important; justify-content: center; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai #rzcDown.rzc-down {
+  position: static !important; inset: auto !important; transform: none !important; margin: 0 auto !important; width: auto !important; height: 38px !important; min-height: 38px; padding: 0 16px !important;
+  border-radius: 19px !important; border: 0 !important; box-shadow: none !important; background: var(--lk-box) !important; color: var(--lk-ink) !important;
+  display: inline-flex !important; align-items: center; gap: 8px; font: 600 14.5px/1 var(--rz-font) !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai #rzcDown.rzc-down[hidden] { display: none !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai #rzcDown.rzc-down svg { width: 18px; height: 18px; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai #rzcDown.rzc-down::after { content: ""; position: absolute; inset: -3px 0; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai #rzcDown.rzc-down.rzc-more::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--rz-dot); order: 2; position: static; }
+html.rzc-stage.rzc-tiny:not(#z1#z2#z3#z4#z5) body #screen-ai #rzcDown.rzc-down { display: none !important; }
+/* ---- 3.3 the page ---- */
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai #remyChatMessages { max-width: 736px; margin-inline: auto; padding-inline: 12px !important; box-sizing: border-box; }
+@media (min-width: 700px) { html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai #remyChatMessages { padding-inline: 20px !important; } }
+/* ---- 4 an answer: one sheet ---- */
+html:not(#z1#z2#z3#z4#z5) body :is(#remyChatMessages, #x93FullBody) .rzc-a .rzc-p, html:not(#z1#z2#z3#z4#z5) body #x93FullBody .rzc-p {
+  --d-surface: var(--lk-box); --d-text: var(--rz-sheet-ink); --d-muted: var(--lk-soft); --rz-quiet: var(--lk-quiet); --d-raised: var(--lk-quiet); }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #remyChatMessages article.rzc-a.chat-bubble-assistant {
+  display: block !important; box-sizing: border-box; width: 100% !important; max-width: none !important; margin: 14px 0 0 !important; padding: 13px 16px 0 !important;
+  background: var(--lk-box) !important; color: var(--rz-sheet-ink) !important; border: 0 !important; box-shadow: none !important; clip-path: none !important;
+  border-radius: 20px 20px 20px 6px !important; font-family: var(--rz-font) !important; }
+html[dir=rtl].rzc-stage:not(#z1#z2#z3#z4#z5) body #remyChatMessages article.rzc-a.chat-bubble-assistant { border-radius: 20px 20px 6px 20px !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #remyChatMessages .rzc-me + article.rzc-a.chat-bubble-assistant { margin-top: 8px !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #remyChatMessages article.rzc-a::before, html.rzc-stage:not(#z1#z2#z3#z4#z5) body #remyChatMessages article.rzc-a::after { clip-path: none !important; display: none !important; }
+@media (min-width: 700px) { html.rzc-stage:not(#z1#z2#z3#z4#z5) body #remyChatMessages article.rzc-a.chat-bubble-assistant { padding: 18px 26px 0 !important; } }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #remyChatMessages article.rzc-a > .rzc-p:not(.rzc-k-draft) {
+  background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; padding: 0 !important; margin: 0 0 10px !important; max-width: none !important; width: auto !important; clip-path: none !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #remyChatMessages article.rzc-a > .rzc-p::before, html.rzc-stage:not(#z1#z2#z3#z4#z5) body #remyChatMessages article.rzc-a > .rzc-p::after { clip-path: none !important; }
+/* words of an answer */
+html:not(#z1#z2#z3#z4#z5) body :is(#remyChatMessages, #x93FullBody) .rzc-p:not(.rzc-k-draft) .rzc-bl :is(p, li, blockquote) { font: 400 17px/1.44 var(--rz-font) !important; color: var(--rz-sheet-ink) !important; }
+html:not(#z1#z2#z3#z4#z5) body :is(#remyChatMessages, #x93FullBody) .rzc-p:not(.rzc-k-draft) .rzc-bl > * + * { margin-top: 9px !important; }
+html:not(#z1#z2#z3#z4#z5) body :is(#remyChatMessages, #x93FullBody) .rzc-p:not(.rzc-k-draft) .rzc-bl p.rz-lead { font: 600 19.5px/1.32 var(--rz-font) !important; }
+html:is(:lang(ar), :lang(hi), :lang(zh)):not(#z1#z2#z3#z4#z5) body :is(#remyChatMessages, #x93FullBody) .rzc-p:not(.rzc-k-draft) .rzc-bl p.rz-lead { font-size: 19px !important; }
+html:is(:lang(ar), :lang(hi)):not(#z1#z2#z3#z4#z5) body :is(#remyChatMessages, #x93FullBody) .rzc-p:not(.rzc-k-draft) .rzc-bl :is(p, li) { line-height: 1.56 !important; }
+html:not(#z1#z2#z3#z4#z5) body :is(#remyChatMessages, #x93FullBody) .rzc-p:not(.rzc-k-draft) :is(.rzc-h, p.rzc-qq) { font: 700 17px/1.3 var(--rz-font) !important; color: var(--rz-sheet-ink) !important; margin: 13px 0 5px !important; }
+html:not(#z1#z2#z3#z4#z5) body :is(#remyChatMessages, #x93FullBody) .rzc-p:not(.rzc-k-draft) :is(p.rzc-fb) { font: 400 17px/1.44 var(--rz-font) !important; color: var(--rz-sheet-ink) !important; }
+html:not(#z1#z2#z3#z4#z5) body :is(#remyChatMessages, #x93FullBody) :is(.rzc-tw, .rzc-fulltable) :is(th, td) { font: 400 16.5px/1.32 var(--rz-font) !important; color: var(--rz-sheet-ink) !important; background: none !important; }
+html:not(#z1#z2#z3#z4#z5) body :is(#remyChatMessages, #x93FullBody) :is(.rzc-tw, .rzc-fulltable) th { font-weight: 700 !important; border-bottom: 1.5px solid var(--lk-line, rgba(127,127,127,.35)) !important; }
+html:not(#z1#z2#z3#z4#z5) body :is(#remyChatMessages, #x93FullBody) :is(.rzc-tw, .rzc-fulltable) tr > :first-child { color: var(--lk-soft) !important; }
+html:not(#z1#z2#z3#z4#z5) body :is(#remyChatMessages, #x93FullBody) :is(.rzc-tw, .rzc-fulltable) tr > th:first-child { color: var(--rz-sheet-ink) !important; }
+html:not(#z1#z2#z3#z4#z5) body :is(#remyChatMessages, #x93FullBody) .rzc-tw { border: 0 !important; background: none !important; box-shadow: none !important; }
+html:not(#z1#z2#z3#z4#z5) body :is(#remyChatMessages, #x93FullBody) .rzc-bl li::marker { color: var(--rz-dot); }
+html:not(#z1#z2#z3#z4#z5) body :is(#remyChatMessages, #x93FullBody) .x92-cite { background: var(--lk-quiet) !important; color: var(--rz-sheet-ink) !important; font: 700 12px/18px var(--rz-font) !important; min-width: 18px; height: 18px; border-radius: 5px; }
+html:not(#z1#z2#z3#z4#z5) body :is(#remyChatMessages, #x93FullBody) :is(.rzc-opt) { font: 400 17px/1.35 var(--rz-font) !important; background: var(--lk-quiet) !important; color: var(--rz-sheet-ink) !important; border: 0 !important; border-radius: 14px !important; min-height: 50px; }
+html:not(#z1#z2#z3#z4#z5) body :is(#remyChatMessages, #x93FullBody) .rzc-tl button { font: 400 17px/1.35 var(--rz-font) !important; color: var(--rz-sheet-ink) !important; }
+html:not(#z1#z2#z3#z4#z5) body :is(#remyChatMessages, #x93FullBody) .rzc-s-t { font: 600 14px/1.28 var(--rz-font) !important; color: var(--rz-sheet-ink) !important; }
+html:not(#z1#z2#z3#z4#z5) body #x93FullBody .rzc-refs :is(ol, li, .rzc-h) { font: 400 16px/1.5 var(--rz-font) !important; }
+html:not(#z1#z2#z3#z4#z5) body :is(#remyChatMessages, #x93FullBody) .rzc-code { font: 400 14px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important; direction: ltr; background: var(--lk-quiet) !important; border-radius: 13px; padding: 12px 14px; }
+/* the foot of an answer */
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #remyChatMessages article.rzc-a .rzc-foot { display: flex !important; align-items: center; flex-wrap: wrap; gap: 0; margin: 4px -8px 0 !important; padding: 2px 0 4px !important; border-top: 1px solid var(--lk-line, rgba(127,127,127,.22)) !important; background: none !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #remyChatMessages article.rzc-a .rzc-foot .rzc-i { width: 44px !important; height: 44px !important; min-width: 44px; padding: 0 !important; background: none !important; border: 0 !important; color: var(--lk-soft) !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #remyChatMessages article.rzc-a .rzc-foot .rzc-i svg { width: 19.5px !important; height: 19.5px !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #remyChatMessages article.rzc-a .rzc-foot .rzc-i[aria-pressed=true] { color: var(--lk-mark) !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #remyChatMessages article.rzc-a .rzc-foot .rzc-grow { display: inline-flex !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #remyChatMessages article.rzc-a .rzc-foot .rzc-grow[hidden] { display: none !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #remyChatMessages article.rzc-a .rzc-foot .rz3-time { margin-inline-start: auto; padding-inline: 8px; font: 600 12px/1 var(--rz-font); color: var(--lk-soft); font-variant-numeric: tabular-nums; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #remyChatMessages article.rzc-a.rzc-old .rzc-foot { border-top: 0 !important; }
+/* your message */
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #remyChatMessages .rzc-u.chat-bubble-user {
+  background: var(--lk-mine) !important; color: var(--lk-mine-ink) !important; padding: 9px 14px !important; border-radius: 20px 20px 6px 20px !important; max-width: min(84%, 560px) !important;
+  border: 0 !important; box-shadow: none !important; clip-path: none !important; font: 500 17px/1.34 var(--rz-font) !important; }
+html[dir=rtl].rzc-stage:not(#z1#z2#z3#z4#z5) body #remyChatMessages .rzc-u.chat-bubble-user { border-radius: 20px 20px 20px 6px !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #remyChatMessages .rzc-u.chat-bubble-user::before, html.rzc-stage:not(#z1#z2#z3#z4#z5) body #remyChatMessages .rzc-u.chat-bubble-user::after { display: none !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #remyChatMessages .rzc-u .rzc-ut { font: inherit !important; color: inherit !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #remyChatMessages .rzc-tm { font: 600 12px/1 var(--rz-font) !important; font-variant-numeric: tabular-nums; }
+/* day, versions, waiting: pills on the sheet's colour */
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #remyChatMessages :is(.rzc-time, .rzc-ver, .rzc-w) { background: var(--lk-box) !important; color: var(--lk-ink) !important; border: 0 !important; box-shadow: none !important; font-family: var(--rz-font) !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #remyChatMessages .rzc-time { min-height: 30px; font-size: 13.5px !important; font-weight: 600 !important; }
+/* plans and questions before making: a sheet, on the same ground as an answer (12.1 made them white) */
+html:not(#z1#z2#z3#z4#z5) body #remyChatMessages .chat-bubble-assistant:is(.rzc-pl, .rp-card) { background: var(--lk-box) !important; color: var(--rz-sheet-ink) !important; }
+/* the sheet of paper stays paper */
+html:not(#z1#z2#z3#z4#z5) body :is(#remyChatMessages, #x93FullBody) :is(.rzc-paper, .rzc-ta, .rz-hand) { background: #fff !important; color: #000 !important; font-family: "Times New Roman", Times, serif !important; }
+html:not(#z1#z2#z3#z4#z5) body :is(#remyChatMessages, #x93FullBody) .rzc-paper :is(p, li, h1, h2, h3, td, th) { color: #000 !important; font-family: "Times New Roman", Times, serif !important; }
+html[data-theme=light]:not(#z1#z2#z3#z4#z5) body :is(#remyChatMessages, #x93FullBody) .rzc-paper { box-shadow: 0 0 0 5px var(--lk-quiet) !important; }
+/* ---- 6 menus ---- */
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body :is(.x93-menu, .x99-menu, #aiMorePop) { background: var(--lk-box) !important; border-radius: 20px !important; box-shadow: none !important; border: 0 !important; font-family: var(--rz-font) !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body :is(.x93-menu, .x99-menu, #aiMorePop) :is(button, [role=menuitem]) { min-height: 52px; font: 500 16.5px/1.25 var(--rz-font) !important; color: var(--lk-ink) !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body .toast { background: var(--lk-ink) !important; color: var(--lk-box) !important; font-family: var(--rz-font) !important; }
+/* ---- 7 Ramz's list ---- */
+html:not(#z1#z2#z3#z4#z5) body #rzPanel { background: var(--lk-page) !important; font-family: var(--rz-font) !important; }
+/* ---- 8 Ramz's other pages: choices ---- */
+html:not(#z1#z2#z3#z4#z5) body :is(#screen-ai, #quizSetupBackdrop, #aiIdeasBackdrop, #aiToolsBackdrop, #quizzesBackdrop, #examBackdrop) :is(.chip, .seg-btn, .sum-seg, .rz-mode, .remy-cat) { background: var(--lk-quiet) !important; border: 0 !important; box-shadow: none !important; border-radius: 14px !important; min-height: 44px; font: 500 15px/1.2 var(--rz-font) !important; color: var(--lk-ink) !important; }
+html:not(#z1#z2#z3#z4#z5) body :is(#screen-ai, #quizSetupBackdrop, #aiIdeasBackdrop, #aiToolsBackdrop, #quizzesBackdrop, #examBackdrop) :is(.chip, .seg-btn, .sum-seg, .rz-mode, .remy-cat):is(.selected, .active, .on, [aria-pressed=true], [aria-checked=true], [aria-selected=true]) { font-weight: 700 !important; box-shadow: inset 0 0 0 2px var(--rz-dot) !important; background: var(--lk-quiet) !important; color: var(--lk-ink) !important; }
+/* ---- 8 the six pages that open over Ramz: the same bar on top, Atkinson, groups of rows ---- */
+html:not(#z1#z2#z3#z4#z5) body :is(#chatsBackdrop, #memoryBackdrop, #aiIdeasBackdrop, #quizzesBackdrop, #quizSetupBackdrop, #aiToolsBackdrop, #examBackdrop) :is(.modal-title, .modal-head, h2, h3, button, input, textarea, select, p, span, label, li) { font-family: var(--rz-font) !important; }
+html:not(#z1#z2#z3#z4#z5) body :is(#chatsBackdrop, #memoryBackdrop, #aiIdeasBackdrop, #quizzesBackdrop, #quizSetupBackdrop, #aiToolsBackdrop, #examBackdrop) .modal-sheet { padding-top: 0 !important; }
+html:not(#z1#z2#z3#z4#z5) body :is(#chatsBackdrop, #memoryBackdrop, #aiIdeasBackdrop, #quizzesBackdrop, #quizSetupBackdrop, #aiToolsBackdrop, #examBackdrop) .modal-head {
+  position: sticky !important; top: 0; z-index: 3; box-sizing: border-box; margin: 0 0 12px !important; min-height: calc(env(safe-area-inset-top, 0px) + 56px);
+  padding: calc(env(safe-area-inset-top, 0px) + 6px) 4px 6px !important; background: var(--rz-tray) !important; color: var(--rz-tray-ink) !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; }
+html.ios59:not(#z1#z2#z3#z4#z5) body :is(#chatsBackdrop, #memoryBackdrop, #aiIdeasBackdrop, #quizzesBackdrop, #quizSetupBackdrop, #aiToolsBackdrop, #examBackdrop) .modal-head { min-height: calc(env(safe-area-inset-top, 0px) + 80px); padding-top: calc(env(safe-area-inset-top, 0px) + 30px) !important; }
+html:not(#z1#z2#z3#z4#z5) body :is(#chatsBackdrop, #memoryBackdrop, #aiIdeasBackdrop, #quizzesBackdrop, #quizSetupBackdrop, #aiToolsBackdrop, #examBackdrop) .modal-head .modal-title { font: 700 18px/1.15 var(--rz-font) !important; color: var(--rz-tray-ink) !important; letter-spacing: 0 !important; }
+html:not(#z1#z2#z3#z4#z5) body :is(#chatsBackdrop, #memoryBackdrop, #aiIdeasBackdrop, #quizzesBackdrop, #quizSetupBackdrop, #aiToolsBackdrop, #examBackdrop) .modal-head :is(button, a) { background: transparent !important; border: 0 !important; box-shadow: none !important; color: var(--rz-tray-ink) !important; min-width: 44px; min-height: 44px; }
+html:not(#z1#z2#z3#z4#z5) body :is(#chatsBackdrop, #memoryBackdrop, #aiIdeasBackdrop, #quizzesBackdrop, #quizSetupBackdrop, #aiToolsBackdrop, #examBackdrop) .modal-head :is(button, a) svg { color: var(--rz-tray-ink) !important; width: 22px; height: 22px; }
+/* ---- 9 the first screen ---- */
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai #aiHello .ai-hello-h { font: 600 30px/1.2 var(--rz-font) !important; letter-spacing: 0 !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai #aiHello :is(.ai-hello-sub, .ai-ideas, button, span) { font-family: var(--rz-font) !important; }
+@media (min-width: 700px) { html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai #aiHello .ai-hello-h { font-size: 32px !important; } }
+/* choices that stand on the page itself take the sheet's colour; inside a sheet they keep the quiet one */
+html:not(#z1#z2#z3#z4#z5#z6) body :is(#quizSetupBackdrop, #aiIdeasBackdrop, #aiToolsBackdrop, #quizzesBackdrop, #examBackdrop) :is(.chip, .seg-btn, .sum-seg, .rz-mode, .remy-cat) { background: var(--lk-box) !important; }
+/* the time of an answer, at the end of its foot */
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #remyChatMessages article.rzc-a .rzc-tm.rz3-tm-moved { display: none !important; }
+/* the app's language rules name buttons and boxes themselves, so they don't take Ramz's letters from the page: name them here too */
+html:not(#z1#z2#z3#z4#z5) body :is(#screen-ai, #x93Full, #x93Find, #rzPanel, #aiMorePop, #rzcSheet, #studySession, #examBackdrop, #examSession, #aiToolsBackdrop, #aiIdeasBackdrop, #chatsBackdrop, #memoryBackdrop, #quizzesBackdrop, #quizSetupBackdrop) :is(button, input, textarea, select):not(.rzc-ta):not(.rz-hand) { font-family: var(--rz-font) !important; }
+/* boxes to write in on these pages stand out from the page: the sheet's colour, no ring */
+html:not(#z1#z2#z3#z4#z5) body :is(#memoryBackdrop, #chatsBackdrop, #quizSetupBackdrop, #aiToolsBackdrop, #aiIdeasBackdrop, #quizzesBackdrop) :is(input[type=text], input:not([type]), input[type=search], textarea):not(.rzc-ta) { background: var(--lk-box) !important; color: var(--lk-ink) !important; border: 0 !important; box-shadow: none !important; outline: 0 !important; border-radius: 14px !important; min-height: 44px; font-size: 16.5px !important; }
+/* Easier reading: wider words and lines, in Ramz too (.rzc-bl p sets its own line height) */
+html.read-easy:not(#z1#z2#z3#z4#z5) body :is(#remyChatMessages, #x93FullBody, #studySession) :is(.rzc-bl p, .rzc-bl li, .rzc-u, p.rzc-qq, .rzc-opt, p.rzc-fb) { letter-spacing: .03em !important; word-spacing: .1em !important; line-height: 1.69 !important; }
+
+/* ==== Jan 2 round: the name's arrow at every width, the box's words near the +, arrows on More and Fewer, a straight foot ==== */
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai .ai-top .ai-top-title.rz77 .x93-hchev { display: inline-grid !important; flex: none; margin-inline-start: 2px; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai .ai-top .ai-top-title.rz77 { min-width: 0; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai .ai-top .rz77-lock.rz3-two { flex-direction: column !important; align-items: flex-start !important; gap: 0 !important; line-height: 1.1; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai .ai-top .rz77-lock.rz3-two :is(.rz77-way, .x93-busy) { font-size: 12.5px !important; margin: 0 !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #aiComposer #rzcField { margin-inline-start: -6px !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #aiComposer #rzcField textarea { padding-inline-start: 4px !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #rz3Row .rzc-chip-m::after { content: "" !important; display: inline-block !important; flex: none; width: 6px !important; height: 6px !important; margin: 0 2px 0 7px !important; border: solid currentColor; border-width: 0 1.8px 1.8px 0; background: none !important; transform: translateY(2px) rotate(-135deg); position: static !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #rz3Row .rzc-chip-m[aria-expanded="true"]::after { transform: translateY(-2px) rotate(45deg); }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #rz3Row .rzc-chip-m.rz3-arrow > span { display: none !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #rz3Row .rzc-chip-m.rz3-arrow::after { margin: 0 !important; }
+html[dir="rtl"].rzc-stage:not(#z1#z2#z3#z4#z5) body #rz3Row .rzc-chip-m::after { margin: 0 7px 0 2px !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #remyChatMessages article.rzc-a .rzc-foot { border-radius: 0 !important; background: none !important; justify-self: stretch; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #remyChatMessages article.rzc-a .rzc-foot.rzc-old, html.rzc-stage:not(#z1#z2#z3#z4#z5) body #remyChatMessages article.rzc-a.rzc-old .rzc-foot { display: flex !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; }
+/* still too long under the name: win the room between the star, the name and the arrow (the 44 areas stay), and 12 at the smallest */
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai .ai-top .ai-top-title.rz77.rz3-tight { padding-inline-start: 0 !important; gap: 0 !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai .ai-top .ai-top-title.rz77.rz3-tight .rz77-spark { margin-inline-end: 4px !important; margin-inline-start: 2px !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai .ai-top .ai-top-title.rz77.rz3-tight .x93-hchev { margin-inline-start: 0 !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai .ai-top .rz77-lock.rz3-two.rz3-tight :is(.rz77-way, .x93-busy) { font-size: 12px !important; }
+/* the newest answer's foot always has Full screen after More, before the time */
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #remyChatMessages article.rzc-a:not(.rzc-old):not(.rzc-on) .rzc-foot .rzc-grow[hidden] { display: inline-flex !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai .ai-top .rz77-lock.rz3-two.rz3-wrap { min-width: 0; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai .ai-top .rz77-lock.rz3-two.rz3-wrap .rz77-way { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; line-height: 1.05 !important; max-width: 100%; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #remyChatMessages article.rzc-a.rz3-has-grow > .rzc-grow { display: none !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #remyChatMessages article.rzc-a .rzc-foot .rz3-grow { display: inline-grid !important; place-items: center; width: 44px !important; height: 44px !important; min-width: 44px; padding: 0 !important; margin: 0 !important; position: static !important; background: none !important; border: 0 !important; box-shadow: none !important; color: var(--lk-soft) !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #remyChatMessages article.rzc-a .rzc-foot .rz3-grow svg { width: 19.5px !important; height: 19.5px !important; }
+/* ==== the quiz (pattern 8): one sheet of the box colour, no purple title card, no white buttons; the same in the chat and full page (12.1) ==== */
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #quizOutput { background: var(--lk-box) !important; color: var(--lk-ink) !important; border: 0 !important; border-radius: 20px !important; clip-path: none !important; box-shadow: none !important; padding: 16px 16px 10px !important; font-family: var(--rz-font) !important; display: flex !important; flex-wrap: wrap; align-items: flex-start; column-gap: 0; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #quizOutput > * { flex: 1 1 100%; min-width: 0; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #quizOutput > .quiz-title-block { position: relative; padding: 0 44px 0 0 !important; margin: 0 !important; background: none !important; }
+html[dir="rtl"].rzc-stage:not(#z1#z2#z3#z4#z5) body #quizOutput > .quiz-title-block { padding: 0 0 0 44px !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #quizOutput > .quiz-title-block::before, html.rzc-stage:not(#z1#z2#z3#z4#z5) body #quizOutput > .st-modes::before { content: none !important; display: none !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #quizOutput .quiz-kicker { display: block; font: 500 12.5px/1.3 var(--rz-font) !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--lk-soft) !important; margin: 0 0 3px !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #quizOutput .quiz-title { font: 700 20px/1.2 var(--rz-font) !important; color: var(--lk-ink) !important; margin: 0 !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #quizOutput .quiz-meta { font: 500 13.5px/1.35 var(--rz-font) !important; color: var(--lk-soft) !important; margin: 3px 0 0 !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #quizOutput .quiz-title-block .x93-grow { position: absolute !important; top: -10px; inset-inline-end: -12px; width: 44px !important; height: 44px !important; padding: 0 !important; display: grid; place-items: center; background: none !important; border: 0 !important; box-shadow: none !important; color: var(--lk-soft) !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #quizOutput .quiz-title-block .x93-grow svg { width: 20px; height: 20px; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #quizOutput > .st-modes { display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0 16px !important; padding: 0 !important; position: static !important; background: none !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #quizOutput > .st-modes .btn { min-height: 44px !important; margin: 0 !important; border-radius: 14px !important; background: var(--lk-quiet) !important; color: var(--lk-ink) !important; border: 0 !important; box-shadow: none !important; font: 500 15px/1.2 var(--rz-font) !important; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 10px !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #quizOutput > .st-modes .btn svg { width: 18px; height: 18px; color: var(--lk-ink); }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #quizOutput .qp-progress.qp60-line { display: flex !important; gap: 6px; margin: 0 0 14px !important; height: auto !important; background: none !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #quizOutput .qp60-mark { flex: 1 1 0; height: 6px !important; border-radius: 3px !important; background: var(--lk-quiet) !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #quizOutput .qp60-mark.ok { background: var(--lk-ok) !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #quizOutput .qp60-mark.no { background: var(--lk-no) !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #quizOutput .qp60-mark.now { background: var(--rz-dot) !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #quizOutput .qp-count { display: flex !important; align-items: center; gap: 8px; font: 600 14px/1.3 var(--rz-font) !important; color: var(--lk-ink) !important; margin: 0 0 10px !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #quizOutput .qp-level { background: none !important; border: 0 !important; padding: 0 !important; font: 500 12.5px/1.3 var(--rz-font) !important; color: var(--lk-soft) !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #quizOutput .q70-tools { margin-inline-start: auto; display: inline-flex; gap: 6px; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #quizOutput .q70-btn { min-height: 36px !important; padding: 0 12px !important; border-radius: 12px !important; background: var(--lk-quiet) !important; color: var(--lk-ink) !important; border: 0 !important; box-shadow: none !important; font: 500 14px/1 var(--rz-font) !important; display: inline-flex; align-items: center; gap: 6px; position: relative; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #quizOutput .q70-btn::after { content: ""; position: absolute; inset: -4px 0; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #quizOutput .q70-btn[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--rz-dot) !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #quizOutput .qp-question { font: 600 17px/1.42 var(--rz-font) !important; color: var(--lk-ink) !important; margin: 0 0 14px !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #quizOutput .qp-answer { background: var(--lk-quiet) !important; color: var(--lk-ink) !important; border: 0 !important; border-radius: 14px !important; padding: 12px 14px !important; font: 400 15.5px/1.45 var(--rz-font) !important; margin: 0 0 12px !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #quizOutput .qp-answer :is(b, strong) { font-weight: 700; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #quizOutput #qpRevealBtn { min-height: 48px !important; border-radius: 14px !important; background: var(--lk-main) !important; color: var(--lk-main-ink, #fff) !important; border: 0 !important; box-shadow: none !important; font: 600 15.5px/1.2 var(--rz-font) !important; width: 100%; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #quizOutput .qp60-skip { display: block; width: 100%; min-height: 44px; margin: 4px 0 0 !important; background: none !important; border: 0 !important; color: var(--lk-ink) !important; font: 500 15px/1.2 var(--rz-font) !important; text-decoration: none !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #quizOutput .qp-feedback .btn, html.rzc-stage:not(#z1#z2#z3#z4#z5) body #quizOutput .qp-feedback button { min-height: 50px !important; border-radius: 14px !important; border: 0 !important; box-shadow: none !important; font: 600 15.5px/1.2 var(--rz-font) !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #quizOutput .qp-feedback .btn-secondary { background: var(--lk-quiet) !important; color: var(--lk-ink) !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #quizOutput .qp-feedback .btn-primary { background: var(--lk-main) !important; color: var(--lk-main-ink, #fff) !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #quizOutput .qp-explain { background: none !important; border: 0 !important; color: var(--lk-ink) !important; font: 500 14.5px/1.3 var(--rz-font) !important; min-height: 44px; padding: 0 !important; display: inline-flex; align-items: center; gap: 8px; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #quizOutput > details.quiz-key { flex: 1 1 auto; margin: 14px 0 0 !important; padding: 6px 0 0 !important; border-top: 1px solid var(--lk-line, rgba(127,127,127,.18)) !important; background: none !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #quizOutput > details.quiz-key > summary { min-height: 44px; display: flex; align-items: center; gap: 6px; font: 600 14.5px/1.2 var(--rz-font) !important; color: var(--lk-ink) !important; margin: 0; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #quizOutput > #quizExportBtn { flex: 0 0 auto; width: auto !important; margin: 14px 0 0 !important; padding: 6px 0 0 8px !important; min-height: 50px; border-radius: 0 !important; background: none !important; border: 0 !important; border-top: 1px solid var(--lk-line, rgba(127,127,127,.18)) !important; box-shadow: none !important; color: var(--lk-ink) !important; font: 500 14.5px/1.2 var(--rz-font) !important; display: inline-flex; align-items: center; gap: 6px; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #quizOutput > #quizPreviewBtn { margin: 10px 0 0 !important; min-height: 44px; border-radius: 14px !important; background: var(--lk-quiet) !important; color: var(--lk-ink) !important; border: 0 !important; box-shadow: none !important; font: 500 15px/1.2 var(--rz-font) !important; }
+/* the full page of the quiz: its tray holds the title and Shrink; the card stays as it is in the chat */
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #x93Full:has(#quizOutput) .x93-full-bar { background: var(--rz-tray) !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #x93Full:has(#quizOutput) .x93-full-t { font: 700 18px/1.2 var(--rz-font) !important; color: var(--rz-tray-ink) !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #x93Full .x93-shrink { background: none !important; border: 0 !important; box-shadow: none !important; min-height: 44px; padding: 0 4px !important; color: var(--rz-tray-ink) !important; font: 600 14.5px/1 var(--rz-font) !important; }
+/* ==== flashcards (pattern 8): the tray at the top, a progress line of 6, the card fills the room ==== */
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #studySession .st-top { background: var(--rz-tray) !important; box-shadow: 0 0 0 100vmax var(--rz-tray) !important; clip-path: inset(-100vmax -100vmax 0 -100vmax); color: var(--rz-tray-ink) !important; padding-bottom: 8px !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #studySession .st-close { width: 44px !important; height: 44px !important; background: none !important; border: 0 !important; box-shadow: none !important; color: var(--rz-tray-ink) !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #studySession .st-close svg { width: 22px; height: 22px; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #studySession .st-title { font: 700 18px/1.15 var(--rz-font) !important; color: var(--rz-tray-ink) !important; margin: 0 !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #studySession .st-sub { font: 500 13px/1.3 var(--rz-font) !important; color: var(--rz-tray-ink) !important; opacity: .78; margin: 2px 0 0 !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #studySession .st-timer { font: 600 15px/1 var(--rz-font) !important; font-variant-numeric: tabular-nums; color: var(--rz-tray-ink) !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #studySession .st-progress { height: 6px !important; border-radius: 3px !important; background: var(--lk-box) !important; margin: 14px 0 !important; overflow: hidden; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #studySession .st-progress > i { display: block; height: 100% !important; border-radius: 3px !important; background: var(--rz-dot) !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #studySession .st-card { background: var(--lk-box) !important; color: var(--lk-ink) !important; border: 0 !important; box-shadow: none !important; border-radius: 22px !important; padding: 22px 20px !important; min-height: clamp(240px, 48vh, 460px); display: flex !important; flex-direction: column; justify-content: center; gap: 12px; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #studySession .st-question { font: 600 22px/1.32 var(--rz-font) !important; color: var(--lk-ink) !important; margin: 0 !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #studySession .st-choices { list-style: none; padding: 0 !important; margin: 0 !important; display: grid; gap: 8px; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #studySession .st-choices li { background: var(--lk-quiet) !important; border-radius: 14px !important; min-height: 50px; padding: 12px 14px !important; font: 500 15.5px/1.35 var(--rz-font) !important; display: flex; align-items: center; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #studySession .st-say { align-self: flex-start; min-height: 44px; background: none !important; border: 0 !important; color: var(--lk-ink) !important; font: 500 14.5px/1 var(--rz-font) !important; display: inline-flex; align-items: center; gap: 6px; padding: 0 !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #studySession .st-alabel { font: 600 12.5px/1.3 var(--rz-font) !important; color: var(--lk-soft) !important; text-transform: none !important; letter-spacing: 0 !important; margin: 0 !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #studySession .st-answer { font: 600 18px/1.4 var(--rz-font) !important; color: var(--lk-ink) !important; margin: 0 !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #studySession .st-back .qp-explain { font: 400 15.5px/1.45 var(--rz-font) !important; color: var(--lk-ink) !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #studySession .st-think, html.rzc-stage:not(#z1#z2#z3#z4#z5) body #studySession .qp-selfmark { text-align: center; font: 500 13.5px/1.35 var(--rz-font) !important; color: var(--lk-soft) !important; margin: 14px 0 10px !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #studySession .qp-selfmark { font-weight: 600 !important; color: var(--lk-ink) !important; text-align: start; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #studySession :is(#stFlip, .qp-selfmark-row .btn) { min-height: 50px !important; border-radius: 14px !important; border: 0 !important; box-shadow: none !important; font: 600 15.5px/1.2 var(--rz-font) !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #studySession #stFlip, html.rzc-stage:not(#z1#z2#z3#z4#z5) body #studySession .qp-selfmark-row .btn-primary { background: var(--lk-main) !important; color: var(--lk-main-ink, #fff) !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #studySession .qp-selfmark-row .btn-secondary { background: var(--lk-box) !important; color: var(--lk-ink) !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #studySession .st-hands { min-height: 44px; background: none !important; border: 0 !important; color: var(--lk-ink) !important; font: 500 14.5px/1.2 var(--rz-font) !important; }
+/* ==== menus (pattern 6): the box colour, words at the start and the sign at the end, thin lines between, the page dimmed behind ==== */
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body :is(.x93-menu, .x99-menu, #aiMorePop) { background: var(--lk-box) !important; color: var(--lk-ink) !important; border: 0 !important; border-radius: 20px !important; box-shadow: 0 0 0 100vmax rgba(20, 24, 36, .28) !important; padding: 2px 0 !important; overflow: hidden; font-family: var(--rz-font) !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body :is(.x93-menu, .x99-menu, #aiMorePop) :is(.x93-mi, .x99-mi, [role=menuitem]) { display: flex !important; flex-direction: row-reverse !important; justify-content: space-between !important; align-items: center; gap: 14px; width: 100%; min-height: 52px !important; padding: 0 16px !important; margin: 0 !important; background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; color: var(--lk-ink) !important; font: 500 16.5px/1.2 var(--rz-font) !important; text-align: start; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body :is(.x93-menu, .x99-menu, #aiMorePop) :is(.x93-mi, .x99-mi, [role=menuitem]) + :is(.x93-mi, .x99-mi, [role=menuitem]), html.rzc-stage:not(#z1#z2#z3#z4#z5) body :is(.x93-menu, .x99-menu, #aiMorePop) .rzc-rx + :is(.x93-mi, .x99-mi, [role=menuitem]) { border-top: 1px solid var(--lk-line, rgba(127,127,127,.16)) !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body :is(.x93-menu, .x99-menu, #aiMorePop) :is(.x93-mi, .x99-mi, [role=menuitem]) svg { width: 21px !important; height: 21px !important; flex: none; color: var(--lk-ink) !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body :is(.x93-menu, .x99-menu, #aiMorePop):has(.rzc-rx) :is(.x93-mi, .x99-mi, [role=menuitem]) { min-height: 47px !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body :is(.x93-menu, .x99-menu, #aiMorePop) :is(.x93-mi, .x99-mi, [role=menuitem]):is(:hover, :focus-visible) { background: var(--lk-quiet) !important; }
+/* flashcards, second round: the line in the card's column, Home on the tray, Previous beside Listen */
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #studySession .st-progress { margin: 14px 16px !important; width: auto !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #studySession .st-top { display: flex !important; align-items: center; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #studySession .st-top .rz3-st-home { margin-inline-start: auto; width: 44px; height: 44px; display: grid; place-items: center; background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 12px; padding: 0; color: var(--rz-tray-ink) !important; cursor: pointer; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #studySession .st-top .rz3-st-home:focus-visible { outline: 2px solid var(--rz-dot); outline-offset: -2px; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #studySession .st-top .rz3-st-home svg { width: 22px; height: 22px; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #studySession .st-top .st-timer:not([hidden]) + .rz3-st-home, html.rzc-stage:not(#z1#z2#z3#z4#z5) body #studySession .st-top .st-timer:not([hidden]) ~ .rz3-st-home { margin-inline-start: 4px; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #studySession .st-card .rz3-st-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #studySession .st-card .rz3-st-row .st-say { margin: 0 0 0 auto !important; margin-inline-start: auto !important; min-height: 44px; align-self: center; }
+html[dir="rtl"] html.rzc-stage:not(#z1#z2#z3#z4#z5) body #studySession .st-card .rz3-st-row .st-say { margin: 0 auto 0 0 !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #studySession .rz3-st-prev { min-height: 44px; display: inline-flex; align-items: center; gap: 4px; background: none; border: 0; padding: 0; color: var(--lk-ink); font: 500 14.5px/1 var(--rz-font); cursor: pointer; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #studySession .rz3-st-prev svg { width: 18px; height: 18px; }
+html[dir="rtl"] html.rzc-stage:not(#z1#z2#z3#z4#z5) body #studySession .rz3-st-prev svg, html[dir="rtl"] html.rzc-stage:not(#z1#z2#z3#z4#z5) body #studySession .rz3-st-home svg { transform: scaleX(-1); }
+/* laptop: the answers and the box to write in share one column of 736, with the same left edge; Ramz's tray sits clear of the app's bar */
+@media (min-width: 900px) {
+  html.rzc-stage:not(#z1#z2#z3#z4#z5) body #remyChatView { margin-inline: auto !important; }
+  html.rzc-stage:not(#z1#z2#z3#z4#z5) body #remyChatMessages { max-width: 776px !important; margin-inline: auto !important; }
+  /* the same 10 points of ground under the app's bar as the side list has */
+  html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai#screen-ai.active { top: var(--x96-rail-top, 78px) !important; }
+  /* the 10 of ground comes out of the page's own height, worked out in the page's letter size, so its foot stays on the screen */
+  html.rz3-rail.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai#screen-ai.active { top: var(--rz3-top) !important; height: var(--rz3-h) !important; }
+}
+/* writing: Citation style, Sources and Length as three rows on one sheet, with the phone's own lists */
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai#screen-ai #aiCitePanel .ai-store { display: block !important; background: var(--lk-box) !important; border-radius: 20px !important; padding: 0 16px !important; margin: 0 0 12px !important; box-shadow: none !important; border: 0 !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai#screen-ai #aiCitePanel .cite-settings { display: block !important; margin: 0 !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai#screen-ai #aiCitePanel .cite-set { display: flex !important; flex-direction: row !important; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; margin: 0 !important; position: relative; font: 500 15.5px/1.3 var(--rz-font) !important; color: var(--lk-ink) !important; text-transform: none !important; letter-spacing: 0 !important; border-bottom: 1px solid var(--lk-line, rgba(127,127,127,.18)); }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai#screen-ai #aiCitePanel .cite-set.req-len { border-bottom: 0; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai#screen-ai #aiCitePanel .cite-set > span { flex: 0 1 auto; min-width: 0; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai#screen-ai #aiCitePanel .cite-set select { flex: 0 1 auto; min-width: 0; max-width: 62%; height: 44px !important; margin: 0 !important; padding: 0 20px 0 6px !important; border: 0 !important; border-radius: 10px !important; background: transparent !important; box-shadow: none !important; color: var(--lk-ink) !important; font: 600 15.5px/1.2 var(--rz-font) !important; text-align: end; text-align-last: end; -webkit-appearance: none; appearance: none; cursor: pointer; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai#screen-ai #aiCitePanel .cite-set::after { content: ""; position: absolute; inset-inline-end: 3px; top: 50%; width: 7px; height: 7px; margin-top: -6px; border: solid currentColor; border-width: 0 1.8px 1.8px 0; transform: rotate(45deg); pointer-events: none; color: var(--lk-soft, var(--lk-ink)); }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai#screen-ai #aiCitePanel .cite-set select:focus-visible { outline: 2px solid var(--rz-dot); outline-offset: 2px; }
+/* writing: Download Word is the main button of an answer */
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai#screen-ai #citeChatMessages .chat-act[onclick*="AsWord"] { background: var(--lk-main) !important; color: var(--lk-main-ink, #fff) !important; border-color: transparent !important; }
+/* mind map: Smaller, Bigger and Fit it to the screen in words; Save as Word first and main; the middle in Ramz's blue */
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai#screen-ai #notesOutput #mmZoom { flex: 1 1 100%; order: 5; display: flex !important; flex-wrap: wrap; justify-content: flex-start; gap: 4px 18px; margin: 0 !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai#screen-ai #notesOutput #mmZoom button { width: auto !important; min-width: 44px; height: 44px !important; padding: 0 2px !important; background: none !important; border: 0 !important; box-shadow: none !important; color: var(--lk-ink) !important; font: 500 14.5px/1 var(--rz-font) !important; display: inline-flex !important; align-items: center; gap: 0; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai#screen-ai #notesOutput #mmZoom button > svg { display: none !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai#screen-ai #notesOutput #mmZoom button::after { content: attr(aria-label); white-space: nowrap; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai#screen-ai #notesOutput .notes-views { display: flex !important; flex-wrap: wrap !important; align-items: center; justify-content: space-between; gap: 6px 12px; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai#screen-ai #notesOutput #mmZoom button { font-size: 0 !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai#screen-ai #notesOutput #mmZoom button::after { font: 500 14.5px/1 var(--rz-font); }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai#screen-ai #notesOutput .notes-acts { display: grid !important; grid-template-columns: 1fr 1fr; gap: 10px !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai#screen-ai #notesOutput .notes-acts > button[onclick^="notesToWord"] { order: -1; grid-column: 1 / -1; background: var(--lk-main) !important; color: var(--lk-main-ink, #fff) !important; border: 0 !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai#screen-ai #notesOutput .notes-acts > button[hidden] { display: none !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai#screen-ai #mmSvg .mm-e { stroke: var(--lk-soft) !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai#screen-ai #mmSvg .mm-n0 rect { fill: var(--lk-main) !important; stroke: none !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai#screen-ai #mmSvg .mm-n0 text { fill: var(--lk-main-ink, #fff) !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai#screen-ai #mmSvg :is(.mm-n1, .mm-n2) rect { fill: var(--lk-quiet) !important; stroke: none !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai#screen-ai #mmSvg :is(.mm-n1, .mm-n2, .mm-n3) text { fill: var(--lk-ink) !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai#screen-ai #mmSvg .mm-u { stroke: var(--lk-soft) !important; }
+/* slides and notes: Listen and Copy plain, the cover a row like the others, thin lines between the rows */
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai#screen-ai :is(#summarizeOutput, #notesOutput) :is(.ln-btn, .copy-btn) { background: none !important; border: 0 !important; box-shadow: none !important; color: var(--lk-ink) !important; min-height: 44px; padding: 0 6px !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai#screen-ai #summarizeBulletList .summary-slide-block { background: none !important; background-image: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; padding: 12px 0 !important; margin: 0 !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai#screen-ai #summarizeBulletList .summary-slide-block + .summary-slide-block { border-top: 1px solid var(--lk-line, rgba(127,127,127,.18)) !important; }
+/* writing: the paper inside the answer; handed-in work stays black Times New Roman 12 point on white in every look */
+html:not(#z1#z2#z3#z4#z5) body #citeChatMessages .rz-hand.rz3-paper { background: #fff !important; color: #000 !important; border: 1px solid var(--lk-line, rgba(127,127,127,.25)); border-radius: 14px; padding: 14px 16px; margin: 4px 0 10px; font: 400 16px/1.5 "Times New Roman", Times, serif !important; }
+html:not(#z1#z2#z3#z4#z5) body #citeChatMessages .rz-hand.rz3-paper :is(h1, h2, h3, h4, h5, h6, p, li, span, small, a, strong, em, b, i, td, th, ol, ul, div) { color: #000 !important; font-family: "Times New Roman", Times, serif !important; background-color: transparent !important; }
+html:not(#z1#z2#z3#z4#z5) body #citeChatMessages .rz-hand.rz3-paper :is(p, li) { font-size: 16px !important; }
+/* exam: the map of questions; answered on the quiet ground, the one you are on with a 2 line, still to do with a 1.5 line */
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body :is(#studySession, #examSession, #examBackdrop) .x93-q { min-width: 44px; height: 44px !important; border-radius: 12px !important; background: var(--lk-box) !important; box-shadow: inset 0 0 0 1.5px var(--lk-soft) !important; color: var(--lk-ink) !important; font: 600 15px/1 var(--rz-font) !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body :is(#studySession, #examSession, #examBackdrop) .x93-q.done { background: var(--lk-quiet) !important; box-shadow: none !important; color: var(--lk-ink) !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body :is(#studySession, #examSession, #examBackdrop) .x93-q.now, html.rzc-stage:not(#z1#z2#z3#z4#z5) body :is(#studySession, #examSession, #examBackdrop) .x93-q.done.now { box-shadow: inset 0 0 0 2px var(--rz-dot) !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body :is(#studySession, #examSession, #examBackdrop) .x93-q.flag::after { box-shadow: 0 0 0 2px var(--lk-box) !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body :is(#studySession, #examSession, #examBackdrop) .x93-key { color: var(--lk-soft) !important; font-family: var(--rz-font) !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body :is(#studySession, #examSession, #examBackdrop) .x93-key b { color: var(--lk-ink) !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body :is(#studySession, #examSession, #examBackdrop) .x93-key i { box-shadow: inset 0 0 0 1.5px var(--lk-soft) !important; background: var(--lk-box) !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body :is(#studySession, #examSession, #examBackdrop) .x93-key.done i { background: var(--lk-quiet) !important; box-shadow: inset 0 0 0 1px var(--lk-soft) !important; }
+/* the long press: .5 behind its menu; other menus keep .28 */
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body .x99-menu.x99-menu:not(#z6):not(#z7) { box-shadow: 0 0 0 100vmax rgba(20, 24, 36, .5) !important; }
+/* the + sheet: its heading beside the cross, and the chat above it dimmed */
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #rzcSheet .rz3-sheet-h { position: absolute; top: 14px; inset-inline: 64px; margin: 0; text-align: center; font: 600 15px/1.25 var(--rz-font); color: var(--lk-ink); pointer-events: none; white-space: normal; overflow-wrap: anywhere; top: 21px; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #rzcSheet { border-radius: 26px 26px 0 0 !important; background: var(--lk-box) !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #rzcSheet [data-pick] { background: var(--lk-quiet) !important; border-radius: 18px !important; color: var(--lk-ink) !important; }
+html.rzc-stage.rzc-sheet-on:not(#z1#z2#z3#z4#z5) body #screen-ai #aiRemyPanel::after { content: ""; position: fixed; top: 0; left: 0; right: 0; bottom: var(--rz3-sheet-top, 0px); background: rgba(20, 24, 36, .28); pointer-events: none; z-index: 40; }
+/* press areas of 44: the chips keep their 38 look with 3 more above and below; the rows under a table or a draft, and Undo on the short message */
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #rz3Row .rzc-chip { position: relative; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #rz3Row .rzc-chip::before { content: ""; position: absolute; inset: -3px 0; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai #aiComposer .ai-box .chat-send-btn { position: relative; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai #aiComposer .ai-box .chat-send-btn::before { content: ""; position: absolute; inset: -3px; border-radius: 50%; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body :is(#remyChatMessages, #x93FullBody) .rzc-row > button { min-height: 44px !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #snackbarUndo { min-height: 44px !important; min-width: 44px; }
+#remyChatMessages .remy-followups.rz3-moved { display: none !important; }
+html.rz3-last { --rz3-last: 1; }
+/* mind map: Clear under the buttons, in the middle, like Clear and start again on the slides; Make a quiz across when there is no picture to save */
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai#screen-ai #notesOutput .notes-acts > button.btn-ghost { grid-column: 1 / -1; justify-self: center; min-height: 44px; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai#screen-ai #notesOutput .notes-acts:has(#notesPng[hidden]) > button[onclick^="notesToQuiz"] { grid-column: 1 / -1; }
+/* Ramz's list (pattern 7): its head is the same tray, the same height as the top row: star 24, Ramz 20 700, the cross plain */
+html:not(#z1#z2#z3#z4#z5) body #rzPanel .rzp-top { box-sizing: border-box; height: calc(env(safe-area-inset-top, 0px) + 56px) !important; padding: calc(env(safe-area-inset-top, 0px) + 6px) 4px 6px 4px !important; margin: 0 !important; gap: 0 !important; background: var(--rz-tray) !important; color: var(--rz-tray-ink) !important; border: 0 !important; box-shadow: none !important; }
+html.ios59:not(#z1#z2#z3#z4#z5) body #rzPanel .rzp-top { height: calc(env(safe-area-inset-top, 0px) + 70px) !important; padding-top: calc(env(safe-area-inset-top, 0px) + 26px) !important; padding-bottom: 0 !important; }
+html:not(#z1#z2#z3#z4#z5) body #rzPanel .rzp-head { gap: 4px !important; }
+html:not(#z1#z2#z3#z4#z5) body #rzPanel .rzp-head .rz-tile-lg { width: 44px !important; height: 44px !important; display: grid !important; place-items: center; background: none !important; box-shadow: none !important; color: var(--rz-star) !important; }
+html:not(#z1#z2#z3#z4#z5) body #rzPanel .rzp-head .rz-tile-lg svg { width: 24px !important; height: 24px !important; fill: var(--rz-star) !important; }
+html:not(#z1#z2#z3#z4#z5) body #rzPanel .rzp-head .rz-word { font: 700 20px/1.2 var(--rz-font) !important; color: var(--rz-tray-ink) !important; letter-spacing: 0 !important; }
+html:not(#z1#z2#z3#z4#z5) body #rzPanel .rzp-head .rz-tag:empty { display: none !important; }
+html:not(#z1#z2#z3#z4#z5) body #rzPanel #rzPanelX { width: 44px !important; height: 44px !important; min-width: 44px; background: transparent !important; box-shadow: none !important; color: var(--rz-tray-ink) !important; }
+html:not(#z1#z2#z3#z4#z5) body #rzPanel #rzPanelX svg { width: 22px !important; height: 22px !important; }
+html:not(#z1#z2#z3#z4#z5) body #rzPanel #rzPanelX:focus-visible { outline: 2px solid var(--rz-dot); outline-offset: -2px; }
+/* Ramz's list: How Ramz works, three choices on the box colour, the chosen one with the 2 line (pattern 7 and 8) */
+html:not(#z1#z2#z3#z4#z5) body #rzPanel #rzModes { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px !important; background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+html:not(#z1#z2#z3#z4#z5) body #rzPanel #rzModes .rz-mode { min-height: 44px !important; height: auto !important; padding: 6px 8px !important; border: 0 !important; border-radius: 14px !important; background: var(--lk-box) !important; color: var(--lk-ink) !important; box-shadow: none !important; font: 500 15px/1.2 var(--rz-font) !important; white-space: normal; overflow-wrap: anywhere; }
+html:not(#z1#z2#z3#z4#z5) body #rzPanel #rzModes .rz-mode[aria-checked=true] { font-weight: 700 !important; box-shadow: inset 0 0 0 2px var(--rz-dot) !important; }
+html:not(#z1#z2#z3#z4#z5) body #rzPanel #rzModes .rz-mode:focus-visible { outline: 2px solid var(--rz-dot); outline-offset: 2px; }
+/* laptop (pattern 11): Ramz's list lies over the chat beside the side list, under the app's bar */
+@media (min-width: 900px) {
+  html.x96-rail:not(#z1#z2#z3#z4#z5) body :is(#rzPanel, #rzPanelBack) { --rzp-left: 248px; top: 78px !important; }
+  html.x96-rail:not(#z1#z2#z3#z4#z5) body #rzPanel { height: auto !important; bottom: 0 !important; border-top-right-radius: 20px; box-shadow: 10px 0 36px rgba(16, 24, 40, .16) !important; }
+  html.x96-rail:not(#z1#z2#z3#z4#z5) body #rzPanel .rzp-top { height: 56px !important; padding-top: 6px !important; border-top-right-radius: 20px; }
+  html[dir=rtl].x96-rail:not(#z1#z2#z3#z4#z5) body :is(#rzPanel, #rzPanelBack) { left: auto !important; right: 248px !important; }
+  html[dir=rtl].x96-rail:not(#z1#z2#z3#z4#z5) body #rzPanel, html[dir=rtl].x96-rail:not(#z1#z2#z3#z4#z5) body #rzPanel .rzp-top { border-top-right-radius: 0; border-top-left-radius: 20px; }
+}
+/* exam and practice: room under the question before the choices or the answer box */
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #studySession .st-question { margin: 0 0 16px !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #studySession .st-question + :is(.st-choices, .st-tf, .st-alabel, .st-answer) { margin-top: 0 !important; }
+/* exam and practice questions at the quiz size (pattern 2: 18.5 / 1.4, 600); the flashcard keeps its own */
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #studySession .st-question:not(.st-card .st-question) { font: 600 18.5px/1.4 var(--rz-font) !important; }
+/* laptop (pattern 11): flashcards and the exam open under the app's bar, beside the side list, like Ramz's page */
+@media (min-width: 900px) {
+  html.x96-rail.rzc-stage:not(#z1#z2#z3#z4#z5) body #studySession.st-wrap { top: 78px !important; left: 248px !important; right: 0 !important; bottom: 0 !important; border-top-left-radius: 20px; overflow: hidden; }
+  html[dir=rtl].x96-rail.rzc-stage:not(#z1#z2#z3#z4#z5) body #studySession.st-wrap { left: 0 !important; right: 248px !important; border-top-left-radius: 0; border-top-right-radius: 20px; }
+  html.x96-rail.rzc-stage:not(#z1#z2#z3#z4#z5) body #studySession .st-top { padding-top: 8px !important; }
+}
+/* writing, light looks: the answer's sheet is already white, so the paper needs no line or room of its own (in dark looks the white paper is its own edge) */
+html[data-theme=light]:not(#z1#z2#z3#z4#z5) body #citeChatMessages .rz-hand.rz3-paper { border-color: transparent !important; padding: 0 !important; margin: 0 0 8px !important; border-radius: 0 !important; }
+/* slides: Listen beside Copy at the end of the row, as on the mind map */
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai#screen-ai #summarizeOutput .output-head { justify-content: flex-start !important; gap: 6px !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai#screen-ai #summarizeOutput .output-head > .output-title { margin-inline-end: auto !important; }
+/* press areas of 44 (pattern 15): the mind map's Map and Outline, the buttons under a written answer, the exam's filters and Flag for later */
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai#screen-ai #notesViews button { min-height: 44px !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai#screen-ai #citeChatMessages .chat-act { min-height: 44px !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #studySession button.x93-key { min-height: 44px !important; display: inline-flex !important; align-items: center; gap: 6px; padding: 0 6px !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #studySession button[onclick^="_exFlag"] { min-height: 44px !important; }
+/* press areas of 44, second round: the writing page's Edit and Copy on your message, its full screen sign, the next-step chips, Plans; the exam's Rule out */
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #citeChatMessages .chat-bubble-user { padding-inline-end: 96px !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #citeChatMessages .chat-bubble-user .chat-copy-btn-user { width: 44px !important; height: 44px !important; padding: 0 !important; right: auto !important; left: auto !important; display: grid !important; place-items: center; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #citeChatMessages .chat-bubble-user .chat-copy-btn-user:first-of-type { inset-inline-end: 46px !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #citeChatMessages .chat-bubble-user .chat-copy-btn-user:last-of-type { inset-inline-end: 2px !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #citeChatMessages .chat-bubble-user .chat-copy-btn-user svg { width: 18px !important; height: 18px !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #citeChatMessages .x93-grow { min-width: 44px !important; min-height: 44px !important; display: grid !important; place-items: center; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #citeChatMessages .remy-followups .intent-chip { min-height: 44px !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai .c87-strip .c87-strip-go { min-height: 44px !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #studySession .ex70-x { min-width: 44px !important; min-height: 44px !important; }
+/* writing: the paper follows the direction of its own words, so an English draft reads left to right inside an Arabic app, and an Arabic draft right to left */
+html:not(#z1#z2#z3#z4#z5) body #citeChatMessages .rz-hand.rz3-paper :is(h4, h5, h6, p, li) { unicode-bidi: plaintext; text-align: start !important; }
+
+/* More opens over the messages, on the foot's own ground; the place it leaves keeps the box still */
+#aiComposer > .rz3-hold { height: 44px; margin: -3px 0 6px; flex: none; }
+html:not(#z1#z2#z3#z4#z5) body #aiComposer > #rz3Row.rz3-over { position: absolute; z-index: 3; margin: 0; padding-top: 10px; padding-bottom: 6px; background: var(--rz-foot); box-sizing: border-box; }
+
+/* larger letters drawn by zoom: the camera leaves the box at the same width of letters as on the narrowest phones, so the words in the box keep their room */
+@media (max-width: 402px) { html[data-text="large"].rzc-stage body #aiComposer #rzcCam { display: none !important; } }
+@media (max-width: 448px) { html[data-text="larger"].rzc-stage body #aiComposer #rzcCam { display: none !important; } }
+@media (max-width: 495px) { html[data-text="largest"].rzc-stage body #aiComposer #rzcCam { display: none !important; } }
+
+/* the foot is a solid ground, so a press on it belongs to it and not to the messages hidden behind it (the app's own check looks there for the box) */
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai #aiComposer.ai-composer { pointer-events: auto !important; }
+
+/* beside the side list the row stands under the app's bar, away from the screen's top edge: no room for the clock and no iPhone top band (iPad sideways) */
+html.x96-rail.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai .ai-top.ai-top { --rz3-in: 0px; }
+html.ios59.x96-rail.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai .ai-top.ai-top { height: 56px !important; padding-top: 6px !important; padding-bottom: 6px !important; }
+
+/* an answer never grows wider than its column: a wide table swipes sideways inside it, at every letter size and on the narrowest phones */
+html:not(#z1#z2#z3#z4#z5) body #remyChatMessages :is(.rzc-a, .rzc-p, .chat-bubble-assistant) { max-width: 100% !important; min-width: 0 !important; box-sizing: border-box; }
+html:not(#z1#z2#z3#z4#z5) body #remyChatMessages .rzc-tw { max-width: 100% !important; min-width: 0 !important; box-sizing: border-box; }
+/* a mode on two lines under the name: tighter lines, so all three stay inside the bar */
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai .ai-top .rz77-lock.rz3-two.rz3-wrap .rz77-name { line-height: 1.04 !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai .ai-top .rz77-lock.rz3-two.rz3-wrap .rz77-way { line-height: 1 !important; }
+/* an answer's parts never grow past their sheet: a wide table swipes sideways inside it */
+html.rzc-stage:not(#z1#z2#z3#z4#z5#z6) body #remyChatMessages article.rzc-a > .rzc-p.rzc-p:not(.rzc-k-draft) { max-width: 100% !important; min-width: 0 !important; }
+html.rzc-stage:not(#z1#z2#z3#z4#z5#z6) body #remyChatMessages article.rzc-a .rzc-p :is(.rzc-cin, .rzc-tw) { max-width: 100% !important; min-width: 0 !important; box-sizing: border-box; }
+/* big letters on a phone: narrower table columns, so part of the next column always shows and says the table swipes */
+@media (max-width: 430px) {
+  html:is([data-text=larger], [data-text=largest]):not(#z1#z2#z3#z4#z5#z6) body #remyChatMessages .rzc-tw :is(th, td) { min-width: 60px !important; padding: 9px 9px !important; }
+}
+/* right to left: the fade on a long slides or quiz topic sits at the end of the words, the left side, so the first letters stay whole */
+html[dir=rtl] #screen-ai:not(.ai-empty)[data-tool=summarize] #summarizeInput:not(:focus), html[dir=rtl] #screen-ai:not(.ai-empty)[data-tool=quiz] #quizInput:not(:focus) { -webkit-mask-image: linear-gradient(to left, #000 82%, transparent) !important; mask-image: linear-gradient(to left, #000 82%, transparent) !important; }
