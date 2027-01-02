@@ -494,6 +494,7 @@
   }
   function chipShow() {
     var a = D.activeElement;
+    if (a && a.closest("#wordEd")) { chipHide(); return; }        // the Word editor has its own tools for chosen words
     var inField = a && (a.tagName === "TEXTAREA" || (a.tagName === "INPUT" && /^(text|search|)$/.test(a.type))) && a.selectionStart !== a.selectionEnd && a.type !== "password";
     var s = getSelection(), ed = null;
     if (!inField && s && !s.isCollapsed && s.rangeCount) { var n = s.anchorNode; n = n && (n.nodeType === 1 ? n : n.parentElement); ed = n && n.closest && !n.closest("#weDoc") && n.closest('[contenteditable=""], [contenteditable=true]'); }
