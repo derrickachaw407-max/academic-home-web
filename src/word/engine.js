@@ -394,6 +394,7 @@ function weClose() {
   weGuideClose(true);
   weNavClose();
   w57Hub();
+  _wxStripSoon();
 }
 function _weViewport(e) {
   const t = window.visualViewport,
@@ -454,11 +455,13 @@ function _weFit() {
   const phone = _we60Phone();
   if (phone) {
     if (!we.z58 || we.z58.doc !== we.docId) _we58ZLoad();
-    if (we.z58 && (we.z58.m === "pct" || we.z58.m === "pages")) we.z58 = { m: "width", p: 100, doc: we.docId };
+    if ((we.view || "print") === "print" && we.phoneP > 1) we.z58 = { m: "pct", p: _we58ZR({ m: "width" }) * _we58K() * 100 * we.phoneP, doc: we.docId };
+    else if (we.z58 && (we.z58.m === "pct" || we.z58.m === "pages")) we.z58 = { m: "width", p: 100, doc: we.docId };
     we.readK = 1.15 * (we.phoneK || 1);
   }
   _weFit314();
   if (phone) _we60Readable();
+  _wxStripSoon();
 }
 
 function _weStyleOf(e) {

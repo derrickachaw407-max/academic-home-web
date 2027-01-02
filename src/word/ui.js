@@ -184,7 +184,7 @@ const WX_M = {
     return ["Font", all.map((f) => ({ n: f, css: "font-family:" + _weFont(f), on: _wxNow(WX.st.font, f), f: () => weFontName(f) })), "fonts"];
   },
   size: () => ["Size", [{ in: "number", n: "Size", v: WX.st.size, min: 1, max: 400, step: 0.5, f: (v) => weFontSize(v) }].concat(WE58_SIZES.map((z) => ({ n: String(z), on: Number(WX.st.size) === z, f: () => weFontSize(z) }))), "sizes"],
-  color: () => ["Text colour", [{ sw: [["", "Automatic"]].concat(WE_COLORS).map((c) => [c[0], c[1], () => weColor(c[0] || "#000000")]) }]],
+  color: () => ["Text colour", [{ sw: [["", "Automatic"]].concat(WE_COLORS).map((c) => [c[0], c[1], () => weColor(c[0] || "#000000")]), any: (v) => weColor("#" + v) }]],
   hl: () => ["Highlight", [{ sw: WE_HL_LIST.map((c) => [WE_HL[c[0]], c[1], () => weHighlight(c[0])]).concat([["", "No highlight", () => weHighlight("")]]) }]],
   lists: () => ["Lists", ["list", "num", "inR", "inL", "levels"].map(_wxTool)],
   levels: () => {
@@ -198,7 +198,7 @@ const WX_M = {
   sp: () => ["Line spacing", [1, 1.15, 1.5, 2, 2.5, 3].map((n) => ({ n: n === 1 ? "1.0" : n === 2 ? "2.0" : n === 3 ? "3.0" : String(n), on: Math.abs(_wxLine() - n) < 0.01, f: () => weSpacing(n) })).concat(["-", { n: "All paragraph settings", i: "parw", c: 1, f: () => we58ParaDlg() }])],
   kase: () => ["Change case", [["Sentence case.", "sentence"], ["lowercase", "lower"], ["UPPERCASE", "upper"], ["Capitalize Each Word", "title"]].map((c) => ({ n: c[0], f: () => weCase(c[1]) })).concat([{ n: "tOGGLE cASE", f: () => _we58iToggleCase() }])],
   bdr: () => ["Borders", [["Bottom border", "b"], ["Top border", "t"], ["Left border", "l"], ["Right border", "r"], ["Top and bottom borders", "tb"], ["Box (all round)", "box"], ["No border", "none"]].map((b) => ({ n: b[0], svg: _wxSides(b[1]), f: () => we58Border(b[1]) }))],
-  shd: () => ["Shading", [{ sw: WE58_SHADES.map((c) => [c[0] ? "#" + c[0] : "", c[1], () => we58Shade(c[0])]) }]],
+  shd: () => ["Shading", [{ sw: WE58_SHADES.map((c) => [c[0] ? "#" + c[0] : "", c[1], () => we58Shade(c[0])]), any: (v) => we58Shade(v) }]],
   table: () => ["Table", [{ grid: 1 }]],
   sym: () => ["Symbol", [{ ch: "°±×÷≈≠≤≥√∞µπΣΔΩαβθ½¼¾²³→←↔✓•…—–©®™€£$¢₵¥₦₹§¶" }]],
   date: () => {
@@ -235,7 +235,7 @@ const WX_M = {
     ])],
   tdel: () => ["Delete", [["Delete the row", "delrow"], ["Delete the column", "delcol"], ["Delete the table", "del"]].map((d) => ({ n: d[0], f: () => we58TblOp(d[1]) }))],
   tlook: () => ["Look", [["Grid", "grid"], ["Lines", "lines"], ["Academic", "academic"], ["Banded", "banded"], ["No lines", "none"]].map((l) => ({ n: l[0], tb: l[1], on: !!WX.st.cell && WX.st.cell.dataset.tlook === l[1], f: () => we58TblLook(l[1]) }))],
-  tshade: () => ["Cell shading", [{ sw: WE58_SHADES.map((c) => [c[0] ? "#" + c[0] : "", c[1], () => we58TblShade(c[0])]) }]],
+  tshade: () => ["Cell shading", [{ sw: WE58_SHADES.map((c) => [c[0] ? "#" + c[0] : "", c[1], () => we58TblShade(c[0])]), any: (v) => we58TblShade(v) }]],
   tval: () => ["Place in the cell", [["Top", "top"], ["Centre", "center"], ["Bottom", "bottom"]].map((v) => ({ n: v[0], f: () => we58TblAlign(v[1]) }))],
   more: () => ["More", (WX.over || []).map(_wxTool).concat(WX.over && WX.over.length ? ["-"] : [], (WX_MORE[WX.tab] || "").split(" ").filter(Boolean).map((t) => (t === "-" ? t : _wxTool(t))), WX.kept.length ? ["-", { n: "Kept tools", i: "keep", m: "kept" }] : [])],
   kept: () => ["Kept tools", WX.kept.map((id) => ({ n: WX_T[id].n, i: WX_T[id].i, g: WX_T[id].g, on: true, stay: 1, f: () => wxKeep(id) }))],
@@ -274,7 +274,7 @@ function _wxDraw(rows) {
   const e = _weEsc, keep = (o) => WX.rows.push(o) - 1;
   return rows.map((x) => {
     if (x === "-") return "<hr>";
-    if (x.sw) return '<div class="wx-sws">' + x.sw.map((c) => '<button type="button" class="wx-sw' + (c[0] ? "" : " wx-none") + '" role="menuitem" data-x="' + keep({ f: c[2] }) + '" aria-label="' + e(c[1]) + '" title="' + e(c[1]) + '" style="--sw:' + e(c[0] || "transparent") + '"></button>').join("") + "</div>";
+    if (x.sw) return '<div class="wx-sws">' + x.sw.map((c) => '<button type="button" class="wx-sw' + (c[0] ? "" : " wx-none") + '" role="menuitem" data-x="' + keep({ f: c[2] }) + '" aria-label="' + e(c[1]) + '" title="' + e(c[1]) + '" style="--sw:' + e(c[0] || "transparent") + '"></button>').join("") + (x.any ? '<label class="wx-sw wx-any" title="More colours" style="--sw:transparent">' + wxIc("plus", 20) + '<input type="color" aria-label="More colours" value="#1F4E79" data-any="' + keep({ f: x.any }) + '"></label>' : "") + "</div>";
     if (x.ch) return '<div class="wx-chs">' + Array.from(x.ch).map((c) => '<button type="button" role="menuitem" data-x="' + keep({ f: () => weSymbol(c), stay: 1 }) + '">' + e(c) + "</button>").join("") + "</div>";
     if (x.grid) return '<div class="wx-grid" role="group">' + Array.from({ length: 64 }, (_, i) => { const r = (i >> 3) + 1, c = (i & 7) + 1; return '<button type="button" role="menuitem" data-r="' + r + '" data-c="' + c + '" data-x="' + keep({ f: () => weTableInsert(r, c), c: 1 }) + '" aria-label="' + r + " × " + c + '"></button>'; }).join("") + '</div><p class="wx-gn" aria-live="polite"></p>';
     if (x.seg) return '<div class="wx-segr"><b>' + e(x.n) + '</b><div class="wx-seg">' + x.seg.map((s) => '<button type="button" role="menuitemradio" aria-checked="' + !!s[1] + '" data-x="' + keep({ f: s[2], stay: x.stay }) + '">' + e(s[0]) + "</button>").join("") + "</div></div>";
@@ -515,8 +515,8 @@ function _wxIndex() {
     if (t.m && !/^(table|sym|view|cite)$/.test(t.m)) WX_M[t.m]()[1].forEach((x) => { if (x.n && x.f) out.push({ n: t.n + ": " + x.n, w: old, where: where, i: x.i || (x.g ? "" : t.i), g: x.g || (x.i ? "" : t.g), f: () => { x.f(); _wxAfter(); }, sub: 1 }); else if (x.sw) x.sw.forEach((c) => out.push({ n: t.n + ": " + c[1], w: old, where: where, i: t.i, g: t.g, f: c[2], sub: 1 })); });
   };
   WX_TABS.forEach((t) => _wxIds(WX_ROWS[t[0]] + " " + (WX_MORE[t[0]] || "")).forEach((id) => id !== "align" && add(id, t[1], t[2])));
-  _wxIds(WX_VIEW + " ruler").forEach((id) => add(id, "View", "view")); add("goto", "Check", "find");
-  ["One row", "All rows", "Tabs only", "Hidden"].forEach((n, i) => out.push({ n: "Tool bar: " + n, w: "ribbon view", where: "View", i: "tbar", f: () => we58Rib(["full", "all", "tabs", "auto"][i]), sub: 1 }));
+  _wxIds(WX_VIEW + (_wePhone() ? "" : " ruler")).forEach((id) => (id !== "full" || _we58FullOk()) && add(id, "View", "view")); add("goto", "Check", "find");
+  (_wePhone() ? [] : ["One row", "All rows", "Tabs only", "Hidden"]).forEach((n, i) => out.push({ n: "Tool bar: " + n, w: "ribbon view", where: "View", i: "tbar", f: () => we58Rib(["full", "all", "tabs", "auto"][i]), sub: 1 }));
   if (WX.st.cell) _wxIds(WX_ROWS.table).forEach((id) => add(id, "Table", "table"));
   return out;
 }
@@ -587,8 +587,16 @@ function we58CiteMenu() { wxMenu("cite", _wePhone() ? null : WX.menuAt || _wxId(
 
 /* ---------- small things the tools use ---------- */
 function _wxAsk() { weAiOpen(); const a = _wxId("weAiAsk"); if (a) setTimeout(() => a.focus(), 60); }
-function wxReadSize(d) { we.phoneK = Math.max(0.8, Math.min(1.8, (we.phoneK || 1) + d * 0.1)); _weFit(); }
+// on a phone: larger words, or in Pages view a nearer page that moves sideways
+function wxReadSize(d) { const at = _we58Anchor(); if ((we.view || "print") === "print") we.phoneP = Math.max(1, Math.min(3, Math.round((we.phoneP || 1) * (d > 0 ? 1.25 : 0.8) * 100) / 100)); else we.phoneK = Math.max(0.8, Math.min(1.8, (we.phoneK || 1) + d * 0.1)); _weFit(); _we58AnchorBack(at); }
 function wxBack() { weClose(); }
+// the strip a phone paints over the page takes the colour that is at the top of the editor, and gives the app's own back when it closes
+function _wxStrip() {
+  const tag = document.querySelector('meta[name="theme-color"]'), s = WX.strip; if (!tag) return; if (!we || _wxEd().hidden) { if (s) { s.o.disconnect(); WX.strip = null; tag.content = s.was; } return; }
+  let e = document.elementFromPoint(innerWidth / 2, 1), c = ""; while (e && !c) { const b = getComputedStyle(e).backgroundColor; if (b !== "transparent" && !/, 0\)$/.test(b)) c = b; e = e.parentElement; } if (!c) return;
+  if (!s) { WX.strip = { was: tag.content, o: new MutationObserver(() => { if (WX.strip && tag.content !== WX.strip.c) { WX.strip.was = tag.content; _wxStripSoon(); } }) }; WX.strip.o.observe(tag, { attributes: true }); } WX.strip.c = c; if (tag.content !== c) tag.content = c;
+}
+function _wxStripSoon() { cancelAnimationFrame(WX.stripR); WX.stripR = requestAnimationFrame(_wxStrip); }
 function _wxNet(e) {
   const b = _wxId("wxNet"); if (!b) return; clearTimeout(WX.netT);
   const off = navigator.onLine === false; b.classList.toggle("wx-off", off); b.hidden = !off && !(e && e.type === "online");
@@ -640,7 +648,7 @@ function _wxBind() {
     if (go && at >= 0) { e.preventDefault(); const n = bs[(at + go + bs.length) % bs.length]; n.focus(); if (n.dataset.tab && box.classList.contains("wx-tabs")) { wxTab(n.dataset.tab); const k = box.querySelector('[data-tab="' + n.dataset.tab + '"]'); if (k) k.focus(); } }
   });
   ed.addEventListener("focusin", (e) => { if (e.target.matches && e.target.matches("[data-in]")) setTimeout(() => e.target.select(), 0); });
-  ed.addEventListener("change", (e) => { if (e.target.matches && e.target.matches("[data-in]")) _wxTyped(e.target); });
+  ed.addEventListener("change", (e) => { const t = e.target; if (!t.matches) return; if (t.matches("[data-in]")) _wxTyped(t); if (t.matches("[data-any]")) { const x = WX.rows[+t.dataset.any]; if (x) { x.f(t.value.slice(1).toUpperCase()); wxShut(); _wxAfter(); } } });
   ed.addEventListener("pointerover", (e) => { const c = e.target.closest(".wx-grid button"); if (c) _wxGrid(c); });
   ed.addEventListener("focusin", (e) => { const c = e.target.closest(".wx-grid button"); if (c) _wxGrid(c); });
   // holding or right-clicking a tool: keep it at the top

@@ -36,10 +36,10 @@ const _wxTell = (e) => { e.dispatchEvent(new Event("input", { bubbles: true }));
 const _wxIn = (e, sel) => (e.target.closest ? e.target.closest("#wordEd .wx-page " + sel) : null);
 // what every page does the same way: the - and + beside a number, one of a few, a colour, a font from the list
 document.addEventListener("click", (e) => {
-  const b = _wxIn(e, ".wx-fn button[data-by]"), c = b ? null : _wxIn(e, "[data-for] button[data-o]"); if (c) { const id = c.closest("[data-for]").dataset.for; _wxSet(id, c.dataset.o); _wxTell(_wxId(id)); return; } if (!b) return; e.preventDefault();
+  const b = _wxIn(e, ".wx-fn button[data-by]"), c = b ? null : _wxIn(e, "[data-for] button[data-o]"); if (c && c.closest("[data-for]")) { const id = c.closest("[data-for]").dataset.for; _wxSet(id, c.dataset.o); _wxTell(_wxId(id)); return; } if (!b) return; e.preventDefault();
   const i = b.closest(".wx-fn").querySelector("input"); if (i.disabled) return; const v = parseFloat(String(i.value).replace(",", ".")) || 0, n = Math.round((v + Number(b.dataset.by) * Number(i.dataset.by)) * 100) / 100; i.value = String(Math.max(Number(i.dataset.min), Math.min(Number(i.dataset.max), n))); _wxTell(i);
 });
-document.addEventListener("input", (e) => { const c = _wxIn(e, ".wx-any input"), t = _wxIn(e, ".wx-fu textarea"); if (t) _wxGrowAll(t.parentNode); if (c) { const id = c.closest("[data-for]").dataset.for; _wxSet(id, c.value.slice(1).toUpperCase()); _wxTell(_wxId(id)); } });
+document.addEventListener("input", (e) => { const c = _wxIn(e, ".wx-any input"), t = _wxIn(e, ".wx-fu textarea"); if (t) _wxGrowAll(t.parentNode); if (c && c.closest("[data-for]")) { const id = c.closest("[data-for]").dataset.for; _wxSet(id, c.value.slice(1).toUpperCase()); _wxTell(_wxId(id)); } });
 document.addEventListener("change", (e) => { const n = _wxIn(e, ".wx-fn input"), s = _wxIn(e, ".wx-ov select"); if (n) { const v = parseFloat(String(n.value).replace(",", ".")), to = isFinite(v) ? Math.max(Number(n.dataset.min), Math.min(Number(n.dataset.max), v)) : n.defaultValue; if (String(to) !== n.value && v !== to) { n.value = String(to); n.dispatchEvent(new Event("input", { bubbles: true })); } } if (s && s.value) { const i = s.closest(".wx-fr").querySelector("input"); i.value = s.value; s.value = ""; _wxTell(i); } }, true);
 function _wxGrowAll(root) { root.querySelectorAll(".wx-fu textarea").forEach((t) => { t.style.height = "auto"; t.style.height = Math.min(240, t.scrollHeight) + "px"; }); }
 
@@ -54,6 +54,6 @@ function _we58Modal(id, title, body, ok, okName) {
   }
   _wxId("wordEd").appendChild(page); _weKeep(); if (_wePhone() && document.activeElement === _weDoc()) _weDoc().blur();
   page.querySelector("h2").textContent = title; const box = page.querySelector(".wx-pgb"), go = page.querySelector(".we58-ok"); page.onclick = page.oninput = page.onchange = box.oninput = box.onchange = null; box.innerHTML = body(); page.dataset.ok = ok ? "1" : ""; go.hidden = !ok; go.disabled = false; go.textContent = okName || "Done"; go.onclick = ok ? () => { if (ok(page) !== false) _we58ModalClose(id); } : null;
-  page.style.display = "flex"; box.scrollTop = 0; _wxGrowAll(box); const first = _wePhone() ? null : box.querySelector('input:not([type="hidden"]):not(:disabled), textarea') || (ok ? go : page.querySelector(".wx-pgx")); if (first) setTimeout(() => { first.focus({ preventScroll: true }); if (first.select && first.type === "text") first.select(); }, 30); return page;
+  page.style.display = "flex"; _wxStripSoon(); box.scrollTop = 0; _wxGrowAll(box); const first = _wePhone() ? null : box.querySelector('input:not([type="hidden"]):not(:disabled), textarea') || (ok ? go : page.querySelector(".wx-pgx")); if (first) setTimeout(() => { first.focus({ preventScroll: true }); if (first.select && first.type === "text") first.select(); }, 30); return page;
 }
-function _we58ModalClose(id) { const e = _wxId(id); if (e) e.style.display = "none"; if (!_wePhone()) _weFocusDoc(); }
+function _we58ModalClose(id) { const e = _wxId(id); if (e) e.style.display = "none"; _wxStripSoon(); if (!_wePhone()) _weFocusDoc(); }
