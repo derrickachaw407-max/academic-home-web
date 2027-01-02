@@ -29,6 +29,7 @@ const WX_T = {
   list: { n: "Bullets", i: "list", f: () => weList("bullet"), on: (s) => s.list === "bullet", k: "+Shift+L", w: "list dots" },
   num: { n: "Numbering", i: "num", f: () => weList("number"), on: (s) => s.list === "number", w: "numbered list" },
   lists: { n: "Lists", i: "list", m: "lists", on: (s) => !!s.list },
+  levels: { n: "List levels", i: "levels", m: "levels", w: "multilevel list numbers signs start again at 1 number headings" },
   inL: { n: "Indent less", i: "inL", f: () => weIndentP(-1), k: "+Shift+M", w: "decrease indent" },
   inR: { n: "Indent more", i: "inR", f: () => weIndentP(1), k: "+M", w: "increase indent" },
   al: { n: "Align left", i: "al", f: () => weAlign("left"), on: (s) => s.align === "left", k: "+L" },
@@ -41,6 +42,7 @@ const WX_T = {
   clear: { n: "Clear formatting", i: "clr", f: () => weClearFmt(), k: "+Space", w: "remove formatting plain" },
   bdr: { n: "Borders", i: "bdr", m: "bdr" },
   shd: { n: "Shading", i: "shd", m: "shd" },
+  dir: { n: "Writing direction", i: "rtl", m: "dir", on: (s) => !!s.rtl, w: "right to left arabic hebrew urdu persian" },
   marks: { n: "Paragraph marks", i: "para", f: () => weMarks(), on: () => _wxEd().classList.contains("we-marks"), w: "show formatting marks" },
   all: { n: "Select all", i: "all", f: () => _we58iSelectAll(), k: "+A" },
   fontset: { n: "All font settings", i: "fontw", f: () => we58FontDlg(), k: "+D", c: 1, w: "font window small capitals" },
@@ -48,6 +50,9 @@ const WX_T = {
 
   pic: { n: "Picture", i: "pic", f: () => wePicture(), c: 1, w: "image photo" },
   table: { n: "Table", i: "table", m: "table", c: 1, w: "grid rows columns" },
+  box: { n: "Text box", i: "box", f: () => wxBox(), c: 1, w: "textbox shape words beside" },
+  drop: { n: "Drop cap", i: "drop", m: "drop", w: "large first letter initial" },
+  bmk: { n: "Bookmark", i: "mark", f: () => wxBookmarks(), c: 1, w: "bookmarks name a place go to" },
   link: { n: "Link", i: "link", f: () => weLink(), k: "+K", c: 1, w: "web address" },
   eq: { n: "Equation", i: "eq", f: () => wxEq(), k: "Alt+=", c: 1, w: "formula maths math fraction root sum" },
   sym: { n: "Symbol", i: "sym", m: "sym", w: "special character omega" },
@@ -63,7 +68,10 @@ const WX_T = {
   marg: { n: "Margins", i: "marg", m: "marg" },
   ori: { n: "Orientation", i: "ori", m: "ori", w: "landscape portrait" },
   psize: { n: "Paper size", i: "psize", m: "psize", w: "a4 letter legal a5 size" },
-  brks: { n: "Breaks", i: "brk", m: "brks", w: "page break" },
+  cols: { n: "Columns", i: "cols", m: "cols", w: "two three columns newspaper" },
+  brks: { n: "Breaks", i: "brk", m: "brks", w: "page break section break column break" },
+  lno: { n: "Line numbers", i: "lnum", m: "lno", w: "number lines" },
+  hyph: { n: "Hyphenation", i: "hyph", f: () => wxHyphens(!we.data.hy), on: () => !!(we && we.data.hy), w: "hyphens cut words" },
   indents: { n: "Indents and spacing", i: "parw", m: "indents", w: "spacing before after indent left right" },
 
   cite: { n: "Cite a source", i: "cite", m: "cite", w: "insert citation reference" },
@@ -75,6 +83,7 @@ const WX_T = {
   toc: { n: "Contents", i: "cont", m: "toc", w: "table of contents" },
   cap: { n: "Caption", i: "cap", f: () => weCaptionOpen(), c: 1, w: "insert caption table figure" },
   lof: { n: "Lists of figures and tables", i: "pages", m: "lof", w: "table of figures" },
+  xref: { n: "Cross-reference", i: "cross", f: () => wxCrossRef(), c: 1, w: "refer to a figure table heading number page see" },
   upd: { n: "Update all", i: "redo", f: () => weTocUpdate(), w: "update table" },
 
   spell: { n: "Spelling marks", i: "spell", f: () => weSpell(), on: () => _weDoc().getAttribute("spellcheck") === "true", k: "F7", w: "spell check" },
@@ -151,16 +160,16 @@ const WX_TABS = [
   ["file", "File", "file info"],
 ];
 const WX_ROWS = {
-  text: "paste cut:9 copy:9 paint:4 | style font size grow:8 shrink:8 | b i u s:3 sup:7 sub:7 color hl | list num inL:5 inR:5 | al:6 ac:6 ar:6 aj:6 align sp:2",
-  insert: "pic table link eq sym date note foot brk blank pno cover head feet",
-  page: "looks | marg ori psize brks indents",
-  cite: "cite srcs cstyle bib | foot endn notes | toc cap lof upd manual",
+  text: "paste cut:9 copy:9 paint:4 | style font size grow:8 shrink:8 | b i u s:3 sup:7 sub:7 color hl | list num levels:4 inL:5 inR:5 | al:6 ac:6 ar:6 aj:6 align sp:2",
+  insert: "pic table box link eq sym date note foot brk blank pno cover head feet drop bmk",
+  page: "looks | marg ori psize cols brks indents lno hyph",
+  cite: "cite srcs cstyle bib | foot endn notes | toc cap lof xref upd manual",
   check: "spell proof plain | human aid | find count:5 speak:4 check | notesp track accept reject compare",
   ramz: "write outline cont rewrite fix proof sum explain translate manual",
   file: "down share print saveas setup details rename new open opts account keys close",
   table: "above below left right tdel | tlook thead tshade tval teq | cap",
 };
-const WX_MORE = { text: "kase clear bdr shd marks all - fontset paraset" };
+const WX_MORE = { text: "kase clear bdr shd dir marks all - fontset paraset" };
 const WX_VIEW = "print1 web read contents marks zoom full focus";
 const WX_DOCK = { plain: "style b i u lists cite ask", chosen: "b i u color hl note ask", table: "above below left right tdel tlook ask" };
 const _wxIds = (row) => row.split(" ").filter((x) => /\w/.test(x) && x !== "looks").map((x) => x.split(":")[0]);
@@ -177,7 +186,14 @@ const WX_M = {
   size: () => ["Size", [{ in: "number", n: "Size", v: WX.st.size, min: 1, max: 400, step: 0.5, f: (v) => weFontSize(v) }].concat(WE58_SIZES.map((z) => ({ n: String(z), on: Number(WX.st.size) === z, f: () => weFontSize(z) }))), "sizes"],
   color: () => ["Text colour", [{ sw: [["", "Automatic"]].concat(WE_COLORS).map((c) => [c[0], c[1], () => weColor(c[0] || "#000000")]) }]],
   hl: () => ["Highlight", [{ sw: WE_HL_LIST.map((c) => [WE_HL[c[0]], c[1], () => weHighlight(c[0])]).concat([["", "No highlight", () => weHighlight("")]]) }]],
-  lists: () => ["Lists", ["list", "num", "inR", "inL"].map(_wxTool)],
+  lists: () => ["Lists", ["list", "num", "inR", "inL", "levels"].map(_wxTool)],
+  levels: () => {
+    const h = _wxListHere(), L = h.p && (we.data.lists || {})[h.p.dataset.num], look = L && L[0] ? [0, 1, 2].map((l) => (L[l] || [])[1]).join("|") : "", sig = (kind, x) => { const o = _wxLevels(kind, x[1]); return [0, 1, 2].map((l) => o[l][1]).join("|"); }, fm = L && L[0] ? [0, 1, 2].map((l) => (L[l] || [])[0]).join() : "", num = !!h.p && h.p.dataset.list === "number";
+    const rows = (kind) => WX_LISTS[kind].map((x, i) => ({ n: x[0], on: !!look && look === sig(kind, x) && fm === [0, 1, 2].map((l) => _wxLevels(kind, x[1])[l][0]).join(), f: () => wxListLook(kind, i) }));
+    return ["List levels", rows("number").concat("-", rows("bullet"), "-", [{ n: "Start again at 1", i: "num", no: !num, f: () => wxListStart(1) }, { n: "Carry on from the list before", i: "dn", no: !num, f: () => wxListStart(null) }, { in: "number", n: "Start at", v: num ? _wxListNo(h.p) : 1, min: 0, max: 32000, step: 1, no: !num, stay: 1, f: (v) => wxListStart(v) }, "-", { n: "Number the headings", i: "outl", on: _wxHeadsOn(), f: () => wxHeadNumbers(!_wxHeadsOn()) }])];
+  },
+  dir: () => ["Writing direction", [{ n: "Left to right", i: "ltr", on: !WX.st.rtl, f: () => wxDir(false) }, { n: "Right to left", i: "rtl", on: !!WX.st.rtl, f: () => wxDir(true) }]],
+  drop: () => { const p = WX.st.p, d = (p && p.isConnected && p.dataset.dc) || "", kind = d.replace(/\d+$/, ""), n = Number((/\d+$/.exec(d) || [3])[0]); return ["Drop cap", [["None", ""], ["In the text", "drop"], ["In the margin", "margin"]].map((k) => ({ n: k[0], on: kind === k[1], f: () => wxDropCap(k[1]) })).concat(["-", { in: "number", n: "Lines high", v: n, min: 2, max: 10, step: 1, no: !kind, stay: 1, f: (v) => wxDropCap(kind, v) }])]; },
   align: () => ["Alignment", ["al", "ac", "ar", "aj"].map(_wxTool)],
   sp: () => ["Line spacing", [1, 1.15, 1.5, 2, 2.5, 3].map((n) => ({ n: n === 1 ? "1.0" : n === 2 ? "2.0" : n === 3 ? "3.0" : String(n), on: Math.abs(_wxLine() - n) < 0.01, f: () => weSpacing(n) })).concat(["-", { n: "All paragraph settings", i: "parw", c: 1, f: () => we58ParaDlg() }])],
   kase: () => ["Change case", [["Sentence case.", "sentence"], ["lowercase", "lower"], ["UPPERCASE", "upper"], ["Capitalize Each Word", "title"]].map((c) => ({ n: c[0], f: () => weCase(c[1]) })).concat([{ n: "tOGGLE cASE", f: () => _we58iToggleCase() }])],
@@ -189,14 +205,16 @@ const WX_M = {
     const d = new Date(), g = (o) => d.toLocaleDateString("en-GB", o);
     return ["Date", [[g({ day: "numeric", month: "long", year: "numeric" }), "long"], [g({ weekday: "long", day: "numeric", month: "long", year: "numeric" }), "day"], [g(), "short"], [d.toISOString().slice(0, 10), "iso"]].map((x) => ({ n: x[0], f: () => weDate(x[1]) }))];
   },
-  pno: () => ["Page numbers", [["Bottom, centre", "bottom-center"], ["Bottom, right", "bottom-right"], ["Bottom, left", "bottom-left"], ["Top, right", "top-right"], ["Top, centre", "top-center"], ["None", ""]].map((p) => ({ n: p[0], on: _wxNow(we.numbers, p[1]), f: () => weNumbers(p[1] || null) })).concat(["-"], [["3", "n"], ["Page 3", "page"], ["Page 3 of 9", "pageof"]].map((p) => ({ n: p[0], on: (we.numfmt || "n") === p[1], f: () => weNumFmt(p[1]) })))],
-  marg: () => ["Margins", [["Normal", "2.54 cm all round"], ["Narrow", "1.27 cm all round"], ["Moderate", "2.54 cm top, 1.91 cm sides"], ["Wide", "2.54 cm top, 5.08 cm sides"]].map((m) => ({ n: m[0], s: m[1], on: _wxMargin() === m[0], f: () => weMargins(m[0]) }))],
-  ori: () => ["Orientation", [["Portrait", "portrait"], ["Landscape", "landscape"]].map((o) => ({ n: o[0], i: o[1] === "portrait" ? "blank" : "", svg: o[1] === "landscape" ? '<path d="M3.5 6h17v12h-17z"/>' : "", on: (_wePage().w > _wePage().h) === (o[1] === "landscape"), f: () => weOrient(o[1]) }))],
-  psize: () => ["Paper size", [["A4", "21 × 29.7 cm"], ["Letter", "21.59 × 27.94 cm"], ["Legal", "21.59 × 35.56 cm"], ["A5", "14.8 × 21 cm"]].map((p) => ({ n: p[0], s: p[1], on: _wxPaper() === p[0], f: () => wePaperSize(p[0]) }))],
-  brks: () => ["Breaks", [{ n: "Page break", i: "brk", k: "+Enter", c: 1, f: () => wePageBreak() }, { n: "Blank page", i: "blank", c: 1, f: () => _we58iBlankPage() }]],
+  pno: () => ["Page numbers", [["Bottom, centre", "bottom-center"], ["Bottom, right", "bottom-right"], ["Bottom, left", "bottom-left"], ["Top, right", "top-right"], ["Top, centre", "top-center"], ["None", ""]].map((p) => ({ n: p[0], on: _wxNow(we.numbers, p[1]), f: () => weNumbers(p[1] || null) })).concat(["-"], [["3", "n"], ["Page 3", "page"], ["Page 3 of 9", "pageof"]].map((p) => ({ n: p[0], on: (we.numfmt || "n") === p[1], f: () => weNumFmt(p[1]) })), ["-"], [["1, 2, 3", "decimal"], ["i, ii, iii", "lowerRoman"], ["I, II, III", "upperRoman"], ["a, b, c", "lowerLetter"], ["A, B, C", "upperLetter"]].map((p) => ({ n: p[0], on: ((_wePage().pn || {}).f || "decimal") === p[1], f: () => wxPageFmt({ f: p[1] }) })), [{ in: "number", n: "Start at", v: (_wePage().pn || {}).s != null ? _wePage().pn.s : 1, min: 0, max: 9999, step: 1, stay: 1, f: (v) => wxPageFmt({ s: v }) }])],
+  marg: () => ["Margins", [["Normal", "2.54 cm all round"], ["Narrow", "1.27 cm all round"], ["Moderate", "2.54 cm top, 1.91 cm sides"], ["Wide", "2.54 cm top, 5.08 cm sides"]].map((m) => ({ n: m[0], s: m[1], on: _wxMargin() === m[0], f: () => weMargins(m[0]) })).concat(_wxSecRow())],
+  ori: () => ["Orientation", [["Portrait", "portrait"], ["Landscape", "landscape"]].map((o) => ({ n: o[0], i: o[1] === "portrait" ? "blank" : "", svg: o[1] === "landscape" ? '<path d="M3.5 6h17v12h-17z"/>' : "", on: (_wePage().w > _wePage().h) === (o[1] === "landscape"), f: () => weOrient(o[1]) })).concat(_wxSecRow())],
+  psize: () => ["Paper size", [["A4", "21 × 29.7 cm"], ["Letter", "21.59 × 27.94 cm"], ["Legal", "21.59 × 35.56 cm"], ["A5", "14.8 × 21 cm"]].map((p) => ({ n: p[0], s: p[1], on: _wxPaper() === p[0], f: () => wePaperSize(p[0]) })).concat(_wxSecRow())],
+  cols: () => { const k = _wxColKind(), c = _wePage().cols, u = _we58Unit(); return ["Columns", [["One", 1, "M4 5h16v14H4z"], ["Two", 2, "M4 5h6.5v14H4zM13.5 5H20v14h-6.5z"], ["Three", 3, "M3.5 5H8v14H3.5zM10 5h4v14h-4zM16 5h4.5v14H16z"], ["Narrow on the left", "left", "M4 5h4v14H4zM11 5h9v14h-9z"], ["Narrow on the right", "right", "M4 5h9v14H4zM16 5h4v14h-4z"]].map((x) => ({ n: x[0], svg: '<path d="' + x[2] + '"/>', on: k === x[1], f: () => wxColumns(x[1]) })).concat(["-", { n: "Line between", on: !!(c && c.sep), no: !c, stay: 1, f: () => wxColSet("sep", !(c && c.sep)) }, { in: "number", n: "Space between", u: u.n, v: _we58Fix((c && c.sp != null ? c.sp : 36) / u.pt, 2), min: 0, max: 5, step: 0.25, no: !c, stay: 1, f: (v) => wxColSet("sp", v * u.pt) }], _wxSecRow())]; },
+  lno: () => { const l = _wePage().ln; return ["Line numbers", [["None", 0], ["Every line", 1], ["Every 5 lines", 5], ["Every 10 lines", 10]].map((x) => ({ n: x[0], on: (l ? l.by : 0) === x[1], f: () => wxLineNos(x[1] ? { by: x[1] } : null) })).concat(["-"], [["Start again on each page", "newPage"], ["Start again in each section", "newSection"], ["Carry on all through", "continuous"]].map((x) => ({ n: x[0], no: !l, on: !!l && l.re === x[1], f: () => wxLineNos({ re: x[1] }) })), [{ in: "number", n: "Start at", v: l ? l.s || 1 : 1, min: 0, max: 9999, step: 1, no: !l, stay: 1, f: (v) => wxLineNos({ s: v }) }, "-", { n: "Leave this paragraph out", on: !!WX.st.p && WX.st.p.dataset.nln === "1", no: !l, f: () => wxNoLineNo() }], _wxSecRow())]; },
+  brks: () => ["Breaks", [{ n: "Page break", i: "brk", k: "+Enter", c: 1, f: () => wePageBreak() }, { n: "Column break", i: "colb", k: "+Shift+Enter", c: 1, no: !_wePage().cols, f: () => wxColBreak() }, { n: "Blank page", i: "blank", c: 1, f: () => _we58iBlankPage() }, "-"].concat(Object.keys(WX_STARTS).map((k) => ({ n: "New section: " + WX_STARTS[k].toLowerCase(), i: "sect", c: 1, f: () => _wxSecBreak(k) })), _wxSecs().length > 1 ? ["-", { n: "Remove this section break", i: "del", f: () => wxBreakOff() }] : [])],
   indents: () => {
     const p = _we58iParaNow() || { ind: 0, ri: 0, sb: 0, sa: 0 }, u = _we58Unit(), cm = (v) => _we58Fix(v / u.pt, 2), pt = (v) => String(Math.round(v * 10) / 10), r = (n, k, v, un, st) => ({ in: "number", n: n, u: un, v: v, min: 0, max: k[0] === "s" ? 1584 : 25, step: st, no: p.list && k[0] !== "s", stay: 1, f: (x) => _we58iParaSet(k, x) });
-    return ["Indents and spacing", [r("Indent left", "ind", cm(p.ind), u.name, 0.5), r("Indent right", "ri", cm(p.ri), u.name, 0.5), r("Spacing before", "sb", pt(p.sb), "pt", 6), r("Spacing after", "sa", pt(p.sa), "pt", 6), "-", { n: "All paragraph settings", i: "parw", c: 1, f: () => we58ParaDlg() }]];
+    return ["Indents and spacing", [r("Indent left", "ind", cm(p.ind), u.n, 0.5), r("Indent right", "ri", cm(p.ri), u.n, 0.5), r("Spacing before", "sb", pt(p.sb), "pt", 6), r("Spacing after", "sa", pt(p.sa), "pt", 6), "-", { n: "All paragraph settings", i: "parw", c: 1, f: () => we58ParaDlg() }]];
   },
   cite: () => {
     const all = _we58S().list.slice().reverse(), kind = (e) => (WE58_SKIND.find((k) => k[0] === e.type) || ["", "Source"])[1];
@@ -239,6 +257,8 @@ function _wxStyles() {
   return first.map(row).concat(rest.length ? ["-"] : [], rest.map(row));
 }
 WX_M.one = (k) => [_weStyleName(k, we.data.styles[k]), [{ n: "Match the chosen words", i: "paint", f: () => we58StyleMatch(k) }, { n: "Change this style", i: "pen", c: 1, f: () => we58StyleDlg(k) }]];
+const _wxSecRow = () => (_wxSecs().length > 1 ? ["-", { n: "For", seg: [["This section", !we.allsec, () => { we.allsec = 0; }], ["Whole document", !!we.allsec, () => { we.allsec = 1; }]], stay: 1 }] : []);
+const _wxListNo = (p) => { let n = 0; const all = _wxListHere().all, l = _wxLv(p); for (const q of all) { if (_wxLv(q) < l) n = 0; else if (_wxLv(q) === l) n++; if (q === p) break; } const d = ((we.data.lists || {})[p.dataset.num] || {})[l]; return n + (d && d[2] != null ? d[2] : 1) - 1; };
 const _wxLine = () => { const p = WX.st.p; return p && p.isConnected ? Number(p.dataset.ls || _weStyleOf(p.dataset.style).line || 1) : 0; };
 const _wxPaper = () => { const p = _wePage(), a = Math.min(p.w, p.h), b = Math.max(p.w, p.h); return Object.keys(WE_PAPERS).find((k) => Math.abs(a - WE_PAPERS[k][0]) < 2 && Math.abs(b - WE_PAPERS[k][1]) < 2) || ""; };
 const _wxMargin = () => { const p = _wePage(); return Object.keys(WE_MARGINS).find((k) => { const m = WE_MARGINS[k]; return Math.abs(p.mt - m[0]) < 1 && Math.abs(p.mr - m[1]) < 1 && Math.abs(p.mb - m[2]) < 1 && Math.abs(p.ml - m[3]) < 1; }) || ""; };
@@ -257,7 +277,7 @@ function _wxDraw(rows) {
     if (x.sw) return '<div class="wx-sws">' + x.sw.map((c) => '<button type="button" class="wx-sw' + (c[0] ? "" : " wx-none") + '" role="menuitem" data-x="' + keep({ f: c[2] }) + '" aria-label="' + e(c[1]) + '" title="' + e(c[1]) + '" style="--sw:' + e(c[0] || "transparent") + '"></button>').join("") + "</div>";
     if (x.ch) return '<div class="wx-chs">' + Array.from(x.ch).map((c) => '<button type="button" role="menuitem" data-x="' + keep({ f: () => weSymbol(c), stay: 1 }) + '">' + e(c) + "</button>").join("") + "</div>";
     if (x.grid) return '<div class="wx-grid" role="group">' + Array.from({ length: 64 }, (_, i) => { const r = (i >> 3) + 1, c = (i & 7) + 1; return '<button type="button" role="menuitem" data-r="' + r + '" data-c="' + c + '" data-x="' + keep({ f: () => weTableInsert(r, c), c: 1 }) + '" aria-label="' + r + " × " + c + '"></button>'; }).join("") + '</div><p class="wx-gn" aria-live="polite"></p>';
-    if (x.seg) return '<div class="wx-segr"><b>' + e(x.n) + '</b><div class="wx-seg">' + x.seg.map((s) => '<button type="button" role="menuitemradio" aria-checked="' + !!s[1] + '" data-x="' + keep({ f: s[2] }) + '">' + e(s[0]) + "</button>").join("") + "</div></div>";
+    if (x.seg) return '<div class="wx-segr"><b>' + e(x.n) + '</b><div class="wx-seg">' + x.seg.map((s) => '<button type="button" role="menuitemradio" aria-checked="' + !!s[1] + '" data-x="' + keep({ f: s[2], stay: x.stay }) + '">' + e(s[0]) + "</button>").join("") + "</div></div>";
     if (x.in) return '<label class="wx-in"><b>' + e(x.n) + "</b>" + '<input type="text" inputmode="decimal" autocomplete="off" value="' + e(String(x.v)) + '"' + (x.no ? " disabled" : "") + ' data-in="' + keep(x) + '">' + (x.u ? "<small>" + e(x.u) + "</small>" : "") + '<span class="wx-step"><button type="button" data-st="-1" aria-label="Less"' + (x.no ? " disabled" : "") + '>−</button><button type="button" data-st="1" aria-label="More"' + (x.no ? " disabled" : "") + ">+</button></span></label>";
     const t = x.tb ? '<span class="wx-tl" data-look="' + x.tb + '"><i></i><i></i><i></i></span>' : _wxMark(x, 20);
     return '<div class="wx-r"><button type="button" class="wx-row" role="' + (x.on == null ? "menuitem" : "menuitemradio") + '"' + (x.on == null ? "" : ' aria-checked="' + !!x.on + '"') + (x.no ? " disabled" : "") + ' data-x="' + keep(x) + '">' + t + "<b" + (x.css ? ' style="' + e(x.css) + '"' : "") + ">" + e(x.n) + "</b>" + (x.s ? "<small>" + e(x.s) + "</small>" : "") + (x.k && !_wePhone() ? "<kbd>" + e(_wxKeys(x.k)) + "</kbd>" : "") + (x.m ? wxIc("chev", 15) : x.on ? wxIc("tick", 18) : "") + "</button>" + (x.x ? '<button type="button" class="wx-dots" data-x="' + keep({ f: x.x, stay: 2 }) + '" aria-label="' + e(x.xn) + '">' + wxIc("more", 18) + "</button>" : "") + "</div>";
@@ -339,7 +359,7 @@ function _weToolState() {
   const g = getSelection(), s = WX.st, doc = _weDoc();
   if (g.rangeCount && doc.contains(g.anchorNode)) {
     const q = (c) => { try { return document.queryCommandState(c); } catch (e) { return false; } }, p = _weParaOf(g.anchorNode), cell = _weCellHere(), tb = cell && cell.closest(".we-tbl"), r = g.getRangeAt(0);
-    Object.assign(s, { b: q("bold"), i: q("italic"), u: q("underline"), s: q("strikeThrough"), sup: q("superscript"), sub: q("subscript"), p: p, style: p ? p.dataset.style || we.data.default : we.data.default, align: (p && (p.dataset.align || _weStyleOf(p.dataset.style).align)) || "left", list: (p && p.dataset.list) || "", size: _weSizeHere() || s.size, font: _wxFont(g.anchorNode) || s.font, cell: tb && !tb.classList.contains("we-tbl-locked") ? tb : null, words: r.collapsed ? 0 : (g.toString().replace(/\u200b/g, "").trim().match(/\S+/g) || []).length || (r.toString() ? 1 : 0) });
+    Object.assign(s, { b: q("bold"), i: q("italic"), u: q("underline"), s: q("strikeThrough"), sup: q("superscript"), sub: q("subscript"), p: p, style: p ? p.dataset.style || we.data.default : we.data.default, rtl: !!p && p.dataset.rtl === "1", align: (p && (p.dataset.align || (p.dataset.rtl === "1" && (_weStyleOf(p.dataset.style).align || "left") === "left" ? "right" : _weStyleOf(p.dataset.style).align))) || "left", list: (p && p.dataset.list) || "", size: _weSizeHere() || s.size, font: _wxFont(g.anchorNode) || s.font, cell: tb && !tb.classList.contains("we-tbl-locked") ? tb : null, words: r.collapsed ? 0 : (g.toString().replace(/\u200b/g, "").trim().match(/\S+/g) || []).length || (r.toString() ? 1 : 0) });
   } else if (!s.style) Object.assign(s, { style: we.data.default, size: (_weStyleOf(we.data.default) || {}).sz || 11, font: (_weStyleOf(we.data.default) || {}).f || "" });
   wxPaint();
 }
@@ -395,7 +415,7 @@ function wxShut() {
   const s = _wxId("wxSeek"); if (s) s.remove();
   wxMiniOff();
 }
-function _weMenusClose() { if (!_wePhone()) wxShut(); }
+function _weMenusClose() { if (!_wePhone() && !WX.hold) wxShut(); }
 function wxDo(id, at) {
   const t = WX_T[id]; if (!t || !we) return;
   if (t.m && !t.f) return wxMenu(t.m, at || _wxId("wxMore"));
@@ -409,7 +429,7 @@ function _wxRun(k) {
   const x = WX.rows[k]; if (!x || x.no) return;
   if (x.stay === 2) return x.f();
   if (x.m && !x.f) return wxMenu(x.m);
-  if (x.stay) { x.f(); setTimeout(() => { _wxRedraw(); _weToolState(); }, 0); return; }
+  if (x.stay) { WX.hold = 1; try { x.f(); } finally { WX.hold = 0; } setTimeout(() => { _wxRedraw(); _weToolState(); }, 0); return; }
   if (_wePhone()) { if (x.c || WX.short) wxPlusOff(!x.c && WX.keys); else { WX.stack = []; setTimeout(wxPanel, 0); } } else wxShut();
   x.f(); _wxAfter();
 }
@@ -644,7 +664,7 @@ function _wxBind() {
 function _wxGrid(c) {
   const box = c.parentNode, r = +c.dataset.r, k = +c.dataset.c; box.querySelectorAll("button").forEach((b) => b.classList.toggle("on", +b.dataset.r <= r && +b.dataset.c <= k)); box.nextElementSibling.textContent = r + " × " + k;
 }
-function _wxTyped(i) { const x = WX.rows[+i.dataset.in], v = parseFloat(String(i.value).replace(",", ".")); if (x && isFinite(v) && String(v) !== String(x.v)) { x.v = Math.max(x.min, Math.min(x.max, v)); i.value = String(x.v); x.f(x.v); _wxAfter(); } }
+function _wxTyped(i) { const x = WX.rows[+i.dataset.in], v = parseFloat(String(i.value).replace(",", ".")); if (x && isFinite(v) && String(v) !== String(x.v)) { x.v = Math.max(x.min, Math.min(x.max, v)); i.value = String(x.v); WX.hold = x.stay; try { x.f(x.v); } finally { WX.hold = 0; } _wxAfter(); } }
 function _wxStep(b) { const i = b.closest(".wx-in").querySelector("[data-in]"), x = WX.rows[+i.dataset.in], v = parseFloat(String(i.value).replace(",", ".")) || 0; i.value = String(Math.round(Math.max(x.min, Math.min(x.max, v + +b.dataset.st * x.step)) * 100) / 100); _wxTyped(i); }
 
 document.addEventListener("mouseup", (e) => { if (!we || e.button !== 0 || !e.target.closest || !e.target.closest("#weDoc") || WE58.painter) return; setTimeout(() => { const g = getSelection(); if (we && g.rangeCount && !g.isCollapsed && _weDoc().contains(g.anchorNode) && g.toString().replace(/[\u200b\s]/g, "")) wxMini(e.clientX, e.clientY); }, 0); });

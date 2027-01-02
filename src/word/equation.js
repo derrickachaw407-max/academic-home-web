@@ -134,6 +134,8 @@ function _wxPasted(o) {
   if (d.m) return _wxEqNode(WXQ.clean(d.m), { line: d.line === "1" });
   const node = (cls, keys) => { const n = document.createElement("span"); n.className = cls; n.contentEditable = "false"; keys.forEach((k) => d[k] != null && (n.dataset[k] = d[k])); return n; };
   if (d.cite != null && /^[\w,]*$/.test(d.cite)) { const n = node("we-atom we58-cite", ["cite", "pg", "narr", "ct"]); n.textContent = d.ct || o.textContent; return n; }
+  if (d.box) { try { const b = JSON.parse(d.box); b.ps = (b.ps || []).map((x) => Object.assign({}, x, { x: String(x.x || "") })); b.at = /^(left|right|center|line)$/.test(b.at) ? b.at : "line"; ["f", "c"].forEach((k) => b.ps.forEach((x) => { if (/["<>;]/.test(x[k] || "")) delete x[k]; })); if (!/^[0-9A-F]{6}$/i.test(b.fill || "")) b.fill = ""; return _wxEl(_wxBoxHtml(Object.assign(b, { a: "", h: 0 }))); } catch (e) { return null; } }
+  if (d.to) return /^\w{1,60}$/.test(d.to) && /^(text|no|page|above)$/.test(d.w) && _wxSpot(d.to) ? _wxEl(_wxRefHtml({ to: d.to, w: d.w, x: o.textContent })) : null;
   const key = d.pic && we.assets[d.pic] ? d.pic : null; if (!key) return null;
   const n = node("we-atom we-pic", ["pic", "w", "alt58", "dec58"]); n.innerHTML = '<img src="' + _weUrl(key, we.assets[key]) + '" alt="' + _weEsc(d.alt58 || "A picture you added") + '" draggable="false" style="width:' + _wePx(Number(d.w) || 300) + '">'; return n;
 }

@@ -51,7 +51,7 @@ function _wxPlanOut(P, t) { // names back to what the server reads
 // where each comment starts and ends in the document
 function _wxEnds() {
   if (WXR.ends) return WXR.ends; const m = new Map(), first = {}, last = {}, put = (e, k, id) => { const x = m.get(e) || { s: [], e: [] }; x[k].push(id); m.set(e, x); };
-  _weDoc().querySelectorAll(".we-cm").forEach((e) => e.dataset.cm.split(" ").forEach((id) => { if (!first[id]) first[id] = e; last[id] = e; }));
+  _weDoc().querySelectorAll(".we-cm").forEach((e) => e.dataset.cm.split(" ").forEach((id) => { if (!first[id]) first[id] = e; if (!last[id] || !last[id].contains(e)) last[id] = e; }));
   Object.keys(first).forEach((id) => { put(first[id], "s", id); put(last[id], "e", id); });
   WXR.ends = m; Promise.resolve().then(() => (WXR.ends = null)); return m;
 }
@@ -145,7 +145,7 @@ function _wxJoin(p) {
   const n = p.nextElementSibling; if (!n || !n.classList.contains("we-p") || n.classList.contains("we-lockp")) { delete p.dataset.pins; delete p.dataset.pdel; return null; }
   if (_wxEmpty(p)) { p.remove(); return n; }
   const l = p.lastChild; if (l && l.nodeName === "BR") l.remove(); if (!_wxEmpty(n)) while (n.firstChild) p.appendChild(n.firstChild);
-  ["pins", "pdel"].forEach((k) => { if (n.dataset[k]) p.dataset[k] = n.dataset[k]; else delete p.dataset[k]; }); n.remove(); return p;
+  ["pins", "pdel"].forEach((k) => { if (n.dataset[k]) p.dataset[k] = n.dataset[k]; else delete p.dataset[k]; }); _wxTakeBreak(p, n); n.remove(); return p;
 }
 const _wxParas = (r) => { const a = _weParaOf(r.startContainer), b = _weParaOf(r.endContainer); return Array.prototype.filter.call(_weDoc().querySelectorAll(".we-p"), (p) => (p === a || p === b || r.intersectsNode(p)) && !p.classList.contains("we-lockp")); };
 // the chosen words struck out instead of taken away

@@ -67,7 +67,6 @@ function _weFresh() {
     view: "",
     zoom: 1,
     page: null,
-    pageSet: null,
     numbers: null,
     tab: "home",
     pages: 1,
@@ -154,7 +153,7 @@ async function weOpen(e, t) {
       delete i.docx,
       showToast("This older Word file was made into a .docx — that’s what you’ll save."));
   }
-  if (((we.data = i), _wxLoadRv(), (we.docId = _we57NewId()), !t))
+  if (((we.data = i), _wxLoadRv(), _wxLoadPages(), (we.docId = _we57NewId()), !t))
     try {
       we.styles0 = JSON.parse(JSON.stringify(i.styles || {}));
     } catch (e) {}
@@ -462,32 +461,6 @@ function _weFit() {
   _weFit314();
   if (phone) _we60Readable();
 }
-function _weStylesCss() {
-  const e = we.data.styles || {},
-    t = we.data.default,
-    n = function (e) {
-      const t = [
-        "font-size:" + _wePx(e.sz || 11),
-        "font-weight:" + (e.b ? 700 : 400),
-        "font-style:" + (e.i ? "italic" : "normal"),
-        "text-decoration:" + (e.u ? "underline" : "none"),
-        "color:" + (e.c ? "#" + e.c : "#000"),
-        "text-align:" + (e.align || "left"),
-        "margin:" + _wePx(e.before || 0) + " 0 " + _wePx(e.after || 0),
-        "padding-left:" + _wePx(Math.max(0, e.left || 0)),
-        "text-indent:" + _wePx(e.first || 0),
-        "line-height:" + (e.line > 0 ? Math.max(1, 1.17 * e.line).toFixed(3) : e.line < 0 ? _wePx(-e.line) : "1.2"),
-      ];
-      return (e.f && t.push("font-family:" + _weFont(e.f)), e.caps && t.push("text-transform:uppercase"), t.join(";"));
-    };
-  let o = "#weDoc .we-p,#weDoc .we-tl{" + n(e[t] || {}) + "}";
-  (Object.keys(e).forEach(function (a) {
-    if (a === t) return;
-    const i = a.replace(/["\\]/g, "");
-    o += '#weDoc .we-p[data-style="' + i + '"],#weDoc .we-tl[data-style="' + i + '"]{' + n(e[a]) + "}";
-  }),
-    (document.getElementById("weStyleCss").textContent = o));
-}
 
 function _weStyleOf(e) {
   return (we.data.styles || {})[e] || (we.data.styles || {})[we.data.default] || {};
@@ -500,130 +473,7 @@ function _weRender(e) {
     _weRenumber(),
     _weCount());
 }
-function _weBlockHtml(e) {
-  if ("table" === e.t) return _weTableHtml(e);
-  if ("toc" === e.t || ("locked" === e.t && (e.lines || e.toc))) return _weTocHtml(e);
-  if ("locked" === e.t)
-    return (
-      '<div class="we-locked" contenteditable="false" data-id="' +
-      _weEsc(e.id) +
-      '" data-why="' +
-      _weEsc(e.why) +
-      '" tabindex="0" role="note" aria-label="Kept as it is: ' +
-      _weEsc(e.text.slice(0, 80)) +
-      '">' +
-      _weEsc(e.text) +
-      "</div>"
-    );
-  const t = ['class="we-p' + (e.locked ? " we-lockp" : "") + '"', 'data-id="' + _weEsc(e.id) + '"', 'data-style="' + _weEsc(e.style || we.data.default) + '"'];
-  (e.align && t.push('data-align="' + e.align + '"'),
-    e.list && t.push('data-list="' + e.list.kind + '"', 'data-level="' + (e.list.level || 0) + '"', 'data-num="' + _weEsc(e.list.num || "") + '"'),
-    e.sect && t.push('data-sect="1"', 'data-st="' + _weEsc(e.st || "nextPage") + '"'),
-    e.kn && t.push('data-kn="1"'),
-    e.kl && t.push('data-kl="1"'),
-    e.pbb && t.push('data-pbb="1"'),
-    t.push(..._wxPAttr(e)),
-    e.locked && t.push('contenteditable="false"', 'data-why="' + _weEsc(e.locked) + '"', 'tabindex="0"'));
-  const n = [];
-  if (
-    (e.ind && n.push("padding-left:" + _wePx(Math.max(0, e.ind[0])), "text-indent:" + _wePx(e.ind[1])),
-    e.sp &&
-      (n.push("margin:" + _wePx(e.sp[0] || 0) + " 0 " + _wePx(e.sp[1] || 0)),
-      e.sp[2] && n.push("line-height:" + (e.sp[2] > 0 ? Math.max(1, 1.17 * e.sp[2]).toFixed(3) : _wePx(-e.sp[2])))),
-    n.length && t.push('style="' + n.join(";") + '"'),
-    e.locked)
-  )
-    return "<p " + t.join(" ") + ">" + (_weEsc(e.text) || "&nbsp;") + "</p>";
-  const o = _wxRuns(e.runs);
-  return "<p " + t.join(" ") + ">" + (o || "<br>") + "</p>";
-}
-function _weRunHtml(e) {
-  if (e.a) return _weAtomHtml(e);
-  const t = [];
-  if (("b" in e && t.push("font-weight:" + (e.b ? 700 : 400)), "i" in e && t.push("font-style:" + (e.i ? "italic" : "normal")), "u" in e || "s" in e)) {
-    const n = [];
-    (e.u && n.push("underline"), e.s && n.push("line-through"), t.push("text-decoration:" + (n.join(" ") || "none")));
-  }
-  (e.sz && t.push("font-size:" + _wePx(e.sz)),
-    e.f && t.push("font-family:" + _weFont(e.f)),
-    e.c && t.push("color:#" + e.c),
-    e.hl && t.push("background:" + (WE_HL[e.hl] || "transparent")),
-    e.caps && t.push("text-transform:uppercase"));
-  const n = _weEsc(e.x).replace(/\n/g, "<br>");
-  let o =
-    '<span data-o="' +
-    _weEsc(e.o) +
-    '"' +
-    (e.dc ? ' data-c="' + _weEsc(e.dc) + '"' : "") +
-    (t.length ? ' style="' + t.join(";") + '"' : "") +
-    ">" +
-    n +
-    "</span>";
-  return (
-    "sup" === e.va ? (o = "<sup>" + o + "</sup>") : "sub" === e.va && (o = "<sub>" + o + "</sub>"),
-    e.h && /^(https?:|mailto:|#)/i.test(String(e.h).trim()) && (o = '<a href="' + _weEsc(e.h) + '" class="we-a">' + o + "</a>"),
-    o
-  );
-}
-function _weAtomHtml(e) {
-  const t = 'data-a="' + _weEsc(e.a) + '"';
-  if ("img" === e.k && we.images[e.a]) {
-    const n = e.w ? "width:" + _wePx(e.w) + ";" : "";
-    return (
-      '<span class="we-atom we-img" contenteditable="false" ' +
-      t +
-      '><img src="' +
-      _weUrl(e.a, we.images[e.a]) +
-      '" alt="A picture in the document" draggable="false" style="' +
-      n +
-      '"></span>'
-    );
-  }
-  if ("math" === e.k && e.m) return _wxEqHtml(WXQ.clean(e.m), { a: e.a, line: e.line, keep: !e.e });
-  return "note" === e.k
-    ? '<span class="we-atom we-note" contenteditable="false" ' + t + ' title="Footnote ' + _weEsc(e.label) + '"><sup>' + _weEsc(e.label) + "</sup></span>"
-    : "break" === e.k
-      ? '<span class="we-atom we-break' + ("Page break" === e.label ? " we-pbreak" : "") + '" contenteditable="false" ' + t + ">" + _weEsc(e.label) + "</span>"
-      : "field" === e.k && e.seq
-        ? '<span class="we-atom we-seq" contenteditable="false" ' +
-          t +
-          ' data-seq="' +
-          _weEsc(e.seq) +
-          '" data-n0="' +
-          _weEsc(e.label) +
-          '">' +
-          _weEsc(e.label) +
-          "</span>"
-        : '<span class="we-atom we-chip we-k-' +
-          _weEsc(e.k || "chip") +
-          '" contenteditable="false" ' +
-          t +
-          ' title="Kept as it is">' +
-          _weEsc(e.label || "•") +
-          "</span>";
-}
 
-function _weRenumber() {
-  const e = we.data.lists || {},
-    t = {};
-  (_weDoc()
-    .querySelectorAll(".we-p[data-list]")
-    .forEach(function (n) {
-      const o = n.dataset.num || "",
-        a = Math.max(0, Math.min(8, parseInt(n.dataset.level, 10) || 0));
-      if ((n.style.setProperty("--wl", a), "bullet" === n.dataset.list)) return void (n.dataset.n = ["•", "◦", "▪"][a % 3]);
-      const i = t[o] || (t[o] = []),
-        s = (e[o] || {})[String(a)] || [["decimal", "lowerLetter", "lowerRoman"][a % 3], "%" + (a + 1) + ".", 1];
-      i[a] = (null == i[a] ? (s[2] || 1) - 1 : i[a]) + 1;
-      for (let e = a + 1; e < 9; e++) i[e] = null;
-      n.dataset.n = String(s[1] || "%" + (a + 1) + ".").replace(/%(\d)/g, function (t, n) {
-        const a = Number(n) - 1,
-          r = ((e[o] || {})[String(a)] || [s[0]])[0];
-        return _weNumText(null == i[a] ? 1 : i[a], r);
-      });
-    }),
-    _weSeqNumber());
-}
 function _weNumText(e, t) {
   if ("lowerLetter" === t || "upperLetter" === t) {
     let n = "",
@@ -777,14 +627,14 @@ function _weBindDoc() {
         ? (e.preventDefault(), void weRedo())
         : "insertParagraph" === t
           ? (e.preventDefault(), _wxPre(e), (WXR.pre = null), _weSnap("enter"), void _weEnter())
-          : _wxPre(e)
+          : _wxPre(e) || _wxBreakKey(e)
             ? void e.preventDefault()
             : void ("insertFromDrop" !== t && "deleteByDrag" !== t && "insertFromYank" !== t
               ? "insertFromPaste" !== t && _weSnap(/^insert(Text|CompositionText|ReplacementText)$/.test(t) ? "type" : /^delete/.test(t) ? "delete" : "format")
               : e.preventDefault());
   }),
     e.addEventListener("input", function (e) {
-      we && (!e.isComposing && !we.composing && _wxPost(), _weNormalize(), _weChanged());
+      we && (_wxBreakKept(), !e.isComposing && !we.composing && _wxPost(), _weNormalize(), _weChanged());
     }),
     e.addEventListener("paste", _wePaste),
     e.addEventListener("drop", function (e) {
@@ -810,6 +660,7 @@ function _weKeys(e) {
   else if (t && ("y" === n || ("z" === n && e.shiftKey))) (e.preventDefault(), weRedo());
   else if (t && "s" === n) (e.preventDefault(), weSave());
   else if (t && "k" === n) (e.preventDefault(), weLink());
+  else if (t && e.shiftKey && "enter" === n && _wePage().cols) (e.preventDefault(), wxColBreak());
   else if ("Tab" === e.key) {
     const t = _weSelParas();
     (e.preventDefault(),
@@ -820,42 +671,6 @@ function _weKeys(e) {
         ? weIndent(e.shiftKey ? -1 : 1)
         : e.shiftKey || (_weSnap("type"), document.execCommand("insertText", !1, "\t")));
   }
-}
-function _weEnter() {
-  const e = window.getSelection();
-  if (!e.rangeCount) return;
-  const t = e.getRangeAt(0);
-  t.collapsed || t.deleteContents();
-  const n = _weParaOf(t.startContainer);
-  if (!n || n.classList.contains("we-lockp")) return;
-  if (n.dataset.list && !_weHasWords(n))
-    return (
-      ["list", "level", "num", "n"].forEach(function (e) {
-        delete n.dataset[e];
-      }),
-      n.style.removeProperty("--wl"),
-      _weRenumber(),
-      void _weChanged()
-    );
-  const o = document.createRange();
-  (o.setStart(t.startContainer, t.startOffset), o.setEnd(n, n.childNodes.length));
-  const a = o.extractContents(),
-    i = document.createElement("p");
-  if (
-    ((i.className = "we-p"),
-    ["style", "align", "list", "level", "num"].forEach(function (e) {
-      null != n.dataset[e] && (i.dataset[e] = n.dataset[e]);
-    }),
-    n.getAttribute("style") && i.setAttribute("style", n.getAttribute("style")),
-    (i.dataset.from = n.dataset.id || n.dataset.from || ""),
-    i.dataset.from || delete i.dataset.from,
-    i.appendChild(a),
-    !_weHasWords(i))
-  ) {
-    const e = _weStyleOf(n.dataset.style).next;
-    e && e !== n.dataset.style && (we.data.styles || {})[e] && ((i.dataset.style = e), i.removeAttribute("style"));
-  }
-  (_weFixEmpty(n), _weFixEmpty(i), n.parentNode.insertBefore(i, n.nextSibling), _wxEntered(n, i), _weCaretAt(i, !0), _weRenumber(), _weChanged());
 }
 function _weHasWords(e) {
   return !(!e.textContent.replace(/[\u200b\s]/g, "").length && !e.querySelector(".we-atom"));
@@ -934,64 +749,6 @@ function weFormat(e) {
     } catch (e) {}
     (document.execCommand(e, !1, null), _weChanged(), _weToolState());
   }
-}
-function weSetStyle(e) {
-  if (!we) return;
-  _weBack();
-  const t = _weSelParas();
-  t.length &&
-    (_weSnap("style"),
-    t.forEach(function (t) {
-      ((t.dataset.style = e), t.removeAttribute("style"));
-    }),
-    _weRenumber(),
-    _weChanged(),
-    _weToolState(),
-    _weFocusDoc());
-}
-function weList(e) {
-  if (!we) return;
-  _weBack();
-  const t = _weSelParas();
-  if (t.length) {
-    if (
-      (_weSnap("list"),
-      t.every(function (t) {
-        return t.dataset.list === e;
-      }))
-    )
-      t.forEach(function (e) {
-        (["list", "level", "num", "n"].forEach(function (t) {
-          delete e.dataset[t];
-        }),
-          e.style.removeProperty("--wl"));
-      });
-    else {
-      let n = t[0].previousElementSibling;
-      for (; n && !n.classList.contains("we-p");) n = n.previousElementSibling;
-      const o = n && n.dataset.list === e ? n.dataset.num : "number" === e ? "new" + we.nums++ : "";
-      t.forEach(function (t) {
-        ((t.dataset.list = e), (t.dataset.level = t.dataset.level || "0"), (t.dataset.num = o || ""));
-      });
-    }
-    (_weRenumber(), _weChanged(), _weToolState(), _weFocusDoc());
-  }
-}
-function weIndent(e) {
-  if (!we) return;
-  _weBack();
-  const t = _weSelParas().filter(function (e) {
-    return e.dataset.list;
-  });
-  t.length
-    ? (_weSnap("list"),
-      t.forEach(function (t) {
-        t.dataset.level = String(Math.max(0, Math.min(8, (parseInt(t.dataset.level, 10) || 0) + e)));
-      }),
-      _weRenumber(),
-      _weChanged(),
-      _weFocusDoc())
-    : showToast("Levels are for lists — make it a list first.");
 }
 function weAlign(e) {
   if (!we) return;
@@ -1100,8 +857,7 @@ function _weInsertPicture(e) {
             return (
               (we.assets[t] = e),
               createImageBitmap(e).then(function (n) {
-                const o = we.data.page || { w: 612, ml: 72, mr: 72 },
-                  a = o.w - o.ml - o.mr,
+                const a = _wxWide(),
                   i = Math.round(Math.min(a, 0.75 * n.width, 0.6 * a));
                 (_weBack(), _weSnap("picture"));
                 const s = document.createElement("span");
@@ -1138,7 +894,7 @@ function _weClick(e) {
   if (!t && _wxMarkPress(e.target)) return;
   if ((e.target.closest(".we-toc") || _weTocBarHide(), n && !t && n.classList.contains("we-toc"))) return void _weTocBarShow(n);
   if (n && !t) return void showToast(WE_LOCK_WHY[n.dataset.why] || "This part is kept as it is.");
-  if (t && /\bwe-(img|pic|eq)\b/.test(t.className)) return void _weSelectAtom(t);
+  if (t && /\bwe-(img|pic|eq|box|xref)\b/.test(t.className)) return void _weSelectAtom(t);
   if (t)
     return void showToast(
       t.classList.contains("we-note") ? "A footnote mark — the footnote itself stays as it is." : "This is kept exactly as it is in the file.",
@@ -1150,7 +906,7 @@ function _weSelectAtom(atom) {
   _weFloatHide();
   atom.classList.add("sel");
   const bar = document.getElementById("weFloat"), pic = atom.classList.contains("we-pic"), b = (n, f) => '<button type="button" onclick="' + f + '">' + n + "</button>";
-  bar.innerHTML = atom.classList.contains("we-eq") ? _wxEqBar(atom) : (pic ? b("Smaller", "wePicSize(0.8)") + b("Bigger", "wePicSize(1.25)") : "") + b("Describe", "we58AltText(document.getElementById('weFloat')._atom)") + b("Caption", "weCaptionOpen()") + b("Remove", "wePicRemove()");
+  bar.innerHTML = atom.classList.contains("we-eq") ? _wxEqBar(atom) : atom.classList.contains("we-box") ? _wxBoxBar() : atom.classList.contains("we-xref") ? _wxRefBar() : (pic ? b("Smaller", "wePicSize(0.8)") + b("Bigger", "wePicSize(1.25)") : "") + b("Describe", "we58AltText(document.getElementById('weFloat')._atom)") + b("Caption", "weCaptionOpen()") + b("Remove", "wePicRemove()");
   bar.hidden = false;
   bar._atom = atom;
   _wxPlace(bar, atom, true);
@@ -1167,9 +923,8 @@ function _weFloatHide() {
 function wePicSize(e) {
   const t = document.getElementById("weFloat")._atom;
   if (!t || !t.dataset.pic) return;
-  const n = we.data.page || { w: 612, ml: 72, mr: 72 };
   _weSnap("picture");
-  const o = Math.round(Math.max(36, Math.min(n.w - n.ml - n.mr, (Number(t.dataset.w) || 300) * e)));
+  const o = Math.round(Math.max(36, Math.min(_wxWide(), (Number(t.dataset.w) || 300) * e)));
   ((t.dataset.w = String(o)), (t.querySelector("img").style.width = _wePx(o)), _weChanged(), _weSelectAtom(t));
 }
 function wePicRemove() {
@@ -1212,7 +967,7 @@ function _weSelLoad(e) {
   }
   _weCaretAt(t, !1);
 }
-const _weState = () => ({ html: _weDoc().innerHTML, sel: _weSelSave(), c: JSON.stringify(_wxRv().c) });
+const _weState = () => ({ html: _weDoc().innerHTML, sel: _weSelSave(), c: JSON.stringify(_wxRv().c), p: _wxPState() });
 function _weSnap(e) {
   if (!we) return;
   if (_wxOn() && !/^(type|delete|enter|review|comment|compare)$/.test(e) && !WXR.old) WXR.old = _weDoc().innerHTML;
@@ -1230,13 +985,13 @@ function weUndo() {
   if (!we || !we.undo.length) return;
   we.redo.push(_weState());
   const e = we.undo.pop();
-  ((_weDoc().innerHTML = e.html), (_wxRv().c = JSON.parse(e.c)), (we.lastKind = ""), _weSelLoad(e.sel), _weAfterHistory());
+  ((_weDoc().innerHTML = e.html), (_wxRv().c = JSON.parse(e.c)), _wxPBack(e.p), (we.lastKind = ""), _weSelLoad(e.sel), _weAfterHistory());
 }
 function weRedo() {
   if (!we || !we.redo.length) return;
   we.undo.push(_weState());
   const e = we.redo.pop();
-  ((_weDoc().innerHTML = e.html), (_wxRv().c = JSON.parse(e.c)), (we.lastKind = ""), _weSelLoad(e.sel), _weAfterHistory());
+  ((_weDoc().innerHTML = e.html), (_wxRv().c = JSON.parse(e.c)), _wxPBack(e.p), (we.lastKind = ""), _weSelLoad(e.sel), _weAfterHistory());
 }
 function _weAfterHistory() {
   WXR.old = WXR.pre = null;
@@ -1298,8 +1053,6 @@ function _weStoreNow() {
     nums: we.nums,
     at: Date.now(),
     dirty: we.dirty,
-    page: we.page,
-    pageSet: we.pageSet,
     numbers: we.numbers,
     view: "read" === we.view ? "" : we.view,
     hfPlan: we.hfPlan || null,
@@ -1373,7 +1126,6 @@ function weResume() {
         "uid",
         "nums",
         "page",
-        "pageSet",
         "numbers",
         "view",
         "hfPlan",
@@ -1401,6 +1153,8 @@ function weResume() {
         const t = e.closest(".we-atom").dataset.pic;
         we.assets[t] && (e.src = _weUrl(t, we.assets[t]));
       }),
+      _wxLoadPages(),
+      _we58LookAll(),
       _weRenumber(),
       _weCount(),
       _weSavedLabel());
@@ -1422,7 +1176,7 @@ function weSave() {
   if (!we || we.saving) return;
   _weNormalize();
   const e = { sig: (we.data && we.data.sig) || "", body: _weItems(_weDoc()) };
-  (we.pageSet && (e.page = we.pageSet), we.numbers && (e.numbers = we.numbers), _wePlan315(e), _wxPlanRv(e));
+  (we.numbers && (e.numbers = we.numbers), _wePlan315(e), _wxPlanRv(e), _wxPlanPages(e));
   const t = new FormData();
   (we.file ? t.append("file", we.file, we.file.name || we.name + ".docx") : t.append("name", we.name || "Document"),
     t.append("plan", JSON.stringify(e)),
@@ -1848,40 +1602,6 @@ function weCase(e) {
     _weMenusClose(),
     _weChanged());
 }
-function weSpacing(e) {
-  if (!we) return;
-  _weBack();
-  const t = _weSelParas();
-  t.length &&
-    (_weSnap("format"),
-    t.forEach(function (t) {
-      ((t.dataset.ls = String(e)), (t.style.lineHeight = Math.max(1, 1.17 * e).toFixed(3)));
-    }),
-    _weMenusClose(),
-    _weChanged(),
-    _wePagSoon(),
-    _weFocusDoc());
-}
-function weIndentP(e) {
-  if (!we) return;
-  _weBack();
-  const t = _weSelParas();
-  t.length &&
-    (t.every(function (e) {
-      return e.dataset.list;
-    })
-      ? weIndent(e)
-      : (_weSnap("format"),
-        t.forEach(function (t) {
-          if (t.dataset.list) return;
-          const n = null != t.dataset.ind ? Number(t.dataset.ind) || 0 : Math.round(((parseFloat(getComputedStyle(t).paddingLeft) || 0) / _weK()) * 0.75),
-            o = Math.max(0, Math.min(432, 36 * Math.round((n + 36 * e) / 36)));
-          ((t.dataset.ind = String(o)), (t.style.paddingLeft = _wePx(o)), (t.style.textIndent = "0"));
-        }),
-        _weChanged(),
-        _wePagSoon(),
-        _weFocusDoc()));
-}
 
 function _weNewTableHtml(e, t) {
   let n = '<div class="we-tbl we-tbl-new" contenteditable="false" data-new="1"><table><tbody>';
@@ -1963,77 +1683,13 @@ function weDate(e) {
           : n,
   );
 }
-function _wePage() {
-  return (we && (we.page || we.data.page)) || { w: 612, h: 792, ml: 72, mr: 72, mt: 72, mb: 72 };
-}
-function _wePageSet(e) {
-  if (!we) return;
-  const t = Object.assign({}, _wePage());
-  ((we.pageSet = Object.assign({}, we.pageSet || {}, e.plan)),
-    Object.assign(t, e.page),
-    (we.page = t),
-    _weMenusClose(),
-    _weChanged(),
-    _weFit(),
-    _weLayoutState());
-}
-function wePaperSize(e) {
-  const t = WE_PAPERS[e];
-  if (!t) return;
-  const n = _wePage().w > _wePage().h;
-  (_wePageSet({ plan: { size: e, orient: n ? "landscape" : "portrait" }, page: { w: n ? t[1] : t[0], h: n ? t[0] : t[1] } }),
-    showToast("Page size: " + e + "."));
-}
-function weOrient(e) {
-  const t = _wePage(),
-    n = Math.min(t.w, t.h),
-    o = Math.max(t.w, t.h);
-  _wePageSet({ plan: { orient: e }, page: "landscape" === e ? { w: o, h: n } : { w: n, h: o } });
-}
-function weMargins(e) {
-  const t = WE_MARGINS[e];
-  t && (_wePageSet({ plan: { margins: t.slice() }, page: { mt: t[0], mr: t[1], mb: t[2], ml: t[3] } }), showToast(e + " margins."));
-}
 function weNumbers(e) {
   we &&
     ((we.numbers = e || null),
     _weMenusClose(),
     _weChanged(),
     _wePaginate(),
-    _weLayoutState(),
     showToast(e ? "Page numbers go on every page when you save." : "No page numbers."));
-}
-function _weLayoutState() {
-  if (!we) return;
-  const e = _wePage(),
-    t = e.w > e.h,
-    n =
-      Object.keys(WE_PAPERS).find(function (t) {
-        const n = WE_PAPERS[t];
-        return Math.abs(Math.min(e.w, e.h) - n[0]) < 2 && Math.abs(Math.max(e.w, e.h) - n[1]) < 2;
-      }) || "",
-    o =
-      Object.keys(WE_MARGINS).find(function (t) {
-        const n = WE_MARGINS[t];
-        return Math.abs(e.mt - n[0]) < 1 && Math.abs(e.mr - n[1]) < 1 && Math.abs(e.mb - n[2]) < 1 && Math.abs(e.ml - n[3]) < 1;
-      }) || "",
-    a = function (e, t) {
-      document.querySelectorAll(e).forEach(function (e) {
-        e.setAttribute("aria-checked", String(t(e)));
-      });
-    };
-  (a("#weSizeMenu [data-v]", function (e) {
-    return e.dataset.v === n;
-  }),
-    a("#weOrientMenu [data-v]", function (e) {
-      return e.dataset.v === (t ? "landscape" : "portrait");
-    }),
-    a("#weMarginMenu [data-v]", function (e) {
-      return e.dataset.v === o;
-    }),
-    a("#weNumMenu [data-v]", function (e) {
-      return e.dataset.v === (we.numbers || "");
-    }));
 }
 function _weK() {
   return parseFloat(document.getElementById("wePaper").style.getPropertyValue("--wk")) || 1;
@@ -2086,27 +1742,6 @@ function weReadColor(e) {
 let _wePagRaf = 0;
 function _wePagSoon() {
   (cancelAnimationFrame(_wePagRaf), (_wePagRaf = requestAnimationFrame(_wePaginate)));
-}
-function _wePageNo(e, t) {
-  const n = document.getElementById("wePageNo");
-  if (!n || !we) return;
-  const o = document.getElementById("wePaper");
-  if (((t = t || we.pages || 1), !o.classList.contains("paged"))) return ((n.textContent = ""), void (n.hidden = !0));
-  if (!e) {
-    const n = ((4 * _wePage().h) / 3) * _weK() + 18,
-      a = window.getSelection();
-    let i = null;
-    if (a.rangeCount && _weDoc().contains(a.anchorNode)) {
-      let e = a.getRangeAt(0).getBoundingClientRect();
-      if (!e || (!e.top && !e.bottom)) {
-        const t = _weParaOf(a.anchorNode);
-        e = t ? t.getBoundingClientRect() : null;
-      }
-      e && (e.top || e.bottom) && (i = (e.top - o.getBoundingClientRect().top) / _weZ());
-    }
-    (null == i && (i = document.getElementById("weScroll").scrollTop + 40 - o.offsetTop), (e = Math.max(1, Math.min(t, Math.floor(Math.max(0, i) / n) + 1))));
-  }
-  ((n.hidden = !1), (n.textContent = "Page " + e + " of " + t));
 }
 function weCountOpen() {
   if (!we) return;
@@ -2690,12 +2325,6 @@ function _weIsCaption(e, t) {
   const a = _weTextOf(e).toLowerCase();
   return !t || 0 === a.indexOf(String(t).toLowerCase());
 }
-function _wePageOfEl(e) {
-  if (!document.getElementById("wePaper").classList.contains("paged")) return "";
-  const t = _wePage().h * WE_PX * _weK() + 18,
-    n = (e.getBoundingClientRect().top - _weDoc().getBoundingClientRect().top) / _weZ();
-  return String(Math.max(1, Math.floor((n + 2) / t) + 1));
-}
 function _weTocEntries(e, t, n) {
   const o = [],
     a = {};
@@ -2955,15 +2584,6 @@ function _weZ() {
     t = e.offsetHeight;
   return (t && e.getBoundingClientRect().height / t) || 1;
 }
-function _weUngap() {
-  const e = _weDoc();
-  (e.querySelectorAll(".we-gap").forEach(function (e) {
-    e.remove();
-  }),
-    e.querySelectorAll("[data-push]").forEach(function (e) {
-      ((e.style.marginTop = e.getAttribute("data-mt0") || ""), e.removeAttribute("data-push"), e.removeAttribute("data-mt0"));
-    }));
-}
 function _weLinesOf(e, t) {
   const n = e.getBoundingClientRect(),
     o = getComputedStyle(e),
@@ -3016,257 +2636,6 @@ function _weFirstPart(e, t, n) {
   }
   return Math.min(a, t);
 }
-function _weBreaksOf(e, t) {
-  if (!e.classList.contains("we-p")) return [];
-  const n = e.querySelectorAll(".we-pbreak");
-  if (!n.length) return [];
-  const o = e.getBoundingClientRect().top,
-    a = document.createRange(),
-    i = function () {
-      return /\S/.test(a.toString().replace(/​/g, "")) || !!a.cloneContents().querySelector("img, .we-atom:not(.we-pbreak)");
-    };
-  return Array.prototype.map.call(n, function (n) {
-    (a.setStart(e, 0), a.setEndBefore(n));
-    const s = i();
-    (a.setStartAfter(n), a.setEnd(e, e.childNodes.length));
-    return i() ? (s ? (n.getBoundingClientRect().top - o) / t : "before") : "after";
-  });
-}
-function _wePaginate() {
-  const e = document.getElementById("wePaper"),
-    t = _weDoc(),
-    n = document.getElementById("weSheets");
-  if (!we || !e || !n) return;
-  if (we.composing || we.pinching) return void (we.pagLater = !0);
-  if (((we.pagLater = !1), _weUngap(), !e.classList.contains("paged")))
-    return ((n.innerHTML = ""), (we.pages = 1), (we.pageSect = null), (t.style.minHeight = ""), _wePageNo(1, 1), void _weRulerDraw());
-  const o = _wePage(),
-    a = _weK(),
-    i = _weZ(),
-    s = o.h * WE_PX * a,
-    r = o.mt * WE_PX * a,
-    l = o.mb * WE_PX * a,
-    c = s + 18,
-    u = s - r - l,
-    d = function (e) {
-      return e * c + r;
-    },
-    w = function (e) {
-      return e * c + s - l;
-    },
-    p = t.getBoundingClientRect().top,
-    h = Array.prototype.map.call(t.children, function (e) {
-      const t = e.getBoundingClientRect();
-      return { el: e, top: (t.top - p) / i, h: t.height / i };
-    }),
-    f = [],
-    m = [];
-  let g = 0,
-    b = r,
-    y = !1,
-    _ = 0;
-  for (let e = 0; e < h.length; e++) {
-    const t = h[e],
-      n = t.el,
-      o = _weBlockKind(n);
-    let a = t.top + g,
-      s = t.h,
-      r = !1,
-      l = Math.max(0, Math.floor(a / c));
-    const p = _weBreaksOf(n, i),
-      v = y || !!n.dataset.pb || !!n.dataset.pbb || -1 !== p.indexOf("before");
-    y = !1;
-    const S = function (e) {
-      (f.push({ k: "push", el: n, v: Math.max(0, a - b) + e - a }), (g += e - a), (a = e), (l = Math.max(0, Math.floor(a / c))), (r = !0));
-    };
-    let k = a;
-    if (
-      ((v && e > 0 && a > d(l) + 1) || a > w(l) ? (k = d(l + 1)) : a < d(l) - 0.5 && (k = d(l)),
-      k === a && n.dataset.kn && e + 1 < h.length && a > d(l) + 1 && -1 === p.indexOf("after") && (!n.dataset.sect || "continuous" === n.dataset.st))
-    ) {
-      let t = e,
-        n = s,
-        o = !1;
-      for (; t + 1 < h.length && h[t].el.dataset.kn && t < e + 6;) {
-        const e = h[t],
-          a = h[t + 1];
-        if (a.el.dataset.pb || a.el.dataset.pbb || (e.el.dataset.sect && "continuous" !== e.el.dataset.st)) {
-          o = !0;
-          break;
-        }
-        ((n += Math.max(0, a.top - (e.top + e.h)) + (a.el.dataset.kn ? a.h : _weFirstPart(a.el, u, i))), t++);
-      }
-      !o && t > e && n <= u && a + n > w(l) + 0.5 && (k = d(l + 1));
-    }
-    (k > a + 0.5 && S(k), null == m[l] && (m[l] = _));
-    const E = p.filter(function (e) {
-      return "number" == typeof e;
-    });
-    if ("p" === o && (a + s > w(l) + 0.5 || E.length)) {
-      const e = _weLinesOf(n, i),
-        o = e.lines;
-      if (o.length) {
-        E.forEach(function (t) {
-          for (let n = 1; n < o.length; n++)
-            if (o[n].t >= t - e.pad - 1) {
-              o[n].brk = !0;
-              break;
-            }
-        });
-        const i = function (e) {
-            return e + 1 < o.length ? (o[e].b + o[e + 1].t) / 2 : o[e].b;
-          },
-          c = [];
-        let p = 0,
-          h = 0;
-        for (let t = 0; t < o.length; t++) {
-          const f = t + 1 < o.length && o[t + 1].brk,
-            g = a + e.pad + i(t) + p;
-          if (g <= w(l) + 0.5 && !f) continue;
-          let b;
-          if (g > w(l) + 0.5) {
-            b = t;
-            if (0 === h && !c.length && !r && a > d(l) + 1 && (n.dataset.kl ? s <= u : b < 2)) {
-              (S(d(l + 1)), null == m[l] && (m[l] = _), (t = -1));
-              continue;
-            }
-            if (b <= h) continue;
-            o.length - b < 2 && b - h > 2 && b--;
-          } else b = t + 1;
-          const y = d(l + 1) - a - e.pad;
-          (c.push({ y: i(b - 1) + p + 1, to: y }), (p = y - i(b - 1)), (h = b), l++, null == m[l] && (m[l] = _), (t = b - 1));
-        }
-        (c.length && f.push({ k: "floats", el: n, f: c }), (s = t.h + p), (g += p));
-      }
-    } else if ("tbl" === o && a + s > w(l) + 0.5) {
-      const e = Array.prototype.filter.call(n.querySelectorAll("tr"), function (e) {
-          return e.closest(".we-tbl") === n;
-        }),
-        o = n.getBoundingClientRect().top;
-      let p = 0;
-      for (let t = 0; t < e.length; t++) {
-        const n = e[t].getBoundingClientRect(),
-          s = (n.top - o) / i + p + a,
-          h = (n.bottom - o) / i + p + a;
-        if (h <= w(l) + 0.5) continue;
-        if (0 === t && !r && a > d(l) + 1) {
-          (S(d(l + 1)), null == m[l] && (m[l] = _), (t = -1));
-          continue;
-        }
-        if (h - s > u || 0 === t) {
-          l = Math.max(l + 1, Math.floor(h / c));
-          continue;
-        }
-        const g = d(l + 1) - s;
-        (f.push({ k: "row", tr: e[t], v: g, cols: Math.max(1, e[t].children.length) }), (p += g), l++, null == m[l] && (m[l] = _));
-      }
-      ((s = t.h + p), (g += p));
-    } else if ("lines" === o && a + s > w(l) + 0.5) {
-      const e = Array.prototype.slice.call(n.querySelectorAll(":scope > .we-tl")),
-        o = n.getBoundingClientRect().top;
-      let c = 0,
-        p = a;
-      for (let t = 0; t < e.length; t++) {
-        const n = e[t].getBoundingClientRect(),
-          h = (n.top - o) / i + c + a,
-          g = (n.bottom - o) / i + c + a;
-        if (g <= w(l) + 0.5) {
-          p = g;
-          continue;
-        }
-        if (t < 2 && !r && a > d(l) + 1 && s <= 4 * u) {
-          (S(d(l + 1)), null == m[l] && (m[l] = _), (t = -1), (c = 0), (p = a));
-          continue;
-        }
-        if (g - h > u) {
-          p = g;
-          continue;
-        }
-        const b = d(l + 1) - h;
-        (f.push({ k: "push", el: e[t], v: Math.max(0, h - p) + b }), (c += b), l++, (p = g + b), null == m[l] && (m[l] = _));
-      }
-      ((s = t.h + c), (g += c));
-    } else a + s > w(l) + 0.5 && s <= u && a > d(l) + 1 && !r && (S(d(l + 1)), null == m[l] && (m[l] = _));
-    ((b = a + s), -1 !== p.indexOf("after") && (y = !0), n.dataset.sect && ("continuous" !== n.dataset.st && (y = !0), _++));
-  }
-  (f.forEach(function (e) {
-    if ("push" === e.k)
-      (e.el.setAttribute("data-mt0", e.el.style.marginTop || ""), e.el.setAttribute("data-push", ""), (e.el.style.marginTop = e.v.toFixed(1) + "px"));
-    else if ("floats" === e.k) {
-      const t = e.el.firstChild;
-      let n = 0;
-      e.f.forEach(function (o) {
-        const a = document.createElement("span");
-        ((a.className = "we-gap we-gapf"),
-          (a.contentEditable = "false"),
-          a.setAttribute("aria-hidden", "true"),
-          (a.style.height = Math.max(0, o.to - n).toFixed(1) + "px"),
-          (a.style.shapeOutside = "inset(" + Math.max(0, o.y - n).toFixed(1) + "px 0 0 0)"),
-          e.el.insertBefore(a, t),
-          (n = o.to));
-      });
-    } else if ("row" === e.k) {
-      const t = document.createElement("tr");
-      ((t.className = "we-gap we-gaprow"),
-        t.setAttribute("aria-hidden", "true"),
-        (t.innerHTML = '<td colspan="' + e.cols + '" style="height:' + e.v.toFixed(1) + 'px"></td>'),
-        e.tr.parentNode.insertBefore(t, e.tr));
-    }
-  }),
-    y && (b = Math.max(b, d(Math.floor(b / c) + 1) + 1)));
-  const v = Math.max(1, Math.floor((b - 1) / c) + 1);
-  for (let e = 0; e < v; e++) null == m[e] && (m[e] = e ? m[e - 1] : 0);
-  ((t.style.minHeight = v * c - 18 + "px"), (we.pages = v), (we.pageSect = m), _weSheets(v, c, s, m), _weTocPages(c), _wePageNo(), _weRulerDraw());
-}
-function _weHfHtml(e, t, n, o, a) {
-  if (!e || !e.lines || !e.lines.length) return "";
-  const i = _wePage();
-  let s = "";
-  e.lines.forEach(function (e) {
-    const i = _weStyleOf(e.s || ("h" === t ? "Header" : "Footer")),
-      r = (e.x || [])
-        .map(function (e) {
-          return "string" == typeof e ? e : "PAGE" === e.f ? String(n) : "NUMPAGES" === e.f ? String(o) : "";
-        })
-        .join(""),
-      l =
-        "font-size:" +
-        ((i.sz || 11) * WE_PX * a).toFixed(2) +
-        "px;" +
-        (i.f ? "font-family:" + _weFont(i.f) + ";" : "") +
-        (i.b ? "font-weight:700;" : "") +
-        (i.i ? "font-style:italic;" : ""),
-      c = r.split("\t");
-    c.length > 1
-      ? (s +=
-          '<div class="we-hfl we-hf3" style="' +
-          l +
-          '"><span>' +
-          _weEsc(c[0]) +
-          "</span><span>" +
-          _weEsc(c[1]) +
-          "</span><span>" +
-          _weEsc(c.slice(2).join(" ")) +
-          "</span></div>")
-      : (s += '<div class="we-hfl" style="' + l + "text-align:" + ("justify" === e.al ? "left" : e.al || "left") + '">' + (_weEsc(r) || "&nbsp;") + "</div>");
-  });
-  const r = (("h" === t ? i.hd : i.fd) || 36) * WE_PX * a;
-  return (
-    '<div class="we-hf we-hf-' +
-    t +
-    '" style="' +
-    ("h" === t ? "top" : "bottom") +
-    ":" +
-    r.toFixed(1) +
-    "px;left:" +
-    (i.ml * WE_PX * a).toFixed(1) +
-    "px;right:" +
-    (i.mr * WE_PX * a).toFixed(1) +
-    'px">' +
-    s +
-    "</div>"
-  );
-}
 function _weHfHasPage(e) {
   return !!(
     e &&
@@ -3277,38 +2646,6 @@ function _weHfHasPage(e) {
       });
     })
   );
-}
-function _weSheets(e, t, n, o) {
-  const a = document.getElementById("weSheets"),
-    i = document.getElementById("wePaper"),
-    s = _weK(),
-    r = i.offsetWidth,
-    l = (we.data && we.data.hf) || [];
-  let c = "";
-  for (let a = 0; a < e; a++) {
-    const i = l[Math.min(o[a] || 0, Math.max(0, l.length - 1))] || {},
-      u = 0 === a || (o[a - 1] || 0) !== (o[a] || 0),
-      d = i.tp && u ? i.h1 : i.h,
-      w = i.tp && u ? i.f1 : i.f,
-      p = we.numbers && !(i.tp && u) && !_weHfHasPage(0 === we.numbers.indexOf("top") ? d : w) && !_weHfHasPage(d) && !_weHfHasPage(w);
-    c +=
-      '<div class="we-sheet" data-pg="' +
-      (a + 1) +
-      '" style="top:' +
-      Math.round(a * t) +
-      "px;height:" +
-      Math.round(n) +
-      "px;width:" +
-      r +
-      'px">' +
-      _weHfHtml(d, "h", a + 1, e, s) +
-      _weHfHtml(w, "f", a + 1, e, s) +
-      (p
-        ? '<span class="we-pgnum we-pg-' + we.numbers + '" style="font-size:' + Math.max(7, 10.5 * s).toFixed(1) + 'px">' + _wePageWords(a + 1, e) + "</span>"
-        : "") +
-      "</div>";
-  }
-  a.innerHTML = c;
 }
 function _wePageWords(e, t) {
   return "pageof" === we.numfmt ? "Page " + e + " of " + t : "page" === we.numfmt ? "Page " + e : String(e);
@@ -3430,18 +2767,6 @@ function weHfOk() {
     JSON.stringify(e) !== a && _weChanged(),
     _wePagSoon());
 }
-function _weHfDbl(e) {
-  if (!we || !document.getElementById("wePaper").classList.contains("paged")) return;
-  const t = _wePage(),
-    n = _weK(),
-    o = t.h * WE_PX * n + 18,
-    a = (e.clientY - _weDoc().getBoundingClientRect().top) / _weZ(),
-    i = Math.floor(a / o),
-    s = a - i * o;
-  s < t.mt * WE_PX * n * 0.92
-    ? (e.preventDefault(), weHfOpen("h", i + 1))
-    : s > (t.h - 0.92 * t.mb) * WE_PX * n && s < t.h * WE_PX * n && (e.preventDefault(), weHfOpen("f", i + 1));
-}
 function _weCm() {
   return !/^en-(US|LR)|^my\b/i.test(navigator.language || "");
 }
@@ -3452,103 +2777,6 @@ function weRulerToggle() {
     localStorage.setItem("mc_we_ruler", we.ruler ? "1" : "0");
   } catch (e) {}
   _weRulerDraw();
-}
-function _weRulerDraw() {
-  const e = document.getElementById("weRuler"),
-    t = document.getElementById("wePaper");
-  if (!e || !we) return;
-  const n = we.ruler && t.classList.contains("paged") && document.getElementById("weScroll").clientWidth >= 640 && "read" !== we.view;
-  if (((e.hidden = !n), !n)) return;
-  const o = _wePage(),
-    a = _weK(),
-    i = t.offsetWidth,
-    s = WE_PX * a;
-  document.getElementById("weRulerIn").style.width = i + "px";
-  const r = e.querySelector("canvas"),
-    l = window.devicePixelRatio || 1,
-    c = 22;
-  ((r.width === Math.round(i * l) && r.height === Math.round(c * l)) || ((r.width = Math.round(i * l)), (r.height = Math.round(c * l))),
-    (r.style.width = i + "px"),
-    (r.style.height = "22px"));
-  const u = r.getContext("2d");
-  (u.setTransform(l, 0, 0, l, 0, 0), u.clearRect(0, 0, i, c));
-  const d = o.ml * s,
-    w = i - o.mr * s;
-  ((u.fillStyle = "#C9CDD4"), u.fillRect(0, 3, i, 16), (u.fillStyle = "#FFFFFF"), u.fillRect(d, 3, w - d, 16));
-  const p = _weCm(),
-    h = p ? (72 / 2.54) * s : 72 * s,
-    f = p ? 4 : 8;
-  ((u.strokeStyle = "#3D4451"),
-    (u.fillStyle = "#26292E"),
-    (u.lineWidth = 1),
-    (u.font = "600 " + Math.max(8, Math.min(11, 9.5 * Math.max(0.8, a))).toFixed(1) + "px Calibri, Carlito, Arial, sans-serif"),
-    (u.textAlign = "center"),
-    (u.textBaseline = "middle"));
-  for (let e = -1; e <= 1; e += 2)
-    for (let t = e > 0 ? 0 : 1; ; t++) {
-      const n = d + (e * t * h) / f;
-      if (n < 0 || n > i) break;
-      const o = t % (f / 2) == 0;
-      if (t % f === 0 && t) {
-        u.fillText(String(t / f), n, 11.5);
-        continue;
-      }
-      if (!t) continue;
-      const a = o ? 6 : 3;
-      (u.beginPath(), u.moveTo(Math.round(n) + 0.5, 11 - a / 2), u.lineTo(Math.round(n) + 0.5, 11 + a / 2), u.stroke());
-    }
-  const m = (function () {
-      const e = window.getSelection();
-      return e.rangeCount && _weDoc().contains(e.anchorNode) ? _weParaOf(e.anchorNode) : null;
-    })(),
-    g = m ? getComputedStyle(m) : null,
-    b = (g && parseFloat(g.paddingLeft)) || 0,
-    y = function (e, t) {
-      const n = document.getElementById(e);
-      n && ((n.style.left = t.toFixed(1) + "px"), (n.hidden = !m));
-    };
-  (y("weRulFirst", d + b + ((g && parseFloat(g.textIndent)) || 0)), y("weRulLeft", d + b), y("weRulBox", d + b), (we.rulP = m));
-}
-function _weRulDown(e, t) {
-  if (!we || !we.rulP) return;
-  e.preventDefault();
-  const n = we.rulP,
-    o = document.getElementById("weRuler"),
-    a = (_wePage(), _weK()),
-    i = WE_PX * a,
-    s = _weSelParas().filter(function (e) {
-      return !e.dataset.list;
-    }),
-    r = s.length ? s : [n],
-    l = _weCm() ? 72 / 2.54 / 4 : 4.5,
-    c = getComputedStyle(n),
-    u = (parseFloat(c.paddingLeft) || 0) / i,
-    d = (parseFloat(c.textIndent) || 0) / i,
-    w = e.clientX,
-    p = _weZ();
-  _weSnap("format");
-  const h = function (e) {
-      const n = Math.round((e.clientX - w) / p / i / l) * l;
-      (r.forEach(function (e) {
-        let o = u,
-          a = d;
-        ("first" === t ? (a = d + n) : "left" === t ? ((o = u + n), (a = d - n)) : "box" === t && (o = u + n),
-          (o = Math.max(0, Math.min(432, o))),
-          (a = Math.max(-o, Math.min(432, a))),
-          (e.dataset.ind = String(Math.round(100 * o) / 100)),
-          (e.dataset.first = String(Math.round(100 * a) / 100)),
-          (e.style.paddingLeft = _wePx(o)),
-          (e.style.textIndent = _wePx(a)));
-      }),
-        _weRulerDraw());
-    },
-    f = function () {
-      (document.removeEventListener("pointermove", h), document.removeEventListener("pointerup", f), _weChanged(), _wePagSoon());
-    };
-  (document.addEventListener("pointermove", h), document.addEventListener("pointerup", f));
-  try {
-    null != e.pointerId && o.setPointerCapture(e.pointerId);
-  } catch (e) {}
 }
 function weMarks() {
   if (!we) return;
@@ -3673,7 +2901,6 @@ function weNumFmt(e) {
     ((we.numfmt = "n" === e ? null : e),
     we.numbers || (we.numbers = "bottom-center"),
     _weMenusClose(),
-    _weLayoutState(),
     _weNumFmtState(),
     _weChanged(),
     _wePagSoon());
@@ -4307,9 +3534,7 @@ function _wgRefPara(e, t, n) {
     (o.innerHTML = _weEsc(e).replace(/\*([^*]+)\*/g, "<i>$1</i>") + (t ? " " + _weEsc(t) : "") + (n ? " " + _weEsc(n) : "")),
     (o.dataset.ind = "36"),
     (o.dataset.first = "-36"));
-  try {
-    ((o.style.paddingLeft = _wePx(36)), (o.style.textIndent = _wePx(-36)));
-  } catch (e) {}
+  _we58Look(o);
   return o;
 }
 function _wgRefId(e) {
@@ -4702,8 +3927,7 @@ function _we57Start(e) {
   _we57Put("academic");
   const t = _we57Letter() ? "Letter" : "A4",
     n = WE_PAPERS[t];
-  ((we.page = Object.assign({}, we.data.page, { w: n[0], h: n[1], ml: 72, mr: 72, mt: 72, mb: 72 })),
-    (we.pageSet = { size: t, orient: "portrait", margins: [72, 72, 72, 72] }),
+  ((we.data.end = Object.assign({}, _wxEnd(), { w: n[0], h: n[1], ml: 72, mr: 72, mt: 72, mb: 72 })),
     (we.tpl57 = WE57_TEMPLATES[e] ? e : ""),
     we.tpl57 && (we.name = WE57_TEMPLATES[e].file));
 }
@@ -5352,13 +4576,14 @@ function _we58PasteHtml(e) {
     (e.setStart(l.startContainer, l.startOffset), e.setEnd(o, o.childNodes.length));
     const t = e.extractContents(),
       n = o.cloneNode(!1);
-    (delete n.dataset.id, o.dataset.id && (n.dataset.from = o.dataset.id), n.appendChild(t));
+    (["id", "bm", "bm0", "dc"].forEach((k) => delete n.dataset[k]), o.dataset.id && (n.dataset.from = o.dataset.id), n.appendChild(t));
     let a = o;
     const i = !_weHasWords(o);
     (r.forEach(function (e) {
       (a.parentNode.insertBefore(e, a.nextSibling), (a = e));
     }),
       _weHasWords(n) && a.parentNode.insertBefore(n, a.nextSibling),
+      o.dataset.sect && a !== o && (n.isConnected || a.classList.contains("we-p")) && (n.isConnected || _wxTakeBreak(a, o), _wxTakeBreak(o)),
       i && o.parentNode && !o.dataset.id ? o.remove() : _weFixEmpty(o),
       (c = r[r.length - 1]));
     const s = c.classList.contains("we-p") ? c : c.querySelector(".we-cell .we-p:last-of-type") || c;
@@ -6162,20 +5387,8 @@ function _weP(e) {
           t && a(t, _weFmt(n, e));
         } else if (1 === n.nodeType)
           if (n.classList.contains("we-atom")) {
-            const at = o.length;
-            if (n.dataset.a && !n.dataset.c58chg) o.push(null != n.dataset.alt58 ? { a: n.dataset.a, alt: n.dataset.alt58 } : { a: n.dataset.a });
-            else if (n.dataset.seq) o.push({ seq: n.dataset.seq, x: n.textContent });
-            else if (n.dataset.pic)
-              o.push(
-                null != n.dataset.alt58
-                  ? { pic: n.dataset.pic, w: Number(n.dataset.w) || 300, alt: n.dataset.alt58 }
-                  : { pic: n.dataset.pic, w: Number(n.dataset.w) || 300 },
-              );
-            else if (_we58AtomPlan) {
-              const e = _we58AtomPlan(n);
-              e && o.push(e);
-            }
-            o.length > at && _wxMarksOf(n, e, o[at]);
+            const at = _wxAtomPlan(n);
+            at && o.push(_wxMarksOf(n, e, at));
           } else if (n.classList.contains("we-gap")) continue;
           else if (ends.has(n)) {
             const x = ends.get(n);
@@ -6184,57 +5397,10 @@ function _weP(e) {
     };
   i(e);
   const s = o[o.length - 1];
-  return (s && s.x && /\n$/.test(s.x) && !e.lastChild.nextSibling && "BR" === e.lastChild.nodeName && (s.x = s.x.replace(/\n$/, "")), _wxPlanOut(n, t));
+  return (s && s.x && /\n$/.test(s.x) && !e.lastChild.nextSibling && "BR" === e.lastChild.nodeName && (s.x = s.x.replace(/\n$/, "")), _wxPlanOut(_wxPlanLay(n, t), t));
 }
-let _we58AtomPlan = null;
 function _we58Sp0(e) {
   return (e.dataset.sp0 || "").split(",").map(Number);
-}
-function _we58Look(e) {
-  if (!e || !e.classList || !e.classList.contains("we-p")) return;
-  const t = e.dataset,
-    n = e.style,
-    o = t.sp0 ? _we58Sp0(e) : null,
-    a = t.ind0 ? t.ind0.split(",").map(Number) : null,
-    i = null != t.sb ? Number(t.sb) : o ? o[0] : null,
-    s = null != t.sa ? Number(t.sa) : o ? o[1] : null;
-  ((n.marginTop = null != i ? _wePx(i) : ""), (n.marginBottom = null != s ? _wePx(s) : ""));
-  let r = "";
-  (t.lx
-    ? (r = _wePx(t.lx))
-    : t.ll
-      ? (r = "max(" + _wePx(t.ll) + ", 1.17em)")
-      : t.ls
-        ? (r = Math.max(1, 1.17 * Number(t.ls)).toFixed(3))
-        : o && o[2] && (r = o[2] > 0 ? Math.max(1, 1.17 * o[2]).toFixed(3) : "atLeast" === t.lr0 ? "max(" + _wePx(-o[2]) + ", 1.17em)" : _wePx(-o[2])),
-    r ? n.setProperty("line-height", r, "important") : n.removeProperty("line-height"));
-  const l = (null != t.bdr ? t.bdr : t.bdr0 || "").split(" "),
-    c = function (e) {
-      return l.indexOf(e) >= 0;
-    },
-    u = "calc(var(--wk) * 1px) solid #000",
-    d = null != t.shd ? t.shd : t.shd0 || "",
-    w = "" !== l.join("") || /^[0-9A-F]{6}$/i.test(d),
-    p = _weStyleOf(t.style);
-  if (!t.list) {
-    let e = null != t.ind && "" !== t.ind ? Number(t.ind) : a ? a[0] : null;
-    const o = null != t.first && "" !== t.first ? Number(t.first) : a ? a[1] : null;
-    (w
-      ? ((e = null != e ? e : p.left || 0), (n.marginLeft = _wePx(Math.max(0, e))), (n.paddingLeft = _wePx(c("l") ? 4 : 0)))
-      : ((n.marginLeft = ""), (n.paddingLeft = null != e ? _wePx(Math.max(0, e)) : "")),
-      (n.textIndent = null != o ? _wePx(o) : ""));
-  }
-  let h = null != t.ri && "" !== t.ri ? Number(t.ri) : t.ri0 ? Number(t.ri0) : null;
-  (w
-    ? ((h = null != h ? h : p.right || 0), (n.marginRight = _wePx(Math.max(0, h))), (n.paddingRight = _wePx(c("r") ? 4 : 0)))
-    : ((n.marginRight = ""), (n.paddingRight = null != h ? _wePx(Math.max(0, h)) : "")),
-    (n.borderTop = c("t") ? u : ""),
-    (n.borderBottom = c("b") ? u : ""),
-    (n.borderLeft = c("l") ? u : ""),
-    (n.borderRight = c("r") ? u : ""),
-    (n.paddingTop = c("t") ? _wePx(1) : ""),
-    (n.paddingBottom = c("b") ? _wePx(1) : ""),
-    (n.backgroundColor = /^[0-9A-F]{6}$/i.test(d) ? "#" + d : ""));
 }
 function _we58LookAll(e) {
   (e || _weDoc()).querySelectorAll(".we-p").forEach(_we58Look);
@@ -6787,63 +5953,6 @@ function _we58ParaApply() {
     _weToolState(),
     _wePagSoon());
 }
-_weRunHtml = (function (e) {
-  return function (t) {
-    const n = e.apply(this, arguments);
-    if (t.a) return n;
-    let o = "";
-    (null != t.sc && (o += ' data-sc="' + (t.sc ? 1 : 0) + '"'),
-      t.caps && (o += ' data-caps="1"'),
-      null != t.ds && (o += ' data-ds="' + (t.ds ? 1 : 0) + '"'),
-      t.uk && WE58_UK[t.uk] && (o += ' data-uk="' + t.uk + '"'),
-      t.sp && (o += ' data-sp="' + Number(t.sp) + '"'));
-    const a = n.indexOf('<span data-o="');
-    if (!o || a < 0) return n;
-    const i = n.indexOf(">", a);
-    let s = "<span" + o + n.slice(a + 5, i);
-    return (
-      t.sp &&
-        (s = / style="/.test(s) ? s.replace(' style="', ' style="letter-spacing:' + _wePx(t.sp) + ";") : s + ' style="letter-spacing:' + _wePx(t.sp) + '"'),
-      n.slice(0, a) + s + n.slice(i)
-    );
-  };
-})(_weRunHtml);
-_weBlockHtml = (function (e) {
-  return function (t) {
-    const n = e.apply(this, arguments);
-    if (!t || "table" === t.t || "toc" === t.t || "locked" === t.t || 0 !== n.indexOf("<p ")) return n;
-    const o = [];
-    return (
-      t.sp &&
-        o.push(
-          'data-sp0="' +
-            t.sp
-              .map(function (e) {
-                return Number(e) || 0;
-              })
-              .join(",") +
-            '"',
-        ),
-      t.lr && o.push('data-lr0="' + ("atLeast" === t.lr ? "atLeast" : "exact") + '"'),
-      t.ind &&
-        o.push(
-          'data-ind0="' +
-            t.ind
-              .map(function (e) {
-                return Number(e) || 0;
-              })
-              .join(",") +
-            '"',
-        ),
-      t.ri && o.push('data-ri0="' + Number(t.ri) + '"'),
-      t.bdr && o.push('data-bdr0="' + String(t.bdr).replace(/[^tlbr ]/g, "") + '"'),
-      t.shd && /^[0-9A-F]{6}$/i.test(t.shd) && o.push('data-shd0="' + t.shd.toUpperCase() + '"'),
-      !1 === t.wc && o.push('data-wc="0"'),
-      t.cs && o.push('data-cs="1"'),
-      o.length ? "<p " + o.join(" ") + " " + n.slice(3) : n
-    );
-  };
-})(_weBlockHtml);
 _weRender = (function (e) {
   return function () {
     const t = e.apply(this, arguments);
@@ -6853,55 +5962,6 @@ _weRender = (function (e) {
     return t;
   };
 })(_weRender);
-weSetStyle = (function (e) {
-  return function () {
-    const t = we ? (_weBack(), _weSelParas()) : [],
-      n = e.apply(this, arguments);
-    return (t.forEach(_we58Look), n);
-  };
-})(weSetStyle);
-weSpacing = (function (e) {
-  return function () {
-    const t = we ? (_weBack(), _weSelParas()) : [];
-    t.forEach(function (e) {
-      (delete e.dataset.lx, delete e.dataset.ll);
-    });
-    const n = e.apply(this, arguments);
-    return (t.forEach(_we58Look), n);
-  };
-})(weSpacing);
-weIndentP = (function (e) {
-  return function () {
-    const t = e.apply(this, arguments);
-    try {
-      (_weBack(),
-        _weSelParas().forEach(function (e) {
-          (null == e.dataset.ind || e.dataset.list || (e.dataset.first = "0"), _we58Look(e));
-        }));
-    } catch (e) {}
-    return t;
-  };
-})(weIndentP);
-_weStylesCss = (function (e) {
-  return function () {
-    const t = e.apply(this, arguments),
-      n = document.getElementById("weStyleCss"),
-      o = (we && we.data.styles) || {};
-    if (!n) return t;
-    n.textContent = n.textContent.replace(/line-height:([^;}!]+)(?=[;}])/g, "line-height:$1!important");
-    let a = "";
-    return (
-      Object.keys(o).forEach(function (e) {
-        const t = o[e] || {},
-          n = e === we.data.default ? "#weDoc .we-p" : '#weDoc .we-p[data-style="' + e.replace(/["\\]/g, "") + '"]',
-          i = [];
-        (t.sc && i.push("font-variant:small-caps"), t.right && i.push("padding-right:" + _wePx(t.right)), i.length && (a += n + "{" + i.join(";") + "}"));
-      }),
-      (n.textContent += a),
-      t
-    );
-  };
-})(_weStylesCss);
 const WE58_SHADES = [
   ["", "No colour"],
   ["F2F2F2", "Light grey"],
@@ -7953,33 +7013,6 @@ function _we57Fill() {
     } catch (e) {}
   return (_weRenumber(), _weCount(), !0);
 }
-function _weTocPages(e) {
-  const t = _weDoc();
-  if (!t.querySelector(":scope > .we-toc[data-new-toc]")) return;
-  const n = t.getBoundingClientRect().top,
-    o = _weZ(),
-    a = {};
-  (t.querySelectorAll(":scope > .we-p").forEach(function (t) {
-    const i = _weOutline(t),
-      s = null == i && _weIsCaption(t);
-    if (null == i && !s) return;
-    const r = _weTocKey(_weTextOf(t));
-    r && (a[r] = a[r] || []).push({ pg: String(Math.max(1, Math.floor(((t.getBoundingClientRect().top - n) / o + 2) / e) + 1)), lv: s ? -1 : i });
-  }),
-    t.querySelectorAll(":scope > .we-toc[data-new-toc]").forEach(function (e) {
-      const t = {};
-      e.querySelectorAll(".we-te").forEach(function (e) {
-        const n = a[e.dataset.t],
-          o = e.querySelector(".we-tpg");
-        if (!n || !o) return;
-        const i = /^TOC(\d)$/i.exec(e.dataset.style || ""),
-          s = i ? +i[1] - 1 : null;
-        let r = t[e.dataset.t] || 0;
-        for (; r < n.length && null != s && n[r].lv !== s;) r++;
-        (r >= n.length && (r = Math.min(t[e.dataset.t] || 0, n.length - 1)), (t[e.dataset.t] = r + 1), o.textContent !== n[r].pg && (o.textContent = n[r].pg));
-      });
-    }));
-}
 _weItems315 = (function (e) {
   return function (t, n) {
     const o = n.length,
@@ -8126,21 +7159,6 @@ function we58NotesClose() {
   const e = document.getElementById("we58NotesPane");
   (e && (e.hidden = !0), document.getElementById("wordEd").classList.remove("we58-notes-open"), setTimeout(_weFit, 0), _weFocusDoc());
 }
-_weAtomHtml = (function (e) {
-  return function (t) {
-    const n = e.apply(this, arguments);
-    if ("note" !== t.k || !t.nt || null == t.fn) return n;
-    const o = _weEsc(t.text || "");
-    return n.replace(
-      'class="we-atom we-note"',
-      'class="we-atom we-note" data-nt="' + _weEsc(t.nt) + '" data-fn="' + _weEsc(t.fn) + '" data-ntext="' + o + '" data-ntext0="' + o + '"',
-    );
-  };
-})(_weAtomHtml);
-_we58AtomPlan = function (e) {
-  if (e.dataset.m) return e.dataset.line ? { eq: e.dataset.m, line: 1 } : { eq: e.dataset.m };
-  return e.classList.contains("we58-note") && e.dataset.nk ? { note: "end" === e.dataset.nt ? "end" : "foot", text: e.dataset.ntext || "" } : null;
-};
 _wePlan315 = (function (e) {
   return function (t) {
     const n = e.apply(this, arguments);
@@ -8158,15 +7176,6 @@ _wePlan315 = (function (e) {
     );
   };
 })(_wePlan315);
-_weRenumber = (function (e) {
-  return function () {
-    const t = e.apply(this, arguments);
-    try {
-      _we58NotesNumber();
-    } catch (e) {}
-    return t;
-  };
-})(_weRenumber);
 let _we58NoteTimer = 0;
 function _we58NoteFit(e) {
   ((e.style.height = "auto"), (e.style.height = Math.min(320, Math.max(60, e.scrollHeight + 2)) + "px"));
@@ -9435,65 +8444,6 @@ function we58CiteStyle(e) {
   (wxPaint(), _weChanged(), _wePagSoon(), showToast("Citations" + (n ? " and references" : "") + " now in " + WE58_CST[e].name + "."));
 }
 
-_weAtomHtml = (function (e) {
-  return function (t) {
-    if ("cite" === t.k && t.c) {
-      const e = String(t.c).split("|"),
-        n = (e[1] || "").split(",").filter(Boolean);
-      let o = "",
-        a = "";
-      return (
-        e.slice(2).forEach(function (e) {
-          0 === e.indexOf("p=") ? (o = e.slice(2)) : "n=1" === e && (a = "1");
-        }),
-        '<span class="we-atom we58-cite" contenteditable="false" data-a="' +
-          _weEsc(t.a) +
-          '" data-cite="' +
-          _weEsc(n.join(",")) +
-          '" data-pg="' +
-          _weEsc(o) +
-          '" data-narr="' +
-          a +
-          '" data-c0="' +
-          _weEsc(t.label || "") +
-          '" data-ct="' +
-          _weEsc(t.label || "") +
-          '">' +
-          _weEsc(t.label || "") +
-          "</span>"
-      );
-    }
-    const n = e.apply(this, arguments);
-    return "cite-w" === t.k
-      ? n
-          .replace('class="we-atom we-chip', 'class="we-atom we58-citew we-chip')
-          .replace('contenteditable="false"', 'contenteditable="false" data-tags="' + _weEsc((t.tags || []).join(",")) + '"')
-      : n;
-  };
-})(_weAtomHtml);
-_we58AtomPlan = (function (e) {
-  return function (t) {
-    if (t.classList.contains("we58-cite")) {
-      const e = _we58CiteIds(t).filter(function (e) {
-        return /^[A-Za-z0-9_]{1,40}$/.test(e);
-      });
-      if (!e.length) return t.dataset.a ? { a: t.dataset.a } : null;
-      const n = String(t.dataset.pg || "")
-          .replace(/\|/g, " ")
-          .slice(0, 60),
-        o = { c: "ah58c|" + e.join(",") + (n ? "|p=" + n : "") + ("1" === t.dataset.narr ? "|n=1" : ""), x: t.dataset.ct || t.textContent },
-        a = t.closest(".we-p"),
-        i = a ? _weFmt(t, a) : {};
-      return (
-        ["b", "u", "s", "f", "sz", "c", "hl"].forEach(function (e) {
-          null != i[e] && !1 !== i[e] && (o[e] = i[e]);
-        }),
-        { cite: o }
-      );
-    }
-    return e ? e(t) : null;
-  };
-})(_we58AtomPlan);
 _wePlan315 = (function (e) {
   return function (t) {
     const n = e.apply(this, arguments),
@@ -10057,7 +9007,7 @@ function _we58Step(e, t) {
 }
 function _we58ZDefault() {
   const e = document.getElementById("weScroll"),
-    t = _wePage(),
+    t = _wxSheet(1),
     n = e ? e.clientWidth : 1024;
   return n < 700 ? { m: "width", p: 100 } : t.w * WE_PX + 48 <= n ? { m: "pct", p: 100, auto: !0 } : { m: "width", p: 100 };
 }
@@ -10109,7 +9059,7 @@ function _we58ZSave() {
 }
 function _we58ZR(e) {
   const t = document.getElementById("weScroll"),
-    n = _wePage(),
+    n = _wxSheet(1),
     o = n.w * WE_PX,
     a = n.h * WE_PX,
     i = Math.max(200, t.clientWidth),
@@ -10382,7 +9332,7 @@ function we58ZoomWin() {
     s = document.getElementById("we58ZN"),
     r = a.querySelectorAll("input[name=we58z]"),
     l = function (e) {
-      const t = _wePage();
+      const t = _wxSheet(1);
       if (/^\d+$/.test(e)) return Number(e);
       if ("pages" === e) {
         const e = document.getElementById("weScroll"),
@@ -10395,7 +9345,7 @@ function we58ZoomWin() {
       const e = (a.querySelector("input[name=we58z]:checked") || {}).value,
         t = document.getElementById("we58ZPrev"),
         n = document.getElementById("weScroll"),
-        o = _wePage(),
+        o = _wxSheet(1),
         r = e ? l(e) : _we58Clamp(i.value),
         c = t.clientWidth / Math.max(240, n.clientWidth),
         u = "pages" === e ? Number(s.value) || 2 : 1,
@@ -10466,7 +9416,7 @@ function _weFit314() {
     t = document.getElementById("wePaper"),
     n = _weDoc();
   if (!e || !t || !n) return;
-  const o = _wePage(),
+  const o = _wxSheet(),
     a = we.view || "print",
     i = ((we.data.styles || {})[we.data.default] || {}).sz || 11,
     s = Math.max(240, e.clientWidth);
@@ -10516,12 +9466,12 @@ function we58ZoomFit(e) {
     _we58ZSave());
 }
 const WE58_PV_CSS =
-  "#wordEd.we58-pvroot{position:static!important;inset:auto!important;display:block!important;width:auto!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;background:transparent!important;transform:none!important;z-index:auto!important;padding:0!important;margin:0!important;border:0!important;box-shadow:none!important;animation:none!important;opacity:1!important;visibility:visible!important}.we58-pvgrid{display:grid;justify-content:center;gap:22px 20px;padding:10px 24px 44px}.we58-pvtile{position:relative;overflow:hidden;background:#FFFFFF;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.07),0 2px 6px rgba(0,0,0,.12);cursor:pointer;content-visibility:auto;outline:none}.we58-pvtile:hover{box-shadow:0 0 0 2px #8AB4F0,0 2px 8px rgba(0,0,0,.14)}.we58-pvtile:focus-visible{box-shadow:0 0 0 3px #174A99,0 2px 8px rgba(0,0,0,.14)}.we58-pvscale{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}.we58-pvscale #wePaper{box-shadow:none!important;margin:0!important}.we58-pvscale .we-sheet{box-shadow:none!important}.we58-pvcap{grid-column:1/-1;margin:2px 0 -4px;color:#424242;font:400 13px var(--sans);text-align:center}";
+  "#wordEd.we58-pvroot{position:static!important;inset:auto!important;display:block!important;width:auto!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;background:transparent!important;transform:none!important;z-index:auto!important;padding:0!important;margin:0!important;border:0!important;box-shadow:none!important;animation:none!important;opacity:1!important;visibility:visible!important}.we58-pvgrid{display:grid;justify-content:center;justify-items:center;align-items:start;gap:22px 20px;padding:10px 24px 44px}.we58-pvtile{position:relative;overflow:hidden;background:#FFFFFF;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.07),0 2px 6px rgba(0,0,0,.12);cursor:pointer;content-visibility:auto;outline:none}.we58-pvtile:hover{box-shadow:0 0 0 2px #8AB4F0,0 2px 8px rgba(0,0,0,.14)}.we58-pvtile:focus-visible{box-shadow:0 0 0 3px #174A99,0 2px 8px rgba(0,0,0,.14)}.we58-pvscale{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}.we58-pvscale #wePaper{box-shadow:none!important;margin:0!important}.we58-pvscale .we-sheet{box-shadow:none!important}.we58-pvcap{grid-column:1/-1;margin:2px 0 -4px;color:#424242;font:400 13px var(--sans);text-align:center}";
 function _we58PvSheets() {
   if (!WE58Z.base) {
     let e = "";
     (Array.prototype.forEach.call(document.styleSheets, function (t) {
-      if (!t.ownerNode || "weStyleCss" !== t.ownerNode.id)
+      if (!t.ownerNode || !/^we(Style|Sec)Css$/.test(t.ownerNode.id))
         try {
           Array.prototype.forEach.call(t.cssRules, function (t) {
             3 !== t.type && (e += t.cssText + "\n");
@@ -10534,7 +9484,7 @@ function _we58PvSheets() {
       WE58Z.own.replaceSync(WE58_PV_CSS));
   }
   const e = document.getElementById("weStyleCss"),
-    t = e ? e.textContent : "";
+    t = (e ? e.textContent : "") + (document.getElementById("weSecCss") || { textContent: "" }).textContent;
   return (
     (WE58Z.doc && WE58Z.docKey === t) || ((WE58Z.doc = new CSSStyleSheet()), WE58Z.doc.replaceSync(t), (WE58Z.docKey = t)),
     [WE58Z.base, WE58Z.doc, WE58Z.own]
@@ -10565,34 +9515,6 @@ function _we58PvSoon() {
       WE58Z.ov && _we58PvDraw(!1);
     })));
 }
-function _we58PagesInfo() {
-  const e = document.getElementById("wePaper"),
-    t = _weDoc(),
-    n = _wePage(),
-    o = we.zoom || 1,
-    a = n.w * WE_PX * o,
-    i = n.h * WE_PX * o,
-    s = i + 18,
-    r = Math.max(1, we.pages || 1),
-    l = _weZ(),
-    c = e.getBoundingClientRect(),
-    u = Array.prototype.slice.call(t.children),
-    d = u.map(function (e) {
-      const t = e.getBoundingClientRect();
-      return { t: (t.top - c.top) / l, b: (t.bottom - c.top) / l, abs: "absolute" === getComputedStyle(e).position };
-    }),
-    w = [];
-  for (let e = 0; e < r; e++) w.push([]);
-  return (
-    u.forEach(function (e, t) {
-      const n = d[t],
-        o = Math.max(0, Math.min(r - 1, Math.floor(n.t / s))),
-        a = Math.max(o, Math.min(r - 1, Math.floor(Math.max(n.t, n.b - 1) / s)));
-      for (let e = o; e <= a; e++) w[e].push(t);
-    }),
-    { W: a, H: i, u: s, P: r, r: o, kids: u, rects: d, pages: w, cs: getComputedStyle(t), paper: e, doc: t, sheets: document.getElementById("weSheets") }
-  );
-}
 function _we58PvWrap() {
   const e = document.getElementById("wordEd"),
     t = document.createElement("div");
@@ -10606,55 +9528,6 @@ function _we58PvWrap() {
         .join(" ") + " we58-pvroot"),
     t
   );
-}
-function _we58PageEl(e, t) {
-  const n = e.W,
-    o = e.H,
-    a = e.u,
-    i = e.paper,
-    s = e.sheets,
-    r = document.createElement("div");
-  ((r.id = "wePaper"),
-    (r.className = i.className),
-    r.setAttribute("style", i.getAttribute("style") || ""),
-    (r.style.width = n + "px"),
-    (r.style.height = o + "px"),
-    (r.style.minHeight = "0"),
-    (r.style.position = "relative"),
-    (r.style.overflow = "hidden"),
-    (r.style.transform = ""));
-  const l = document.createElement("div");
-  ((l.id = "weSheets"), (l.className = s ? s.className : "we-sheets"));
-  const c = s && s.querySelector('.we-sheet[data-pg="' + (t + 1) + '"]');
-  if (c) {
-    const e = c.cloneNode(!0);
-    ((e.style.top = "0px"), l.appendChild(e));
-  }
-  r.appendChild(l);
-  const u = e.pages[t] || [];
-  if (u.length) {
-    const n = e.rects[u[0]].t - t * a,
-      o = document.createElement("div");
-    ((o.id = "weDoc"),
-      (o.className = e.doc.className),
-      (o.style.cssText =
-        "position:absolute;left:0;right:0;top:" +
-        n.toFixed(2) +
-        "px;padding:0 " +
-        e.cs.paddingRight +
-        " 0 " +
-        e.cs.paddingLeft +
-        ";min-height:0;margin:0;display:flow-root"),
-      u.forEach(function (i, s) {
-        const r = e.kids[i].cloneNode(!0);
-        (r.removeAttribute("id"),
-          0 === s && (r.style.marginTop = "0px"),
-          e.rects[i].abs && (r.style.top = (e.rects[i].t - t * a - n).toFixed(1) + "px"),
-          o.appendChild(r));
-      }),
-      r.appendChild(o));
-  }
-  return r;
 }
 function _we58PvDraw(e) {
   if (!we || !WE58Z.ov) return;
@@ -10674,33 +9547,20 @@ function _we58PvDraw(e) {
   }
   t.classList.remove("we58-pvon");
   const a = _we58PagesInfo(),
-    i = a.W,
-    s = a.H,
     r = a.P,
     l = _we58PvWrap(),
     c = document.createElement("div");
   ((c.className = "we58-pvgrid"), l.appendChild(c));
-  for (let e = 0; e < r; e++) {
-    const t = document.createElement("div");
-    ((t.className = "we58-pvtile"),
-      t.setAttribute("role", "button"),
-      (t.tabIndex = -1),
-      (t.dataset.pg = String(e + 1)),
-      t.setAttribute("aria-label", "Page " + (e + 1) + " of " + r));
-    const n = document.createElement("div");
-    ((n.className = "we58-pvscale"),
-      (n.style.width = i + "px"),
-      (n.style.height = s + "px"),
-      n.appendChild(_we58PageEl(a, e)),
-      t.appendChild(n),
-      c.appendChild(t));
+  for (let n = 0; n < r; n++) {
+    const t = _wxPgTile("we58-pvtile", a, n);
+    Object.assign(t, { tabIndex: -1 }).setAttribute("role", "button");
+    t.setAttribute("aria-label", "Page " + (n + 1) + " of " + r);
+    c.appendChild(t);
   }
   if (
     ((o.shadowRoot.adoptedStyleSheets = _we58PvSheets()),
     o.shadowRoot.replaceChildren(l),
-    (WE58Z.ov.W = i),
-    (WE58Z.ov.H = s),
-    (WE58Z.ov.P = r),
+    Object.assign(WE58Z.ov, { W: a.W, H: a.H, P: r, pg: a.pg }),
     t.classList.add("we58-pvon"),
     _we58PvScale(),
     e)
@@ -10732,17 +9592,11 @@ function _we58PvScale() {
     (s = Math.max(0.02, s)),
     (t.s = s));
   const l = Math.round(t.W * s),
-    c = Math.round(t.H * s),
     u = e.shadowRoot.querySelector(".we58-pvgrid");
   u &&
     ((u.style.gridTemplateColumns = "repeat(" + Math.min(r, t.P) + ", " + l + "px)"),
     (t.across = Math.min(r, t.P)),
-    e.shadowRoot.querySelectorAll(".we58-pvtile").forEach(function (e) {
-      ((e.style.width = l + "px"),
-        (e.style.height = c + "px"),
-        (e.style.containIntrinsicSize = l + "px " + c + "px"),
-        (e.firstChild.style.transform = "scale(" + s.toFixed(5) + ")"));
-    }),
+    e.shadowRoot.querySelectorAll(".we58-pvtile").forEach((e, n) => _wxTileSize(e, t.pg[n], s)),
     _we58ZShow());
 }
 function _we58PvClose(e) {
@@ -11719,16 +10573,7 @@ function _we58hPreview() {
     d = document.createElement("div");
   d.className = "we58-prow";
   for (let e = i; e < i + l && e <= o; e++) {
-    const t = document.createElement("div");
-    ((t.className = "we58-prpage"), (t.style.width = Math.round(n.W * c) + "px"), (t.style.height = Math.round(n.H * c) + "px"));
-    const o = document.createElement("div");
-    ((o.className = "we58-pvscale"),
-      (o.style.width = n.W + "px"),
-      (o.style.height = n.H + "px"),
-      (o.style.transform = "scale(" + c.toFixed(5) + ")"),
-      o.appendChild(_we58PageEl(n, e - 1)),
-      t.appendChild(o),
-      d.appendChild(t));
+    d.appendChild(_wxPgTile("we58-prpage", n, e - 1, c));
   }
   (u.appendChild(d),
     (e.shadowRoot.adoptedStyleSheets = _we58PvSheets().concat([_we58hPvCss()])),
@@ -11764,58 +10609,6 @@ function _we58hPvGo(e, t) {
 function _we58hPvDrop() {
   const e = document.getElementById("we58hPv");
   e && e.shadowRoot && e.shadowRoot.replaceChildren();
-}
-function we58PrintPages() {
-  if (!we) return;
-  const e = we.view || "print";
-  ("print" !== e && weView("print"), WE58Z.ov && _we58PvClose());
-  const t = _wePage();
-  ((WE58Z.forceR = 1), _weFit());
-  const n = _we58PagesInfo();
-  delete WE58Z.forceR;
-  let o = document.getElementById("we58Print");
-  (o && o.remove(), (o = document.createElement("div")), (o.id = "we58Print"), o.setAttribute("aria-hidden", "true"), document.body.appendChild(o));
-  const a = o.attachShadow({ mode: "open" }),
-    i = _we58PvWrap();
-  for (let e = 0; e < n.P; e++) {
-    const t = document.createElement("div");
-    ((t.className = "we58-prsheet"), t.appendChild(_we58PageEl(n, e)), i.appendChild(t));
-  }
-  const s = new CSSStyleSheet();
-  (s.replaceSync(
-    ".we58-prsheet{position:relative;width:" +
-      n.W.toFixed(2) +
-      "px;height:" +
-      (n.H - 1).toFixed(2) +
-      "px;overflow:hidden;break-after:page;page-break-after:always}.we58-prsheet:last-child{break-after:auto;page-break-after:auto}.we58-prsheet #wePaper{box-shadow:none!important;margin:0!important}.we58-prsheet .we-sheet{box-shadow:none!important}",
-  ),
-    (a.adoptedStyleSheets = _we58PvSheets().concat([s])),
-    a.replaceChildren(i));
-  let r = document.getElementById("we58PrintCss");
-  (r || ((r = document.createElement("style")), (r.id = "we58PrintCss"), document.head.appendChild(r)),
-    (r.textContent =
-      "@media print{@page{size:" +
-      t.w.toFixed(1) +
-      "pt " +
-      t.h.toFixed(1) +
-      "pt;margin:0}html.we58-printing,html.we58-printing body{zoom:1!important;background:#FFFFFF!important;margin:0!important;padding:0!important;height:auto!important;overflow:visible!important}html.we58-printing body>*:not(#we58Print){display:none!important}html.we58-printing #we58Print{display:block!important}}#we58Print{display:none}"),
-    document.documentElement.classList.add("we58-printing"));
-  let l = !1;
-  const c = function () {
-    if (l) return;
-    ((l = !0), document.documentElement.classList.remove("we58-printing"));
-    const t = document.getElementById("we58Print");
-    (t && t.remove(), we && ("print" !== e ? weView(e) : _weFit()));
-  };
-  (window.addEventListener("afterprint", c, { once: !0 }),
-    setTimeout(function () {
-      try {
-        window.print();
-      } catch (e) {}
-      setTimeout(function () {
-        (window.matchMedia && window.matchMedia("print").matches) || c();
-      }, 1500);
-    }, 80));
 }
 function _we58hAccount() {
   const e = String(("object" == typeof currentUser && currentUser && currentUser.name) || "").trim(),
@@ -12007,18 +10800,6 @@ WE58_FKEYS.push([
     we58File("copy");
   },
 ]);
-_weAtomHtml = (function (e) {
-  return function (t) {
-    let n = e.apply(this, arguments);
-    if (t && "img" === t.k && "string" == typeof n) {
-      const e = String(t.alt || "");
-      n = n
-        .replace('alt="A picture in the document"', 'alt="' + _weEsc(e || "Picture") + '"')
-        .replace('<span class="we-atom we-img"', '<span class="we-atom we-img" data-alt0="' + _weEsc(e) + '"');
-    }
-    return n;
-  };
-})(_weAtomHtml);
 
 function _we58iParaNow() {
   const e = "function" == typeof _we58Here ? _we58Here() : null;
@@ -12233,25 +11014,12 @@ function _we58nPages() {
   const i = Math.min(150, Math.max(90, e.clientWidth - 70)) / n.W,
     s = _we58PageNow();
   for (let e = 0; e < n.P; e++) {
-    const t = document.createElement("div");
-    ((t.className = "we58n-pg" + (e + 1 === s ? " on" : "")), t.setAttribute("role", "listitem"));
-    const o = document.createElement("div");
-    ((o.className = "we58n-pt"),
-      o.setAttribute("role", "button"),
-      (o.tabIndex = 0),
-      (o.dataset.pg = String(e + 1)),
-      o.setAttribute("aria-label", "Page " + (e + 1) + " of " + n.P),
-      (o.style.width = Math.round(n.W * i) + "px"),
-      (o.style.height = Math.round(n.H * i) + "px"));
-    const r = document.createElement("div");
-    ((r.className = "we58-pvscale"),
-      (r.style.width = n.W + "px"),
-      (r.style.height = n.H + "px"),
-      (r.style.transform = "scale(" + i.toFixed(5) + ")"),
-      r.appendChild(_we58PageEl(n, e)),
-      o.appendChild(r));
-    const l = document.createElement("span");
-    ((l.className = "we58n-pn"), (l.textContent = String(e + 1)), t.appendChild(o), t.appendChild(l), a.appendChild(t));
+    const t = document.createElement("div"),
+      o = _wxPgTile("we58n-pt", n, e, i),
+      l = document.createElement("span");
+    ((t.className = "we58n-pg" + (e + 1 === s ? " on" : "")), t.setAttribute("role", "listitem"), o.setAttribute("role", "button"), (o.tabIndex = 0));
+    o.setAttribute("aria-label", "Page " + (e + 1) + " of " + n.P);
+    ((l.className = "we58n-pn"), (l.textContent = String(e + 1)), t.append(o, l), a.appendChild(t));
   }
   o.appendChild(a);
   const r = new CSSStyleSheet();
