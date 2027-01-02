@@ -8,7 +8,8 @@ function _wxStands(r) {
   if (!out.length) return (r ? r.toString() : _weDoc().innerText || "").replace(/\u200b/g, "").trim(); out.forEach((e) => e.remove()); const ps = box.querySelectorAll(".we-p"); return (ps.length ? Array.from(ps, (p) => p.textContent).join("\n\n") : box.textContent).replace(/\u200b/g, "").trim();
 }
 /* words as Word counts them: a Chinese or Japanese sign is one, and so is each run of other letters */
-const _wxWordsIn = (t) => (String(t).match(/[\u3000-\u30ff\u3400-\u9fff\uf900-\ufaff\uff01-\uff60]|[^\s\u3000-\u30ff\u3400-\u9fff\uf900-\ufaff\uff01-\uff60]+/g) || []).length;
+const _wxWordsOf = (t) => String(t).match(/[\u3000-\u30ff\u3400-\u9fff\uf900-\ufaff\uff01-\uff60]|[^\s\u3000-\u30ff\u3400-\u9fff\uf900-\ufaff\uff01-\uff60]+/g) || [];
+const _wxWordsIn = (t) => _wxWordsOf(t).length;
 const _wxPts = () => { try { const n = _schPoints().all; return n + (n === 1 ? " point" : " points"); } catch (e) { return ""; } };
 function weAiOpen() {
   if (!we) return; weGuideClose(true); wxReview(false); _wxCover(); _wxId("weAi").hidden = false; _wxEd().classList.add("we-ai-open"); _wxId("weAiPts").textContent = _wxPts();

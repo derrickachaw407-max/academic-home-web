@@ -217,7 +217,7 @@ function _wxLcs(a, b, eq) {
   if (n && m && n * m <= 6e6) { const w = m + 1, T = new Uint16Array((n + 1) * w); for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) T[i * w + j] = eq(a[s + i], b[s + j]) ? T[(i + 1) * w + j + 1] + 1 : Math.max(T[(i + 1) * w + j], T[i * w + j + 1]); for (let i = 0, j = 0; i < n && j < m;) { if (eq(a[s + i], b[s + j])) out.push([s + i++, s + j++]); else if (T[(i + 1) * w + j] >= T[i * w + j + 1]) i++; else j++; } }
   for (let k = e; k > 0; k--) out.push([a.length - k, b.length - k]); return out;
 }
-const _wxWords = (t) => { const out = []; t.forEach((x, i) => { const w = /^[\p{L}\p{N}\p{M}'’-]/u.test(x.c), l = out[out.length - 1]; if (w && l && l.w && l.b === i) { l.s += x.c; l.b = i + 1; } else out.push({ s: x.c, a: i, b: i + 1, w: w }); }); return out; };
+const _wxWords = (t) => { const out = []; t.forEach((x, i) => { const w = /^[\p{L}\p{N}\p{M}'’-]/u.test(x.c) && !/[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff]/.test(x.c), l = out[out.length - 1]; if (w && l && l.w && l.b === i) { l.s += x.c; l.b = i + 1; } else out.push({ s: x.c, a: i, b: i + 1, w: w }); }); return out; };
 function _wxMarkPair(o, n, by, at) {
   const O = _wxTok(o), N = _wxTok(n), a = _wxWords(O), b = _wxWords(N), L = _wxLcs(a, b, (x, y) => x.s === y.s).concat([[a.length, b.length]]), ops = []; let i = 0, j = 0;
   L.forEach(([x, y]) => { if (x > i || y > j) ops.push([i < a.length ? a[i].a : O.length, x > i ? a[x - 1].b : i < a.length ? a[i].a : O.length, j < b.length ? b[j].a : N.length, y > j ? b[y - 1].b : j < b.length ? b[j].a : N.length]); i = x + 1; j = y + 1; });
@@ -229,7 +229,7 @@ function _wxMarkPair(o, n, by, at) {
   if (ops.length) _wxTidy(n);
 }
 const _wxPlain2 = (p) => _wxTok(p).filter((x) => !_wxInside(x.n, "we-out", p)).map((x) => x.c).join("");
-function _wxAlike(a, b) { const A = a.split(/\s+/).filter(Boolean), B = b.split(/\s+/).filter(Boolean); if (!A.length || !B.length) return 0; const m = new Map(); A.forEach((x) => m.set(x, (m.get(x) || 0) + 1)); let n = 0; B.forEach((x) => { const c = m.get(x); if (c) { n++; m.set(x, c - 1); } }); return (2 * n) / (A.length + B.length); }
+function _wxAlike(a, b) { const A = _wxWordsOf(a), B = _wxWordsOf(b); if (!A.length || !B.length) return 0; const m = new Map(); A.forEach((x) => m.set(x, (m.get(x) || 0) + 1)); let n = 0; B.forEach((x) => { const c = m.get(x); if (c) { n++; m.set(x, c - 1); } }); return (2 * n) / (A.length + B.length); }
 // every difference between an earlier state of the document and this one, marked in this one
 function _wxCompare(html, by, at) {
   if (!html) return; const t = document.createElement("template"); t.innerHTML = typeof html === "string" ? html : ""; const old = typeof html === "string" ? t.content : html, doc = _weDoc(), pick = (r) => Array.prototype.filter.call(r.querySelectorAll(".we-p"), (p) => !p.closest(".we-toc, .we-locked") && !p.classList.contains("we-lockp"));

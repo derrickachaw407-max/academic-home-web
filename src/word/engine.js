@@ -511,7 +511,7 @@ function _weNumText(e, t) {
 }
 function _weCount() {
   const e = _wxLive(_weDoc()).trim(),
-    t = e ? e.split(/\s+/).length : 0;
+    t = _wxWordsIn(e);
   ((document.getElementById("weWords").textContent = t.toLocaleString() + " word" + (1 === t ? "" : "s")),
     we && we.words !== t && ((we.words = t), _weSavedLabel()),
     _wePagSoon());

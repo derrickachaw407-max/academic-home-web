@@ -101,7 +101,7 @@
 #wordEd #weDoc [data-uk="dash"] { text-decoration-style: dashed !important; }
 #wordEd #weDoc [data-uk="wave"] { text-decoration-style: wavy !important; }
 #wordEd #weDoc [data-uk][data-ds="1"] { text-decoration-line: underline line-through; }
-#wordEd #weDoc .we-tbl[data-eq58="1"] > table { table-layout: fixed; }
+#wordEd #weDoc .we-tbl[data-eq58="1"] > table, #wordEd #weDoc .we-tbl-new > table { table-layout: fixed; }
 #wordEd #weDoc .we-note { display: inline; max-width: none; margin: 0; padding: 0; text-align: inherit; font-size: inherit; font-weight: inherit; color: inherit; }
 #wordEd #weDoc .we-note[data-nt] { cursor: pointer; }
 #wordEd #weDoc .we-note[data-nt] sup { color: #16336c; font-weight: 700; }
