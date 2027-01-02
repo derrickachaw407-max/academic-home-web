@@ -4,7 +4,6 @@
 .we-paper { --wk: 1; margin: 0 auto; box-sizing: border-box; background: #fff; color: #000; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16), 0 3px 14px rgba(0, 0, 0, 0.08); min-height: 62vh; }
 .we-doc { min-height: 52vh; outline: 0; color: #000; caret-color: #000; font-family: Calibri, Carlito, "Segoe UI", Arial, sans-serif; font-size: calc(var(--wk) * 14.67px); line-height: 1.25; white-space: pre-wrap; overflow-wrap: break-word; tab-size: 4; -webkit-user-select: text; user-select: text; }
 .we-p { position: relative; margin: 0; min-height: 1em; }
-#wordEd #weDoc .we-p[dir="rtl"] { text-align: right; }
 #wordEd #weDoc .we-p[data-align="left"] { text-align: left; }
 #wordEd #weDoc .we-p[data-align="center"] { text-align: center; }
 #wordEd #weDoc .we-p[data-align="right"] { text-align: right; }
