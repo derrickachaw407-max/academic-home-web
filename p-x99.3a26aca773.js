@@ -3004,7 +3004,21 @@
     }, 350);
   }, { passive: true, capture: true });
 
-  function count() {}
+  /*TEST-ONLY*/
+  // the test version only: how many holds were freed and presses pressed, kept on this phone and shown at the end of Your account
+  function count(k) {
+    if (!W.__AH_TEST) return;
+    try { var n = (+localStorage.getItem("ah121t_" + k) || 0) + 1; localStorage.setItem("ah121t_" + k, String(n)); } catch (e) {}
+    shown();
+  }
+  function shown() {
+    if (!W.__AH_TEST) return; var v = D.getElementById("appVersionLabel"); if (!v) return;
+    var n = D.getElementById("ah121Count"); if (!n) { n = D.createElement("p"); n.id = "ah121Count"; n.style.cssText = "margin:8px 0 0;font:600 13px/1.4 var(--sans,system-ui);color:var(--ash,#555)"; v.parentNode.insertBefore(n, v.nextSibling); }
+    var g = function (k) { try { return +localStorage.getItem("ah121t_" + k) || 0; } catch (e) { return 0; } };
+    n.textContent = "Test: " + g("freed") + " holds freed, " + g("rescued") + " presses rescued";
+  }
+  if (W.__AH_TEST) { setInterval(shown, 2000); shown(); }
+  /*END-TEST*/
   // the report: once per kind per opening of the app, measurements and part names only
   var SENT = {};
   var REPORT_ON = false;   // stays off until the person says yes
@@ -3108,4 +3122,30 @@
     "html.rzc-stage body #remyChatMessages .rzc-p:not(.rzc-swipe):not(.rzc-swback) { transform: none !important; }";
   (D.head || H).appendChild(st);
 
+  /*TEST-ONLY*/
+  /* the test copy only: a made-up long chat to scroll through (kept on this phone, nothing sent, nothing spent) */
+  if (W.__AH_TEST) {
+    var CHAT = [
+        ["What is engineering?", "Engineering is the use of science, mathematics and practical experience to design, build and improve things that solve real problems, such as bridges, machines, software, power systems and medical devices.\n\nIts main branches include civil, mechanical, electrical, chemical and computer engineering."],
+        ["Explain more simply", "Engineers take what scientists know and use it to make useful things that work within limits of money, time and safety.\n\nA scientist asks why a bridge holds weight. An engineer builds one that holds a certain weight for a certain cost."],
+        ["Give an example", "A town needs a bridge for lorries of 40 tonnes, with a budget and 18 months to build it.\n\nCivil engineers pick the materials, work out the loads, plan the foundations and check that it stays safe in floods and strong wind."],
+        ["Compare mitosis and meiosis", "The main difference is what each one makes and what it needs.\n\n| | Mitosis | Meiosis |\n|---|---|---|\n| Divisions | One | Two |\n| New cells | 2, the same | 4, all different |\n| Used for | Growth and repair | Eggs and sperm |\n\nIf the question says growth, think mitosis. If it says variation, think meiosis."],
+        ["What is the difference between coding and programming?", "Coding is writing the instructions a computer follows. Programming is the whole job around it: working out what the program must do, planning it, writing the code, testing it and fixing it.\n\nSo coding is one part of programming, the way laying bricks is one part of building a house.", ["Give me a way to remember it", "Quiz me on both", "Put it in an exam answer"]]
+      ];
+    function madeUp() {
+      var l = [], t0 = Date.now() - 86400000;
+      for (var r = 0; r < 8; r++) CHAT.forEach(function (c, i) { var k = r * CHAT.length + i; l.push({ role: "user", content: c[0], at: t0 + k * 240000 }); l.push({ role: "assistant", content: c[1], at: t0 + k * 240000 + 60000 }); });
+      try { var id = (typeof currentUser === "object" && currentUser && currentUser.id) || ""; localStorage.setItem("mc_chats_" + id, JSON.stringify({ remy: l, cite: [] })); } catch (e) {}
+      try { if (typeof setRemySubmode === "function") setRemySubmode("chat"); remyChatHistory.length = 0; restoreChats(); } catch (e) {}
+      try { showToast("A made-up chat of " + l.length + " messages is ready in Ramz."); } catch (e) {}
+    }
+    function madeUpRow() {
+      var v = D.getElementById("appVersionLabel"); if (!v || D.getElementById("ah121Chat")) return;
+      var b = D.createElement("button"); b.type = "button"; b.id = "ah121Chat"; b.textContent = "Test: add a made-up long chat";
+      b.style.cssText = "display:block;margin:10px 0 0;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line,#ccd);background:var(--lk-box,#fff);color:var(--bone,#222);font:600 14px var(--sans,system-ui)";
+      b.addEventListener("click", madeUp); v.parentNode.insertBefore(b, v.nextSibling);
+    }
+    setInterval(madeUpRow, 2000);
+  }
+  /*END-TEST*/
 })();
