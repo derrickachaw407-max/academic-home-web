@@ -121,6 +121,52 @@ say(g+' '+innerWidth+': '+out.join(' | '));
     var bs = [].slice.call(h.querySelectorAll("button, a")).filter(function (b) { return b.offsetWidth; }), W0 = innerWidth;
     say((n || "edges") + ": " + bs.map(function (b) { var r = b.getBoundingClientRect(), s = b.querySelector("svg"), q = s ? s.getBoundingClientRect() : r; return (b.getAttribute("aria-label") || "?") + " box " + Math.round(r.left) + "-" + Math.round(W0 - r.right) + " size " + Math.round(r.width) + "x" + Math.round(r.height) + " sign " + Math.round(q.left) + "-" + Math.round(W0 - q.right); }).join(" ; "));
   };
+  // made-up results for the pages that need Ramz's writing, with no call to the server
+  S.madeup = async function (n) {
+    try {
+      if (n === "slides") {
+        setRemySubmode("slides"); await wait(600);
+        var inp = D.getElementById("summarizeInput"); if (inp) inp.value = "Osmosis: water moves through a partly open membrane from a weaker solution to a stronger one.";
+        summarySlidesData = [
+          { kind: "cover", header: "Osmosis" },
+          { header: "What osmosis is", bullets: ["Water moves through a membrane", "From a weaker solution to a stronger one", "No energy from the cell"] },
+          { header: "The potato test", bullets: ["A slice in very salty water goes soft", "Water leaves the potato's cells"] },
+          { header: "Osmosis and diffusion", sections: [{ subheading: "Osmosis", points: ["Water only", "Needs a membrane"] }, { subheading: "Diffusion", points: ["Any small particle", "No membrane needed"] }] },
+          { kind: "thanks", header: "Thank you" }
+        ];
+        summaryDeckTitle = "Osmosis"; summaryExportedBlob = null;
+        D.getElementById("summaryPreviewBtn").style.display = "none"; D.getElementById("summaryStudioBtn").style.display = "none"; D.getElementById("summaryQuizBtn").style.display = "block";
+        D.getElementById("summarizeBulletList").innerHTML = summarySlidesData.map(_summarySlideHtml).join("");
+        D.getElementById("summarizeOutput").style.display = "block";
+      } else if (n === "map") {
+        try { remyUseOption("mindmap"); } catch (e) { say("mindmap: " + e.message); } await wait(900);
+        notesData = { kind: "map", name: "Mind map", title: "Osmosis", notes: "- Osmosis\n  - What it needs\n    - A membrane\n    - Two strengths\n  - Where you see it\n    - Roots taking in water\n    - A potato in salty water\n  - Compared with diffusion\n    - Water only\n    - No energy used\n  - Words to know\n    - Solution\n    - Membrane" };
+        notesSource = "Osmosis notes"; _notesRender();
+      } else if (n === "write") {
+        try { openAITool("write"); } catch (e) { say("write: " + e.message); } await wait(900);
+        citeChatHistory.length = 0;
+        citeChatHistory.push({ role: "user", content: "Write a short paragraph on why plant cells don't burst in pure water." });
+        citeChatHistory.push({ role: "assistant", sections: [{ level: 1, number: "1", heading: "Why plant cells don't burst", text: "When a plant cell sits in pure water, water moves in by osmosis and the cell swells [1]. Its wall presses back until no more water can enter, so the cell stays firm instead of bursting [2]. An animal cell has no wall, which is why it can swell and burst in the same water [1]." }],
+          references: [{ text: "Example, A. (2024). Water in plant cells. Example Journal of Biology, 12(3), 45–52.", url: "https://example.org/water-in-plant-cells" }, { text: "Sample, B. (2023). Why red blood cells burst. Example Reviews, 8, 101–110.", url: "https://example.org/red-blood-cells" }] });
+        renderCiteChatMessages();
+      }
+      say("madeup " + n + " ok");
+    } catch (e) { say("madeup " + n + ": " + e.message); }
+    await wait(900);
+  };
+  // every button, field and choice on what is open now, by name, to compare one version with another
+  S.count = async function (n) {
+    var open = W.$$(".modal-backdrop").filter(function (b) { return b.style.display === "flex" || b.style.display === "block"; })[0] || D.getElementById("screen-ai");
+    var l = [].slice.call(open.querySelectorAll("button, a[href], input, select, textarea, [role=tab], [role=option], option")).filter(function (e) { return e.offsetWidth || e.tagName === "OPTION"; })
+      .map(function (e) { return (e.getAttribute("aria-label") || e.textContent || e.placeholder || e.type || e.tagName).replace(/\s+/g, " ").trim().slice(0, 30); });
+    say((n || "count") + " " + l.length + ": " + l.join(" | "));
+  };
+  // where the top row's buttons stand, from each edge, and where their signs stand
+  S.edges = async function (n) {
+    var open = W.$$(".modal-backdrop").filter(function (b) { return b.style.display === "flex"; })[0], h = open && open.querySelector(".modal-head"); if (!h) return say("edges: none");
+    var bs = [].slice.call(h.querySelectorAll("button, a")).filter(function (b) { return b.offsetWidth; }), W0 = innerWidth;
+    say((n || "edges") + ": " + bs.map(function (b) { var r = b.getBoundingClientRect(), s = b.querySelector("svg"), q = s ? s.getBoundingClientRect() : r; return (b.getAttribute("aria-label") || "?") + " box " + Math.round(r.left) + "-" + Math.round(W0 - r.right) + " size " + Math.round(r.width) + "x" + Math.round(r.height) + " sign " + Math.round(q.left) + "-" + Math.round(W0 - q.right); }).join(" ; "));
+  };
   // for the picture: the words let go of the keyboard, the keyboard stays drawn, and the caret is drawn where it stood
   async function still() {
     var a = D.activeElement; if (!a || a === D.body) return; W.CKHOLD = true; var s = getSelection(), r = s.rangeCount ? s.getRangeAt(0) : null, b = null;
