@@ -37,12 +37,12 @@ function _wxFileClick(e) {
 }
 function _wxFileInput(e) { const t = e.target; if (t.id === "wxTplQ") _wxTplFind(t.value); else if (t.id === "wxDocQ") { WXF.q = t.value; _wxDocsDraw(); } }
 window.addEventListener("resize", () => { clearTimeout(WXF.rt); WXF.rt = setTimeout(() => { const e = _wxId("wxFile"); if (we && e && e.style.display === "flex") WXF.part === "print" ? _wxPrintSee() : _wxSeeAll(e); }, 200); });
-const _wxLook = (id, n, v) => '<div class="wx-fb"><label class="wx-fr wx-look">' + wxIc("search", 20) + '<input type="search" id="' + id + '" placeholder="' + n + '" aria-label="' + n + '" value="' + _weEsc(v || "") + '" autocomplete="off" spellcheck="false"></label></div>';
+const _wxLook = (id, n, v) => '<div class="wx-fb"><label class="wx-fr wx-fq">' + wxIc("search", 20) + '<input type="search" id="' + id + '" placeholder="' + n + '" aria-label="' + n + '" value="' + _weEsc(v || "") + '" autocomplete="off" spellcheck="false"></label></div>';
 
 /* ---------- a new document: every ready-made one drawn as a small real page ---------- */
 const WX_TPLS = ["", "essay", "report", "letter", "cv", "minutes", "proposal", "assignment", "lab"];
 const _wxTplName = (id) => (id ? WE57_TEMPLATES[id].name : "Blank");
-const _wxTplGrid = () => '<div class="wx-tps">' + WX_TPLS.map((id) => '<button type="button" class="wx-tp" data-tpl="' + id + '"><span class="wx-sp"' + (id ? ' data-small="t:' + id + '">' : ">" + wxIc("plus", 30)) + "</span><b>" + _wxTplName(id) + "</b></button>").join("") + "</div>";
+const _wxTplGrid = () => '<div class="wx-tps" style="--ar:' + (_we57Letter() ? "612/792" : "595/842") + '">' + WX_TPLS.map((id) => '<button type="button" class="wx-tp" data-tpl="' + id + '"><span class="wx-sp"' + (id ? ' data-small="t:' + id + '">' : ">" + wxIc("plus", 30)) + "</span><b>" + _wxTplName(id) + "</b></button>").join("") + "</div>";
 function _wxNewBody() { return _wxLook("wxTplQ", "Search") + _wxTplGrid() + '<p class="wx-no" id="wxTplNone" hidden>Nothing has that name</p>'; }
 function _wxTplFind(q) { q = String(q || "").trim().toLowerCase(); let n = 0; document.querySelectorAll("#wxFile .wx-tp").forEach((b) => { b.hidden = !!q && !b.textContent.toLowerCase().includes(q); if (!b.hidden) n++; }); _wxId("wxTplNone").hidden = n > 0; }
 // the blocks of a ready-made document: as it opens, or (see) as its small page shows it, with examples and plain words where it has hints
@@ -77,14 +77,14 @@ function _wxKeptPage(x) {
 // every small page on a full page, one after another so that nothing waits for all of them
 function _wxSeeAll(root) {
   const all = Array.from(root.querySelectorAll("[data-small]")), run = (WXF.run = (WXF.run || 0) + 1), next = () => {
-    const h = all.shift(); if (!h || run !== WXF.run) return; const [k, id] = [h.dataset.small.slice(0, 1), h.dataset.small.slice(2)], w = h.parentNode.clientWidth && h.dataset.w ? Number(h.dataset.w) : h.parentNode.clientWidth;
+    const h = all.shift(); if (!h || run !== WXF.run) return; const [k, id] = [h.dataset.small.slice(0, 1), h.dataset.small.slice(2)], w = Number(h.dataset.w) || h.parentNode.clientWidth;
     try { const x = k === "d" && (WXF.list || []).find((e) => e.id === id); if (w && k === "m") _wxMini(h, w); else if (w && (k === "t" || x)) _wxSmall(h, w, k === "t" ? _wxTplPage(id) : _wxKeptPage(x)); } catch (e) {} if (all.length) setTimeout(next, 0);
   }; next();
 }
 
 /* ---------- open: a file, or a document kept here ---------- */
 const _wxPins = () => _we58Store().pins;
-function _wxOpenBody() { WXF.q = ""; const F = _wxF; return F.box(F.row("Open a Word file", 'data-do="browse"', { i: "open", end: ".docx, .doc", go: 1 })) + F.h("Your documents") + '<div class="wx-two">' + _wxLook("wxDocQ", "Search") + F.seg("tab", [["recent", "Recent"], ["pinned", "Pinned"]], WXF.tab, "Your documents") + '</div><div class="wx-ds" id="wxDocs"><div class="wx-sk"><i></i><i></i><i></i></div></div>'; }
+function _wxOpenBody() { WXF.q = ""; const F = _wxF; return F.box(F.row("Open a Word file", 'data-do="browse"', { i: "open", end: ".docx, .doc", go: 1 })) + F.h("Your documents") + '<div class="wx-f2">' + _wxLook("wxDocQ", "Search") + F.seg("tab", [["recent", "Recent"], ["pinned", "Pinned"]], WXF.tab, "Your documents") + '</div><div class="wx-ds" id="wxDocs"><div class="wx-sk"><i></i><i></i><i></i></div></div>'; }
 function _wxDocsLoad() { const now = _weSessionId(); return Promise.resolve(we ? _weStoreNow() : null).catch(() => {}).then(_w57All).then((all) => { WXF.list = all.filter((e) => e.dirty || e.savedAt || e.id === now); _wxDocsDraw(); }); }
 function _wxDayAt(ms) { try { const d = typeof _chatDay === "function" ? _chatDay(ms) : "", at = new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); return d === "Today" || d === "Yesterday" ? d + ", " + at : new Date(ms).toLocaleDateString([], { day: "numeric", month: "long", year: "numeric" }); } catch (e) { return ""; } }
 function _wxDocCard(e, pins, now) {
@@ -108,7 +108,7 @@ const _wxUser = () => (_wxMe() === "You" ? "" : _wxMe());
 function _wxInfoBody() {
   const F = _wxF, c = _we58Counts(), p = _wePage(), n = (v) => Number(v).toLocaleString(), ms = ((_we58Store().edit[we.docId] || {}).ms) || 0, m = Math.round(ms / 6e4), t = ms < 6e4 ? "Less than a minute" : ms < 36e5 ? m + (m === 1 ? " minute" : " minutes") : (ms / 36e5).toFixed(1).replace(/\.0$/, "") + " hours";
   return '<div class="wx-fb wx-me"><span class="wx-dp"><span data-small="m:" data-w="' + (_wePhone() ? 104 : 150) + '"></span></span><div><h3>' + _weEsc(we.name || "Untitled document") + "</h3><p>" + (we.view === "print" || !we.view ? n(we.pages || 1) + (we.pages > 1 ? " pages" : " page") + "<br>" : "") + n(c.words) + (c.words === 1 ? " word" : " words") + '</p><button type="button" class="wx-bt" data-do="rename">Rename</button></div></div>' +
-    F.h("In it") + F.box(F.line("Characters", n(c.chars)), F.line("Paragraphs", n(c.paras)), F.line("Tables", n(c.tables)), F.line("Pictures", n(c.pics)), F.row("Word count", 'data-do="count"', { go: 1 })) +
+    F.h("Document") + F.box(F.line("Characters", n(c.chars)), F.line("Paragraphs", n(c.paras)), F.line("Tables", n(c.tables)), F.line("Pictures", n(c.pics)), F.row("Word count", 'data-do="count"', { go: 1 })) +
     F.h("Page") + F.box(F.line("Paper", _wxPaperName(p)), F.line("Orientation", p.w > p.h ? "Landscape" : "Portrait"), F.line("Top and bottom margins", _wxCm(p.mt) + ", " + _wxCm(p.mb)), F.line("Left and right margins", _wxCm(p.ml) + ", " + _wxCm(p.mr))) +
     F.h("Writing") + F.box(_wxUser() && F.line("Author", _wxUser()), F.line("Last changed", "", "wxMod"), F.line("Time spent writing", t), F.line("Saved as a Word file", we.savedAt ? _wxDayAt(we.savedAt) : "Not yet"), F.line("Kept", "On this " + _deviceWord()));
 }
