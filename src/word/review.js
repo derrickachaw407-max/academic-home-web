@@ -1,7 +1,7 @@
 /* Comments and tracked changes. In the page a change is a span (we-in, we-out) with who and when, and a comment is a span (we-cm) with its
    numbers; the comments themselves are in we.data.rv. Marks are read from the file, made while writing when marking is on, and saved as Word's own. */
 const WXR = { open: [], at: null, pre: null, old: null, ends: null, mode: "" };
-const _wxRv = () => we.data.rv || (we.data.rv = { c: [], c0: "[]", on: false, on0: false, rows: [], n: 0 });
+const _wxRv = () => we.data.rv || (we.data.rv = { c: [], c0: "[]", on: false, on0: false, n: 0 });
 const _wxOn = () => !!(we && we.data && we.data.rv && we.data.rv.on);
 const _wxMe = () => String((typeof currentUser !== "undefined" && currentUser && currentUser.name) || "").trim().slice(0, 80) || "You";
 const _wxInit = (n) => { const w = String(n || "").trim().split(/\s+/).filter(Boolean); return (w.length > 1 ? [...w[0]][0] + [...w[w.length - 1]][0] : [...(w[0] || "?")].slice(0, 2).join("")).toUpperCase(); };
@@ -16,7 +16,7 @@ function _wxWhen(s) {
 /* ---------- drawn from the file ---------- */
 function _wxLoadRv() {
   const d = we.data, c = (d.comments || []).map((x) => ({ id: x.id, by: x.by, ini: x.ini, at: x.at, text: x.text, re: x.re || "", done: x.done ? 1 : 0 }));
-  d.rv = { c: c, on: !!d.track, on0: !!d.track, rows: [], n: 0 }; d.rv.c0 = JSON.stringify(c); delete d.comments; WXR.open = []; WXR.at = WXR.pre = null;
+  d.rv = { c: c, on: !!d.track, on0: !!d.track, n: 0 }; d.rv.c0 = JSON.stringify(c); delete d.comments; WXR.open = []; WXR.at = WXR.pre = null;
 }
 const _wxTag = (cls, m) => '<span class="' + cls + '" role="' + (cls === "we-in" ? "insertion" : "deletion") + '" data-by="' + _weEsc(m[0]) + '" data-at="' + _weEsc(m[1]) + '">';
 function _wxRuns(runs) {
@@ -59,7 +59,7 @@ const _wxAnchored = () => { const s = new Set(); _weDoc().querySelectorAll(".we-
 function _wxComments() { const s = _wxAnchored(); return _wxRv().c.filter((c) => s.has(c.id) || (c.re && s.has(c.re))).filter((c) => c.text || !c.fresh); }
 function _wxPlanRv(plan) {
   plan.marks = 1; const r = _wxRv(), c = _wxComments().map((x) => ({ id: x.id, by: x.by, ini: x.ini, at: x.at, text: x.text, re: x.re, done: x.done }));
-  if (JSON.stringify(c) !== r.c0) plan.comments = c; if (r.on !== r.on0) plan.track = r.on; if (r.rows.length) plan.rows_done = r.rows;
+  if (JSON.stringify(c) !== r.c0) plan.comments = c; if (r.on !== r.on0) plan.track = r.on; const rows = Array.from(_weDoc().querySelectorAll(".we-tbl[data-id] tr[data-r0]:not([data-tr])"), (x) => x.closest(".we-tbl").dataset.id + ":" + x.dataset.r0); if (rows.length) plan.rows_done = rows;
 }
 
 /* ---------- a paragraph as a row of signs, each knowing where it stands ---------- */
@@ -299,8 +299,9 @@ function _wxOldLook(x) {
 }
 function _wxOldPara(p) { let w = {}; try { w = JSON.parse(p.dataset.pwas || "{}"); } catch (e) {} if (w.style) p.dataset.style = w.style; if (w.align) p.dataset.align = w.align; else delete p.dataset.align; p.removeAttribute("style"); }
 function _wxRow(tr, keep) {
-  const box = tr.closest(".we-tbl"), rows = _we58TRows(box), i = rows.indexOf(tr); if (box.dataset.id) _wxRv().rows.push(box.dataset.id + ":" + (tr.dataset.r0 != null ? tr.dataset.r0 : i)); delete tr.dataset.tr;
-  if (!keep) { const c = tr.querySelector(".we-cell"); if (rows.length === 1) return void box.remove(); if (c) { _wxCaret2(c.querySelector(".we-p") || c); we58TblOp("delrow"); } }
+  const box = tr.closest(".we-tbl"); if (!keep && box.dataset.merged) return void showToast("Joined cells: change rows and columns in Word");
+  delete tr.dataset.tr; if (keep) return; if (_we58TRows(box).length === 1) return void box.remove();
+  tr.remove(); if (box.dataset.new) _weRenameCells(box); else box.dataset.st58 = "rows"; _we58TblDraw(box);
 }
 function _wxAct(it, yes) { _weSnap("review"); const top = _weScrollKeep(); _wxSettle(it.c, yes); _weNormalize(); _weRenumber(); _weChanged(); _wePagSoon(); top(); _wxList(); }
 function wxAllChanges(yes) {

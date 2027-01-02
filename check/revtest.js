@@ -131,15 +131,16 @@ window.compTest = async function () {
 };
 // a row put in or taken out by someone else: accepted, rejected, undone
 window.rowTest = async function () {
+  var done = function () { var p = {}; _wxPlanRv(p); return JSON.stringify(p.rows_done || []); };
   var rows = function () { return $$("#weDoc .we-tbl tr").map(function (r) { return (r.dataset.tr || "-").split("|")[0] + ":" + r.textContent.trim().slice(0, 14); }).join(" , "); }, item = function (k) { return _wxItems().find(function (x) { return x.c && x.c.parts.some(function (p) { return p.tagName === "TR" || (p.p && p.p.tagName === "TR"); }) && (!k || x.c.kind === k || x.c.t === k); }); };
   say("rows " + rows()); var l = _wxItems().filter(function (x) { return x.c; }); say("kinds " + l.map(function (x) { return (x.c.t || x.c.kind) + (x.c.row ? " row" : ""); }).join(", "));
-  for (const yes of [true, false]) { var x = _wxItems().find(function (y) { return y.c && y.c.row; }); if (!x) { say("no row change found"); return; } var n = we.undo.length; _wxAct(x.c ? x : x, yes); await wait(250); say((yes ? "accepted: " : "rejected: ") + rows()); weUndo(); await wait(250); say("undone: " + rows() + " steps " + n + "/" + we.undo.length); }
+  for (const yes of [true, false]) { var x = _wxItems().find(function (y) { return y.c && y.c.row; }); if (!x) { say("no row change found"); return; } var n = we.undo.length; _wxAct(x, yes); await wait(250); say((yes ? "accepted: " : "rejected: ") + rows() + " settled " + done()); weUndo(); await wait(250); say("undone: " + rows() + " settled " + done() + " steps " + n + "/" + we.undo.length); }
 };
 // the columns of a table turned to run from the right, undone, done again
 window.dirTest = async function () {
   var d = $("#weDoc"), c = d.querySelector(".we-tbl td"), T = c.closest(".we-tbl"), at = function () { var q = $("#weDoc .we-tbl"), t = q.querySelector("table"), a = q.querySelectorAll("tr")[0].children; return (q.dataset.trtl || "0") + " " + (t.getAttribute("dir") || "ltr") + " first cell " + (a[0].getBoundingClientRect().left > a[a.length - 1].getBoundingClientRect().left ? "right" : "left"); };
   (c.querySelector(".we-p, .we-tl") || c).focus && c.focus(); _wxCaret2(c.querySelector(".we-p, .we-tl") || c); _weKeep(); _weToolState(); await wait(150); say("before " + at()); var n = we.undo.length;
-  wxTblDir(); await wait(200); say("turned " + at()); weUndo(); await wait(200); say("undone " + at() + " steps " + n + "/" + we.undo.length); weRedo(); await wait(200); say("again " + at()); say("sent " + JSON.stringify(_wePlan315()).replace(/.*("rtl":[^,}]*).*/, "$1").slice(0, 80));
+  wxTblDir(); await wait(200); say("turned " + at()); weUndo(); await wait(200); say("undone " + at() + " steps " + n + "/" + we.undo.length); weRedo(); await wait(200); say("again " + at());
 };
 // the app's own button for chosen words stays away from the editor's name box and its pages
 window.chipTest = async function () {

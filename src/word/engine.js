@@ -4827,9 +4827,9 @@ function _weTableHtml(e) {
     (n ? ' data-merged="1"' : "") +
     (e.rtl ? ' data-trtl0="1" data-trtl="1"><table dir="rtl"><tbody>' : "><table><tbody>");
   return (
-    (e.rows || []).forEach(function (e) {
+    (e.rows || []).forEach(function (e, at) {
       const mark = e[0] && e[0].tr;
-      ((o += mark ? '<tr data-tr="' + _weEsc(mark.slice(0, 3).join("|")) + '">' : "<tr>"),
+      ((o += mark ? '<tr data-r0="' + at + '" data-tr="' + _weEsc(mark.slice(0, 3).join("|")) + '">' : "<tr>"),
         e.forEach(function (e) {
           if ("continue" === e.vm) return;
           const n = [];
