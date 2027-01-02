@@ -1759,11 +1759,14 @@ var PR12 = (function () {
     var rl = document.getElementById("schResearchLine"); if (!known) lines(rl); else clear(rl);
     var fq = faq(); if (fq) { if (!PR12.all()) lines(fq); else clear(fq); }
     var tl = document.getElementById("trialLine"); if (tl) { if (!_schFree().known) lines(tl); else clear(tl); }
+    // the list is still on its way: shapes that breathe and a waiting button; it didn't come, or came without this plan: still shapes, Try again
+    var asking = st === "wait";
+    page.classList.toggle("pr12-off", !known && !asking);
     if (cta && !known) {
-      cta.disabled = st !== "failed"; cta.classList.remove("btn-current");
-      cta.textContent = st === "failed" ? "Try again" : "Getting the prices…";
+      cta.disabled = asking; cta.classList.remove("btn-current");
+      cta.textContent = asking ? "Getting the prices…" : "Try again";
     }
-    if (note) { note.hidden = known || st !== "failed"; note.textContent = note.hidden ? "" : "The prices couldn’t be loaded. Check your connection and try again."; }
+    if (note) { note.hidden = known || asking; note.textContent = note.hidden ? "" : "The prices couldn’t be loaded. Check your connection and try again."; }
   }
   PR12.draw = draw;
   var rp0 = renderPricing, rs0 = renderPricingState;

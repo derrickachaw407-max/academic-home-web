@@ -193,4 +193,5 @@ html body .x91-ho-link{color:var(--bone)}
 @keyframes pr12Soft { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
 @media (prefers-reduced-motion: reduce) { #screen-pricing .pr12-sk { animation: none; } }
 html[data-motion=calm] #screen-pricing .pr12-sk { animation: none; }
+#screen-pricing.pr12-off .pr12-sk { animation: none; }
 html.pr12-last { --pr12: 1; }
