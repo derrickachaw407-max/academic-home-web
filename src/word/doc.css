@@ -20,7 +20,7 @@
 .we-break { clear: both; display: block; margin: 0.6em 0; padding: 1px 0; border-top: 1px dashed #98a2b3; border-bottom: 1px dashed #98a2b3; color: #475467; font-family: var(--sans); font-size: 12px; font-weight: 600; text-align: center; text-indent: 0; }
 .we-tbl { margin: 0.5em 0; max-width: 100%; overflow-x: auto; white-space: normal; }
 .we-cell { min-height: 1.2em; outline: 0; white-space: pre-wrap; cursor: text; }
-.we-cell:focus { box-shadow: inset 0 0 0 2px rgba(59, 91, 219, 0.45); }
+#weDoc .we-tbl > table[dir="rtl"] .we-cell { direction: ltr; }
 .we-tbl-locked .we-cell { cursor: help; }
 #wordEd .we-paper { position: relative; }
 #wordEd .we-paper.paged { background: 0 0; box-shadow: none; min-height: 0; margin: 0 auto 28px; padding: 0; }

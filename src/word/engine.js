@@ -1103,6 +1103,7 @@ function weResumeDiscard() {
 function weSave() {
   if (!we || we.saving) return;
   _weNormalize();
+  _wxOneEach();
   const e = { sig: (we.data && we.data.sig) || "", body: _weItems(_weDoc()) };
   (we.numbers && (e.numbers = we.numbers), _wePlan315(e), _wxPlanRv(e), _wxPlanPages(e));
   const t = new FormData();
@@ -5081,6 +5082,16 @@ function _weCellMove(e, t) {
   let i = o[a + (t ? -1 : 1)];
   if (!(i || t || n.dataset.merged || n.classList.contains("we-tbl-locked"))) return (_weKeep(), void we58TblOp("below"));
   i && (i.focus(), _weCaretAt(i.querySelector(".we-p") || i, !1));
+}
+// each block of the file stands once, in its own place: a second one (a line that the keyboard or dictation split or moved) is a new one like it
+function _wxOneEach() {
+  const seen = new Set();
+  _weDoc().querySelectorAll(".we-p[data-id], .we-tbl[data-id], .we-locked[data-id]").forEach((el) => {
+    const id = el.dataset.id, cell = el.parentNode.closest(".we-cell"), T = cell && cell.closest(".we-tbl"), at = !cell ? "" : T.dataset.id && cell.dataset.cell ? T.dataset.id + "." + cell.dataset.cell + "." : null;
+    if (!seen.has(id) && at != null && id.startsWith(at) && !id.slice(at.length).includes(".")) return seen.add(id);
+    if (el.classList.contains("we-locked")) return el.remove();
+    delete el.dataset.id; if (el.classList.contains("we-tbl")) { el.dataset.new = "1"; el.dataset.look58 = el.dataset.tlook ? "1" : ""; } else el.dataset.from = id;
+  });
 }
 function _weItems(e) {
   const t = [];
