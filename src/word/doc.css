@@ -37,6 +37,7 @@
 #wordEd .we-paper.reading { max-width: 740px; margin: 0 auto; padding: 26px 22px 80px; box-shadow: none; border-radius: 0; background: var(--rd-bg); min-height: 0; }
 #wordEd .we-paper.reading .we-doc { line-height: 1.6; color: var(--rd-fg); caret-color: transparent; }
 #wordEd .we-gapf { float: left; width: 100%; pointer-events: none; -webkit-user-select: none; user-select: none; }
+#wordEd #weDoc .we-p[data-nt] { margin-top: 0 !important; } #wordEd #weDoc .we-p[data-nb] { margin-bottom: 0 !important; } #wordEd .paged #weDoc > .we-tbl { margin: 0; }
 /* where a block stands on its page: pushed down, in a section of its own width, or in columns */
 #wordEd #weDoc [data-push] { margin-top: var(--zt) !important; }
 #wordEd #weDoc > [data-zs] { position: relative; box-sizing: border-box; width: calc(var(--zw) - var(--bl, 0px)); }

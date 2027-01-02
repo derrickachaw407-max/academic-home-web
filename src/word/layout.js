@@ -83,8 +83,10 @@ function _weRenumber() {
     else { const c = at[num] || (at[num] = []); c[l] = (c[l] == null ? (d[2] == null ? 1 : d[2]) - 1 : c[l]) + 1; for (let k = l + 1; k < 9; k++) c[k] = null; s = String(d[1] == null ? "%" + (l + 1) + "." : d[1]).replace(/%(\d)/g, (m, n) => { const q = lv[n - 1] || _wxLevel("number", n - 1); return _weNumText(c[n - 1] == null ? q[2] || 1 : c[n - 1], q[0]); }); }
     if (t.n !== s) t.n = s; if (p.style.getPropertyValue("--li") !== String(own[0])) p.style.setProperty("--li", own[0]); if (p.style.getPropertyValue("--lh") !== String(own[1])) p.style.setProperty("--lh", own[1]); if (own[1] <= 0) p.style.setProperty("--lw", 18); else p.style.removeProperty("--lw");
   });
-  _weSeqNumber(); _we58NotesNumber();
+  _wxTight(); _weSeqNumber(); _we58NotesNumber();
 }
+// no space between paragraphs of one style, where the style or the file asks for it
+function _wxTight() { const d = _weDoc(), put = (p, k, on) => { if (on) p.dataset[k] = "1"; else if (p.dataset[k]) delete p.dataset[k]; }, same = (p, q) => !!q && q.classList.contains("we-p") && q.dataset.style === p.dataset.style; d.querySelectorAll('.we-p[data-cs="1"], .we-p[data-nt], .we-p[data-nb]').forEach((p) => { const on = p.dataset.cs === "1"; put(p, "nt", on && same(p, p.previousElementSibling)); put(p, "nb", on && same(p, p.nextElementSibling)); }); }
 const _wxUnlist = (p) => { ["list", "level", "num", "n", "lin"].forEach((k) => delete p.dataset[k]); ["--li", "--lh", "--lw", "--wl"].forEach((v) => p.style.removeProperty(v)); _we58Look(p); };
 // a style can carry its own list (numbered headings): the paragraph follows the style it is given
 function _wxStyleList(p, was) { const a = was && (_weStyleOf(was).list || null), b = _weStyleOf(p.dataset.style).list || null; if (b) { p.dataset.list = b.kind; p.dataset.level = String(b.level || 0); p.dataset.num = b.num; } else if (a && p.dataset.num === a.num) _wxUnlist(p); }
