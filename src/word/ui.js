@@ -321,9 +321,10 @@ function wxFit() {
   const mo = _wxId("wxMore"), al = box.querySelector('[data-t="align"]'), set = (b, on) => { b.hidden = !on; const n = b.nextElementSibling; if (n && n.classList.contains("wx-arr")) n.hidden = !on; };
   const bs = Array.from(box.querySelectorAll("[data-t]")), over = () => box.scrollWidth > box.clientWidth + 1, more = !!(WX_MORE[WX.tab] || WX.kept.length);
   bs.forEach((b) => set(b, b !== al)); mo.hidden = !more; box.querySelectorAll(".wx-v").forEach((v) => (v.hidden = false));
-  const out = [];
+  const out = [], named = WX.tab !== "text";
+  box.classList.remove("wx-near"); if (named && over()) box.classList.add("wx-near"); // names a little closer, before any of them steps aside
   if (over()) {
-    mo.hidden = false;
+    box.classList.remove("wx-near"); mo.hidden = false;
     if (WX.tab === "text") for (let p = 9; p > 0 && over(); p--) { bs.filter((b) => b.dataset.p === String(p)).forEach((b) => { set(b, false); out.push(b); }); if (p === 6 && al) set(al, true); }
     else for (let i = bs.length - 1; i > 0 && over(); i--) { set(bs[i], false); out.push(bs[i]); }
   }

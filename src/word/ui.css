@@ -50,7 +50,7 @@ html[data-design="cover"] #wordEd .wx-tools { margin-top: 10px; }
 #wordEd .wx-v { width: 1px; height: 24px; background: var(--ln); margin: 0 4px; flex: none; }
 #wordEd .wx-b { min-width: 33px; height: 38px; padding: 0 4px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 2px; flex: none; }
 #wordEd .wx-b:disabled, #wordEd .wx-tile:disabled, #wordEd .wx-row:disabled, #wordEd .wx-seg button:disabled { opacity: .36; cursor: default; }
-#wordEd .wx-nb { flex-direction: column; gap: 5px; height: 56px; padding: 0 9px; }
+#wordEd .wx-nb { flex-direction: column; gap: 5px; height: 56px; padding: 0 9px; } #wordEd .wx-near .wx-nb { padding: 0 6px; min-width: 42px; }
 #wordEd .wx-nb b { font-weight: 600; font-size: 12.5px; line-height: 1.1; white-space: nowrap; }
 #wordEd .wx-arr { width: 16px; height: 38px; margin-inline-start: -5px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
 #wordEd .wx-l { font: 400 20px/1 "Times New Roman", Tinos, "Liberation Serif", serif; display: inline-block; }
