@@ -5198,6 +5198,7 @@ function _we58Modal(id, title, body, ok, okName) {
     document.getElementById("wordEd").appendChild(page);
   }
   _weKeep();
+  if (_wePhone() && document.activeElement === _weDoc()) _weDoc().blur();
   page.querySelector("h2").textContent = title;
   const box = page.querySelector(".wx-pgb"), go = page.querySelector(".we58-ok");
   box.innerHTML = body();

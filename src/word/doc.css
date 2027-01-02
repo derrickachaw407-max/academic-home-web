@@ -52,9 +52,9 @@
 #wordEd #weDoc .we-p[data-dc^="margin"]::first-letter { margin-inline-start: -1em; }
 /* words that point at a place, and boxes of words */
 #wordEd #weDoc .we-xref { cursor: pointer; border-radius: 2px; } #wordEd #weDoc .we-xref:hover { background: #e8eef8; } #wordEd #weDoc .we-xref.we-lost { background: #fdecea; }
-#wordEd #weDoc .we-box { display: inline-block; box-sizing: border-box; max-width: 100%; padding: calc(var(--wk) * 5px) calc(var(--wk) * 9px); vertical-align: bottom; text-align: start; text-indent: 0; line-height: 1.2; cursor: pointer; }
-#wordEd #weDoc .we-box[data-at="left"] { float: left; margin: 0 calc(var(--wk) * 12px) calc(var(--wk) * 4px) 0; } #wordEd #weDoc .we-box[data-at="right"] { float: right; margin: 0 0 calc(var(--wk) * 4px) calc(var(--wk) * 12px); } #wordEd #weDoc .we-box[data-at="center"] { display: block; margin: calc(var(--wk) * 4px) auto; }
-.we-bl { display: block; white-space: pre-wrap; } #wordEd #weDoc .we-box.sel { box-shadow: 0 0 0 2px #1f3068; } #wordEd #weDoc .we-p.wx-here { background: #dfe7fb; transition: background 0.6s; }
+#wordEd .we-box { display: inline-block; box-sizing: border-box; max-width: 100%; padding: calc(var(--wk) * 5px) calc(var(--wk) * 9px); vertical-align: bottom; text-align: start; text-indent: 0; line-height: 1.2; cursor: pointer; }
+#wordEd .we-box[data-at="left"] { float: left; margin: 0 calc(var(--wk) * 12px) calc(var(--wk) * 4px) 0; } #wordEd .we-box[data-at="right"] { float: right; margin: 0 0 calc(var(--wk) * 4px) calc(var(--wk) * 12px); } #wordEd .we-box[data-at="center"] { display: block; margin: calc(var(--wk) * 4px) auto; }
+.we-bl { display: block; white-space: pre-wrap; } #wordEd .we-box.sel { box-shadow: 0 0 0 2px #1f3068; } #wordEd #weDoc .we-p.wx-here { background: #dfe7fb; transition: background 0.6s; }
 #wordEd .we-paper:not(.paged) .we-gap { display: none; }
 #wordEd .we-paper.paged .we-break { height: 0; margin: 0; padding: 0; border: 0; overflow: hidden; font-size: 0; line-height: 0; }
 #wordEd.we-marks .we-paper.paged .we-break { height: auto; margin: 0.2em 0; padding: 1px 0; border-top: 1px dotted #3d4451; border-bottom: 0; font-size: calc(var(--wk) * 11px); line-height: 1.4; color: #26292e; }
