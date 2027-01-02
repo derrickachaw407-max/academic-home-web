@@ -10,16 +10,18 @@ function _wxStands(r) {
 const _wxWordsIn = (t) => (t.match(/\S+/g) || []).length;
 const _wxPts = () => { try { const n = _schPoints().all; return n + (n === 1 ? " point" : " points"); } catch (e) { return ""; } };
 function weAiOpen() {
-  if (!we) return; weGuideClose(true); wxReview(false); _weKeep(); _wxId("weAi").hidden = false; _wxEd().classList.add("we-ai-open"); _wxId("weAiPts").textContent = _wxPts();
+  if (!we) return; weGuideClose(true); wxReview(false); _wxCover(); _wxId("weAi").hidden = false; _wxEd().classList.add("we-ai-open"); _wxId("weAiPts").textContent = _wxPts();
   _weAiSource(); if (!(we.ai && we.ai.busy)) _weAiShow("start"); setTimeout(_weFit, 0);
 }
 function weAiClose() { const e = _wxId("weAi"); if (!e || e.hidden) return; e.hidden = true; _wxEd().classList.remove("we-ai-open"); setTimeout(_weFit, 0); }
 function _weAiShow(now) { [["start", "weAiStart"], ["busy", "weAiBusy"], ["result", "weAiResult"], ["proof", "weProof"]].forEach((x) => (_wxId(x[1]).hidden = x[0] !== now)); if (now === "start") _wxRamzStart(); _wxId("weAi").querySelector(".wx-sb").scrollTop = 0; }
 // the words Ramz works on: those chosen, or the paragraph with the cursor
 function _weAiSource() {
-  const s = getSelection(), d = _weDoc(), in1 = (r) => r && d.contains(r.commonAncestorContainer), r = (s.rangeCount && in1(s.getRangeAt(0)) && s.getRangeAt(0)) || (in1(_weKeptSel) && _weKeptSel) || null, src = (we.aiSrc = { range: r ? r.cloneRange() : null, text: "", paras: [] });
-  if (r) { if (!r.collapsed) src.text = _wxStands(r); s.removeAllRanges(); s.addRange(r); src.paras = _weSelParas(); } return src;
+  const s = getSelection(), d = _weDoc(), in1 = (r) => r && d.contains(r.commonAncestorContainer), r = (s.rangeCount && in1(s.getRangeAt(0)) && s.getRangeAt(0)) || (in1(_weKeptSel) && _weKeptSel) || null, src = (we.aiSrc = { range: r ? r.cloneRange() : null, text: "", paras: [] }), p = r && _weParaOf(r.startContainer);
+  if (r && !r.collapsed) { src.text = _wxStands(r); src.paras = Array.from(((p && p.parentNode) || d).querySelectorAll(":scope > .we-p:not(.we-lockp)")).filter((e) => r.intersectsNode(e)); } else if (p) src.paras = [p]; return src;
 }
+// on a phone a side page covers the page: the keyboard goes down and the place in the text is kept
+function _wxCover() { _weKeep(); if (_wePhone() && document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); }
 function _wxRamzStart() {
   const s = we.aiSrc || _weAiSource(), box = _wxId("weAiStart"), F = _wxF, p = s.paras[0], para = p ? _wxStands((() => { const r = document.createRange(); r.selectNodeContents(p); return r; })()) : "", t = s.text || para, n = _wxWordsIn(t), cut = t.length > 190 ? t.slice(0, 110).replace(/\s+\S*$/, "") + " … " + t.slice(-60).replace(/^\S*\s+/, "") : t, old = _wxId("weAiAsk"); if (old) WXA.ask = old.value;
   const chips = (list) => '<div class="wx-chips">' + list.map((k) => '<button type="button" data-ai="' + k + '">' + _weEsc(WE_AI_NAMES[k]) + "</button>").join("") + "</div>", tile = (k) => '<button type="button" data-tool="' + k + '">' + wxIc(WX_T[k].i, 22) + "<b>" + WX_T[k].n + "</b></button>";
@@ -47,7 +49,7 @@ async function weAiRun(act, lang) {
   let o = null, bad = null; try { const r = await authFetch("/api/word/ai", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }, 12e4); o = await r.json().catch(() => ({})); if (!r.ok) bad = o.error || "Ramz couldn’t do that. Please try again."; } catch (e) { bad = (e && e.message) || "No connection. Try again when you’re online."; }
   clearInterval(WXA.t); if (!we || !we.ai) return; we.ai.busy = false; if (bad) { _weAiShow("start"); return void showToast(bad, 6000); } try { _noteRemyMessageSpent(); } catch (e) {} _wxId("weAiPts").textContent = _wxPts();
   we.ai.text = String(o.text || ""); _we71Got(o); const swap = !mine && !WXA_MORE.includes(act) && !!we.aiSrc && !!(we.aiSrc.text || we.aiSrc.paras.length);
-  _wxId("weAiResult").innerHTML = "<h3>" + _weEsc(WE_AI_NAMES[act]) + (act === "translate" ? ": " + _weEsc(b.lang) : "") + '</h3><div class="wx-out" id="weAiOut" tabindex="0" aria-label="What Ramz wrote">' + _weAiBlocks(we.ai.text).map((x) => { const t = x.kind === "h1" ? "h3" : x.kind === "h2" || x.kind === "h3" ? "h4" : "p"; return "<" + t + ' class="we-ao we-ao-' + x.kind + '">' + (x.kind === "bullet" ? "• " : x.kind === "number" ? x.n + ". " : "") + _we71Html(x.text) + "</" + t + ">"; }).join("") + _we71After() + "</div>" +
+  _wxId("weAiResult").innerHTML = "<h3>" + (act === "write" ? "Ramz wrote" : _weEsc(WE_AI_NAMES[act])) + (act === "translate" ? ": " + _weEsc(b.lang) : "") + '</h3><div class="wx-wrote" id="weAiOut" tabindex="0" aria-label="What Ramz wrote">' + _weAiBlocks(we.ai.text).map((x) => { const t = x.kind === "h1" ? "h3" : x.kind === "h2" || x.kind === "h3" ? "h4" : "p"; return "<" + t + ' class="we-ao we-ao-' + x.kind + '">' + (x.kind === "bullet" ? "• " : x.kind === "number" ? x.n + ". " : "") + _we71Html(x.text) + "</" + t + ">"; }).join("") + _we71After() + "</div>" +
     '<div class="wx-foot2">' + (swap ? '<button type="button" class="wx-bt wx-go" id="weAiReplace" onclick="weAiInsert(true)">Replace</button>' : "") + '<button type="button" class="wx-bt' + (swap ? "" : " wx-go") + '" id="weAiInsert" onclick="weAiInsert(false)">' + (swap ? "Insert below" : "Insert") + '</button><button type="button" class="wx-bt" onclick="weAiCopy()" aria-label="Copy">' + wxIc("copy", 20) + '</button><button type="button" class="wx-bt" onclick="weAiAgain()" aria-label="Try again">' + wxIc("redo", 20) + '</button><button type="button" class="wx-bt" onclick="weAiBack()" aria-label="Back">' + wxIc("back", 20) + "</button></div>";
   _weAiShow("result"); _wxId(swap ? "weAiReplace" : "weAiInsert").focus({ preventScroll: true });
 }
@@ -80,7 +82,7 @@ const _wxFreeOne = () => { try { return _fp62Free(); } catch (e) { return false;
 const _wxAskScholar = () => _schAsk("The rest of this research work", "On Free, Ramz gives the plan and the statements for one part of a research work. More statements, and the other parts, come with Scholar.", "The rest is written with Scholar");
 const _wxResearchOk = () => (typeof _schResearchOk === "function" ? _schResearchOk() : typeof _schOk !== "function" || _schOk());
 function weGuideOpen(back) {
-  if (!we) return; weAiClose(); wxReview(false); const g = _wg(); _wxId("weGuide").hidden = false; _wxEd().classList.add("we-ai-open"); _wxId("wgBack").hidden = true; _weKeep();
+  if (!we) return; weAiClose(); wxReview(false); const g = _wg(); _wxId("weGuide").hidden = false; _wxEd().classList.add("we-ai-open"); _wxId("wgBack").hidden = true; _wxCover();
   _wgShow(back && g.items.length ? "list" : g.view === "busy" ? "start" : g.items.length && g.view === "list" ? "list" : g.subs.length && g.view === "outline" ? "outline" : "start"); setTimeout(_weFit, 0);
 }
 function _wgShow(now) {
