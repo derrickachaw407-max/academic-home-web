@@ -1,0 +1,319 @@
+/* Check files: small steps a person takes, by name, and the scenes made of them. A set can also bring its own steps (js). */
+(function () {
+  var W = window, D = document, O = W.CK || {};
+  var wait = W.wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  var say = W.say = function (t, done) { W.TELL({ check: typeof t === "string" ? t : JSON.stringify(t), done: !!done }); };
+  var seen = W.seen = function (e) { if (!e || !e.getClientRects().length) return false; var c = getComputedStyle(e); return c.visibility !== "hidden" && +c.opacity > 0.05; };
+  W.$ = function (s) { return D.querySelector(s); }; W.$$ = function (s) { return [].slice.call(D.querySelectorAll(s)); };
+  // a press as a finger makes it: pointer, mouse and click, at the middle of the thing
+  W.tap = function (e, txt) { if (typeof e === "string") { var l = W.$$(e).filter(seen); if (txt) l = l.filter(function (b) { return (b.textContent + " " + (b.getAttribute("aria-label") || "")).indexOf(txt) >= 0; }); e = l[0]; } if (!e) return false; var r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, o = { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerType: O.touch ? "touch" : "mouse", button: 0 };
+    e.dispatchEvent(new PointerEvent("pointerdown", o)); var go = e.dispatchEvent(new MouseEvent("mousedown", o)); if (go) { var f = e.closest("button,input,select,textarea,[contenteditable=true],[tabindex]"); if (f && f !== D.activeElement) f.focus({ preventScroll: true }); else if (!f && D.activeElement) D.activeElement.blur(); } e.dispatchEvent(new PointerEvent("pointerup", o)); e.dispatchEvent(new MouseEvent("mouseup", o)); e.click(); return true; };
+  W.fill = function (s, v) { var e = typeof s === "string" ? W.$(s) : s; if (!e) return false; e.focus(); e.value = v; e.dispatchEvent(new Event("input", { bubbles: true })); e.dispatchEvent(new Event("change", { bubbles: true })); return true; };
+  // typing into the document the way a keyboard does it
+  W.caret = function (node, at) { var r = D.createRange(), s = getSelection(); r.setStart(node, at == null ? 0 : at); r.collapse(true); s.removeAllRanges(); s.addRange(r); };
+  W.pick = function (from, a, to, b) { var r = D.createRange(), s = getSelection(); r.setStart(from, a); r.setEnd(to || from, b); s.removeAllRanges(); s.addRange(r); };
+  W.words = function (txt, n) { var w = D.createTreeWalker(W.$("#weDoc"), NodeFilter.SHOW_TEXT), t, i; n = n || 0; while ((t = w.nextNode())) { i = t.nodeValue.indexOf(txt); if (i >= 0 && !n--) { W.pick(t, i, t, i + txt.length); return true; } } return false; };
+  W.end = function () { var d = W.$("#weDoc"), p = [].slice.call(d.querySelectorAll(".we-p")).pop(); d.focus(); var r = D.createRange(); r.selectNodeContents(p); r.collapse(false); var s = getSelection(); s.removeAllRanges(); s.addRange(r); };
+  W.type = function (t) { var go = function (k, v) { var a = D.activeElement, e = new InputEvent("beforeinput", { inputType: k, data: v || null, bubbles: true, cancelable: true }); if (a.dispatchEvent(e)) D.execCommand(k, false, v); }; t.split("\n").forEach(function (l, i) { if (i) go("insertParagraph"); if (l) go("insertText", l); }); };
+  W.key = function (k, o) { var t = D.activeElement || D.body, e = Object.assign({ key: k, bubbles: true, cancelable: true }, o || {}); var go = t.dispatchEvent(new KeyboardEvent("keydown", e)); t.dispatchEvent(new KeyboardEvent("keyup", e)); return go; };
+  W.send = async function (name, blob) { var b = new Uint8Array(await blob.arrayBuffer()); W.TELL({ px: name, bytes: b }); };
+  // the same save the app sends to the server, handed out so the real engine can write the file from it
+  W.outSave = async function (name) { W.LASTSAVE = null; weSave(); for (var i = 0; i < 80 && !W.LASTSAVE; i++) await wait(100); var f = W.LASTSAVE; if (!f) return say("nothing was sent: " + ERRS.slice(0, 3)); var o = { name: f.get("name") || "", plan: JSON.parse(f.get("plan")), assets: {} }, l = f.getAll("assets"); for (var j = 0; j < l.length; j++) { var b = new Uint8Array(await l[j].arrayBuffer()), t = ""; b.forEach(function (c) { t += String.fromCharCode(c); }); o.assets[l[j].name] = btoa(t); } await W.send(name, new Blob([JSON.stringify(o)])); };
+  W.pic = function (w, h) { return new Promise(function (ok) { var c = D.createElement("canvas"); c.width = w; c.height = h; var x = c.getContext("2d"); x.fillStyle = "#EEF2FA"; x.fillRect(0, 0, w, h); x.fillStyle = "#1F4FA3"; [0.35, 0.55, 0.45, 0.8].forEach(function (k, i) { x.fillRect(w * (0.1 + i * 0.22), h * (1 - k), w * 0.13, h * k - 6); }); c.toBlob(function (b) { ok(new File([b], "chart.png", { type: "image/png" })); }, "image/png"); }); };
+  W.part = async function (n) { for (var i = 0; i < 100 && !(W._partIsIn && _partIsIn(n)); i++) await wait(50); };
+  var S = W.SCN = {
+    home: async function () { switchTab("home"); await wait(600); },
+    start: async function () { openWordEditor(); await wait(900); },
+    blank: async function () { await S.start(); weNew(); await wait(500); },
+    tpl: async function (id) { await S.start(); weNew(id); await wait(600); },
+    open: async function (n) { await S.start(); await weOpen(new File(["PK"], n + ".docx", { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" })); await wait(900); }
+  };
+  // 12.1 scenes: Ramz's chat with a long made-up chat, the quiz in the chat and opened full page, the editor on a phone
+  var CHAT = [
+    ["What is engineering?", "Engineering is the use of science, mathematics and practical experience to design, build and improve things that solve real problems, such as bridges, machines, software, power systems and medical devices.\n\nIts main branches include civil, mechanical, electrical, chemical and computer engineering."],
+    ["Explain more simply", "Engineers take what scientists know and use it to make useful things that work within limits of money, time and safety.\n\nA scientist asks why a bridge holds weight. An engineer builds one that holds a certain weight for a certain cost."],
+    ["Give an example", "A town needs a bridge for lorries of 40 tonnes, with a budget and 18 months to build it.\n\nCivil engineers pick the materials, work out the loads, plan the foundations and check that it stays safe in floods and strong wind."],
+    ["Compare mitosis and meiosis", "The main difference is what each one makes and what it needs.\n\n| | Mitosis | Meiosis |\n|---|---|---|\n| Divisions | One | Two |\n| New cells | 2, the same | 4, all different |\n| Used for | Growth and repair | Eggs and sperm |\n\nIf the question says growth, think mitosis. If it says variation, think meiosis."],
+    ["What is the difference between coding and programming?", "Coding is writing the instructions a computer follows. Programming is the whole job around it: working out what the program must do, planning it, writing the code, testing it and fixing it.\n\nSo coding is one part of programming, the way laying bricks is one part of building a house.", ["Give me a way to remember it", "Quiz me on both", "Put it in an exam answer"]]
+  ];
+  S.chat = async function (n) {
+    var k = (n || "") === "short" ? CHAT.slice(-1) : CHAT, l = [];
+    var t0 = new Date(); t0.setHours(9, 30, 0, 0); t0 = +t0;   // made-up times, two minutes apart, so each message shows its time
+    k.forEach(function (c, i) { l.push({ role: "user", content: c[0], at: t0 + i * 240000 }); var a = { role: "assistant", content: c[1], at: t0 + i * 240000 + 60000 }; if (c[2]) a.next = c[2]; l.push(a); });
+    try { localStorage.setItem("mc_chats_7", JSON.stringify({ remy: l, cite: [] })); } catch (e) {}
+    setRemySubmode("chat"); await wait(700); try { remyChatHistory.length = 0; restoreChats(); } catch (e) { say("restore: " + e.message); } await wait(1200);
+    var p = D.getElementById("aiRemyPanel"); if (p) p.scrollTop = p.scrollHeight; await wait(600);
+  };
+  // scrolled back a little, so the way down shows
+  S.back = async function (n) { var p = D.getElementById("aiRemyPanel"); if (!p) return; p.scrollTop = Math.max(0, p.scrollHeight - p.clientHeight - (+n || 320)); p.dispatchEvent(new Event("scroll")); dispatchEvent(new Event("scroll")); await wait(300); try { window.rzc && rzc.down && rzc.down(); } catch (e) {} await wait(500); };
+  var QUIZ = [{ question: "A town council hires a professional to design a bridge that must carry a certain load, fit within a fixed budget, and be built within eighteen months. How would this role be distinguished from that of a pure scientist studying the physics of structural loads?", type: "short_answer", options: [], correct_answer: "The engineer builds within limits.", explanation: "Engineering uses science under limits of cost and time.", difficulty: "easy" }, { question: "Which of these is a main branch of engineering?", type: "multiple_choice", options: ["Civil", "History", "Poetry", "Law"], correct_answer: "Civil", explanation: "It deals with bridges and roads.", difficulty: "easy" }, { question: "What does a load mean for a bridge?", type: "short_answer", options: [], correct_answer: "The forces it has to carry.", explanation: "Its own weight and the traffic on it.", difficulty: "medium" }];
+  S.quiz = async function () {
+    openAITool("quiz"); await wait(900); await W.part("study"); await wait(300);
+    try { quizGeneratedData = { questions: JSON.parse(JSON.stringify(QUIZ)), title: "Photosynthesis", audience: "students", kind: "mixed" }; startQuizPractice(); } catch (e) { say("quiz: " + e.message); }
+    await wait(900);
+  };
+  S.quizfull = async function () { var g = D.querySelector("#quizOutput .x93-grow"); if (g) g.click(); else say("no grow button"); await wait(900); };
+  S.ed = async function () { try { openWrite(); } catch (e) {} await wait(700); try { weNew(); } catch (e) { say("weNew: " + e.message); } await wait(1500); var d = D.getElementById("weDoc"); if (d) { d.focus(); D.execCommand("insertText", false, "The first line of my essay"); } await wait(500); };
+  S.edmore = async function () { try { wpMore(); } catch (e) {} await wait(700); };
+  S.edtype = async function () { var d = D.getElementById("weDoc"); d.focus(); var e = new InputEvent("beforeinput", { inputType: "insertText", data: " more", bubbles: true, cancelable: true }); d.dispatchEvent(e); D.execCommand("insertText", false, " more"); await wait(600); };
+  S.edpick = async function () { var d = D.getElementById("weDoc"), r = D.createRange(); r.selectNodeContents(d.querySelector(".we-p") || d); var g = getSelection(); g.removeAllRanges(); g.addRange(r); D.dispatchEvent(new Event("selectionchange")); await wait(900); };
+  S.edfile = async function () { var b = D.elementFromPoint(27, (W.CK.sat || 0) + 27); b = b && b.closest("button"); if (b) b.click(); else try { we58File(); } catch (e) {} await wait(1200); };
+  S.note = async function () { var c = D.querySelector(".x99-chip"); say("chip " + (c && !c.hidden && c.getClientRects().length ? "shown" : "hidden") + ", More " + (D.getElementById("wePhoneMore") && !D.getElementById("wePhoneMore").hidden ? "open" : "closed")); };
+  // what a finger meets: buttons under 44 by 44 (a link inside words left out), and whether the page is wider than the screen
+  S.measure = async function (n) {
+    var small = [], W0 = innerWidth;
+    W.$$("button, a[href], [role=button], [role=tab], input:not([type=hidden]), select, summary").forEach(function (e) {
+      if (!seen(e)) return; var r = e.getBoundingClientRect(); if (r.right < 0 || r.left > W0 || r.bottom < 0 || r.top > innerHeight) return;
+      if (e.tagName === "A" && e.closest("p, li")) return;
+      if (r.width < 43.5 || r.height < 43.5) small.push((e.getAttribute("aria-label") || e.textContent || e.tagName).trim().slice(0, 24) + " " + Math.round(r.width) + "x" + Math.round(r.height));
+    });
+    say((n || "screen") + ": wider than the screen " + (D.documentElement.scrollWidth > W0 + 1 ? "YES " + D.documentElement.scrollWidth : "no") + "; under 44: " + small.length + (small.length ? " (" + small.slice(0, 12).join(", ") + ")" : ""));
+  };
+  S.tools = async function () { switchTab("tools"); await wait(900); };
+  // a phone that used 12.0: 60 saved messages, Book cover, French, and some saved choices; after opening, all still there
+  S.old = async function () {
+    var l = []; for (var i = 0; i < 30; i++) { l.push({ role: "user", content: "Question gardée " + i, at: Date.now() - 9e6 + i * 1e5 }); l.push({ role: "assistant", content: "Réponse gardée " + i + ", avec quelques mots de plus.", at: Date.now() - 9e6 + i * 1e5 + 5e4 }); }
+    var keep = { "mc_chats_7": JSON.stringify({ remy: l, cite: [] }), "mc_remy_cat": "study", "mc_home70_7": JSON.stringify({ order: ["start", "tiles", "book", "tools", "study"], off: {}, tools: null }) };
+    Object.keys(keep).forEach(function (k) { localStorage.setItem(k, keep[k]); });
+    setRemySubmode("chat"); await wait(700); try { remyChatHistory.length = 0; restoreChats(); } catch (e) { say("restore: " + e.message); } await wait(1500);
+    var same = Object.keys(keep).filter(function (k) { return k === "mc_chats_7" ? JSON.parse(localStorage.getItem(k) || "{}").remy.length === 60 : localStorage.getItem(k) === keep[k]; });
+    say("old data: " + remyChatHistory.length + " messages in Ramz, " + same.length + " of 3 saved items as they were, look " + (D.documentElement.getAttribute("data-design") || "?") + ", language " + (D.documentElement.lang || "?"));
+  };
+  // open one of the app's own pages by its function's name (openChats, openMemory, openAIIdeas, openQuizzes, openQuizSetup, openAITools ...)
+  S.call = async function (n) { var a = n.split(":"), f = a.shift(); try { W[f].apply(W, a); } catch (e) { say(f + ": " + e.message); } await wait(1200); };
+  // with a mouse over the newest answer's first part: the bar at its corner (laptop)
+  S.hov = async function () { var a = W.$$("#remyChatMessages article.rzc-a"), p = a.length && a[a.length - 1].querySelector(".rzc-p"); if (!p) return say("hov: no answer"); p.scrollIntoView({ block: "center" }); await wait(300); p.dispatchEvent(new MouseEvent("mouseover", { bubbles: true, clientX: 10, clientY: 10 })); await wait(600); };
+  // which letters are really drawn: every face Ramz uses, whether it loaded, and every element with words in Ramz's places
+  S.letters = async function (n) {
+    // words in the three other scripts, in Ramz's letters, so their files are fetched when they are needed
+    var pr = D.createElement("p"); pr.id = "ckProbe"; pr.style.cssText = "position:fixed;left:0;bottom:0;opacity:.01;font-family:var(--rz-font)"; pr.textContent = "مرحبا بك في رامز · नमस्ते, आपका स्वागत है · 你好，欢迎 · ăēīőű"; (D.getElementById("screen-ai") || D.body).appendChild(pr);
+    await wait(1500); await D.fonts.ready; await wait(400);
+    var faces = []; D.fonts.forEach(function (f) { if (/^"?Ramz/.test(f.family)) faces.push(f.family.replace(/"/g, "") + " " + f.weight + (f.style === "italic" ? " italic" : "") + " " + f.status); });
+    var places = "#screen-ai, #x93Full, #rzPanel, #aiMorePop, #chatsBackdrop, #memoryBackdrop, #aiIdeasBackdrop, #quizzesBackdrop, #quizSetupBackdrop, #aiToolsBackdrop, #studySession, #examBackdrop, #examSession";
+    var bad = [], seen = 0;
+    W.$$(places.split(", ").map(function (p) { return p + " *"; }).join(", ")).forEach(function (e) {
+      if (!e.offsetWidth || ![].some.call(e.childNodes, function (c) { return c.nodeType === 3 && c.textContent.trim(); })) return;
+      if (e.closest(".rz-hand, .rzc-paper, .rzc-ta, .rzc-code, code, pre, #ckProbe")) return; seen++;
+      var ff = getComputedStyle(e).fontFamily; if (!/^"?Ramz"?/.test(ff)) bad.push((e.id || e.className || e.tagName).toString().slice(0, 28) + ": " + ff.slice(0, 30));
+    });
+    var c = D.createElement("canvas").getContext("2d"), w = function (f) { c.font = f; return c.measureText("Delete all chats 10 messages 9:40 2,050").width.toFixed(1); };
+    pr.remove();
+    say((n || "letters") + ": faces " + faces.join(", ") + " | elements " + seen + ", not Ramz " + bad.length + (bad.length ? " (" + bad.slice(0, 6).join("; ") + ")" : "") + " | width Ramz " + w("400 17px Ramz") + " vs Manrope " + w('400 17px "Ramz Wait"'));
+  };
+  // press what a selector names (a word after "|" picks by its text)
+  S.tap = async function (n) { var a = n.split("|"); if (!W.tap(a[0], a[1])) say("tap: nothing at " + n); await wait(900); };
+  // the longest modes under Ramz's name, in the page's language: beside the name or under it, the arrow kept, nothing cut
+  S.modes = async function () {
+var W={en:["Chat","Mind map","Exam questions","Research · Manual"],es:["Mapa mental","Preguntas de examen"],fr:["Carte mentale","Questions d’examen"],pt:["Mapa mental","Questões de prova"],ar:["خريطة ذهنية","أسئلة الامتحان"],zh:["思维导图","考试题"],hi:["माइंड मैप","परीक्षा के प्रश्न"]};
+var g=document.documentElement.lang||'en',l=W[g]||W.en,out=[];var w=document.getElementById('rz77Way');var t=document.querySelector('#screen-ai .ai-top .ai-top-title.rz77'),nb=document.getElementById('aiNewBtn');
+for(var i=0;i<l.length;i++){w.textContent=l[i];await wait(300);var lk=t.querySelector('.rz77-lock'),ch=t.querySelector('.x93-hchev'),tr=t.getBoundingClientRect(),cr=ch.getBoundingClientRect(),br=nb.getBoundingClientRect(),wr=w.getBoundingClientRect();var rtl=getComputedStyle(t).direction=='rtl';var clear=rtl?(cr.left-br.right):(br.left-cr.right);out.push(l[i]+': two='+lk.classList.contains('rz3-two')+(lk.classList.contains('rz3-tight')?' tight':'')+(lk.classList.contains('rz3-wrap')?' WRAP':'')+' '+getComputedStyle(w).fontSize+' arrow '+Math.round(cr.width)+' gap to button '+Math.round(clear)+' cut='+(w.scrollWidth>w.clientWidth+1))}
+say(g+' '+innerWidth+': '+out.join(' | '));
+  };
+  // the tree of an element (a selector after "tree:"), to see what it is made of
+  S.tree = async function (n) { var q = D.querySelector(n || "#quizOutput"); if (!q) return say("tree: none"); var out = []; (function walk(e, d) { if (d > 6) return; [].forEach.call(e.children, function (c) { if (c.tagName === "svg" || c.tagName === "LABEL") return; var t = c.children.length ? "" : (c.textContent || "").trim().slice(0, 24), cs = getComputedStyle(c); out.push(Array(d + 1).join(".") + c.tagName.toLowerCase() + (c.id ? "#" + c.id : "") + (typeof c.className === "string" && c.className.trim() ? "." + c.className.trim().replace(/\s+/g, ".") : "") + (cs.display === "none" ? " [none]" : "") + (t ? " \"" + t + "\"" : "")); walk(c, d + 1); }); })(q, 0); say(out.join(" ~ ")); };
+  // the boxes of elements (selectors joined by "|"), to line things up
+  S.rects = async function (n) { var out = []; (n || "").split("|").forEach(function (q) { var e = D.querySelector(q); if (!e) return out.push(q + " none"); var r = e.getBoundingClientRect(), c = getComputedStyle(e); out.push(q + " " + Math.round(r.left) + "," + Math.round(r.top) + " " + Math.round(r.width) + "x" + Math.round(r.height) + " pad " + c.paddingLeft + "/" + c.paddingRight + " max " + c.maxWidth); }); say("rects " + innerWidth + ": " + out.join(" || ")); };
+  // every button, field and choice on what is open now, by name, to compare one version with another
+  S.count = async function (n) {
+    var open = W.$$(".modal-backdrop").filter(function (b) { return b.style.display === "flex" || b.style.display === "block"; })[0] || D.getElementById("screen-ai");
+    var l = [].slice.call(open.querySelectorAll("button, a[href], input, select, textarea, [role=tab], [role=option], option")).filter(function (e) { return e.offsetWidth || e.tagName === "OPTION"; })
+      .map(function (e) { return (e.getAttribute("aria-label") || e.textContent || e.placeholder || e.type || e.tagName).replace(/\s+/g, " ").trim().slice(0, 30); });
+    say((n || "count") + " " + l.length + ": " + l.join(" | "));
+  };
+  // where the top row's buttons stand, from each edge, and where their signs stand
+  S.edges = async function (n) {
+    var open = W.$$(".modal-backdrop").filter(function (b) { return b.style.display === "flex"; })[0], h = open && open.querySelector(".modal-head"); if (!h) return say("edges: none");
+    var bs = [].slice.call(h.querySelectorAll("button, a")).filter(function (b) { return b.offsetWidth; }), W0 = innerWidth;
+    say((n || "edges") + ": " + bs.map(function (b) { var r = b.getBoundingClientRect(), s = b.querySelector("svg"), q = s ? s.getBoundingClientRect() : r; return (b.getAttribute("aria-label") || "?") + " box " + Math.round(r.left) + "-" + Math.round(W0 - r.right) + " size " + Math.round(r.width) + "x" + Math.round(r.height) + " sign " + Math.round(q.left) + "-" + Math.round(W0 - q.right); }).join(" ; "));
+  };
+  // made-up results for the pages that need Ramz's writing, with no call to the server
+  S.madeup = async function (n) {
+    try {
+      if (n === "slides") {
+        setRemySubmode("slides"); await wait(600);
+        var inp = D.getElementById("summarizeInput"); if (inp) inp.value = "Osmosis: water moves through a partly open membrane from a weaker solution to a stronger one.";
+        summarySlidesData = [
+          { kind: "cover", header: "Osmosis" },
+          { header: "What osmosis is", bullets: ["Water moves through a membrane", "From a weaker solution to a stronger one", "No energy from the cell"] },
+          { header: "The potato test", bullets: ["A slice in very salty water goes soft", "Water leaves the potato's cells"] },
+          { header: "Osmosis and diffusion", sections: [{ subheading: "Osmosis", points: ["Water only", "Needs a membrane"] }, { subheading: "Diffusion", points: ["Any small particle", "No membrane needed"] }] },
+          { kind: "thanks", header: "Thank you" }
+        ];
+        summaryDeckTitle = "Osmosis"; summaryExportedBlob = null;
+        D.getElementById("summaryPreviewBtn").style.display = "none"; D.getElementById("summaryStudioBtn").style.display = "none"; D.getElementById("summaryQuizBtn").style.display = "block";
+        D.getElementById("summarizeBulletList").innerHTML = summarySlidesData.map(_summarySlideHtml).join("");
+        D.getElementById("summarizeOutput").style.display = "block";
+      } else if (n === "map") {
+        try { remyUseOption("mindmap"); } catch (e) { say("mindmap: " + e.message); } await wait(900);
+        notesData = { kind: "map", name: "Mind map", title: "Osmosis", notes: "- Osmosis\n  - What it needs\n    - A membrane\n    - Two strengths\n  - Where you see it\n    - Roots taking in water\n    - A potato in salty water\n  - Compared with diffusion\n    - Water only\n    - No energy used\n  - Words to know\n    - Solution\n    - Membrane" };
+        notesSource = "Osmosis notes"; _notesRender();
+      } else if (n === "write") {
+        try { openAITool("write"); } catch (e) { say("write: " + e.message); } await wait(900);
+        citeChatHistory.length = 0;
+        citeChatHistory.push({ role: "user", content: "Write a short paragraph on why plant cells don't burst in pure water." });
+        citeChatHistory.push({ role: "assistant", sections: [{ level: 1, number: "1", heading: "Why plant cells don't burst", text: "When a plant cell sits in pure water, water moves in by osmosis and the cell swells [1]. Its wall presses back until no more water can enter, so the cell stays firm instead of bursting [2]. An animal cell has no wall, which is why it can swell and burst in the same water [1]." }],
+          references: [{ text: "Example, A. (2024). Water in plant cells. Example Journal of Biology, 12(3), 45–52.", url: "https://example.org/water-in-plant-cells" }, { text: "Sample, B. (2023). Why red blood cells burst. Example Reviews, 8, 101–110.", url: "https://example.org/red-blood-cells" }] });
+        renderCiteChatMessages();
+      }
+      say("madeup " + n + " ok");
+    } catch (e) { say("madeup " + n + ": " + e.message); }
+    await wait(900);
+  };
+  // what could hold the page still: lock classes, overflow, touch-action, what lies over the middle of the screen
+  S.lock = async function (n) {
+    await wait(400);
+    var H0 = D.documentElement, B = D.body, se = D.scrollingElement || H0, cs = function (e) { return getComputedStyle(e); };
+    var locks = [].filter.call(H0.classList, function (c) { return /fix|open|stage|full|lock|menu|sheet|press|modal|notif|d70|rzkb|kb|no-scroll|b50|mini/.test(c); });
+    var over = [], W0 = innerWidth, H1 = innerHeight;
+    [[0.5, 0.35], [0.5, 0.6], [0.3, 0.8]].forEach(function (p) { var x = W0 * p[0], y = H1 * p[1], e = D.elementFromPoint(x, y); if (!e) return over.push("none"); var scr = e.closest(".screen"), pg = scr ? scr.id : (e.closest("[id]") || {}).id; over.push(Math.round(y) + ":" + e.tagName.toLowerCase() + (e.id ? "#" + e.id : "") + "." + String(e.className).split(" ")[0] + " in " + pg); });
+    var back = [].filter.call(D.querySelectorAll(".modal-backdrop, dialog[open], [role=dialog]:not([hidden]), .sh70:not([hidden]), .x99-dim, .x93-dim, #rzPanel:not([hidden])"), function (e) { var c = cs(e); return c.display !== "none" && c.visibility !== "hidden" && e.getClientRects().length; }).map(function (e) { var c = cs(e); return (e.id || e.className) + " op " + c.opacity + " pe " + c.pointerEvents; });
+    var act = (D.querySelector(".screen.active") || {}).id;
+    var y0 = se.scrollTop; se.scrollTop = y0 + 120; var moved = se.scrollTop - y0; se.scrollTop = y0;
+    say((n || "lock") + ": screen " + act + " | classes " + locks.join(",") + " | html " + cs(H0).overflowY + "/" + cs(H0).touchAction + " body " + cs(B).overflowY + "/" + cs(B).position + "/" + cs(B).touchAction + " top " + B.style.top + " | scroll room " + (se.scrollHeight - se.clientHeight) + " moved " + moved + " | over " + over.join(" ; ") + " | open " + (back.join(" ; ") || "none"));
+  };
+  // a finger's press on a row, as an iPhone sends it: the click lands on the row's hx label, not on the row
+  S.hxtap = async function (txt) {
+    var rows = [].slice.call(D.querySelectorAll("#screen-you button, #screen-you [role=button]")).filter(function (b) { return b.getClientRects().length && (b.textContent || "").indexOf(txt) >= 0; });
+    var b = rows[0]; if (!b) return say("hxtap: no row " + txt);
+    b.scrollIntoView({ block: "center" }); await wait(200);
+    var l = b.querySelector(":scope > label[data-hx]"), r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, top = D.elementFromPoint(x, y);
+    var o = { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerType: "touch", button: 0 };
+    top.dispatchEvent(new PointerEvent("pointerdown", o)); top.dispatchEvent(new PointerEvent("pointerup", o)); top.dispatchEvent(new MouseEvent("click", o));
+    await wait(900);
+    var vis = [].filter.call(D.querySelectorAll(".sh70:not([hidden]), .modal-backdrop, dialog[open], .x99-page, [role=dialog]"), function (e) { var c = getComputedStyle(e); if (c.display === "none" || c.visibility === "hidden" || !e.getClientRects().length) return false; var q = e.getBoundingClientRect(); return q.bottom > 0 && q.top < innerHeight && q.right > 0 && q.left < innerWidth && +c.opacity > 0.05; }).map(function (e) { return e.id || e.className.split(" ")[0]; });
+    say("hxtap " + txt + ": label " + (l ? "yes" : "no") + " top " + top.tagName.toLowerCase() + "." + String(top.className).split(" ")[0] + " | opened " + (vis.join(",") || "nothing") + " | screen " + (D.querySelector(".screen.active") || {}).id);
+  };
+  S.closeall = async function () { try { D.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); } catch (e) {} await wait(500); };
+  // every button, field and choice on what is open now, by name, to compare one version with another
+  S.count = async function (n) {
+    var open = W.$$(".modal-backdrop").filter(function (b) { return b.style.display === "flex" || b.style.display === "block"; })[0] || D.getElementById("screen-ai");
+    var l = [].slice.call(open.querySelectorAll("button, a[href], input, select, textarea, [role=tab], [role=option], option")).filter(function (e) { return e.offsetWidth || e.tagName === "OPTION"; })
+      .map(function (e) { return (e.getAttribute("aria-label") || e.textContent || e.placeholder || e.type || e.tagName).replace(/\s+/g, " ").trim().slice(0, 30); });
+    say((n || "count") + " " + l.length + ": " + l.join(" | "));
+  };
+  // where the top row's buttons stand, from each edge, and where their signs stand
+  S.edges = async function (n) {
+    var open = W.$$(".modal-backdrop").filter(function (b) { return b.style.display === "flex"; })[0], h = open && open.querySelector(".modal-head"); if (!h) return say("edges: none");
+    var bs = [].slice.call(h.querySelectorAll("button, a")).filter(function (b) { return b.offsetWidth; }), W0 = innerWidth;
+    say((n || "edges") + ": " + bs.map(function (b) { var r = b.getBoundingClientRect(), s = b.querySelector("svg"), q = s ? s.getBoundingClientRect() : r; return (b.getAttribute("aria-label") || "?") + " box " + Math.round(r.left) + "-" + Math.round(W0 - r.right) + " size " + Math.round(r.width) + "x" + Math.round(r.height) + " sign " + Math.round(q.left) + "-" + Math.round(W0 - q.right); }).join(" ; "));
+  };
+  // made-up results for the pages that need Ramz's writing, with no call to the server
+  S.madeup = async function (n) {
+    try {
+      if (n === "slides") {
+        setRemySubmode("slides"); await wait(600);
+        var inp = D.getElementById("summarizeInput"); if (inp) inp.value = "Osmosis: water moves through a partly open membrane from a weaker solution to a stronger one.";
+        summarySlidesData = [
+          { kind: "cover", header: "Osmosis" },
+          { header: "What osmosis is", bullets: ["Water moves through a membrane", "From a weaker solution to a stronger one", "No energy from the cell"] },
+          { header: "The potato test", bullets: ["A slice in very salty water goes soft", "Water leaves the potato's cells"] },
+          { header: "Osmosis and diffusion", sections: [{ subheading: "Osmosis", points: ["Water only", "Needs a membrane"] }, { subheading: "Diffusion", points: ["Any small particle", "No membrane needed"] }] },
+          { kind: "thanks", header: "Thank you" }
+        ];
+        summaryDeckTitle = "Osmosis"; summaryExportedBlob = null;
+        D.getElementById("summaryPreviewBtn").style.display = "none"; D.getElementById("summaryStudioBtn").style.display = "none"; D.getElementById("summaryQuizBtn").style.display = "block";
+        D.getElementById("summarizeBulletList").innerHTML = summarySlidesData.map(_summarySlideHtml).join("");
+        D.getElementById("summarizeOutput").style.display = "block";
+      } else if (n === "map") {
+        try { remyUseOption("mindmap"); } catch (e) { say("mindmap: " + e.message); } await wait(900);
+        notesData = { kind: "map", name: "Mind map", title: "Osmosis", notes: "- Osmosis\n  - What it needs\n    - A membrane\n    - Two strengths\n  - Where you see it\n    - Roots taking in water\n    - A potato in salty water\n  - Compared with diffusion\n    - Water only\n    - No energy used\n  - Words to know\n    - Solution\n    - Membrane" };
+        notesSource = "Osmosis notes"; _notesRender();
+      } else if (n === "write") {
+        try { openAITool("write"); } catch (e) { say("write: " + e.message); } await wait(900);
+        citeChatHistory.length = 0;
+        citeChatHistory.push({ role: "user", content: "Write a short paragraph on why plant cells don't burst in pure water." });
+        citeChatHistory.push({ role: "assistant", sections: [{ level: 1, number: "1", heading: "Why plant cells don't burst", text: "When a plant cell sits in pure water, water moves in by osmosis and the cell swells [1]. Its wall presses back until no more water can enter, so the cell stays firm instead of bursting [2]. An animal cell has no wall, which is why it can swell and burst in the same water [1]." }],
+          references: [{ text: "Example, A. (2024). Water in plant cells. Example Journal of Biology, 12(3), 45–52.", url: "https://example.org/water-in-plant-cells" }, { text: "Sample, B. (2023). Why red blood cells burst. Example Reviews, 8, 101–110.", url: "https://example.org/red-blood-cells" }] });
+        renderCiteChatMessages();
+      }
+      say("madeup " + n + " ok");
+    } catch (e) { say("madeup " + n + ": " + e.message); }
+    await wait(900);
+  };
+  // what could hold the page still: lock classes, overflow, touch-action, what lies over the middle of the screen
+  S.lock = async function (n) {
+    await wait(400);
+    var H0 = D.documentElement, B = D.body, se = D.scrollingElement || H0, cs = function (e) { return getComputedStyle(e); };
+    var locks = [].filter.call(H0.classList, function (c) { return /fix|open|stage|full|lock|menu|sheet|press|modal|notif|d70|rzkb|kb|no-scroll|b50|mini/.test(c); });
+    var over = [], W0 = innerWidth, H1 = innerHeight;
+    [[0.5, 0.35], [0.5, 0.6], [0.3, 0.8]].forEach(function (p) { var x = W0 * p[0], y = H1 * p[1], e = D.elementFromPoint(x, y); if (!e) return over.push("none"); var scr = e.closest(".screen"), pg = scr ? scr.id : (e.closest("[id]") || {}).id; over.push(Math.round(y) + ":" + e.tagName.toLowerCase() + (e.id ? "#" + e.id : "") + "." + String(e.className).split(" ")[0] + " in " + pg); });
+    var back = [].filter.call(D.querySelectorAll(".modal-backdrop, dialog[open], [role=dialog]:not([hidden]), .sh70:not([hidden]), .x99-dim, .x93-dim, #rzPanel:not([hidden])"), function (e) { var c = cs(e); return c.display !== "none" && c.visibility !== "hidden" && e.getClientRects().length; }).map(function (e) { var c = cs(e); return (e.id || e.className) + " op " + c.opacity + " pe " + c.pointerEvents; });
+    var act = (D.querySelector(".screen.active") || {}).id;
+    var y0 = se.scrollTop; se.scrollTop = y0 + 120; var moved = se.scrollTop - y0; se.scrollTop = y0;
+    say((n || "lock") + ": screen " + act + " | classes " + locks.join(",") + " | html " + cs(H0).overflowY + "/" + cs(H0).touchAction + " body " + cs(B).overflowY + "/" + cs(B).position + "/" + cs(B).touchAction + " top " + B.style.top + " | scroll room " + (se.scrollHeight - se.clientHeight) + " moved " + moved + " | over " + over.join(" ; ") + " | open " + (back.join(" ; ") || "none"));
+  };
+  // every button, field and choice on what is open now, by name, to compare one version with another
+  S.count = async function (n) {
+    var open = W.$$(".modal-backdrop").filter(function (b) { return b.style.display === "flex" || b.style.display === "block"; })[0] || D.getElementById("screen-ai");
+    var l = [].slice.call(open.querySelectorAll("button, a[href], input, select, textarea, [role=tab], [role=option], option")).filter(function (e) { return e.offsetWidth || e.tagName === "OPTION"; })
+      .map(function (e) { return (e.getAttribute("aria-label") || e.textContent || e.placeholder || e.type || e.tagName).replace(/\s+/g, " ").trim().slice(0, 30); });
+    say((n || "count") + " " + l.length + ": " + l.join(" | "));
+  };
+  // where the top row's buttons stand, from each edge, and where their signs stand
+  S.edges = async function (n) {
+    var open = W.$$(".modal-backdrop").filter(function (b) { return b.style.display === "flex"; })[0], h = open && open.querySelector(".modal-head"); if (!h) return say("edges: none");
+    var bs = [].slice.call(h.querySelectorAll("button, a")).filter(function (b) { return b.offsetWidth; }), W0 = innerWidth;
+    say((n || "edges") + ": " + bs.map(function (b) { var r = b.getBoundingClientRect(), s = b.querySelector("svg"), q = s ? s.getBoundingClientRect() : r; return (b.getAttribute("aria-label") || "?") + " box " + Math.round(r.left) + "-" + Math.round(W0 - r.right) + " size " + Math.round(r.width) + "x" + Math.round(r.height) + " sign " + Math.round(q.left) + "-" + Math.round(W0 - q.right); }).join(" ; "));
+  };
+  // made-up results for the pages that need Ramz's writing, with no call to the server
+  S.madeup = async function (n) {
+    try {
+      if (n === "slides") {
+        setRemySubmode("slides"); await wait(600);
+        var inp = D.getElementById("summarizeInput"); if (inp) inp.value = "Osmosis: water moves through a partly open membrane from a weaker solution to a stronger one.";
+        summarySlidesData = [
+          { kind: "cover", header: "Osmosis" },
+          { header: "What osmosis is", bullets: ["Water moves through a membrane", "From a weaker solution to a stronger one", "No energy from the cell"] },
+          { header: "The potato test", bullets: ["A slice in very salty water goes soft", "Water leaves the potato's cells"] },
+          { header: "Osmosis and diffusion", sections: [{ subheading: "Osmosis", points: ["Water only", "Needs a membrane"] }, { subheading: "Diffusion", points: ["Any small particle", "No membrane needed"] }] },
+          { kind: "thanks", header: "Thank you" }
+        ];
+        summaryDeckTitle = "Osmosis"; summaryExportedBlob = null;
+        D.getElementById("summaryPreviewBtn").style.display = "none"; D.getElementById("summaryStudioBtn").style.display = "none"; D.getElementById("summaryQuizBtn").style.display = "block";
+        D.getElementById("summarizeBulletList").innerHTML = summarySlidesData.map(_summarySlideHtml).join("");
+        D.getElementById("summarizeOutput").style.display = "block";
+      } else if (n === "map") {
+        try { remyUseOption("mindmap"); } catch (e) { say("mindmap: " + e.message); } await wait(900);
+        notesData = { kind: "map", name: "Mind map", title: "Osmosis", notes: "- Osmosis\n  - What it needs\n    - A membrane\n    - Two strengths\n  - Where you see it\n    - Roots taking in water\n    - A potato in salty water\n  - Compared with diffusion\n    - Water only\n    - No energy used\n  - Words to know\n    - Solution\n    - Membrane" };
+        notesSource = "Osmosis notes"; _notesRender();
+      } else if (n === "write") {
+        try { openAITool("write"); } catch (e) { say("write: " + e.message); } await wait(900);
+        citeChatHistory.length = 0;
+        citeChatHistory.push({ role: "user", content: "Write a short paragraph on why plant cells don't burst in pure water." });
+        citeChatHistory.push({ role: "assistant", sections: [{ level: 1, number: "1", heading: "Why plant cells don't burst", text: "When a plant cell sits in pure water, water moves in by osmosis and the cell swells [1]. Its wall presses back until no more water can enter, so the cell stays firm instead of bursting [2]. An animal cell has no wall, which is why it can swell and burst in the same water [1]." }],
+          references: [{ text: "Example, A. (2024). Water in plant cells. Example Journal of Biology, 12(3), 45–52.", url: "https://example.org/water-in-plant-cells" }, { text: "Sample, B. (2023). Why red blood cells burst. Example Reviews, 8, 101–110.", url: "https://example.org/red-blood-cells" }] });
+        renderCiteChatMessages();
+      }
+      say("madeup " + n + " ok");
+    } catch (e) { say("madeup " + n + ": " + e.message); }
+    await wait(900);
+  };
+  // every button, field and choice on what is open now, by name, to compare one version with another
+  S.count = async function (n) {
+    var open = W.$$(".modal-backdrop").filter(function (b) { return b.style.display === "flex" || b.style.display === "block"; })[0] || D.getElementById("screen-ai");
+    var l = [].slice.call(open.querySelectorAll("button, a[href], input, select, textarea, [role=tab], [role=option], option")).filter(function (e) { return e.offsetWidth || e.tagName === "OPTION"; })
+      .map(function (e) { return (e.getAttribute("aria-label") || e.textContent || e.placeholder || e.type || e.tagName).replace(/\s+/g, " ").trim().slice(0, 30); });
+    say((n || "count") + " " + l.length + ": " + l.join(" | "));
+  };
+  // where the top row's buttons stand, from each edge, and where their signs stand
+  S.edges = async function (n) {
+    var open = W.$$(".modal-backdrop").filter(function (b) { return b.style.display === "flex"; })[0], h = open && open.querySelector(".modal-head"); if (!h) return say("edges: none");
+    var bs = [].slice.call(h.querySelectorAll("button, a")).filter(function (b) { return b.offsetWidth; }), W0 = innerWidth;
+    say((n || "edges") + ": " + bs.map(function (b) { var r = b.getBoundingClientRect(), s = b.querySelector("svg"), q = s ? s.getBoundingClientRect() : r; return (b.getAttribute("aria-label") || "?") + " box " + Math.round(r.left) + "-" + Math.round(W0 - r.right) + " size " + Math.round(r.width) + "x" + Math.round(r.height) + " sign " + Math.round(q.left) + "-" + Math.round(W0 - q.right); }).join(" ; "));
+  };
+  // for the picture: the words let go of the keyboard, the keyboard stays drawn, and the caret is drawn where it stood
+  async function still() {
+    var a = D.activeElement; if (!a || a === D.body) return; W.CKHOLD = true; var s = getSelection(), r = s.rangeCount ? s.getRangeAt(0) : null, b = null;
+    if (r && a.isContentEditable) { if (r.collapsed) { b = r.getBoundingClientRect(); if (!b.height) { var p = r.startContainer.nodeType === 1 ? r.startContainer : r.startContainer.parentNode; b = p.getBoundingClientRect(); b = { left: b.left, top: b.top, height: Math.min(b.height, 22) }; } } }
+    a.blur(); await wait(60);
+    if (b && b.height) { var c = D.createElement("div"); c.style.cssText = "position:fixed;z-index:2147483647;pointer-events:none;width:2px;background:#2456b8;left:" + b.left + "px;top:" + b.top + "px;height:" + b.height + "px"; D.documentElement.appendChild(c); }
+    else if (r && !r.collapsed) { s.removeAllRanges(); s.addRange(r); }
+  }
+  async function go() {
+    await wait(700); await new Promise(function (ok) { addEventListener("message", function (e) { if (e.origin === location.origin && e.data && e.data.go) ok(); }); W.TELL({ ready: 1 }); }); W.focus();
+    try { var n = (O.n || "").split(";").filter(Boolean); for (var i = 0; i < n.length; i++) { var a = n[i].split(":"); await S[a[0]](a.slice(1).join(":")); } if (W.CKJS) await W.CKJS(); } catch (e) { say("step failed: " + e.message + " " + (e.stack || "").split("\n")[1]); }
+    await wait(300); await still();
+    if (W.ERRS.length) say("errors: " + W.ERRS.slice(0, 6).join(" | ")); say("done", true);
+  }
+  if (D.readyState === "complete") go(); else addEventListener("load", go);
+})();
