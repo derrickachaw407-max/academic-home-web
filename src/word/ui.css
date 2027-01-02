@@ -95,9 +95,9 @@ html:not([data-theme="light"]) #wordEd .wx-look[aria-pressed="true"] .wx-lp { ou
 #wordEd .wx-row b { flex: 1; min-width: 0; font-weight: 600; font-size: 14.5px; line-height: 1.3; color: var(--ink, inherit); overflow-wrap: anywhere; }
 #wordEd .wx-row small, #wordEd .wx-row kbd { font: 500 13px/1.3 var(--ui); color: var(--k2); }
 #wordEd .wx-row .wx-l { width: 20px; text-align: center; }
-#wordEd .wx-row[aria-checked="true"] .wx-ic:last-child { color: var(--ac); }
-html:not([data-theme="light"]) #wordEd .wx-row[aria-checked="true"] .wx-ic:last-child { color: #7fd8ba; }
-html[data-design="cover"] #wordEd .wx-row[aria-checked="true"] .wx-ic:last-child { color: inherit; }
+#wordEd .wx-row[aria-checked="true"] .wx-ic:last-of-type { color: var(--ac); }
+html:not([data-theme="light"]) #wordEd .wx-row[aria-checked="true"] .wx-ic:last-of-type { color: #7fd8ba; }
+html[data-design="cover"] #wordEd .wx-row[aria-checked="true"] .wx-ic:last-of-type { color: inherit; }
 #wordEd .wx-bk b { font-weight: 700; font-size: 15px; }
 #wordEd .wx-dots { width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; color: var(--k2); flex: none; border-radius: 11px; }
 #wordEd .wx-pop hr, #wordEd .wx-list hr { border: 0; height: 1px; background: var(--ln); margin: 5px 12px; }
