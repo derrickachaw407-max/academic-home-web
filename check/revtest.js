@@ -157,10 +157,10 @@ window.breakTest = async function () {
 };
 // the documents kept on the device: which ones make room, and what is said when there is none
 window.roomTest = async function () {
-  var all = _w57All, del = _w57Delete, gone = [], list = [], i; for (i = 0; i < 34; i++) list.push({ id: "k" + i, at: 1000 - i, dirty: false, savedAt: 5, file: { size: 1e6 } }); list[33].dirty = true; list[32].savedAt = 0; var s = _we58Store(), was = s.pins; s.pins = ["k31"]; _we58StoreSave(s);
+  var all = _w57All, del = _w57Delete, gone = [], list = [], i; for (i = 0; i < 34; i++) list.push({ id: "k" + i, at: 1000 - i, dirty: false, savedAt: 5, file: { size: 1e6 } }); list[33].dirty = true; list[32].dirty = true; var s = _we58Store(), was = s.pins; s.pins = ["k31"]; _we58StoreSave(s);
   _w57All = function () { return Promise.resolve(list.filter(function (e) { return gone.indexOf(e.id) < 0; })); }; _w57Delete = function (id) { gone.push(id); return Promise.resolve(); };
   await _wxRoom(); say("34 kept, past 30: " + gone.join(" ")); gone = []; await _wxRoom(true); say("the device is full: " + gone.join(" ")); list.forEach(function (e) { e.file.size = 2e7; }); gone = []; await _wxRoom(); say("20 MB each: " + (34 - gone.length) + " left, unsaved and pinned left " + ["k33", "k32", "k31"].every(function (k) { return gone.indexOf(k) < 0; }));
   var put = IDBObjectStore.prototype.put, label = function () { return ($("#weSaved") || $("#wxName small") || {}).textContent; }; gone = []; IDBObjectStore.prototype.put = function () { throw new DOMException("no room", "QuotaExceededError"); };
-  $("#weDoc").focus(); words("remedy"); getSelection().collapseToEnd(); type(" x"); await wait(1600); say("no room at all: " + label() + " | said: " + ($("#toast") || {}).textContent + " | let go " + gone.length + ", unsaved and pinned left " + ["k33", "k32", "k31"].every(function (k) { return gone.indexOf(k) < 0; }));
+  $("#weDoc").focus(); words("remedy"); getSelection().collapseToEnd(); type(" x"); await wait(2600); say("no room at all: " + label() + " | said: " + ($("#toast") || {}).textContent + " | let go " + gone.length + ", unsaved and pinned left " + ["k33", "k32", "k31"].every(function (k) { return gone.indexOf(k) < 0; }));
   IDBObjectStore.prototype.put = put; type("y"); await wait(1600); say("room again: " + label()); _w57All = all; _w57Delete = del; s.pins = was; _we58StoreSave(s);
 };

@@ -1051,7 +1051,7 @@ function _wxRoom(full) {
     const size = (e) => [e.file].concat(Object.values(e.assets || {})).reduce((n, f) => n + ((f && f.size) || 0), 0), now = _weSessionId(), pins = _wxPins(), out = [];
     const may = all.filter((e) => !e.dirty && e.savedAt && e.id !== now && !pins.includes(e.id)); let n = all.length, b = all.reduce((t, e) => t + size(e), 0);
     while (may.length && (full ? !out.length : n > WX_ROOM.n || b > WX_ROOM.bytes)) { const e = may.pop(); out.push(e.id); n--; b -= size(e); }
-    return Promise.all(out.map(_w57Delete)).then(() => { if (out.length) { w57Hub(); homeContinueRefresh(); } return out.length; });
+    return Promise.all(out.map(_w57Delete)).then(() => { if (out.length && !we) { w57Hub(); homeContinueRefresh(); } return out.length; });
   });
 }
 function _weSessionDrop() {
