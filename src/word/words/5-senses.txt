@@ -3,7 +3,7 @@ Volume@journal|Volumen|Volume|Volume|المجلد|卷|खंड
 Year@source|Año|Année|Ano|السنة|年份|साल
 Words@count|Palabras|Mots|Palavras|الكلمات|字数|शब्द
 Pages@count|Páginas|Pages|Páginas|الصفحات|页数|पेज
-Letter@paper|Carta|Letter|Carta|Letter|Letter（信纸）|Letter
+Letter@paper|Carta|Lettre US|Carta|ورق Letter|Letter（信纸）|Letter काग़ज़
 Normal@margins|Normales|Normales|Normais|عادية|常规|सामान्य
 Section@place|Sección|Section|Seção|القسم|节|सेक्शन
 Word@count|Palabra|Mot|Palavra|كلمة|字数|शब्द
