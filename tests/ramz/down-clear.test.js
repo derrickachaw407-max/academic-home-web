@@ -1,78 +1,32 @@
-// Ramz's round "go to the newest" button: it never lies over another button or the top bar, it stays inside the
-// visible screen at every letter size, and where there is no clear spot (a short screen, the keyboard up) it stays hidden.
-const fs = require('fs'), path = require('path'), vm = require('vm');
+// Ramz's "go to the newest" button (Version 3): it sits in the row above the message box, in the page's flow, so it never lies
+// over the messages, another button or the top bar, and it stays inside the screen at every letter size. Read as text from the built files.
+const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..', '..');
 let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
 const index = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-const file = fs.readdirSync(ROOT).find((f) => /^p-rzc\.[0-9a-f]{10}\.js$/.test(f) && index.includes(f));
-const src = fs.readFileSync(path.join(ROOT, file), 'utf8');
-const a = src.indexOf('  function place121(b, c) {'), b = src.indexOf('  function downBtn() {');
-ok(a > 0 && b > a, 'the placing code was found in ' + file);
-const place = src.slice(a, b);
-ok(/if \(far && place121\(b, c\) === false\) b\.hidden = true;/.test(src), 'the button hides when no clear spot is found');
-ok(/if \(far\) downSettle\(\);/.test(src) && /function downSettle\(\)[\s\S]{0,900}ResizeObserver[\s\S]{0,400}visualViewport/.test(src), 'the spot is checked again once the page settles and when sizes change');
-
-const R = (l, t, w, h) => ({ left: l, top: t, width: w, height: h, right: l + w, bottom: t + h });
-function el(o) {
-  return Object.assign({ style: {}, children: [], getClientRects() { return this.rect && this.rect.width ? [this.rect] : []; },
-    getBoundingClientRect() { return this.rect; }, contains(e) { return e === this || this.children.includes(e); }, closest() { return null; },
-    querySelectorAll() { return []; } }, o);
-}
-// one screen: w wide, h tall; top bar of height bar; message box from cTop to h; button 44 drawn at zoom k, 46 above the box
-function run(o) {
-  const k = o.k || 1, c = el({ rect: R(0, o.cTop, o.w, o.h - o.cTop), offsetWidth: o.w / k, clientTop: 0, clientLeft: 0 });
-  // the box is drawn at zoom k; the button sits 46 above it; while it rises into view it is drawn 22 lower, which must not count
-  const btn = el({ offsetWidth: 44, offsetHeight: 44, offsetTop: -46, offsetParent: c });
-  const drawn = (l) => R(c.rect.left + l * k, o.cTop - 46 * k + (o.rising ? 22 : 0), 44 * k, 44 * k);
-  btn.getBoundingClientRect = function () { return drawn(parseFloat(this.style.left) || 0); };
-  const topBar = el({ rect: R(0, 0, o.w, o.bar) });
-  const others = (o.buttons || []).map((r) => el({ rect: r }));
-  const screen = el({ querySelectorAll: (q) => /button/.test(q) ? others.concat([btn]) : [] });
-  c.closest = () => screen;
-  const list = el({ rect: R(0, o.bar, o.w, o.cTop - o.bar) });
-  const bub = (o.words || []).map((q) => el({ rect: q, words: [q] }));
-  list.querySelectorAll = () => bub;
-  const ctx = { window: {}, innerWidth: o.w, innerHeight: o.h, D: { querySelector: (q) => /ai-top/.test(q) ? topBar : null, createTreeWalker(b) { let done = false; return { nextNode: () => done ? null : (done = true, { textContent: 'words', owner: b }) }; }, createRange() { let n = null; return { selectNodeContents(x) { n = x; }, getClientRects() { return n && n.owner.words ? n.owner.words : []; } }; } },
-    $: (id) => id === 'remyChatMessages' ? list : null, rtl: () => !!o.rtl, getComputedStyle: () => ({ visibility: 'visible', top: '-46px' }), NodeFilter: { SHOW_TEXT: 4 } };
-  ctx.window.visualViewport = o.kb ? { offsetLeft: 0, offsetTop: 0, width: o.w, height: o.h } : null;
-  vm.createContext(ctx); vm.runInContext(place + '\nthis.res = place121(B, C);', Object.assign(ctx, { B: btn, C: c }));
-  const r = btn.getBoundingClientRect();
-  const clear = !others.some((e) => { const q = e.rect; return q.right > r.left && q.left < r.right && q.bottom > r.top && q.top < r.bottom; }) && r.top >= o.bar;
-  return { res: ctx.res, r, clear, inside: r.left >= 0 && r.right <= o.w };
-}
-// 360 wide, Largest letters (zoom 1.38), plenty of room: shown, inside the screen, clear of the top bar
-let t = run({ w: 360, h: 800, bar: 179, cTop: 680, k: 1.38 });
-ok(t.res !== false && t.inside && t.clear, '360 wide, Largest letters: shown inside the screen (' + Math.round(t.r.left) + ' to ' + Math.round(t.r.right) + ')');
-// 414 wide, normal letters: at the end of the row, as before
-t = run({ w: 414, h: 896, bar: 100, cTop: 820 });
-ok(t.res !== false && Math.round(t.r.right) === 400, '414 wide: at the end of the row, 14 from the edge (' + Math.round(t.r.right) + ')');
-// right to left: at the start
-t = run({ w: 414, h: 896, bar: 100, cTop: 820, rtl: 1 });
-ok(t.res !== false && Math.round(t.r.left) === 14, 'right to left: at the other end (' + Math.round(t.r.left) + ')');
-// a short screen (340 tall, Largest): the top bar reaches below where the button would go, so it stays hidden
-t = run({ w: 360, h: 340, bar: 179, cTop: 221, k: 1.38 });
-ok(t.res === false, '360 by 340, Largest letters: hidden, because it would lie over the top bar');
-t = run({ w: 320, h: 340, bar: 179, cTop: 221, k: 1.38 });
-ok(t.res === false, '320 by 340, Largest letters: hidden too');
-// the keyboard up: the visible screen ends above the box top; the button must fit in it
-t = run({ w: 320, h: 482, bar: 179, cTop: 399, k: 1.38, kb: 1 });
-ok(t.res !== false && t.inside && t.clear, '320 wide, keyboard up, Largest: shown, inside and clear (' + Math.round(t.r.left) + ',' + Math.round(t.r.top) + ')');
-// a round button where the end spot is: the button moves to the middle
-t = run({ w: 414, h: 896, bar: 100, cTop: 820, buttons: [R(340, 760, 60, 60)] });
-ok(t.res !== false && t.clear, 'another round button at the end: it moves clear (' + Math.round(t.r.left) + ')');
-// the keyboard leaves too little: the button would reach under the keyboard's top
-t = run({ w: 320, h: 380, bar: 179, cTop: 399, k: 1.38, kb: 1 });
-ok(t.res === false, 'keyboard up, visible screen ends above the button: hidden');
-// measured while it is still rising into view: the same answer as when it has settled
-t = run({ w: 414, h: 896, bar: 100, cTop: 820, rising: 1 });
-ok(t.res !== false && Math.round(t.r.right) === 400, 'measured while it rises into view: still at the end of the row');
-// words under every spot and no button: it still shows, as before, at the end of the row
-t = run({ w: 414, h: 896, bar: 100, cTop: 820, words: [R(0, 760, 414, 60)] });
-ok(t.res !== false && Math.round(t.r.right) === 400, 'words under every spot: still shown (words give way only where they can)');
-// words at the end, none in the middle: it goes to the middle
-t = run({ w: 414, h: 896, bar: 100, cTop: 820, words: [R(300, 760, 114, 60)] });
-ok(t.res !== false && t.r.left < 300, 'words at the end only: it moves to a spot with no words (' + Math.round(t.r.left) + ')');
-// buttons at all three spots: hidden
-t = run({ w: 414, h: 896, bar: 100, cTop: 820, buttons: [R(0, 770, 414, 40)] });
-ok(t.res === false, 'buttons under every spot: hidden');
+const pick = (re) => fs.readdirSync(ROOT).filter((f) => re.test(f) && index.includes(f));
+const [jf] = pick(/^p-rzc\.[0-9a-f]{10}\.js$/), [cf] = pick(/^p-rzc\.[0-9a-f]{10}\.css$/);
+ok(!!jf && !!cf, 'the chat files were found (' + jf + ', ' + cf + ')');
+const src = fs.readFileSync(path.join(ROOT, jf), 'utf8'), css = fs.readFileSync(path.join(ROOT, cf), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+// 1. the row takes the button in: it is moved into #rz3Row whenever it is somewhere else
+ok(/var dn = \$\("rzcDown"\); if \(dn && dn\.parentNode !== row\) row\.appendChild\(dn\);/.test(src), 'the button is held in the row above the message box');
+// 2. nothing places it by hand over the messages
+const down = src.slice(src.indexOf('  function downBtn() {'), src.indexOf('  // the app\'s older button for the same thing gives way'));
+ok(down.length > 100, 'the button\'s own code was found');
+ok(!/style\.(left|right|top|bottom|insetInline\w*)\s*=/.test(down), 'its code gives it no place of its own over the messages');
+ok(!/place121/.test(src), 'the old floating placement is gone');
+// 3. the style keeps it in the row's flow, ahead of every older rule that floated it
+const mine = 'html.rzc-stage:not(#z1#z2#z3#z4#z5) body #screen-ai #rzcDown.rzc-down';
+const rule = (css.match(/html\.rzc-stage:not\(#z1#z2#z3#z4#z5\) body #screen-ai #rzcDown\.rzc-down \{[^}]*\}/) || [''])[0];
+ok(/position: static !important/.test(rule) && /inset: auto !important/.test(rule) && /transform: none !important/.test(rule), 'it stays in the row\'s flow (static, no offsets)');
+const every = pick(/^(app|p)-[\w.-]+\.[0-9a-f]{10}\.css$/).map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')).join('\n');
+const older = [...every.matchAll(/([^{}]*(?:#rzcDown|\.rzc-down)[^{}]*)\{([^}]*position:\s*(?:absolute|fixed)[^}]*)\}/g)].flatMap((m) => m[1].split(',').map((s) => s.trim())).filter((s) => !/::(after|before)/.test(s));
+const weight = (s) => { const t = s.replace(/:not\(([^)]*)\)/g, ' $1 '); return [(t.match(/#[\w-]+/g) || []).length, (t.match(/\.[\w-]+|\[[^\]]+\]|:(?!:)[\w-]+/g) || []).length, (t.match(/(^|[\s>+~])[a-z]+/g) || []).length]; };
+const beats = (a, b) => { const x = weight(a), y = weight(b); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return true; };
+ok(older.every((s) => beats(mine, s)), 'every older rule that floated it gives way (' + older.length + ')');
+// 4. on the smallest screens it gives way to the box, and hidden means hidden
+ok(/html\.rzc-stage\.rzc-tiny:not\(#z1#z2#z3#z4#z5\) body #screen-ai #rzcDown\.rzc-down \{ display: none !important; \}/.test(css), 'on the tiniest screens it is not drawn');
+ok(/#rzcDown\.rzc-down\[hidden\] \{ display: none !important; \}/.test(css), 'while hidden it takes no room');
+// 5. its pressable area reaches 44 high (38 drawn, 3 more above and below)
+ok(/height: 38px !important/.test(rule) && /#rzcDown\.rzc-down::after \{ content: ""; position: absolute; inset: -3px 0; \}/.test(css), 'its pressable area is 44 high');
 console.log(fails ? fails + ' FAILED' : 'ALL PASS'); process.exit(fails ? 1 : 0);

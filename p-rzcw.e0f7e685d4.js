@@ -1,6 +1,13 @@
 /* Academic-Home 11.6: the words of Ramz's live chat (p-rzc) in Spanish, French, Portuguese, Arabic, Chinese and Hindi, in that order;
    fetched only when one of them is chosen */
 window.RZCW = {
+"Latest messages": ["Últimos mensajes", "Derniers messages", "Últimas mensagens", "أحدث الرسائل", "最新消息", "नए संदेश"],
+"Home": ["Inicio", "Accueil", "Início", "الرئيسية", "首页", "होम"],
+"Previous": ["Anterior", "Précédent", "Anterior", "السابق", "上一张", "पिछला"],
+"Add a photo or a file": ["Añade una foto o un archivo", "Ajouter une photo ou un fichier", "Adicionar uma foto ou um arquivo", "أضف صورة أو ملفًا", "添加照片或文件", "फ़ोटो या फ़ाइल जोड़ें"],
+"Photos": ["Fotos", "Photos", "Fotos", "الصور", "照片", "फ़ोटो"],
+"Camera": ["Cámara", "Appareil photo", "Câmera", "الكاميرا", "相机", "कैमरा"],
+"Files": ["Archivos", "Fichiers", "Arquivos", "الملفات", "文件", "फ़ाइलें"],
 "Source: {s}": ["Fuente: {s}", "Source : {s}", "Fonte: {s}", "المصدر: {s}", "来源：{s}", "स्रोत: {s}"],
 "You: {r}. Tap to take it back": ["Tú: {r}. Toca para quitarlo", "Vous : {r}. Touchez pour l’enlever", "Você: {r}. Toque para tirar", "أنت: {r}. انقر لإزالتها", "你：{r}。点按可撤回", "आप: {r}. हटाने के लिए टैप करें"],
 "Explain this part more simply": ["Explica esta parte de forma más sencilla", "Explique cette partie plus simplement", "Explique esta parte de um jeito mais simples", "اشرح هذا الجزء ببساطة أكثر", "把这部分讲得更简单些", "यह हिस्सा और आसान करके समझाओ"],
