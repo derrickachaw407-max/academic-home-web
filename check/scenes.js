@@ -181,6 +181,7 @@
   };
   S.tray = async function () {
     await wait(1500);
+    var dn=document.getElementById('rzcDown'); if(dn&&!dn.hidden&&dn.getClientRects().length){ dn.click(); await wait(1200); }
     var m=[].filter.call(document.querySelectorAll('#rz3Row button'),function(b){return b.getAttribute('aria-expanded')==='false'&&b.getClientRects().length})[0]; if(!m) return say('tray: no More');
     m.click(); await wait(1000);
     var r=document.getElementById('rz3Row'), rr=r.getBoundingClientRect(), p=document.getElementById('aiRemyPanel'), top=document.querySelector('#screen-ai .ai-top').getBoundingClientRect();
