@@ -164,3 +164,17 @@ window.roomTest = async function () {
   $("#weDoc").focus(); words("remedy"); getSelection().collapseToEnd(); type(" x"); await wait(2600); say("no room at all: " + label() + " | said: " + ($("#toast") || {}).textContent + " | let go " + gone.length + ", unsaved and pinned left " + ["k33", "k32", "k31"].every(function (k) { return gone.indexOf(k) < 0; }));
   IDBObjectStore.prototype.put = put; type("y"); await wait(1600); say("room again: " + label()); _w57All = all; _w57Delete = del; s.pins = was; _we58StoreSave(s);
 };
+
+// this document compared with another file: what is marked, and that keeping all gives this one back and refusing all gives the other
+window.cmpTest = async function () {
+  var T = function (r) { return _wxLive(r || $("#weDoc")).replace(/\s+/g, " ").trim(); }, live = function () { return T(); };
+  wxAllChanges(true); await wait(300); var mine = live(), other = await fixture("study2"), t = document.createElement("template"); t.innerHTML = other.blocks.map(_wxForeign).join("");
+  var box = document.createElement("div"); box.appendChild(t.content.cloneNode(true)); var theirs = T(box);
+  await _wxCompareWith(new File(["PK"], "study2.docx")); await wait(900);
+  say("marked " + _wxChanges().length + ", said: " + (($("#toast") || $(".toast") || {}).textContent || ""));
+  _wxChanges().slice(0, 14).forEach(function (c) { say((c.kind || c.k || "") + " " + (c.text || (c.el && c.el.textContent) || "").slice(0, 60)); });
+  var diff = function (a, b) { if (a === b) return "same"; var k = 0; while (a[k] === b[k]) k++; return "at " + k + ": " + a.slice(Math.max(0, k - 20), k + 40) + " / " + b.slice(Math.max(0, k - 20), k + 40); };
+  wxAllChanges(true); await wait(400); say("all kept: " + diff(live(), mine)); weUndo(); await wait(400);
+  wxAllChanges(false); await wait(400); say("all refused: " + diff(live(), theirs)); weUndo(); await wait(300); weUndo(); await wait(400); say("two undos: " + diff(live(), mine));
+  say("errors " + ERRS.join(" | "));
+};
