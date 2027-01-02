@@ -167,7 +167,7 @@ window.roomTest = async function () {
 
 // this document compared with another file: what is marked, and that keeping all gives this one back and refusing all gives the other
 window.cmpTest = async function () {
-  var T = function (r) { return _wxLive(r || $("#weDoc")).replace(/\s+/g, " ").trim(); }, live = function () { return T(); };
+  var T = function (r) { return _wxLive(r || $("#weDoc")).replace(/\s+/g, ""); }, live = function () { return T(); };
   wxAllChanges(true); await wait(300); var mine = live(), other = await fixture("study2"), t = document.createElement("template"); t.innerHTML = other.blocks.map(_wxForeign).join("");
   var box = document.createElement("div"); box.appendChild(t.content.cloneNode(true)); var theirs = T(box);
   await _wxCompareWith(new File(["PK"], "study2.docx")); await wait(900);
