@@ -3,6 +3,8 @@ window.langTest = async function (part) {
   var out = {}, n = 0, all = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }, q = function (s) { return document.querySelector(s); };
   var ok = /^(Ramz|Word|PDF|PNG|JPG|Scholar|Academic|Home|DOI|APA|Harvard|MLA|Chicago|Vancouver|IEEE|Times|New|Roman|Arial|Calibri|Cambria|Georgia|Garamond|Verdana|Tahoma|Trebuchet|MS|Century|Gothic|Courier|Aptos|Palatino|Linotype|Helvetica|Segoe|UI|Ctrl|Alt|Shift|Enter|Esc|Tab|Space|Google|Docs|MB|KB|cm|in|pt|Smith|Aa|docx|doc|txt|pdf|Legal|Letter|II|III|ii|iii|F\d+)$/;
   var left = function (t) { return !!t && /[A-Za-z]{2}/.test(t) && t.split(/[^A-Za-z]+/).some(function (w) { return w.length > 1 && !ok.test(w); }); };
+  var L = _wxLang(), M = {}, V = {}, norm = function (t) { return t.replace(/\d[\d,.]*\d|\d/g, "#").replace(/\{\d\}/g, "#"); };
+  if (/^(es|fr|pt)$/.test(L)) { var m = _wxMap(); Object.keys(m).forEach(function (k) { M[norm(k.replace(/@\w+$/, ""))] = norm(m[k]); V[norm(m[k])] = 1; }); var l0 = left; left = function (t) { if (!l0(t)) return false; t = norm(t.replace(/\s+/g, " ").trim()); return !V[t] && !V[t.replace(/ \([^()]*\)$/, "")] && !/^(.*): (.*)$/.test(t) || (M[t] && M[t] !== t && !V[t]); }; }
   var seen = function (r, where) {
     var w = document.createTreeWalker(r, NodeFilter.SHOW_TEXT);
     while (w.nextNode()) { var p = w.currentNode.parentElement, t = w.currentNode.nodeValue.replace(/\s+/g, " ").trim(); if (!left(t) || out[t] || p.closest("[contenteditable],[translate=no],.notranslate,textarea,script,style,math,kbd,option") || !p.getClientRects().length || getComputedStyle(p).visibility === "hidden") continue; out[t] = where; }

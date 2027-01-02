@@ -319,7 +319,7 @@ function wxTools() {
 function wxFit() {
   const box = document.querySelector("#wxTools .wx-line"); if (!box || WX.bar === "all") return;
   const mo = _wxId("wxMore"), al = box.querySelector('[data-t="align"]'), set = (b, on) => { b.hidden = !on; const n = b.nextElementSibling; if (n && n.classList.contains("wx-arr")) n.hidden = !on; };
-  const bs = Array.from(box.querySelectorAll("[data-t]")), over = () => box.scrollWidth > box.clientWidth + 1, more = !!(WX_MORE[WX.tab] || WX.kept.length);
+  const bs = Array.from(box.querySelectorAll("[data-t]")), pad = parseFloat(getComputedStyle(box).paddingInlineEnd) || 0, over = () => { const k = Array.from(box.children).filter((c) => !c.hidden).pop(), r = box.getBoundingClientRect(), l = k.getBoundingClientRect(); return box.scrollWidth > box.clientWidth + 1 || (_wxRtl() ? l.left < r.left + pad - 1 : l.right > r.right - pad + 1); }, more = !!(WX_MORE[WX.tab] || WX.kept.length);
   bs.forEach((b) => set(b, b !== al)); mo.hidden = !more; box.querySelectorAll(".wx-v").forEach((v) => (v.hidden = false));
   const out = [], named = WX.tab !== "text";
   box.classList.remove("wx-near"); if (named && over()) box.classList.add("wx-near"); // names a little closer, before any of them steps aside
