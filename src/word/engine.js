@@ -2497,32 +2497,6 @@ function _wgTitleGuess() {
 function _wgKey(e) {
   "Enter" !== e.key || e.shiftKey || (e.preventDefault(), weGuideStatements());
 }
-function _wgAsked(e) {
-  const t = _wg();
-  return (
-    "vancouver" === t.style && t.marks && (e.cite_marks = t.marks),
-    "other" === t.style && t.other && (e.cite_other = t.other),
-    t.kinds && t.kinds.length && (e.kinds = t.kinds),
-    t.lang && (e.language = t.lang),
-    e
-  );
-}
-function weGuideClose(e) {
-  const t = document.getElementById("weGuide");
-  if (t && !t.hidden) {
-    if (((t.hidden = !0), document.getElementById("wordEd").classList.remove("we-ai-open"), !e)) {
-      const e = we && we.guide,
-        t = document.getElementById("wgBack");
-      t && (t.hidden = !(e && e.items.length));
-    }
-    setTimeout(_weFit, 0);
-  }
-}
-function _wgTopic() {
-  const e = _wg(),
-    t = document.getElementById("wgTopic");
-  return (t && t.value.trim() && (e.topic = t.value.trim().slice(0, 300)), (e.recent = !!(document.getElementById("wgRecent") || {}).checked), e.topic);
-}
 async function _wgCall(e, t, n) {
   const o = _wg();
   if (!o) return null;
@@ -2622,40 +2596,6 @@ function weGuideKind(k) {
 function weGuidePickClear() {
   const e = _wg();
   e && ((e.pick = {}), _wgPaintList());
-}
-function weGuideAddChosen() {
-  const e = _wg();
-  if (!e) return;
-  const l = e.items
-    .map(function (t, n) {
-      return [t, n];
-    })
-    .filter(function (x) {
-      return e.pick && e.pick[x[0].id] && !x[0].added && !_wgClash(x[0]);
-    });
-  if (!l.length) return;
-  const st = window.showToast,
-    was = e.items.filter(function (t) {
-      return t.added;
-    }).length;
-  window.showToast = function () {};
-  try {
-    l.forEach(function (x) {
-      try {
-        weGuideAdd(x[1]);
-      } catch (t) {}
-    });
-  } finally {
-    window.showToast = st;
-  }
-  e.pick = {};
-  const got =
-    e.items.filter(function (t) {
-      return t.added;
-    }).length - was;
-  innerWidth < 900 && weGuideOpen(!0);
-  _wgPaintList();
-  showToast(1 === got ? "Added, with its reference" : "Added to your page, with their citations and references.");
 }
 function weGuideEdit(i) {
   const e = _wg(),
@@ -2895,29 +2835,6 @@ function _wgPlaceRef(e) {
     !0
   );
 }
-function weGuideRef(e) {
-  const t = _wg(),
-    n = t.items[e];
-  n &&
-    n.ref &&
-    (_weSnap("paste"), _wgPlaceRef(n), _weNormalize(), _weRenumber(), _weChanged(), _wePagSoon(), _wgPaintList(), showToast("Reference added to your list."));
-}
-function weGuideRefsAll() {
-  const e = _wg(),
-    t = _wgRefsPending();
-  if (!t.length) return;
-  _weSnap("paste");
-  let n = 0;
-  (t.forEach(function (e) {
-    _wgPlaceRef(e) && n++;
-  }),
-    _weNormalize(),
-    _weRenumber(),
-    _weChanged(),
-    _wePagSoon(),
-    _wgPaintList(),
-    showToast(n + " reference" + (1 === n ? "" : "s") + " added under " + e.refTitle + ", in order."));
-}
 function _wgInsertHeading(e) {
   const t = _weDoc();
   _weSnap("paste");
@@ -2950,44 +2867,6 @@ function _wgHasRefs() {
   return Array.prototype.some.call(t.querySelectorAll(":scope > .we-p"), function (e) {
     return -1 !== n.indexOf(e.innerText.trim().toLowerCase());
   });
-}
-function weGuideAdd(e) {
-  const t = _wg(),
-    n = t.items[e];
-  if (!n || n.added) return;
-  const o = _wgClash(n);
-  if (o) return (showToast("Its citation matches one already in your page. Pick another statement.", 6e3), void _wgPaintList());
-  const a = _wgSentence(n);
-  _weBack();
-  const i = window.getSelection();
-  let s = i.rangeCount && _weDoc().contains(i.getRangeAt(0).commonAncestorContainer) ? _weParaOf(i.getRangeAt(0).startContainer) : null;
-  if ((s && s.dataset.ref && (s = null), s && /title|heading/i.test(s.dataset.style || "") && (s = null), _weSnap("paste"), s)) {
-    const e = i.getRangeAt(0);
-    (e.collapse(!1), i.removeAllRanges(), i.addRange(e));
-    const t = _wgTextBefore(e),
-      n = _weHasWords(s) && t && !/\s$/.test(t) ? " " : "";
-    document.execCommand("insertText", !1, n + a);
-  } else {
-    const e = document.createElement("p");
-    ((e.className = "we-p"), (e.dataset.style = we.data.default), (e.textContent = a));
-    const t = _weDoc(),
-      n = _wgHasRefs() ? _wgRefsSection() : null;
-    if (n) t.insertBefore(e, n.head);
-    else {
-      const n = t.lastElementChild;
-      n && n.classList.contains("we-p") && !_weHasWords(n) ? t.insertBefore(e, n) : t.appendChild(e);
-    }
-    _weCaretAt(e, !1);
-  }
-  (_weKeep(),
-    (n.added = !0),
-    n.ref && (t.used[_wgRefId(n)] = { key: n.cite, group: n.ref.group || _wgGroupOf(n.cite), doi: n.ref.doi || null, url: n.ref.url || null }),
-    _weNormalize(),
-    _weRenumber(),
-    _weChanged(),
-    _wePagSoon(),
-    _wgPaintList(),
-    window.innerWidth < 900 ? (weGuideClose(), showToast("Added, with its citation", 4200)) : showToast("Added, with its citation"));
 }
 function _wgTextBefore(e) {
   try {
