@@ -82,6 +82,33 @@
   S.call = async function (n) { var a = n.split(":"), f = a.shift(); try { W[f].apply(W, a); } catch (e) { say(f + ": " + e.message); } await wait(1200); };
   // with a mouse over the newest answer's first part: the bar at its corner (laptop)
   S.hov = async function () { var a = W.$$("#remyChatMessages article.rzc-a"), p = a.length && a[a.length - 1].querySelector(".rzc-p"); if (!p) return say("hov: no answer"); p.scrollIntoView({ block: "center" }); await wait(300); p.dispatchEvent(new MouseEvent("mouseover", { bubbles: true, clientX: 10, clientY: 10 })); await wait(600); };
+  // which letters are really drawn: every face Ramz uses, whether it loaded, and every element with words in Ramz's places
+  S.letters = async function (n) {
+    await D.fonts.ready; await wait(400);
+    var faces = []; D.fonts.forEach(function (f) { if (/^"?Ramz/.test(f.family)) faces.push(f.family.replace(/"/g, "") + " " + f.weight + (f.style === "italic" ? " italic" : "") + " " + f.status); });
+    var places = "#screen-ai, #x93Full, #rzPanel, #aiMorePop, #chatsBackdrop, #memoryBackdrop, #aiIdeasBackdrop, #quizzesBackdrop, #quizSetupBackdrop, #aiToolsBackdrop, #studySession, #examBackdrop, #examSession";
+    var bad = [], seen = 0;
+    W.$$(places.split(", ").map(function (p) { return p + " *"; }).join(", ")).forEach(function (e) {
+      if (!e.offsetWidth || ![].some.call(e.childNodes, function (c) { return c.nodeType === 3 && c.textContent.trim(); })) return;
+      if (e.closest(".rz-hand, .rzc-paper, .rzc-ta, .rzc-code, code, pre")) return; seen++;
+      var ff = getComputedStyle(e).fontFamily; if (!/^"?Ramz"?/.test(ff)) bad.push((e.id || e.className || e.tagName).toString().slice(0, 28) + ": " + ff.slice(0, 30));
+    });
+    var c = D.createElement("canvas").getContext("2d"), w = function (f) { c.font = f; return c.measureText("Delete all chats 10 messages 9:40 2,050").width.toFixed(1); };
+    say((n || "letters") + ": faces " + faces.join(", ") + " | elements " + seen + ", not Ramz " + bad.length + (bad.length ? " (" + bad.slice(0, 6).join("; ") + ")" : "") + " | width Ramz " + w("400 17px Ramz") + " vs Manrope " + w('400 17px "Ramz Wait"'));
+  };
+  // every button, field and choice on what is open now, by name, to compare one version with another
+  S.count = async function (n) {
+    var open = W.$$(".modal-backdrop").filter(function (b) { return b.style.display === "flex" || b.style.display === "block"; })[0] || D.getElementById("screen-ai");
+    var l = [].slice.call(open.querySelectorAll("button, a[href], input, select, textarea, [role=tab], [role=option], option")).filter(function (e) { return e.offsetWidth || e.tagName === "OPTION"; })
+      .map(function (e) { return (e.getAttribute("aria-label") || e.textContent || e.placeholder || e.type || e.tagName).replace(/\s+/g, " ").trim().slice(0, 30); });
+    say((n || "count") + " " + l.length + ": " + l.join(" | "));
+  };
+  // where the top row's buttons stand, from each edge, and where their signs stand
+  S.edges = async function (n) {
+    var open = W.$$(".modal-backdrop").filter(function (b) { return b.style.display === "flex"; })[0], h = open && open.querySelector(".modal-head"); if (!h) return say("edges: none");
+    var bs = [].slice.call(h.querySelectorAll("button, a")).filter(function (b) { return b.offsetWidth; }), W0 = innerWidth;
+    say((n || "edges") + ": " + bs.map(function (b) { var r = b.getBoundingClientRect(), s = b.querySelector("svg"), q = s ? s.getBoundingClientRect() : r; return (b.getAttribute("aria-label") || "?") + " box " + Math.round(r.left) + "-" + Math.round(W0 - r.right) + " size " + Math.round(r.width) + "x" + Math.round(r.height) + " sign " + Math.round(q.left) + "-" + Math.round(W0 - q.right); }).join(" ; "));
+  };
   // for the picture: the words let go of the keyboard, the keyboard stays drawn, and the caret is drawn where it stood
   async function still() {
     var a = D.activeElement; if (!a || a === D.body) return; W.CKHOLD = true; var s = getSelection(), r = s.rangeCount ? s.getRangeAt(0) : null, b = null;
