@@ -1539,9 +1539,15 @@ function _weRenameCells(e) {
   });
 }
 
+// a break goes in before chosen words: it never takes them away
+function _wxBackBefore() {
+  _weBack();
+  const s = window.getSelection();
+  if (s.rangeCount && !s.isCollapsed) s.collapseToStart();
+}
 function wePageBreak() {
   if (!we) return;
-  _weBack();
+  _wxBackBefore();
   const e = window.getSelection(),
     t = e.rangeCount ? _weParaOf(e.getRangeAt(0).startContainer) : null;
   if (!t || t.closest(".we-cell")) return void showToast("Put the cursor where the new page starts.");
@@ -7195,7 +7201,7 @@ function _we58iSelectAll() {
   (n.removeAllRanges(), n.addRange(t), _weKeep());
 }
 function _we58iBlankPage() {
-  we && (_weBack(), wePageBreak(), wePageBreak(), showToast("A blank page is in; your writing carries on after it."));
+  we && (wePageBreak(), _weKeep(), wePageBreak(), showToast("A blank page is in; your writing carries on after it."));
 }
 
 

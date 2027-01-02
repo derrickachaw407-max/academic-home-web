@@ -150,7 +150,7 @@ const _wxColKind = () => { const c = _wePage().cols; return !c ? 1 : !c.cw ? c.n
 function wxLineNos(o) { _wxSecSet((p) => { if (!o) { delete p.ln; return; } p.ln = Object.assign({ by: 1, s: 1, re: "newPage", d: 0 }, p.ln || {}, o); }, _wxOneSec()); }
 function wxNoLineNo() { _weBack(); const all = _weSelParas(); if (!all.length) return; _weSnap("format"); const off = !all.every((p) => p.dataset.nln === "1"); all.forEach((p) => { if (off) p.dataset.nln = "1"; else delete p.dataset.nln; }); _weMenusClose(); _weChanged(); _wePagSoon(); }
 function wxPageFmt(o) { _wxSecSet((p) => { const n = Object.assign({}, p.pn || {}, o); if (!n.f || n.f === "decimal") delete n.f; if (n.s == null || n.s === "") delete n.s; if (Object.keys(n).length) p.pn = n; else delete p.pn; }, true); }
-function wxColBreak() { _weBack(); const n = document.createElement("span"); n.className = "we-atom we-break"; n.contentEditable = "false"; n.dataset.brk = "column"; n.textContent = "Column break"; _weSnap("enter"); _weMenusClose(); _wxPut(n); }
+function wxColBreak() { _wxBackBefore(); const n = document.createElement("span"); n.className = "we-atom we-break"; n.contentEditable = "false"; n.dataset.brk = "column"; n.textContent = "Column break"; _weSnap("enter"); _weMenusClose(); _wxPut(n); }
 
 /* ---------- named places, and words that point at them ---------- */
 const _wxNames = (p) => (p.dataset.bm || "").split(" ").filter(Boolean);

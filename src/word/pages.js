@@ -51,7 +51,7 @@ function wxHyphens(on) { _weSnap("page"); we.data.hy = !!on; _wxHyphen(); _weMen
 // the start of each section shows on the break before it
 function _wxSecLabels(secs) { secs.forEach((s, i) => { if (s.el) { const st = secs[i + 1].p.st || "nextPage"; if (s.el.dataset.st !== st) s.el.dataset.st = st; } }); }
 function _wxSecBreak(st) {
-  _weBack(); const r = getSelection().rangeCount ? getSelection().getRangeAt(0) : null, p = r && _weParaOf(r.startContainer); if (!p || p.parentNode !== _weDoc()) return showToast("Put the cursor in the text first, outside a table.");
+  _wxBackBefore(); const r = getSelection().rangeCount ? getSelection().getRangeAt(0) : null, p = r && _weParaOf(r.startContainer); if (!p || p.parentNode !== _weDoc()) return showToast("Put the cursor in the text first, outside a table.");
   const secs = _wxSecs(), i = _wxSecHere(secs), own = Object.assign({}, secs[i].p); _weSnap("page"); _weEnter(); const b = _weParaOf(getSelection().getRangeAt(0).startContainer), a = b && b.previousElementSibling; if (!a || !a.classList.contains("we-p")) return;
   a.dataset.sect = "1"; a.dataset.sec = JSON.stringify(own); const next = Object.assign({}, own, { st: st }); if (secs[i].el) { const e = b.dataset.sect ? b : secs[i].el; e.dataset.sec = JSON.stringify(next); } else we.data.end = next;
   const hf = we.data.hf || (we.data.hf = []); while (hf.length < secs.length) hf.push({ tp: false, h: null, f: null }); const h = hf[i] || {}, lk = (x) => (x ? Object.assign({}, x, { lk: true }) : null); hf.splice(i + 1, 0, { tp: false, h: lk(h.h), f: lk(h.f), h1: null, f1: null }); _wxHfMove(i + 1, 1);

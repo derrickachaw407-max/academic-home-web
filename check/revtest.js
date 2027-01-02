@@ -149,3 +149,9 @@ window.chipTest = async function () {
   $("#weDoc").focus(); words("few universities"); document.dispatchEvent(new Event("selectionchange")); await wait(500); say("words of the document: " + chip());
   var t = document.createElement("textarea"); t.value = "some words elsewhere"; t.style.cssText = "position:fixed;top:0;left:0;z-index:99999"; document.body.appendChild(t); say("a box outside the editor: " + await pick(t)); t.hidden = true;
 };
+// breaks put in while words are chosen: the words stay, and one Undo takes the break back
+window.breakTest = async function () {
+  var d = $("#weDoc"), txt = function () { return d.innerText.replace(/\s+/g, " ").trim(); }, was = txt();
+  var go = async function (name, f) { d.focus(); words("few universities"); _weKeep(); _weToolState(); await wait(100); var n = we.undo.length, pg = we.pages; f(); await wait(500); var same = txt().replace(/ ?Column break ?/g, " ") === was; say(name + ": words kept " + same + ", pages " + pg + " to " + we.pages + ", steps " + (we.undo.length - n)); var k = we.undo.length - n; weUndo(); await wait(400); say("  one undo: " + (txt() === was && we.pages === pg ? "back" : "not back, pages " + we.pages)); while (--k > 0) weUndo(); await wait(200); };
+  await go("page break", wePageBreak); await go("blank page", _we58iBlankPage); await go("next page section", function () { _wxSecBreak("nextPage"); }); await go("same page section", function () { _wxSecBreak("continuous"); }); await go("two columns", function () { wxColumns(2); });
+};
