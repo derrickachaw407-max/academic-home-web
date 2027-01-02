@@ -6826,6 +6826,7 @@ function _weFit314() {
   if (
     (t.classList.remove("reflow", "paged", "reading"),
     (t.style.width = ""),
+    (t.style.marginInline = ""),
     (t.style.padding = ""),
     (n.style.padding = ""),
     (n.style.minHeight = ""),
@@ -6844,12 +6845,13 @@ function _weFit314() {
       (r = WE58Z.forceR || _we58ZR("pages" === we.z58.m ? we.z58.back || { m: "width" } : we.z58)),
       t.style.setProperty("--wk", r.toFixed(3)),
       (t.style.width = Math.round(o.w * WE_PX * r) + "px"),
+      (t.style.marginInline = Math.max(s < 700 ? 8 : 24, Math.floor((s - Math.round(o.w * WE_PX * r)) / 2)) + "px"), // a page wider than the screen still shows its edge
       (n.style.padding = Math.round(o.mt * WE_PX * r) + "px " + Math.round(o.mr * WE_PX * r) + "px 0 " + Math.round(o.ml * WE_PX * r) + "px"));
   _wxEd().classList.toggle("wx-pgs", t.classList.contains("paged"));
   ((we.zoom = r),
     _we58ZShow(),
     _wePaginate(),
-    "print" === a && "text" === we.z58.m && (e.scrollLeft = Math.max(0, Math.round(o.ml * WE_PX * r) - (s < 700 ? 8 : 24))),
+    "print" === a && "text" === we.z58.m && (e.scrollLeft = Math.round(o.ml * WE_PX * r)),
     WE58Z.ov && _we58PvSoon());
 }
 function weZoomSet(e) {
