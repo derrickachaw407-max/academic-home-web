@@ -288,7 +288,7 @@ function _wxDraw(rows) {
 function _wxBtn(id, rank, named) {
   const t = WX_T[id], tip = _wxT(t.n) + (t.k ? " (" + _wxKeys(t.k) + ")" : ""), lab = id === "style" || id === "font" || id === "size", att = ' data-t="' + id + '"' + (rank ? ' data-p="' + rank + '"' : "") + (t.m ? ' aria-haspopup="menu"' : "") + (t.on ? ' aria-pressed="false"' : "") + ' aria-label="' + _weEsc(t.n) + '"';
   if (lab) return '<button type="button" class="wx-pick wx-' + id + '"' + att + ' title="' + _weEsc(tip) + '"><span data-v="' + id + '"></span>' + wxIc("dn", 14) + "</button>";
-  return '<button type="button" class="wx-b' + (named ? " wx-nb" : "") + '"' + att + (named ? "" : ' title="' + _weEsc(tip) + '"') + ">" + _wxMark(t, named ? 21 : 20) + (named ? "<b>" + _weEsc(t.n) + "</b>" : t.m && id !== "align" ? "" : "") + (t.m && !named ? wxIc("dn", 11) : "") + "</button>" + (t.h && !named ? '<button type="button" class="wx-arr" data-h="' + id + '" aria-haspopup="menu" aria-label="' + _weEsc(t.n) + '">' + wxIc("dn", 11) + "</button>" : "");
+  return '<button type="button" class="wx-b' + (named ? " wx-nb" : "") + '"' + att + (named ? "" : ' title="' + _weEsc(tip) + '"') + ">" + _wxMark(t, named ? 21 : 20) + (named ? "<b>" + _weEsc(_wxT(t.n)) + "</b>" : t.m && id !== "align" ? "" : "") + (t.m && !named ? wxIc("dn", 11) : "") + "</button>" + (t.h && !named ? '<button type="button" class="wx-arr" data-h="' + id + '" aria-haspopup="menu" aria-label="' + _weEsc(t.n) + '">' + wxIc("dn", 11) + "</button>" : "");
 }
 function _wxLine1(tab) {
   const named = tab !== "text";
@@ -301,7 +301,7 @@ function _wxLine1(tab) {
 }
 // the looks of the document, each a small page of its own
 function _wxLooks(w) {
-  const now = we.design || "file", s = w / 300, one = (k, n, ti, h1, tx) => '<button type="button" class="wx-look" aria-pressed="' + (now === k) + '" data-k="' + k + '"><span class="wx-lp" style="width:' + w + "px;height:" + Math.round(w * (w < 60 ? 0.92 : 1.05)) + 'px"><span style="transform:scale(' + s + ')"><u style="' + ti + '">Title</u><em style="' + h1 + '">Heading</em><i style="' + tx + '">Words in a paragraph, set the way this look sets them.</i></span></span><b>' + n + "</b></button>";
+  const now = we.design || "file", s = w / 300, one = (k, n, ti, h1, tx) => '<button type="button" class="wx-look" aria-pressed="' + (now === k) + '" data-k="' + k + '"><span class="wx-lp" style="width:' + w + "px;height:" + Math.round(w * (w < 60 ? 0.92 : 1.05)) + 'px"><span style="transform:scale(' + s + ')"><u style="' + ti + '">Title</u><em style="' + h1 + '">Heading</em><i style="' + tx + '">Words in a paragraph, set the way this look sets them.</i></span></span><b>' + _wxT(n) + "</b></button>";
   const css = (d, z) => { const f = (k) => { const c = d[k] || {}; return "font-family:" + _weEsc(_weFont(c.f || "")) + ";font-size:" + Math.round((c.sz || 12) * z) + "px;font-weight:" + (c.b ? 700 : 400) + ";font-style:" + (c.i ? "italic" : "normal") + ";text-align:" + (c.align || "left") + ";color:" + (c.c ? "#" + c.c : "#101010"); }; return [f("Title"), f("Heading1"), f("Normal")]; };
   return '<div class="wx-looks" role="group" aria-label="Look of the document">' + Object.keys(WE57_DESIGNS).map((k) => one(k, WE57_DESIGNS[k].name, ...css(WE57_DESIGNS[k].styles, 1.5))).join("") + (we.styles0 && Object.keys(we.styles0).length ? one("file", "As it came", ...css(Object.assign({ Normal: we.styles0[we.data.default] }, we.styles0), 1.5)) : "") + "</div>";
 }
