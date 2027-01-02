@@ -29,3 +29,51 @@ window.revTest = async function (steps, seed, trace) {
   var diff = function (x, y) { for (var i = 0; i < Math.max(x.length, y.length); i++) if (x[i] !== y[i]) return "line " + i + ": [" + String(x[i]).slice(0, 220) + "] / [" + String(y[i]).slice(0, 220) + "]"; return ""; };
   say([steps + " steps", kinds, mine + " changes", bad.length ? bad : "every step right", "accept all: " + (diff(written, acc) || "same"), "reject all: " + (diff(first, rej) || "same words") + (diff(firstLooks, rejLooks) ? " but looks differ: " + diff(firstLooks, rejLooks) : ", same looks")]);
 };
+/* Each tool used once the way a person does, through its page or menu, then undone and redone: what it did, and whether undo gives back what was there. */
+window.toolTest = async function (from, to) {
+  var d = $("#weDoc"), q = function (s) { return document.querySelector(s); }, norm = function (h) { return h.replace(/\u200b/g, "").replace(/ (style|class|title|aria-label|data-ct|data-empty|data-ui|spellcheck)="[^"]*"/g, ""); };
+  var H = function () { var x = we.data; return norm(d.innerHTML) + "\n##" + JSON.stringify([x.styles, x.hf, x.end, x.lists, x.sl, x.src58 && [x.src58.style, x.src58.list], x.hy, x.page]); };
+  var page = function () { return $$("#wordEd .wx-page").filter(function (x) { return x.style.display === "flex"; }).pop(); }, ok = async function () { page().querySelector(".we58-ok").click(); await wait(160); };
+  var set = function (id, v) { var e = $("#" + id); if (!e) throw new Error("no field " + id); if (e.type === "checkbox") e.checked = v; else if (e.type === "hidden") _wxSet(id, v); else e.value = v; _wxTell(e); };
+  var at = function (w, end) { if (!words(w)) throw new Error("no words " + w); if (end) getSelection().collapseToEnd(); _weKeep(); _weToolState(); }, para = function (w) { return Array.from(d.querySelectorAll(".we-p")).find(function (p) { return p.textContent.indexOf(w) >= 0; }); }, ds = function (p) { var o = Object.assign({}, p.dataset); delete o.id; return JSON.stringify(o); };
+  var press = function (s, t) { var b = Array.from(page().querySelectorAll(s)).find(function (x) { return !t || x.textContent.indexOf(t) >= 0; }); if (!b) throw new Error("no button " + s + " " + (t || "")); b.click(); };
+  var menu = async function (m, name) { wxMenu(m); await wait(120); var b = $$("#wxPop button, #wxPlus button").find(function (x) { return x.textContent.trim().indexOf(name) === 0 || (x.getAttribute("aria-label") || "").indexOf(name) === 0; }); if (!b) throw new Error("no " + name + " in " + m + ": " + $$("#wxPop button").map(function (x) { return x.textContent.trim(); }).join(",").slice(0, 200)); b.click(); await wait(150); _weMenusClose(); };
+  var T = [
+    ["font page", async function () { at("few universities"); we58FontDlg(); set("we58FdSize", "15"); set("we58FdB", true); set("we58FdColor", "C00000"); set("we58FdU", "double"); set("we58FdCap", "sc"); set("we58FdSpK", "x"); set("we58FdSpV", "1.5"); await ok(); return norm(para("remedy").innerHTML).slice(-330); }],
+    ["font page, no change", async function () { at("few universities"); we58FontDlg(); await ok(); return ""; }],
+    ["paragraph page", async function () { at("The sample was", true); we58ParaDlg(); set("we58PdAlign", "justify"); set("we58PdSpecial", "f"); set("we58PdBefore", "12"); set("we58PdRule", "x"); set("we58PdAt", "18"); set("we58PdKn", true); await ok(); return ds(para("The sample was")); }],
+    ["paragraph page, no change", async function () { at("The sample was", true); we58ParaDlg(); await ok(); return ds(para("The sample was")); }],
+    ["style page", async function () { at("Introduction", true); we58StyleDlg("Heading1"); set("we58SdSize", "20"); set("we58SdColor", "1E7B34"); set("we58SdAlign", "center"); await ok(); return JSON.stringify(we.restyle); }],
+    ["link to an address", async function () { at("few universities"); weLink(); set("weLinkUrl", "example.org/a"); await ok(); return norm(para("remedy").innerHTML).slice(-120); }],
+    ["link where nothing is chosen", async function () { at("what they do.", true); weLink(); set("weLinkUrl", "ana@example.org"); set("weLinkText", "Write to Ana"); await ok(); return norm(para("remedy").innerHTML).slice(-120); }],
+    ["link to a heading", async function () { at("few universities"); weLink(); set("wxLinkK", "here"); press("[data-t]", "Methods"); await ok(); return norm(para("remedy").innerHTML).slice(-120) + " " + ds(para("Methods")); }],
+    ["link changed", async function () { at("example.org/paper"); weLink(); set("weLinkUrl", "https://example.org/other"); set("weLinkText", "the other paper"); await ok(); return norm(para("A link:").innerHTML); }],
+    ["link taken out", async function () { at("example.org/paper"); weLink(); press("[data-rm]"); await wait(100); return norm(para("A link:").innerHTML); }],
+    ["caption", async function () { at("The sample was", true); weCaptionOpen(); set("wxCapLab", "+"); set("wxCapName", "Field map"); set("weCapText", "Where the groups meet"); await ok(); return norm(para("Where the groups meet").outerHTML); }],
+    ["header and footer", async function () { weHfOpen("h", 1); set("weHf-hl", "Reading groups"); set("weHf-fr", "Page {page} of {pages}"); set("weHfFirst", true); await ok(); return JSON.stringify(we.hfPlan); }],
+    ["a new source, cited", async function () { at("remedy", true); we58SourceEdit("", true); set("we58SType", "book"); set("we58S_title", "How students read together"); set("we58S_year", "2019"); page().querySelector('[data-n="f"]').value = "Pereira"; page().querySelector('[data-n="g"]').value = "Inês"; await ok(); return norm(para("remedy").innerHTML).slice(60, 260); }],
+    ["a source in the references only", async function () { _wxSrcAdd({ type: "book", au: [{ f: "Ruiz", g: "Carmen" }], year: "2022", title: "Sleep and recall", pub: "Northfield" }); we58Sources("doc"); press("[data-more]", "Sleep and recall"); press("[data-do=in]"); await wait(150); var t = norm(d.lastElementChild.previousElementSibling.textContent + "|" + d.lastElementChild.textContent); _we58ModalClose("we58SrcM"); return t; }],
+    ["column break, two columns", async function () { at("This page is turned", true); wxColumns(2); return JSON.stringify(_wxSecs().map(function (s) { return [s.a, s.b, s.p.cols && s.p.cols.n]; })); }],
+    ["section break, next page", async function () { at("The sample was"); getSelection().collapseToStart(); _weKeep(); await menu("brks", "Section on the next page"); return JSON.stringify(_wxSecs().map(function (s) { return [s.a, s.b, s.p.st]; })); }],
+    ["page break", async function () { at("The sample was"); getSelection().collapseToStart(); _weKeep(); await menu("brks", "Page break"); return norm(d.innerHTML).match(/.{60}we-break.{60}|.{60}data-brk.{80}/) + ""; }],
+    ["line numbers", async function () { at("The sample was", true); wxLineNos("page"); return JSON.stringify(_wxSecs().map(function (s) { return s.p.ln; })); }],
+    ["a large first letter", async function () { at("Many first-year", true); wxDropCap("drop3"); return ds(para("Many first-year")); }],
+    ["right to left", async function () { at("The sample was", true); wxDir(true); return ds(para("The sample was")); }],
+    ["list: one level in", async function () { at("Compare the marks", true); weIndent(1); return ds(para("Compare the marks")) + " " + para("Ask students").dataset.n; }],
+    ["another list look", async function () { at("Compare the marks", true); var L = Object.keys(WX_LISTS).filter(function (k) { return k !== "deep"; }); wxListLook(L[1]); return L.join(",") + " " + $$("#weDoc [data-list]").map(function (p) { return p.dataset.n; }).join(" "); }],
+    ["numbered headings", async function () { wxHeadNumbers(true); return $$("#weDoc .we-p").filter(function (p) { return _weOutline(p) != null; }).map(function (p) { return (p.dataset.n || "-") + " " + p.textContent; }).join(" | "); }],
+    ["bookmark", async function () { at("The sample was", true); wxBookmarks(); set("wxBmIn", "the sample"); await ok(); return ds(para("The sample was")); }],
+    ["cross-reference", async function () { at("drawn from the register.", true); wxCrossRef(); press("[data-t]", "Methods"); await wait(100); return norm(para("drawn from").innerHTML).slice(-160) + " " + ds(para("Methods")); }],
+    ["text box", async function () { at("drawn from the register.", true); wxBox(); set("wxBoxIn", "Read on the bus"); await ok(); return norm(para("drawn from").innerHTML).slice(0, 260); }],
+    ["hyphenation", async function () { wxDo("hyph"); return String(we.data.hy); }],
+    ["picture description", async function () { we58AltText($("#weDoc .we-img, #weDoc .we-pic")); set("we58AltIn", "A chart of marks"); await ok(); return $("#weDoc .we-img, #weDoc .we-pic").dataset.alt58; }],
+    ["rename", async function () { we58Rename(); set("we58RenameIn", "Groups"); await ok(); return we.name; }]
+  ];
+  for (var i = from || 0; i < Math.min(to || T.length, T.length); i++) {
+    d.focus(); var a = H(), n = we.undo.length, r = "", b, c, k = 0; try { r = await T[i][1](); } catch (e) { say(i + " " + T[i][0] + " THREW " + e.message + " " + String(e.stack).split("\n")[1]); $$("#wordEd .wx-page").forEach(function (x) { x.style.display = "none"; }); continue; }
+    await wait(220); b = H(); var steps = we.undo.length - n, m = a === b ? "no change" : "changed"; for (var j = 0; j < steps; j++) { weUndo(); await wait(60); } await wait(160); c = H();
+    if (c !== a) { while (a[k] === c[k]) k++; } var back = c === a ? "undo ok" : "UNDO DIFFERS was " + a.slice(Math.max(0, k - 50), k + 70) + " NOW " + c.slice(Math.max(0, k - 50), k + 70);
+    for (j = 0; j < steps; j++) { weRedo(); await wait(60); } await wait(160); var e = H(), again = e === b ? "redo ok" : "REDO DIFFERS"; if (e !== b) { k = 0; while (b[k] === e[k]) k++; again += " was " + b.slice(Math.max(0, k - 50), k + 70) + " NOW " + e.slice(Math.max(0, k - 50), k + 70); } for (j = 0; j < steps; j++) { weUndo(); await wait(60); }
+    say(i + " " + T[i][0] + ": " + m + ", " + steps + " steps, " + back + ", " + again + " -> " + r + (ERRS.length ? " ERR " + ERRS.join(" | ") : "")); ERRS.length = 0;
+  }
+};
