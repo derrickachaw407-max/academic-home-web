@@ -111,6 +111,8 @@ say(g+' '+innerWidth+': '+out.join(' | '));
   };
   // the tree of an element (a selector after "tree:"), to see what it is made of
   S.tree = async function (n) { var q = D.querySelector(n || "#quizOutput"); if (!q) return say("tree: none"); var out = []; (function walk(e, d) { if (d > 6) return; [].forEach.call(e.children, function (c) { if (c.tagName === "svg" || c.tagName === "LABEL") return; var t = c.children.length ? "" : (c.textContent || "").trim().slice(0, 24), cs = getComputedStyle(c); out.push(Array(d + 1).join(".") + c.tagName.toLowerCase() + (c.id ? "#" + c.id : "") + (typeof c.className === "string" && c.className.trim() ? "." + c.className.trim().replace(/\s+/g, ".") : "") + (cs.display === "none" ? " [none]" : "") + (t ? " \"" + t + "\"" : "")); walk(c, d + 1); }); })(q, 0); say(out.join(" ~ ")); };
+  // the boxes of elements (selectors joined by "|"), to line things up
+  S.rects = async function (n) { var out = []; (n || "").split("|").forEach(function (q) { var e = D.querySelector(q); if (!e) return out.push(q + " none"); var r = e.getBoundingClientRect(), c = getComputedStyle(e); out.push(q + " " + Math.round(r.left) + "," + Math.round(r.top) + " " + Math.round(r.width) + "x" + Math.round(r.height) + " pad " + c.paddingLeft + "/" + c.paddingRight + " max " + c.maxWidth); }); say("rects " + innerWidth + ": " + out.join(" || ")); };
   // every button, field and choice on what is open now, by name, to compare one version with another
   S.count = async function (n) {
     var open = W.$$(".modal-backdrop").filter(function (b) { return b.style.display === "flex" || b.style.display === "block"; })[0] || D.getElementById("screen-ai");
