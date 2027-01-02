@@ -431,6 +431,7 @@ function _weVV() {
   t.style.height = Math.round((hold ? window.innerHeight : e.height) / n) + "px";
   t.style.transform = a ? "translateY(" + a + "px)" : "";
   t.classList.toggle("we-kb", i && !WX.plus);
+  if (i) WX.soft = true;
   _wxKb(i, Math.round(gone / n));
   i && !_weKbWas && setTimeout(_weCaretIntoView, 60);
   _weKbWas = i;

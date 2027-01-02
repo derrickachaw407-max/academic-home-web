@@ -25,7 +25,7 @@ function _weAiSource() {
 // on a phone a side page covers the page: the keyboard goes down and the place in the text is kept
 /* a screen keyboard, or the chance of one: a phone, or a tablet where nobody types on keys of their own. A page or pane that opens there takes
    the keyboard away, and one that closes doesn't bring it back: a tap on the words does. */
-const _wxSoft = () => _wePhone() || (matchMedia("(pointer: coarse)").matches && !(document.activeElement === _weDoc() && !_wxEd().classList.contains("we-kb")));
+const _wxSoft = () => _wePhone() || (matchMedia("(pointer: coarse)").matches && (WX.soft || !(document.activeElement === _weDoc() && !_wxEd().classList.contains("we-kb"))));
 const _wxBackToDoc = () => { if (!_wxSoft()) _weFocusDoc(); };
 function _wxCover() { _weKeep(); if (_wxSoft() && document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); }
 function _wxRamzStart() {
