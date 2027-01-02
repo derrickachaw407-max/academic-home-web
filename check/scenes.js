@@ -101,6 +101,13 @@
   };
   // press what a selector names (a word after "|" picks by its text)
   S.tap = async function (n) { var a = n.split("|"); if (!W.tap(a[0], a[1])) say("tap: nothing at " + n); await wait(900); };
+  // the longest modes under Ramz's name, in the page's language: beside the name or under it, the arrow kept, nothing cut
+  S.modes = async function () {
+var W={en:["Chat","Mind map","Exam questions","Research · Manual"],es:["Mapa mental","Preguntas de examen"],fr:["Carte mentale","Questions d’examen"],pt:["Mapa mental","Questões de prova"],ar:["خريطة ذهنية","أسئلة الامتحان"],zh:["思维导图","考试题"],hi:["माइंड मैप","परीक्षा के प्रश्न"]};
+var g=document.documentElement.lang||'en',l=W[g]||W.en,out=[];var w=document.getElementById('rz77Way');var t=document.querySelector('#screen-ai .ai-top .ai-top-title.rz77'),nb=document.getElementById('aiNewBtn');
+for(var i=0;i<l.length;i++){w.textContent=l[i];await wait(300);var lk=t.querySelector('.rz77-lock'),ch=t.querySelector('.x93-hchev'),tr=t.getBoundingClientRect(),cr=ch.getBoundingClientRect(),br=nb.getBoundingClientRect(),wr=w.getBoundingClientRect();var rtl=getComputedStyle(t).direction=='rtl';var clear=rtl?(cr.left-br.right):(br.left-cr.right);out.push(l[i]+': two='+lk.classList.contains('rz3-two')+' arrow '+Math.round(cr.width)+' gap to button '+Math.round(clear)+' cut='+(w.scrollWidth>w.clientWidth+1))}
+say(g+' '+innerWidth+': '+out.join(' | '));
+  };
   // every button, field and choice on what is open now, by name, to compare one version with another
   S.count = async function (n) {
     var open = W.$$(".modal-backdrop").filter(function (b) { return b.style.display === "flex" || b.style.display === "block"; })[0] || D.getElementById("screen-ai");
