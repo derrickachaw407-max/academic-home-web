@@ -14,3 +14,6 @@ Delete {0}|Eliminar {0}|Supprimer {0}|Excluir {0}|حذف {0}|删除{0}|{0} ह�
 List Bullet|Lista con viñetas|Liste à puces|Lista com marcadores|قائمة نقطية|项目符号列表|बुलेट सूची
 List Number|Lista numerada|Liste numérotée|Lista numerada|قائمة مرقّمة|编号列表|क्रमांकित सूची
 tOGGLE cASE|iNVERTIR mAYÚSCULAS|iNVERSER lA cASSE|iNVERTER mAIÚSCULAS|عكس حالة الأحرف|切换大小写|उल्टे बड़े-छोटे अक्षर
+{0} lines|{0} líneas|{0} lignes|{0} linhas|{0} أسطر|{0} 行|{0} पंक्तियाँ
+lines|líneas|lignes|linhas|أسطر|行|पंक्तियाँ
+Absolute value|Valor absoluto|Valeur absolue|Valor absoluto|القيمة المطلقة|绝对值|निरपेक्ष मान

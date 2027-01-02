@@ -16,7 +16,7 @@ function _wxRetell(root) {
   if (!root) return; const m = _wxMap(), keep = "[contenteditable],[translate=no],textarea,script,style,math", known = (t) => t.replace(/\s+/g, " ").trim().split(/\.\s+|:\s+|,\s+|;\s+/).some((p) => { p = p.replace(/\.$/, ""); let n = 0; return m[p] || m[p + "."] || m[p.replace(/\d[\d,.]*\d|\d/g, () => "{" + n++ + "}")]; });
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), all = []; while (w.nextNode()) if (/[A-Za-z]/.test(w.currentNode.nodeValue) && !w.currentNode.parentNode.closest(keep)) all.push(w.currentNode);
   all.forEach((n) => { if (m[n.nodeValue.replace(/\s+/g, " ").trim()] || known(n.nodeValue)) n.replaceWith(n.cloneNode()); });
-  root.querySelectorAll("[aria-label],[placeholder],[title]").forEach((e) => { if (!e.parentNode.closest(keep)) ["aria-label", "placeholder", "title"].forEach((k) => { if (e.hasAttribute(k)) e.setAttribute(k, e.getAttribute(k)); }); });
+  root.querySelectorAll("[aria-label],[placeholder],[title]").forEach((e) => { if (!e.parentNode.closest(keep)) ["aria-label", "placeholder", "title"].forEach((k) => { const v = e.getAttribute(k); if (v) { e.removeAttribute(k); e.setAttribute(k, v); } }); });
 }
 function _wxWordsLoad() {
   const l = _wxLang(), f = WXL_FILES[l]; if (!f || WX_SAYS.now === l) return Promise.resolve();

@@ -180,7 +180,7 @@ const WXQ = (function () {
   /* ---------- what the Equation page offers ---------- */
   const READY = [["Mean", "x̄ = (∑x)/n"], ["Standard deviation", "s = √((∑_(i = 1)^n (xᵢ − x̄)²)/(n − 1))"], ["Standard error", "SE = s/√n"], ["Sample size", "n = N/(1 + Ne²)"], ["Sample size, proportion", "n = (z²p(1 − p))/e²"], ["Confidence interval", "x̄ ± z s/√n"],
     ["t test", "t = (x̄₁ − x̄₂)/√(s₁²/n₁ + s₂²/n₂)"], ["Chi-square", "χ² = ∑ (O − E)²/E"], ["Correlation", "r = (∑(x − x̄)(y − ȳ))/√(∑(x − x̄)²∑(y − ȳ)²)"], ["Regression line", "ŷ = a + bx"], ["Odds ratio", "OR = ad/bc"], ["Quadratic", "x = (−b ± √(b² − 4ac))/2a"]];
-  const SHAPES = [["Fraction", "□/□"], ["Power", "□^□"], ["Below", "□_□"], ["Root", "√□"], ["Sum", "∑_□^□"], ["Integral", "∫_□^□"], ["Brackets", "(□)"], ["Bar over", "bar(□)"], ["Matrix", "[□, □; □, □]"], ["Size of", "|□|"], ["Limit", "lim_□"], ["Power and below", "□_□^□"], ["Root, any", "√(□; □)"], ["Hat", "hat(□)"], ["Choose", "binom(□, □)"], ["Cases", "cases(□; □)"]];
+  const SHAPES = [["Fraction", "□/□"], ["Power", "□^□"], ["Below", "□_□"], ["Root", "√□"], ["Sum", "∑_□^□"], ["Integral", "∫_□^□"], ["Brackets", "(□)"], ["Bar over", "bar(□)"], ["Matrix", "[□, □; □, □]"], ["Absolute value", "|□|"], ["Limit", "lim_□"], ["Power and below", "□_□^□"], ["Root, any", "√(□; □)"], ["Hat", "hat(□)"], ["Choose", "binom(□, □)"], ["Cases", "cases(□; □)"]];
   const SIGNS = "+ − × ÷ ± ∓ · = ≠ ≈ ≡ ≅ < > ≤ ≥ ≪ ≫ ∝ ∼ ∑ ∏ ∫ ∬ ∮ √ ∛ ∞ ∂ ∇ ∈ ∉ ∋ ⊂ ⊃ ⊆ ⊇ ∪ ∩ ∅ ∀ ∃ ¬ ∧ ∨ ⊕ ⊗ ⊥ ∥ ∠ ° ′ ! % | ‖ … ∴ ∵ ℝ ℕ ℤ ℚ ℂ".split(" ");
   const GREEK = "α β γ δ ε ζ η θ ι κ λ μ ν ξ ο π ρ σ ς τ υ φ χ ψ ω ϑ ϕ ϵ Α Β Γ Δ Ε Ζ Η Θ Ι Κ Λ Μ Ν Ξ Ο Π Ρ Σ Τ Υ Φ Χ Ψ Ω".split(" ");
   const ARROWS = "→ ← ↔ ↑ ↓ ↕ ⇒ ⇐ ⇔ ⇑ ⇓ ↦ ⟶ ⟵ ⟷ ⟹ ⟺ ↗ ↘ ↙ ↖ ⇌ ↪ ↩".split(" ");

@@ -110,7 +110,7 @@ function _wxInfoBody() {
   return '<div class="wx-fb wx-me"><span class="wx-dp"><span data-small="m:" data-w="' + (_wePhone() ? 104 : 150) + '"></span></span><div><h3 translate="no">' + _weEsc(_wxName(we.name)) + "</h3><p>" + (we.view === "print" || !we.view ? _wxT(we.pages > 1 ? "{0} pages" : "{0} page", n(we.pages || 1)) + "<br>" : "") + _wxNWords(c.words) + '</p><button type="button" class="wx-bt" data-do="rename">Rename</button></div></div>' +
     F.h("Document") + F.box(F.line("Characters", n(c.chars)), F.line("Paragraphs", n(c.paras)), F.line("Tables", n(c.tables)), F.line("Pictures", n(c.pics)), F.row("Word count", 'data-do="count"', { go: 1 })) +
     F.h("Page") + F.box(F.line("Paper", _wxPaperName(p)), F.line("Orientation", p.w > p.h ? "Landscape" : "Portrait"), F.line("Top and bottom margins", _wxCm(p.mt) + ", " + _wxCm(p.mb)), F.line("Left and right margins", _wxCm(p.ml) + ", " + _wxCm(p.mr))) +
-    F.h("Writing") + F.box(_wxUser() && F.line("Author", _wxUser()), F.line("Last changed", "", "wxMod"), F.line("Time spent writing", t), F.line("Saved as a Word file", we.savedAt ? _wxDayAt(we.savedAt) : "Not yet"), F.line("Kept", "On this " + _deviceWord()));
+    F.h("Writing") + F.box(_wxUser() && F.line("Author", _wxUser(), "", _wxNo), F.line("Last changed", "", "wxMod"), F.line("Time spent writing", t), F.line("Saved as a Word file", we.savedAt ? _wxDayAt(we.savedAt) : "Not yet"), F.line("Kept", "On this " + _deviceWord()));
 }
 function _wxInfoAfter(page) { _wxSeeAll(page); _w57All().then((all) => { const e = all.find((x) => x.id === _weSessionId()), b = _wxId("wxMod"); if (b) b.textContent = e && e.at ? _wxDayAt(e.at) : "Now"; }); }
 
@@ -139,7 +139,7 @@ function _wxPrintSee() {
 /* ---------- account ---------- */
 function _wxAccountBody() {
   const F = _wxF, n = _wxUser(), plan = typeof _isProPlan === "function" && currentUser && _isProPlan(currentUser.plan) ? "Scholar" : "Free";
-  return '<div class="wx-fb wx-me wx-acc"><i>' + _weEsc((n || "You").split(/\s+/).map((w) => w.charAt(0)).join("").slice(0, 2).toUpperCase()) + "</i><div><h3>" + _weEsc(n || "You") + "</h3></div></div>" + F.box(F.line("Your plan", plan));
+  return '<div class="wx-fb wx-me wx-acc" translate="no"><i>' + _weEsc((n || "You").split(/\s+/).map((w) => w.charAt(0)).join("").slice(0, 2).toUpperCase()) + "</i><div><h3>" + _weEsc(n || _wxT("You")) + "</h3></div></div>" + F.box(F.line("Your plan", plan));
 }
 
 /* ---------- time spent writing, and the keys that open these pages ---------- */
