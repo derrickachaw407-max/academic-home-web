@@ -99,6 +99,8 @@
     pr.remove();
     say((n || "letters") + ": faces " + faces.join(", ") + " | elements " + seen + ", not Ramz " + bad.length + (bad.length ? " (" + bad.slice(0, 6).join("; ") + ")" : "") + " | width Ramz " + w("400 17px Ramz") + " vs Manrope " + w('400 17px "Ramz Wait"'));
   };
+  // press what a selector names (a word after "|" picks by its text)
+  S.tap = async function (n) { var a = n.split("|"); if (!W.tap(a[0], a[1])) say("tap: nothing at " + n); await wait(900); };
   // every button, field and choice on what is open now, by name, to compare one version with another
   S.count = async function (n) {
     var open = W.$$(".modal-backdrop").filter(function (b) { return b.style.display === "flex" || b.style.display === "block"; })[0] || D.getElementById("screen-ai");
