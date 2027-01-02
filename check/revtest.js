@@ -93,3 +93,6 @@ var keptDocs = function () {
 
 // every tool used one after another in one document, then saved: what comes out goes to the real file writer
 window.toolSave = async function (name) { await toolTest([0, 2, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 20, 21, 23, 24, 25, 26, 27, 28, 29, 30, 31]); await wait(200); await outSave(name); };
+
+// a ready-made document filled in the way a person fills it, then saved
+window.tplSave = async function (name) { var d = $("#weDoc"), w = document.createTreeWalker(d, NodeFilter.SHOW_TEXT), t, n = 0; while ((t = w.nextNode())) t.nodeValue = t.nodeValue.replace(/[\[\]]/g, ""); $$("#weDoc td .we-p, #weDoc td .we-tl").forEach(function (c) { if (!c.textContent.trim()) c.textContent = String(40 + 7 * n++); }); _weChanged(); await wait(200); await outSave(name); };
