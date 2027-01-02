@@ -164,6 +164,32 @@
     [].forEach.call(document.querySelectorAll(places),function(p){ [].forEach.call(p.querySelectorAll("button, a[href], input, select, textarea, [role=tab], [role=option], [role=menuitem], option"),function(e){ if(!(e.offsetWidth||e.tagName==='OPTION')) return; var k=(e.getAttribute("aria-label")||e.textContent||e.placeholder||e.type||e.tagName).replace(/\s+/g," ").trim().slice(0,34); if(k) seen[k]=1; }); });
     window.__names=Object.keys(seen).sort(); say('names '+window.__names.length+': '+window.__names.join(' | '));
   };
+  S.row2 = async function () {
+    await wait(1500);
+    var top=document.querySelector('#screen-ai .ai-top'), W=document.documentElement.clientWidth, out=[];
+    var items=[].filter.call(top.querySelectorAll('button, .rz77-name, .rz77-way, .x93-busy'),function(e){return e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'});
+    var rs=items.map(function(e){var r=e.getBoundingClientRect(); return {e:e,n:(e.className&&/rz77-(name|way)|x93-busy/.test(e.className)?(e.className.match(/rz77-\w+|x93-busy/)[0]+':'+e.textContent.trim().slice(0,18)):(e.getAttribute('aria-label')||e.textContent).trim().slice(0,12)),r:r};});
+    var ov=[]; for(var i=0;i<rs.length;i++)for(var j=i+1;j<rs.length;j++){var a=rs[i],b=rs[j]; if(a.e.contains(b.e)||b.e.contains(a.e)) continue; var A=a.r,B=b.r; if(A.width&&B.width&&A.left<B.right-1&&B.left<A.right-1&&A.top<B.bottom-1&&B.top<A.bottom-1) ov.push(a.n+' / '+b.n);}
+    var cut=[].filter.call(top.querySelectorAll('.rz77-name, .rz77-way'),function(e){return e.scrollWidth>e.clientWidth+1}).map(function(e){return e.textContent.trim().slice(0,16)});
+    var tb=top.getBoundingClientRect(), bar=document.querySelector('header.topbar'), br=bar&&bar.getClientRects().length&&getComputedStyle(bar).visibility!=='hidden'?bar.getBoundingClientRect():null;
+    say('row: width '+W+' | overlap: '+(ov.join(', ')||'none')+' | cut: '+(cut.join(', ')||'none')+' | row top '+Math.round(tb.top)+(br?' bar foot '+Math.round(br.bottom):'')+' height '+Math.round(tb.height));
+  };
+  S.tables = async function () {
+    await wait(1500);
+    var out=[]; [].forEach.call(document.querySelectorAll('#remyChatMessages table'),function(t){ if(!t.getClientRects().length) return; var r=t.getBoundingClientRect(); var p=t.parentElement, sc=null; for(var n=p;n&&n.id!=='remyChatMessages';n=n.parentElement){var o=getComputedStyle(n).overflowX; if(o==='auto'||o==='scroll'){sc=n;break;}} var box=t.closest('.rzc-a, .rzc-p, .chat-bubble-assistant')||p; var b=box.getBoundingClientRect(); out.push('table '+Math.round(r.left)+'..'+Math.round(r.right)+' box '+Math.round(b.left)+'..'+Math.round(b.right)+(sc?' scroller '+sc.className.toString().slice(0,18)+' '+sc.scrollWidth+'/'+sc.clientWidth:' no scroller')+' clip '+getComputedStyle(box).overflowX); });
+    say('tables: '+(out.join(' ; ')||'none'));
+  };
+  S.tray = async function () {
+    await wait(1500);
+    var m=[].filter.call(document.querySelectorAll('#rz3Row button'),function(b){return b.getAttribute('aria-expanded')==='false'&&b.getClientRects().length})[0]; if(!m) return say('tray: no More');
+    m.click(); await wait(1000);
+    var r=document.getElementById('rz3Row'), rr=r.getBoundingClientRect(), p=document.getElementById('aiRemyPanel'), top=document.querySelector('#screen-ai .ai-top').getBoundingClientRect();
+    var chips=[].filter.call(r.querySelectorAll('button'),function(b){return b.getClientRects().length});
+    r.scrollTop=r.scrollHeight; await wait(300);
+    var last=chips[chips.length-1], lr=last.getBoundingClientRect();
+    var seen=rr.top-top.bottom;
+    say('tray: '+chips.length+' buttons, tray '+Math.round(rr.top)+'-'+Math.round(rr.bottom)+' ('+Math.round(rr.height)+'), scrolls '+r.scrollHeight+'/'+r.clientHeight+', last "'+last.textContent.trim().slice(0,10)+'" '+Math.round(lr.top)+'-'+Math.round(lr.bottom)+(lr.bottom<=rr.bottom+1&&lr.top>=rr.top-1?' reachable':' NOT reachable')+' | answer in sight above the tray: '+Math.round(seen)+' of '+Math.round(innerHeight));
+  };
   // (END more)
   // which letters are really drawn: every face Ramz uses, whether it loaded, and every element with words in Ramz's places
   S.letters = async function (n) {
