@@ -36,7 +36,7 @@ function weLinkOk() {
 }
 function weLinkRemove() {
   _weBack(); const s = getSelection(), a = _wxLinkOf(s.rangeCount ? s.getRangeAt(0) : null); if (!a) return; _weSnap("link");
-  const r = document.createRange(), end = a.lastChild; while (a.firstChild) a.parentNode.insertBefore(a.firstChild, a); a.remove(); if (end) { r.setStartAfter(end); r.collapse(true); s.removeAllRanges(); s.addRange(r); } _weNormalize(); _weChanged(); _wePagSoon();
+  const r = document.createRange(), end = a.lastChild; a.querySelectorAll("[data-c], font[color]").forEach((x) => { const c = (x.dataset.c || x.getAttribute("color") || "").replace("#", "").toUpperCase(); if (!/^(0563C1|0000FF|467886)$/.test(c)) return; delete x.dataset.c; x.removeAttribute("color"); x.style.color = x.style.textDecoration = ""; if (x.dataset.u) delete x.dataset.u; }); a.querySelectorAll("u").forEach((x) => x.replaceWith(...x.childNodes)); while (a.firstChild) a.parentNode.insertBefore(a.firstChild, a); a.remove(); if (end) { r.setStartAfter(end); r.collapse(true); s.removeAllRanges(); s.addRange(r); } _weNormalize(); _weChanged(); _wePagSoon();
 }
 // Ctrl and a press, or Open the link: an address opens beside the app, a place is gone to
 function _wxFollow(href) { if (/^#./.test(href)) return _wxGoPlace(_wxSpot(decodeURIComponent(href.slice(1)))); if (/^(https?:|mailto:|tel:)/i.test(href)) window.open(href, "_blank", "noopener"); }
@@ -78,9 +78,10 @@ function weHfOpen(which, page, sect) {
 }
 document.addEventListener("focusin", (e) => { if (we && /^weHf-/.test(e.target.id || "")) we.hfLast = e.target; });
 function weHfOk() {
-  const all = we.data.hf, at = we.hfAt || 0, o = all[at], plan = we.hfPlan || (we.hfPlan = {}), was = JSON.stringify(all);
-  ["h", "f"].forEach((k) => { if (o[k] && o[k].edit === false) return; let i = at; while (i > 0 && all[i] && all[i][k] && all[i][k].lk) i--; const now = {}; ["l", "c", "r"].forEach((s) => (now[s] = _wxVal("weHf-" + k + s).replace(/[\t\r\n]+/g, " ").trim())); if (JSON.stringify(now) === JSON.stringify(we.hfOrig[k])) return; const part = _weHfPart(now, k === "h" ? "Header" : "Footer"); (plan[i] || (plan[i] = {}))[k] = now; (all[i] = all[i] || {})[k] = part; for (let j = i + 1; j < all.length && all[j] && all[j][k] && all[j][k].lk; j++) all[j][k] = Object.assign({}, part, { lk: true }); });
-  const tp = _wxVal("weHfFirst"); if (tp !== !!o.tp || (plan[at] && "tp" in plan[at])) { (plan[at] || (plan[at] = {})).tp = tp; o.tp = tp; } if (JSON.stringify(all) !== was) _weChanged(); _wePagSoon();
+  const all = we.data.hf, at = we.hfAt || 0, o = all[at], tp = _wxVal("weHfFirst"), now = {}, to = ["h", "f"].filter((k) => { if (!_wxId("weHf-" + k + "l")) return false; now[k] = {}; ["l", "c", "r"].forEach((s) => (now[k][s] = _wxVal("weHf-" + k + s).replace(/[\t\r\n]+/g, " ").trim())); return JSON.stringify(now[k]) !== JSON.stringify(we.hfOrig[k]); }); if (!to.length && tp === !!o.tp) return;
+  _weSnap("page"); const plan = we.hfPlan || (we.hfPlan = {}); if (tp !== !!o.tp) { (plan[at] || (plan[at] = {})).tp = tp; o.tp = tp; }
+  // a header that follows the section before is changed where it stands, and in every section that follows it
+  to.forEach((k) => { let i = at; while (i > 0 && all[i] && all[i][k] && all[i][k].lk) i--; const part = _weHfPart(now[k], k === "h" ? "Header" : "Footer"); (plan[i] || (plan[i] = {}))[k] = now[k]; (all[i] = all[i] || {})[k] = part; for (let j = i + 1; j < all.length && all[j] && all[j][k] && all[j][k].lk; j++) all[j][k] = Object.assign({}, part, { lk: true }); }); _weChanged(); _wePagSoon();
 }
 
 /* go to a page, or to a heading */
@@ -121,7 +122,7 @@ function _we58FontRead() {
 }
 const _wxFontOk = (f) => !f || /^[\p{L}\p{N}][\p{L}\p{N} .\-]{0,59}$/u.test(f) || (showToast("That isn't a font's name."), false);
 function _we58FontApply() {
-  const n = _we58FontRead(), o = WE58.fontCur, is = (k) => n[k] !== o[k]; if (is("font") && !_wxFontOk(n.font)) return false; _weBack(); _weSnap("format");
+  const n = _we58FontRead(), o = WE58.fontCur, is = (k) => n[k] !== o[k]; if (is("font") && !_wxFontOk(n.font)) return false; if (!Object.keys(n).some(is)) return; _weBack(); _weSnap("format"); we.one = 1;
   const go = (f) => { _weBack(); try { f(); } catch (e) {} _weKeep(); }, state = (c) => { try { return document.queryCommandState(c); } catch (e) { return false; } }, run = (c) => document.execCommand(c, false, null);
   // an order that ends with the words the way the page says, whatever mix of both was chosen
   const set = (c, on) => go(() => { const now = state(c); if (on ? !now : true) run(c); if (!on && !now && state(c)) run(c); });
@@ -130,7 +131,7 @@ function _we58FontApply() {
   if (is("color")) go(() => (n.color ? document.execCommand("foreColor", false, "#" + n.color) : _weWrapSel("c", "auto", { color: "" })));
   if (is("u")) { if (n.u && n.u !== "single") { set("underline", false); go(() => _weWrapSel("uk", n.u, {})); } else { go(() => _weWrapSel("uk", n.u ? "single" : "", {})); set("underline", !!n.u); } }
   if (is("s") || is("ds")) { set("strikeThrough", false); if (n.s) set("strikeThrough", true); go(() => _weWrapSel("ds", n.ds ? "1" : "0", {})); } if (is("sup") || is("sub")) { set("superscript", false); set("subscript", false); if (n.sup) set("superscript", true); else if (n.sub) set("subscript", true); }
-  ["sc", "caps"].forEach((k) => { if (is(k)) go(() => _weWrapSel(k, n[k] ? "1" : "0", {})); }); if (is("sp")) go(() => _weWrapSel("sp", String(n.sp), { letterSpacing: n.sp ? _wePx(n.sp) : "normal" })); _weNormalize(); _weChanged(); _weToolState(); _wePagSoon();
+  ["sc", "caps"].forEach((k) => { if (is(k)) go(() => _weWrapSel(k, n[k] ? "1" : "0", {})); }); if (is("sp")) go(() => _weWrapSel("sp", String(n.sp), { letterSpacing: n.sp ? _wePx(n.sp) : "normal" })); we.one = 0; _weNormalize(); _weChanged(); _weToolState(); _wePagSoon();
 }
 
 /* all paragraph settings */
@@ -155,7 +156,7 @@ function _wxParaSee(id, t) {
   e.innerHTML = grey([96, 72]) + '<div style="margin:' + (4 + Math.min(40, t.before) * k) + "px " + Math.min(200, t.right) * k + "px " + (10 + Math.min(40, t.after) * k) + "px " + Math.min(200, t.left) * k + 'px">' + rows + "</div>" + grey([98, 64]);
 }
 function _we58ParaApply() {
-  const n = _we58ParaRead(), o = WE58.paraCur, is = (k) => n[k] !== o[k], fl = (x) => (x.special === "f" ? x.by : x.special === "h" ? -x.by : 0); _weBack(); const all = _weSelParas().filter((p) => !p.classList.contains("we-lockp")); if (!all.length) return; _weSnap("format");
+  const n = _we58ParaRead(), o = WE58.paraCur, is = (k) => n[k] !== o[k], fl = (x) => (x.special === "f" ? x.by : x.special === "h" ? -x.by : 0); if (!Object.keys(n).some((k) => k !== "by" && is(k)) && fl(n) === fl(o)) return; _weBack(); const all = _weSelParas().filter((p) => !p.classList.contains("we-lockp")); if (!all.length) return; _weSnap("format");
   all.forEach((p) => { const d = p.dataset; if (is("align")) d.align = n.align; if (!d.list) { if (is("left")) d.ind = String(n.left); if (fl(n) !== fl(o)) d.first = String(fl(n)); if (is("right")) d.ri = String(n.right); } if (is("before")) d.sb = String(n.before); if (is("after")) d.sa = String(n.after); if (is("rule") || (is("at") && /[mlx]/.test(n.rule))) { delete d.ls; delete d.lx; delete d.ll; d[n.rule === "x" ? "lx" : n.rule === "l" ? "ll" : "ls"] = String(n.at); } if (is("cs")) d.cs = n.cs ? "1" : "0"; if (is("wc")) d.wc = n.wc ? "1" : "0"; ["kn", "kl", "pbb"].forEach((k) => { if (!is(k)) return; d[k + "58"] = n[k] ? "1" : "0"; if (n[k]) d[k] = "1"; else delete d[k]; if (k === "pbb" && !n[k]) delete d.pb; }); _we58Look(p); });
   _weRenumber(); _weChanged(); _weToolState(); _wePagSoon();
 }

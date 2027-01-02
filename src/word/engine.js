@@ -905,8 +905,9 @@ function _weSelLoad(e) {
   _weCaretAt(t, !1);
 }
 const _weState = () => ({ html: _weDoc().innerHTML, sel: _weSelSave(), c: JSON.stringify(_wxRv().c), p: _wxPState() });
+// a step Undo can go back to. While we.one is set, all that happens is part of the step already taken
 function _weSnap(e) {
-  if (!we) return;
+  if (!we || we.one) return;
   if (_wxOn() && !/^(type|delete|enter|review|comment|compare)$/.test(e) && !WXR.old) WXR.old = _weDoc().innerHTML;
   const t = Date.now();
   ("type" === e || "delete" === e) && we.lastKind === e && t - we.typingAt < 1500

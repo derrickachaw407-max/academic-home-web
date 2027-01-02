@@ -34,9 +34,11 @@ function weOrient(way) { _wxSecSet((p) => { const a = Math.min(p.w, p.h), b = Ma
 function weMargins(name) { const t = WE_MARGINS[name]; if (t) _wxSecSet((p) => { p.mt = t[0]; p.mr = t[1]; p.mb = t[2]; p.ml = t[3]; }, _wxOneSec()); }
 // how wide the words run where the cursor is: a column's width where there are columns
 function _wxWide() { const p = _wePage(), w = p.w - p.ml - p.mr, c = _wxCols(p, w, 1); return c ? c.w[0] : w; }
-// what the page settings were, for Undo, and what is sent when saving
-const _wxPState = () => JSON.stringify([_wxEnd(), we.data.hf || null, we.hfPlan || null, we.seck || null, !!we.data.hy, we.data.lists || {}, we.data.sl || null, Object.fromEntries(Object.entries(we.data.styles || {}).filter(([, v]) => v.list).map(([k, v]) => [k, v.list]))]);
-function _wxPBack(t) { const [end, hf, plan, keys, hy, lists, sl, on] = JSON.parse(t), d = we.data; Object.assign(d, { end: end, hf: hf, hy: hy, lists: lists, sl: sl }); we.hfPlan = plan; we.seck = keys; Object.keys(d.styles || {}).forEach((k) => { if (on[k]) d.styles[k].list = on[k]; else if (d.styles[k].list) d.styles[k].list = null; }); _wxHyphen(); }
+// all that Undo gives back besides the words: pages, headers, lists, styles and sources. Steps that changed none of it share one copy
+const _wxPState = () => { const d = we.data, t = JSON.stringify([_wxEnd(), d.hf || null, we.hfPlan || null, we.seck || null, !!d.hy, d.lists || {}, d.sl || null, d.styles || {}, we.restyle || null, d.src58 || null]); return we.pstate === t ? we.pstate : (we.pstate = t); };
+function _wxPBack(t) {
+  if (t === _wxPState()) return; const [end, hf, plan, keys, hy, lists, sl, styles, restyle, src] = JSON.parse(t), d = we.data, css = JSON.stringify(d.styles) !== JSON.stringify(styles); Object.assign(d, { end: end, hf: hf, hy: hy, lists: lists, sl: sl, styles: styles }); if (src) d.src58 = src; else delete d.src58; we.hfPlan = plan; we.seck = keys; we.restyle = restyle; if (css) _weStylesCss(); _wxHyphen();
+}
 function _wxPlanPages(plan) {
   const d = we.data; if (JSON.stringify(_wxEnd()) !== d.end0) plan.end = d.end; if (!!d.hy !== !!d.hy0) plan.hy = !!d.hy;
   const used = new Set(); _weDoc().querySelectorAll(".we-p[data-list]").forEach((p) => used.add(p.dataset.num)); if (d.sl) { plan.stylelists = d.sl; Object.values(d.sl).forEach((v) => v && used.add(v.num)); }
