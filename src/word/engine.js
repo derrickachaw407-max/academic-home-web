@@ -2273,7 +2273,7 @@ function _weHfSlots(e) {
       })
       .join(""),
     a = o.split("\t");
-  return (a.length > 1 ? ((t.l = a[0]), (t.c = a[1] || ""), (t.r = a.slice(2).join(" "))) : (t["center" === n.al ? "c" : "right" === n.al ? "r" : "l"] = o), t);
+  return (a.length > 1 ? ((t[n.rtl ? "r" : "l"] = a[0]), (t.c = a[1] || ""), (t[n.rtl ? "l" : "r"] = a.slice(2).join(" "))) : (t["center" === n.al ? "c" : "right" === n.al ? "r" : "l"] = o), t);
 }
 function _weHfPart(e, t) {
   const n = ["l", "c", "r"].filter(function (t) {

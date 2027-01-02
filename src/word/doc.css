@@ -59,7 +59,7 @@
 #wordEd.we-marks .we-paper.paged .we-break { height: auto; margin: 0.2em 0; padding: 1px 0; border-top: 1px dotted #3d4451; border-bottom: 0; font-size: calc(var(--wk) * 11px); line-height: 1.4; color: #26292e; }
 #wordEd .we-hf { position: absolute; color: #3d4451; line-height: 1.25; white-space: pre-wrap; overflow: hidden; font-family: Calibri, Carlito, Arial, sans-serif; }
 #wordEd .we-hfl { min-height: 1em; }
-#wordEd .we-hf3 { display: grid; grid-template-columns: 1fr auto 1fr; gap: 4px; }
+#wordEd .we-hf3 { display: grid; grid-template-columns: 1fr auto 1fr; gap: 4px; } #wordEd .we-hf3 > :nth-child(2) { text-align: center; } #wordEd .we-hf3 > :first-child, #wordEd .we-hf3[dir="rtl"] > :last-child { text-align: left; } #wordEd .we-hf3 > :last-child, #wordEd .we-hf3[dir="rtl"] > :first-child { text-align: right; }
 #wordEd #weDoc .we-toc { position: relative; margin: 0; padding: 0; background: 0 0; box-shadow: none; border-radius: 2px; color: #000; font: inherit; font-size: inherit; white-space: normal; cursor: pointer; }
 #wordEd #weDoc .we-toc:hover, #wordEd #weDoc .we-toc.on { background: #eef1f7; box-shadow: 0 0 0 3px #eef1f7; }
 #wordEd #weDoc .we-toc:focus-visible { outline: 2px solid #3b5bdb; outline-offset: 3px; }

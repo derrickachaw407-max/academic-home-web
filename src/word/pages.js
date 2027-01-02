@@ -238,7 +238,7 @@ function _weHfHtml(part, side, page, total, k, p) {
   if (!part || !part.lines || !part.lines.length) return "";
   const rows = part.lines.map((l) => {
     const st = _weStyleOf(l.s || (side === "h" ? "Header" : "Footer")), text = (l.x || []).map((x) => (typeof x === "string" ? x : x.f === "PAGE" ? page : x.f === "NUMPAGES" ? String(total) : "")).join(""), look = "font-size:" + ((st.sz || 11) * k).toFixed(2) + "px;" + (st.f ? "font-family:" + _weFont(st.f) + ";" : "") + (st.b ? "font-weight:700;" : "") + (st.i ? "font-style:italic;" : ""), c = text.split("\t");
-    return c.length > 1 ? '<div class="we-hfl we-hf3" style="' + look + '"><span>' + _weEsc(c[0]) + "</span><span>" + _weEsc(c[1]) + "</span><span>" + _weEsc(c.slice(2).join(" ")) + "</span></div>" : '<div class="we-hfl" style="' + look + "text-align:" + (l.al === "justify" ? "left" : l.al || "left") + '">' + (_weEsc(text) || "&nbsp;") + "</div>";
+    return c.length > 1 ? '<div class="we-hfl we-hf3"' + (l.rtl ? ' dir="rtl"' : "") + ' style="' + look + '"><span dir="auto">' + _weEsc(c[0]) + '</span><span dir="auto">' + _weEsc(c[1]) + '</span><span dir="auto">' + _weEsc(c.slice(2).join(" ")) + "</span></div>" : '<div class="we-hfl" dir="auto" style="' + look + "text-align:" + (l.al === "justify" ? "left" : l.al || "left") + '">' + (_weEsc(text) || "&nbsp;") + "</div>";
   });
   return '<div class="we-hf we-hf-' + side + '" style="' + (side === "h" ? "top" : "bottom") + ":" + (((side === "h" ? p.hd : p.fd) || 36) * k).toFixed(1) + "px;left:" + (p.ml * k).toFixed(1) + "px;right:" + (p.mr * k).toFixed(1) + 'px">' + rows.join("") + "</div>";
 }
