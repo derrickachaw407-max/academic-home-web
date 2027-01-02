@@ -126,6 +126,12 @@ function wxDir(rtl) {
   _weBack(); const all = _weSelParas(); if (!all.length) return; _weSnap("format"); all.forEach((p) => { const was = p.dataset.rtl === "1"; if (was === rtl) return; if (rtl) p.dataset.rtl = "1"; else delete p.dataset.rtl; const a = p.dataset.align, st = _weStyleOf(p.dataset.style).align || "left"; if (a === "left" || a === "right") p.dataset.align = a === "left" ? "right" : "left"; else if (!a && rtl && st !== "left") p.dataset.align = st; if (rtl && p.dataset.align === "right") delete p.dataset.align; else if (!rtl && p.dataset.align === "left" && st === "left") delete p.dataset.align; _we58Look(p); }); _weChanged(); _weToolState(); _wePagSoon();
 }
 
+/* New paragraphs run the way their words do; one with no letters runs like the text beside it. */
+const _wxRtlSay = (t) => { const m = /[A-Za-z\u00c0-\u058f\u0900-\u1fff\u3040-\ud7ff]|[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/.exec(t || ""); return m ? /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/.test(m[0]) : null; };
+const _wxRtlAt = (e) => !!e && (e.dataset.rtl === "1" || e.dataset.trtl === "1");
+function _wxDocRtl() { const all = Array.from(_weDoc().children).filter((e) => e.dataset.rtl === "1" || (e.classList.contains("we-p") && _weHasWords(e))); return all.length ? all.filter(_wxRtlAt).length * 2 > all.length : _wxRtlAt(_weDoc().firstElementChild); }
+function _wxDirs(list, like) { list.forEach((p) => { if (!p.classList || !p.classList.contains("we-p") || p.dataset.rtl) return; const r = _wxRtlSay(_weTextOf(p)); if (r == null ? like : r) { p.dataset.rtl = "1"; p.dir = "rtl"; } }); return list; }
+
 /* ---------- a large first letter ---------- */
 function _wxCaps() {
   _weDoc().querySelectorAll(".we-p[data-dc]").forEach((p) => { const c = getComputedStyle(p), fs = parseFloat(c.fontSize) || 16, lh = parseFloat(c.lineHeight) || fs * 1.17, n = Number(/\d+$/.exec(p.dataset.dc)) || 3, s = ((n - 1) * lh + 0.66 * fs) / 0.66, a = (s / fs).toFixed(3), b = ((n * lh) / s).toFixed(3); if (p.style.getPropertyValue("--cs") !== a) p.style.setProperty("--cs", a); if (p.style.getPropertyValue("--cl") !== b) p.style.setProperty("--cl", b); });

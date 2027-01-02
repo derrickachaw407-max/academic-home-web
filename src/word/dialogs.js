@@ -62,7 +62,7 @@ function weCaptionOk() {
   const lab = _wxCapNow(), w = _wxVal("weCapText").trim(), above = _wxVal("wxCapAt") === "above", st = we.data.styles || (we.data.styles = {}); we.capLab = lab.replace(/ /g, "_"); _weBack(); _weSnap("table");
   if (!st.Caption) { st.Caption = Object.assign({}, st[we.data.default] || {}, { name: "caption", sz: 9, i: true, b: false, c: "0E2841", after: 10, missing: true }); _weStylesCss(); }
   const p = document.createElement("p"), at = _weTopBlock() || _weDoc().lastElementChild, seq = lab.replace(/ /g, "_"); p.className = "we-p"; p.dataset.style = "Caption"; p.innerHTML = _weEsc(lab) + ' <span class="we-atom we-seq" contenteditable="false" data-seq="' + _weEsc(seq) + '">1</span>' + (w ? ": " + _weEsc(w) : ":&nbsp;");
-  if (above) { p.dataset.kn = p.dataset.kn58 = "1"; at.before(p); } else at.after(p); _weEnsureAfter(p); _weRenumber(); _weCaretAt(p, false); _weKeep(); _weChanged(); _wePagSoon();
+  if (above) { p.dataset.kn = p.dataset.kn58 = "1"; at.before(p); } else at.after(p); _wxDirs([p], _wxRtlAt(at)); _weEnsureAfter(p); _weRenumber(); _weCaretAt(p, false); _weKeep(); _weChanged(); _wePagSoon();
 }
 
 /* the top and bottom of every page */

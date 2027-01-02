@@ -25,7 +25,7 @@
     home: async function () { switchTab("home"); await wait(600); },
     start: async function () { openWordEditor(); await wait(900); },
     blank: async function () { await S.start(); weNew(); await wait(500); },
-    tpl: async function (id) { await S.start(); weNew(id); await wait(600); },
+    tpl: async function (id) { await S.start(); if (W._wxWordsLoad) await _wxWordsLoad(); weNew(id); await wait(600); },
     open: async function (n) { await S.start(); await weOpen(new File(["PK"], n + ".docx", { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" })); await wait(900); }
   };
   // for the picture: the words let go of the keyboard, the keyboard stays drawn, and the caret is drawn where it stood

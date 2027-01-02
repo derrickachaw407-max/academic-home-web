@@ -471,7 +471,7 @@ function _weRender(e) {
   ((_weDoc().innerHTML =
     _weGroup315(e || [])
       .map(_weBlockHtml)
-      .join("") || '<p class="we-p" data-style="' + _weEsc(we.data.default) + '"><br></p>'),
+      .join("") || '<p class="we-p" data-style="' + _weEsc(we.data.default) + '"' + (we.isNew && _wxRtl() ? ' data-rtl="1" dir="rtl"' : "") + "><br></p>"),
     _weRenumber(),
     _weCount());
 }
@@ -1509,9 +1509,9 @@ function weCase(e) {
 }
 
 // a new table, each cell with the small space above and below that its saved file has. words: what stands in the cells; head: the first row is a heading row
-function _weNewTableHtml(rows, cols, words, head) {
-  const st = _weEsc((we && we.data.default) || "Normal"), cell = (r, c) => { const w = words && words[r] ? _weEsc(words[r][c] || "") : "", h = head && !r; return '<td><div class="we-cell" data-cell="' + r + "." + c + '" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Table cell, row ' + (r + 1) + ", column " + (c + 1) + '"><p class="we-p" data-style="' + st + '" data-sb="2" data-sa="2" data-ls="1" style="margin-top:' + _wePx(2) + ";margin-bottom:" + _wePx(2) + ';line-height:1.17!important"' + (w && !h ? ' data-ph="' + w + '"' : "") + ">" + (w ? (h ? "<b>" + w + "</b>" : w) : "<br>") + "</p></div></td>"; };
-  return '<div class="we-tbl we-tbl-new" contenteditable="false" data-new="1" data-tb="t l b r h v" data-tlook="grid"' + (head ? ' data-thdr="1"' : "") + "><table><tbody>" + Array.from({ length: rows }, (_, r) => "<tr>" + Array.from({ length: cols }, (_, c) => cell(r, c)).join("") + "</tr>").join("") + "</tbody></table></div>";
+function _weNewTableHtml(rows, cols, words, head, rtl) {
+  const st = _weEsc((we && we.data.default) || "Normal"), cell = (r, c) => { const w = words && words[r] ? _weEsc(words[r][c] || "") : "", h = head && !r; return '<td><div class="we-cell" data-cell="' + r + "." + c + '" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Table cell, row ' + (r + 1) + ", column " + (c + 1) + '"><p class="we-p" data-style="' + st + '"' + (rtl ? ' data-rtl="1" dir="rtl"' : "") + ' data-sb="2" data-sa="2" data-ls="1" style="margin-top:' + _wePx(2) + ";margin-bottom:" + _wePx(2) + ';line-height:1.17!important"' + (w && !h ? ' data-ph="' + w + '"' : "") + ">" + (w ? (h ? "<b>" + w + "</b>" : w) : "<br>") + "</p></div></td>"; };
+  return '<div class="we-tbl we-tbl-new" contenteditable="false" data-new="1" data-tb="t l b r h v" data-tlook="grid"' + (head ? ' data-thdr="1"' : "") + (rtl ? ' data-trtl="1"><table dir="rtl">' : "><table>") + "<tbody>" + Array.from({ length: rows }, (_, r) => "<tr>" + Array.from({ length: cols }, (_, c) => cell(r, c)).join("") + "</tr>").join("") + "</tbody></table></div>";
 }
 function weTableInsert(e, t) {
   if (!we) return;
@@ -1520,11 +1520,11 @@ function weTableInsert(e, t) {
   let o = n.rangeCount ? _weParaOf(n.getRangeAt(0).startContainer) : null;
   (o && o.closest(".we-cell") && (o = o.closest(".we-tbl")), (o && _weDoc().contains(o)) || (o = _weDoc().lastElementChild), _weSnap("table"));
   const a = document.createElement("div");
-  a.innerHTML = _weNewTableHtml(e, t);
+  a.innerHTML = _weNewTableHtml(e, t, null, false, o.dataset.rtl === "1");
   const i = a.firstChild;
   if ((o.parentNode.insertBefore(i, o.nextSibling), !i.nextElementSibling)) {
     const e = document.createElement("p");
-    ((e.className = "we-p"), (e.dataset.style = we.data.default), (e.innerHTML = "<br>"), i.parentNode.appendChild(e));
+    ((e.className = "we-p"), (e.dataset.style = we.data.default), (e.innerHTML = "<br>"), _wxDirs([e], _wxRtlAt(i)), i.parentNode.appendChild(e));
   }
   const s = i.querySelector(".we-cell");
   (s.focus(), _weCaretAt(s.querySelector(".we-p"), !0), _weChanged(), _wePagSoon(), showToast("Table added — Tab moves to the next cell."));
@@ -1826,7 +1826,7 @@ function weAiInsert(e) {
     const e = window.getSelection();
     (e.removeAllRanges(), e.addRange(t.range), document.execCommand("insertText", !1, n[0].text));
   } else {
-    const n = _weAiParas(we.ai.text);
+    const n = _wxDirs(_weAiParas(we.ai.text), false);
     if (e && t.paras.length)
       ((o = t.paras[0]),
         n.forEach(function (e) {
@@ -1938,6 +1938,7 @@ function _weTocHtml(e) {
     (t ? ' data-toc="' + t + '"' : "") +
     (e.lab ? ' data-lab="' + _weEsc(e.lab) + '"' : "") +
     (e.isNew ? ' data-new-toc="' + t + '"' : "") +
+    (e.rtl ? ' data-rtl="1" dir="rtl"' : "") +
     (null != e.title ? ' data-title="' + _weEsc(e.title) + '"' : "") +
     ' data-why="' +
     (e.ids ? "field" : "control") +
@@ -1965,7 +1966,7 @@ function _weSeqNumber() {
 function _weItems315(e, t) {
   if (e.dataset.newToc) {
     const n = e.dataset.newToc;
-    return void t.push({ toc: n, lab: e.dataset.lab || "", title: e.dataset.title || "", entries: _weTocEntries(n, e.dataset.lab, e) });
+    return void t.push({ toc: n, lab: e.dataset.lab || "", title: e.dataset.title || "", entries: _weTocEntries(n, e.dataset.lab, e), rtl: e.dataset.rtl === "1" });
   }
   e.dataset.ids
     ? e.dataset.ids.split(" ").forEach(function (e) {
@@ -2050,7 +2051,7 @@ function _weTocNewHtml(e, t, n, o) {
             ? "No headings yet. Give your headings the Heading 1, 2 or 3 style, then Update Table."
             : "tables" === e ? "No table captions yet. Insert Caption adds one." : "No figure captions yet. Insert Caption adds one.",
       }),
-    _weTocHtml({ toc: e, lab: t, title: "toc" === e ? n : null, lines: a, isNew: !0 })
+    _weTocHtml({ toc: e, lab: t, title: "toc" === e ? n : null, lines: a, isNew: !0, rtl: _wxDocRtl() })
   );
 }
 function _weTocStyles() {
@@ -2083,7 +2084,7 @@ function _weTopBlock() {
 function _weEnsureAfter(e) {
   if (e.nextElementSibling) return;
   const t = document.createElement("p");
-  ((t.className = "we-p"), (t.dataset.style = we.data.default), (t.innerHTML = "<br>"), e.parentNode.appendChild(t));
+  ((t.className = "we-p"), (t.dataset.style = we.data.default), (t.innerHTML = "<br>"), e.parentNode.appendChild(t), _wxDirs([t], _wxRtlAt(e) || (e.classList.contains("we-toc") && _wxDocRtl())));
 }
 function _wePlace(e) {
   const t = _weDoc(),
@@ -2093,6 +2094,7 @@ function _wePlace(e) {
   let a = _weTopBlock();
   a || (a = t.lastElementChild);
   const i = a && a.classList.contains("we-p") && !a.dataset.id && !_weHasWords(a);
+  _wxDirs(o, _wxRtlAt(a));
   return (
     o.forEach(function (e) {
       (a ? t.insertBefore(e, i ? a : a.nextSibling) : t.appendChild(e), i || (a = e));
@@ -2661,7 +2663,7 @@ function _wgRefsSection() {
       break;
     }
   if (!a) {
-    ((a = document.createElement("p")), (a.className = "we-p"), (a.dataset.style = _weStyleId(["Heading1"]) || we.data.default), (a.textContent = _wxT(e.refTitle)));
+    ((a = document.createElement("p")), (a.className = "we-p"), (a.dataset.style = _weStyleId(["Heading1"]) || we.data.default), (a.textContent = _wxT(e.refTitle)), _wxDirs([a], false));
     let n = t.lastElementChild;
     n && n.classList.contains("we-p") && !_weHasWords(n) ? t.insertBefore(a, n) : t.appendChild(a);
   }
@@ -2679,6 +2681,7 @@ function _wgRefPara(e, t, n) {
     (o.innerHTML = _weEsc(e).replace(/\*([^*]+)\*/g, "<i>$1</i>") + (t ? " " + _weEsc(t) : "") + (n ? " " + _weEsc(n) : "")),
     (o.dataset.ind = "36"),
     (o.dataset.first = "-36"));
+  _wxDirs([o], false);
   _we58Look(o);
   return o;
 }
@@ -2829,7 +2832,7 @@ function _wgInsertHeading(e) {
   const t = _weDoc();
   _weSnap("paste");
   const n = document.createElement("p");
-  ((n.className = "we-p"), (n.dataset.style = _weStyleId(["Heading1"]) || we.data.default), (n.textContent = e));
+  ((n.className = "we-p"), (n.dataset.style = _weStyleId(["Heading1"]) || we.data.default), (n.textContent = e), _wxDirs([n], false));
   const o = _wgHasRefs() ? _wgRefsSection() : null;
   if (o) t.insertBefore(n, o.head);
   else {
@@ -3003,7 +3006,7 @@ function _we57Start(e) {
     n = WE_PAPERS[t];
   ((we.data.end = Object.assign({}, _wxEnd(), { w: n[0], h: n[1], ml: 72, mr: 72, mt: 72, mb: 72 })),
     (we.tpl57 = WE57_TEMPLATES[e] ? e : ""),
-    we.tpl57 && (we.name = WE57_TEMPLATES[e].file));
+    we.tpl57 && (we.name = _wxT(WE57_TEMPLATES[e].file)));
 }
 const WE57_TEMPLATES = {
   essay: {
@@ -3032,7 +3035,7 @@ const WE57_TEMPLATES = {
       ["Subtitle", "[Prepared by, for whom, the date]", "ph"],
       ["Heading1", "Summary"],
       ["Normal", "[The whole report in a few sentences: what was looked at, what was found, what should be done.]", "ph"],
-      ["Heading1", "Background"],
+      ["Heading1", "Background@report"],
       ["Normal", "[Why this report was needed.]", "ph"],
       ["Heading1", "Findings"],
       ["Heading2", "[First finding]", "ph"],
@@ -3149,7 +3152,7 @@ function we57Cover() {
     n = t("Title") ? "Title" : we.data.default,
     o = t("Subtitle") ? "Subtitle" : we.data.default,
     a = function (e, t, n) {
-      return '<p class="we-p" data-style="' + _weEsc(e) + '" data-align="center" data-ph="' + _weEsc(t) + '"' + (n || "") + ">" + _weEsc(t) + "</p>";
+      return '<p class="we-p" data-style="' + _weEsc(e) + '" data-align="center" data-ph="' + _weEsc(_wxT(t)) + '"' + (n || "") + (_wxRtl() ? ' data-rtl="1" dir="rtl"' : "") + ">" + _weEsc(_wxT(t)) + "</p>";
     },
     i = '<p class="we-p" data-style="' + _weEsc(we.data.default) + '" data-align="center"><br></p>',
     s =
@@ -3627,6 +3630,7 @@ function _we58PasteHtml(e) {
     return void (e && _we58PasteText(e));
   }
   _weSnap("paste");
+  _wxDirs(r, _wxRtlAt(o));
   const l = n;
   l.collapsed || l.deleteContents();
   let c;
@@ -4815,7 +4819,7 @@ function _we58NewTd(e) {
   o && (n.dataset.like = o.dataset.cell || o.dataset.like || "");
   const a = o && o.querySelector(".we-p");
   return (
-    (n.innerHTML = '<p class="we-p" data-style="' + _weEsc(a ? a.dataset.style : we.data.default) + '"><br></p>'),
+    (n.innerHTML = '<p class="we-p" data-style="' + _weEsc(a ? a.dataset.style : we.data.default) + '"' + (_wxRtlAt(a) ? ' data-rtl="1" dir="rtl"' : "") + "><br></p>"),
     a && (["sp0", "sb", "sa", "ls", "lx", "ll", "lr0"].forEach((k) => a.dataset[k] != null && (n.firstChild.dataset[k] = a.dataset[k])), _we58Look(n.firstChild)),
     t.appendChild(n),
     e && e.dataset.va && ((t.dataset.va = e.dataset.va), (t.style.verticalAlign = e.style.verticalAlign)),
@@ -4833,6 +4837,7 @@ function we58TblOp(e) {
   _weSnap("table");
   const a = _we58TRows(n);
   let i = null;
+  if (n.dataset.trtl === "1") e = { left: "right", right: "left" }[e] || e; // the columns run the other way there
   if ("above" === e || "below" === e) {
     const n = document.createElement("tr");
     (_we58Tds(t.tr).forEach(function (e) {
@@ -4907,6 +4912,12 @@ function we58TblHeader() {
     _weToolState(),
     showToast(n ? "The first row no longer repeats on each page." : "Header row on every page"));
 }
+// the table's columns from right to left, or back
+function wxTblDir() {
+  const t = _we58TblHere(), T = t && t.tbl; if (!T) return; _weSnap("table");
+  const on = T.dataset.trtl !== "1", tab = T.querySelector(":scope > table"); T.dataset.trtl = on ? "1" : "0"; if (on) tab.dir = "rtl"; else tab.removeAttribute("dir");
+  if (!T.dataset.new) T.dataset.x58 = "1"; _weChanged(); _weToolState(); wxPaint();
+}
 function we58TblShade(e) {
   const t = _we58TblHere();
   if ((_weMenusClose(), !t)) return;
@@ -4963,7 +4974,8 @@ function _we58CellX(e, t) {
 function _we58TblX(e, t) {
   ((e.dataset.look58 || (e.dataset.new && e.dataset.tlook && "grid" !== e.dataset.tlook)) && (t.look = e.dataset.tlook),
     null != e.dataset.thdr && e.dataset.thdr !== (e.dataset.hdr0 || "0") && (t.hdr = "1" === e.dataset.thdr),
-    "1" === e.dataset.eq58 && (t.eq = !0));
+    "1" === e.dataset.eq58 && (t.eq = !0),
+    null != e.dataset.trtl && e.dataset.trtl !== (e.dataset.trtl0 || "0") && (t.rtl = "1" === e.dataset.trtl));
 }
 
 function _weTableHtml(e) {
@@ -4983,7 +4995,7 @@ function _weTableHtml(e) {
     (null != e.tb ? ' data-tb="' + _weEsc(e.tb) + '"' : "") +
     (e.hdr ? ' data-hdr0="1"' : "") +
     (n ? ' data-merged="1"' : "") +
-    "><table><tbody>";
+    (e.rtl ? ' data-trtl0="1" data-trtl="1"><table dir="rtl"><tbody>' : "><table><tbody>");
   return (
     (e.rows || []).forEach(function (e) {
       const mark = e[0] && e[0].tr;
@@ -6531,7 +6543,7 @@ function we58Bib(e) {
     n.innerHTML = e.html;
     const o = t.items[0];
     return (
-      Array.prototype.slice.call(n.children).forEach(function (e) {
+      _wxDirs(Array.from(n.children), _wxDocRtl()).forEach(function (e) {
         o.parentNode.insertBefore(e, o);
       }),
       t.items.forEach(function (e) {

@@ -46,13 +46,13 @@ function _wxNewBody() { return _wxLook("wxTplQ", "Search") + _wxTplGrid() + '<p 
 function _wxTplFind(q) { q = String(q || "").trim().toLowerCase(); let n = 0; document.querySelectorAll("#wxFile .wx-tp").forEach((b) => { b.hidden = !!q && !b.textContent.toLowerCase().includes(q); if (!b.hidden) n++; }); _wxId("wxTplNone").hidden = n > 0; }
 // the blocks of a ready-made document: as it opens, or (see) as its small page shows it, with examples and plain words where it has hints
 function _wxTplKids(lines, see) {
-  const out = []; let n = 0, key = "";
+  const out = [], tab = _wxT("Table").replace(/\s+/g, "_"); let n = 0, key = "";
   for (const l of lines) {
     const has = (x) => (" " + (l[2] || "") + " ").includes(" " + x + " "); if (see && ((has("pb") && out.length) || out.length > 26)) break;
-    if (l[0] === "table") { const d = document.createElement("div"); d.innerHTML = _weNewTableHtml(l[1].length, l[1][0].length, (see && l[3]) || l[1], true); out.push(d.firstElementChild); n = 0; continue; }
-    const p = document.createElement("p"), t = p.dataset, w = _weEsc((see && l[3]) || (see ? l[1].replace(/[[\]]/g, "") : l[1])); p.className = "we-p" + (has("toc") ? " we58-tochere" : ""); t.style = l[0];
-    p.innerHTML = has("cap") ? 'Table <span class="we-atom we-seq" contenteditable="false" data-seq="Table">1</span>: ' + w : !w ? "<br>" : has("B") ? "<b>" + w + "</b>" : w; if (has("cap")) t.kn = t.kn58 = "1";
-    if (has("ph") && !see) t.ph = l[1]; if (has("c")) t.align = "center"; if (has("r")) t.align = "right"; if (has("pb")) t.pb = "1";
+    if (l[0] === "table") { const d = document.createElement("div"); d.innerHTML = _weNewTableHtml(l[1].length, l[1][0].length, ((see && l[3]) || l[1]).map((r) => r.map(_wxTplSay)), true, _wxRtl()); out.push(d.firstElementChild); n = 0; continue; }
+    const p = document.createElement("p"), t = p.dataset, say = _wxTplSay(l[1]), w = _weEsc((see && l[3] && _wxTplSay(l[3])) || (see ? say.replace(/[[\]]/g, "") : say)); p.className = "we-p" + (has("toc") ? " we58-tochere" : ""); t.style = l[0];
+    p.innerHTML = has("cap") ? tab.replace(/_/g, " ") + ' <span class="we-atom we-seq" contenteditable="false" data-seq="' + tab + '">1</span>: ' + w : !w ? "<br>" : has("B") ? "<b>" + w + "</b>" : w; if (has("cap")) t.kn = t.kn58 = "1";
+    if (has("ph") && !see) t.ph = say; if (_wxRtl()) { t.rtl = "1"; p.dir = "rtl"; } if (has("c")) t.align = "center"; if (has("r")) t.align = "right"; if (has("pb")) t.pb = "1";
     if (has("n") || has("b")) { n = has("n") ? n + 1 : 0; if (n === 1 && !see) key = "new" + we.nums++; t.list = has("n") ? "number" : "bullet"; t.level = "0"; t.num = has("n") ? key : ""; if (see) { t.n = has("n") ? n + "." : "•"; p.style.setProperty("--li", 36); p.style.setProperty("--lh", 18); } } else n = 0;
     out.push(p);
   }
@@ -60,7 +60,7 @@ function _wxTplKids(lines, see) {
 }
 function _we57Fill() {
   const t = we && WE57_TEMPLATES[we.tpl57], d = _weDoc(); if (!t) return false; d.replaceChildren(..._wxTplKids(t.lines)); const at = d.querySelector(".we58-tochere");
-  if (at) try { _weTocStyles(); const box = document.createElement("div"); box.innerHTML = _weTocNewHtml("toc", "", "Contents", _weTocEntries("toc", "")); const list = box.firstElementChild; if (at.dataset.pb && list) list.dataset.pb = "1"; at.replaceWith(list); } catch (e) {}
+  if (at) try { _weTocStyles(); const box = document.createElement("div"); box.innerHTML = _weTocNewHtml("toc", "", _wxT("Contents"), _weTocEntries("toc", "")); const list = box.firstElementChild; if (at.dataset.pb && list) list.dataset.pb = "1"; at.replaceWith(list); } catch (e) {}
   _weRenumber(); d.querySelectorAll('[data-style="Caption"][data-ph]').forEach((p) => (p.dataset.ph = p.textContent)); _weCount(); return true;
 }
 function _wxTplPage(id) {
@@ -102,14 +102,14 @@ function _wxDocBin(id) {
 }
 
 /* ---------- details ---------- */
-const _wxCm = (v) => { const u = _we58Unit(); return (Math.round((v / u.pt) * 100) / 100).toLocaleString() + " " + u.n; };
-const _wxPaperName = (p) => _wxPaper() || _wxCm(p.w) + " × " + _wxCm(p.h);
+const _wxCm = (v) => { const u = _we58Unit(); return (Math.round((v / u.pt) * 100) / 100).toLocaleString() + " " + _wxT(u.n + "@unit"); };
+const _wxPaperName = (p) => (_wxPaper() === "Letter" ? _wxT("Letter@paper") : _wxPaper()) || _wxCm(p.w) + " × " + _wxCm(p.h);
 const _wxUser = () => (_wxMe() === "You" ? "" : _wxMe());
 function _wxInfoBody() {
   const F = _wxF, c = _we58Counts(), p = _wePage(), n = (v) => Number(v).toLocaleString(), ms = ((_we58Store().edit[we.docId] || {}).ms) || 0, m = Math.round(ms / 6e4), t = ms < 6e4 ? "Less than a minute" : ms < 36e5 ? _wxT(m === 1 ? "{0} minute" : "{0} minutes", m) : _wxT("{0} hours", (ms / 36e5).toFixed(1).replace(/\.0$/, ""));
   return '<div class="wx-fb wx-me"><span class="wx-dp"><span data-small="m:" data-w="' + (_wePhone() ? 104 : 150) + '"></span></span><div><h3 translate="no">' + _weEsc(_wxName(we.name)) + "</h3><p>" + (we.view === "print" || !we.view ? _wxT(we.pages > 1 ? "{0} pages" : "{0} page", n(we.pages || 1)) + "<br>" : "") + _wxNWords(c.words) + '</p><button type="button" class="wx-bt" data-do="rename">Rename</button></div></div>' +
     F.h("Document") + F.box(F.line("Characters", n(c.chars)), F.line("Paragraphs", n(c.paras)), F.line("Tables", n(c.tables)), F.line("Pictures", n(c.pics)), F.row("Word count", 'data-do="count"', { go: 1 })) +
-    F.h("Page") + F.box(F.line("Paper", _wxPaperName(p)), F.line("Orientation", p.w > p.h ? "Landscape" : "Portrait"), F.line("Top and bottom margins", _wxCm(p.mt) + ", " + _wxCm(p.mb)), F.line("Left and right margins", _wxCm(p.ml) + ", " + _wxCm(p.mr))) +
+    F.h("Page") + F.box(F.line("Paper size", _wxPaperName(p)), F.line("Orientation", p.w > p.h ? "Landscape" : "Portrait"), F.line("Top and bottom margins", _wxCm(p.mt) + ", " + _wxCm(p.mb)), F.line("Left and right margins", _wxCm(p.ml) + ", " + _wxCm(p.mr))) +
     F.h("Writing") + F.box(_wxUser() && F.line("Author", _wxUser(), "", _wxNo), F.line("Last changed", "", "wxMod"), F.line("Time spent writing", t), F.line("Saved as a Word file", we.savedAt ? _wxDayAt(we.savedAt) : "Not yet"), F.line("Kept", "On this " + _deviceWord()));
 }
 function _wxInfoAfter(page) { _wxSeeAll(page); _w57All().then((all) => { const e = all.find((x) => x.id === _weSessionId()), b = _wxId("wxMod"); if (b) b.textContent = e && e.at ? _wxDayAt(e.at) : "Now"; }); }

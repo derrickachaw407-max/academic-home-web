@@ -1,1 +1,1 @@
-const WXL_FILES = {"es":"p-word-es.72da2e4734.js","fr":"p-word-fr.76af4a5ee1.js","pt":"p-word-pt.903ccd8214.js","ar":"p-word-ar.64e9fb025f.js","zh":"p-word-zh.e5d9c854fb.js","hi":"p-word-hi.803cea3cae.js"};
+const WXL_FILES = {"es":"p-word-es.1383f276ca.js","fr":"p-word-fr.d563881032.js","pt":"p-word-pt.66909a1dce.js","ar":"p-word-ar.f518d20bf6.js","zh":"p-word-zh.3087283513.js","hi":"p-word-hi.4b3199e4de.js"};

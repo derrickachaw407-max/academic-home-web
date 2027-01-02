@@ -8,3 +8,7 @@ Normal@margins|Normales|Normales|Normais|عادية|常规|सामान्य
 Section@place|Sección|Section|Seção|القسم|节|सेक्शन
 Word@count|Palabra|Mot|Palavra|كلمة|字数|शब्द
 to@changed|por|en|por|إلى|改为|की जगह
+in@unit|pulg.|po|pol.|بوصة|英寸|इंच
+cm@unit|cm|cm|cm|سم|厘米|सेमी
+pt@unit|pt|pt|pt|نقطة|磅|पॉइंट
+Background@report|Antecedentes|Contexte|Contexto|الخلفية|背景|पृष्ठभूमि

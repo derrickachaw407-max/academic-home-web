@@ -10,6 +10,10 @@ const _wxLoc = () => { const l = _wxLang(), n = navigator.language || ""; return
 const _wxTime = (ms, o) => { try { return new Date(ms).toLocaleString(_wxLoc(), o); } catch (e) { return ""; } };
 // a document's name as its writer gave it; one not named yet says so in the chosen language
 const _wxName = (n) => { const m = /^Untitled document(.*)$/.exec(n || "Untitled document"); return m ? _wxT("Untitled document") + m[1] : n; };
+/* a line of a ready-made document in the chosen language; a number in front stays ("1.2 Research Objectives") */
+const _wxTplSay = (s) => { const m = /^(\d[\d.]* )?(.*)$/.exec(s || ""); return (m[1] || "") + (m[2] ? _wxT(m[2]) : ""); };
+// a new document in Arabic runs from right to left
+const _wxRtl = () => _wxLang() === "ar";
 const _wxNo = ' translate="no"';
 /* words drawn before the list came are drawn again */
 function _wxRetell(root) {

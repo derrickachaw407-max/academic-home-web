@@ -271,6 +271,8 @@ html:not([data-theme="light"]) #wordEd .wx-row b { color: inherit; }
 #wordEd.we-phone .wx-eqt .wx-eqr { display: none; }
 #wordEd .wx-eqp .qb { color: var(--k2); } #wordEd .wx-eqv .qb { color: #6b779c; cursor: pointer; }
 
+/* right to left: what a box holds stands at the far side whatever its letters are; a font's name keeps its own way */
+html[dir="rtl"] #wordEd .wx-fr input:not([type="checkbox"]), html[dir="rtl"] #wordEd .wx-fr select { text-align: left; text-align-last: left; } #wordEd [data-v="font"] { direction: ltr; }
 /* iPad upright: the tabs have a line of their own */
 @media (min-width: 700px) and (max-width: 1099px) {
   #wordEd .wx-top { flex-wrap: wrap; padding: env(safe-area-inset-top, 0px) 16px 6px; } #wordEd .wx-top > * { order: 1; } #wordEd .wx-name { flex: 1 1 0; } #wordEd .wx-top > :not(.wx-tabs) { margin-top: 8px; }
