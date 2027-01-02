@@ -7,7 +7,10 @@
   function raw0(u) { var x = new X(); x.open("GET", u, false); x.send(); if (x.status !== 200) throw new Error(u + " " + x.status); return x.responseText; }
   var S = function (s) { return "<script>" + s.replace(/<\/script/gi, "<\\/script") + "<\/script>"; };
   var from = function (f) { return RAW + f; };
+  // fonts as data: addresses, because the page's own rules take fonts only from itself or as data (raw GitHub is another site)
+  function fontData(u) { try { var x = new X(); x.open("GET", u, false); x.overrideMimeType("text/plain; charset=x-user-defined"); x.send(); if (x.status !== 200) return u; var b = x.responseText, s = ""; for (var i = 0; i < b.length; i++) s += String.fromCharCode(b.charCodeAt(i) & 255); return "data:font/woff2;base64," + btoa(s); } catch (e) { return u; } }
   function css(t) {
+    t = t.replace(/url\(["']?\/?(fonts\/[\w.-]+\.woff2)["']?\)/g, function (m, f) { return 'url("' + fontData(RAW + f) + '")'; });
     t = t.replace(/(url\(["']?)\/?(img\/bg\/|fonts\/stix)/g, "$1" + RAW + "$2").replace(/env\(\s*safe-area-inset-(top|bottom|left|right)\s*(,[^()]*)?\)/g, function (m, k) { return k === "top" ? (O.sat || 0) + "px" : k === "bottom" ? (O.sab || 0) + "px" : "0px"; });
     if (O.touch) t = t.replace(/\(\s*(any-)?pointer\s*:\s*coarse\s*\)/g, "(min-width:0px)").replace(/\(\s*(any-)?pointer\s*:\s*fine\s*\)/g, "(max-width:0px)").replace(/\(\s*(any-)?hover\s*:\s*none\s*\)/g, "(min-width:0px)").replace(/\(\s*(any-)?hover\s*:\s*hover\s*\)/g, "(max-width:0px)").replace(/\(\s*(any-)?hover\s*\)/g, "(max-width:0px)");
     return t;
