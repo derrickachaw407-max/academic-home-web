@@ -144,6 +144,19 @@
      say('width '+W+' size '+(document.documentElement.getAttribute('data-text')||document.documentElement.getAttribute('data-text-vp')||'standard')+': Home '+(home?Math.round(home.r.left)+'..'+Math.round(home.r.right):'not found')+' | outside: '+(bad.join(', ')||'none')+' | overlap: '+(ov.join(', ')||'none')+' | name cut: '+(cut?'yes':'no'));
     }
   };
+  S.contrast = async function () {
+    await wait(1500);
+    function rgb(s){var m=s.match(/rgba?\(([^)]+)\)/); if(!m) return null; var p=m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return {r:p[0],g:p[1],b:p[2],a:p.length>3?p[3]:1};}
+    function lum(c){return [c.r,c.g,c.b].map(function(v){v/=255; return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)}).reduce(function(s,v,i){return s+v*[0.2126,0.7152,0.0722][i]},0);}
+    function mix(top,bot){var a=top.a; return {r:top.r*a+bot.r*(1-a),g:top.g*a+bot.g*(1-a),b:top.b*a+bot.b*(1-a),a:1};}
+    function bgOf(el){var layers=[]; for(var n=el;n&&n.nodeType===1;n=n.parentElement){var cs=getComputedStyle(n); var c=rgb(cs.backgroundColor); if(cs.backgroundImage&&cs.backgroundImage!=='none'&&!/gradient/.test(cs.backgroundImage)) return {img:1}; if(c&&c.a>0){layers.push(c); if(c.a>=0.99) break;}} var b={r:255,g:255,b:255,a:1}; for(var i=layers.length-1;i>=0;i--) b=mix(layers[i],b); return b;}
+    var root=document.getElementById('screen-ai')||document.body, bad=[], n=0, img=0, seen={};
+    var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); var t;
+    while((t=w.nextNode())){ var s=t.nodeValue.trim(); if(s.length<2) continue; var el=t.parentElement; if(!el||!el.getClientRects().length) continue; var r=el.getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight||r.right<0||r.left>innerWidth) continue; var cs=getComputedStyle(el); if(cs.visibility==='hidden'||parseFloat(cs.opacity)<0.2) continue;
+     var fg=rgb(cs.color); if(!fg) continue; var bg=bgOf(el); if(bg.img){img++; continue;} fg=mix(fg,bg); var L1=lum(fg),L2=lum(bg), k=(Math.max(L1,L2)+0.05)/(Math.min(L1,L2)+0.05); var big=parseFloat(cs.fontSize)>=18.6||(parseFloat(cs.fontSize)>=14&&parseInt(cs.fontWeight)>=700); n++;
+     if(k<(big?3:4.5)){var key=s.slice(0,24); if(!seen[key]){seen[key]=1; bad.push('"'+key+'" '+k.toFixed(2));}} }
+    say('contrast: '+n+' lines read, '+img+' over a picture, under the mark: '+(bad.length?bad.slice(0,12).join(' ; ')+(bad.length>12?' ; and '+(bad.length-12)+' more':''):'none'));
+  };
   // (END more)
   // which letters are really drawn: every face Ramz uses, whether it loaded, and every element with words in Ramz's places
   S.letters = async function (n) {
