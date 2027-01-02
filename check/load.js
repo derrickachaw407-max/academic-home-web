@@ -16,6 +16,8 @@
     return t;
   }
   var html = get(RAW + "index.html").replace(/<script>\s*\/\/ 3\.15: one address[\s\S]*?<\/script>/, "");
+  // the chosen language's words: the page writes their tag itself, so here they are put in from the same commit
+  html = html.split("document.write('<script src=\"'+F[l]+'\"><\\/script>')").join("(function(){var s=document.createElement('script');s.textContent=window.__ck.get(window.__ck.from(F[l].slice(1)));document.head.appendChild(s)})()");
   // files the app opens later come from the same commit too, and its styles the same way
   window.__ck = { get: get, from: from, css: css };
   var hook = "(function(){var K=window.__ck;['appendChild','insertBefore','append'].forEach(function(k){var H=k==='append'?Element.prototype:Node.prototype,o=H[k];H[k]=function(n){if(n&&n.tagName==='SCRIPT'&&n.getAttribute('src')){var f=n.getAttribute('src').split('/').pop().split('?')[0];if(/^(p|app)-/.test(f)){n.removeAttribute('src');n.textContent=K.get(K.from(f));var r=o.apply(this,arguments);setTimeout(function(){n.dispatchEvent(new Event('load'))},0);return r}}if(n&&n.tagName==='LINK'&&/stylesheet/.test(n.rel||'')){var g=(n.getAttribute('href')||'').split('/').pop().split('?')[0];if(/^(p|app)-/.test(g)){var s=document.createElement('style');s.textContent=K.css(K.get(K.from(g)));s.dataset.from=g;var r2=k==='insertBefore'?o.call(this,s,arguments[1]||null):o.call(this,s);setTimeout(function(){n.dispatchEvent(new Event('load'))},0);return r2}}return o.apply(this,arguments)}})})();";
