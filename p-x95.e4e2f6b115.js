@@ -246,9 +246,12 @@
       ATTR.forEach(function (a) { var k = "x95" + a.replace(/-/g, ""); if (el.dataset[k] !== undefined) { el.setAttribute(a, el.dataset[k]); el.dataset[k + "T"] = el.dataset[k]; } });
     });
   }
+  // 12.1.2: the page is laid out in the language it shows. While the chosen language's words are still on their way, it shows
+  // English, so it stays left to right; it turns round once the words are in
+  function shown() { return LANG === "en" || MAP ? LANG : "en"; }
   function dir() {
-    var h = D.documentElement; h.setAttribute("lang", LANG); h.setAttribute("dir", RTL[LANG] ? "rtl" : "ltr");
-    h.setAttribute("data-x95-lang", LANG);
+    var h = D.documentElement, l = shown(); h.setAttribute("lang", l); h.setAttribute("dir", RTL[l] ? "rtl" : "ltr");
+    h.setAttribute("data-x95-lang", l);
   }
   var queue = [], pend = false;
   function flush() { pend = false; var q = queue; queue = []; if (q.indexOf(D.body) >= 0) { walk(D.body); } else q.forEach(function (r) { if (r.isConnected) walk(r.nodeType === 3 ? r.parentNode : r); }); addPick(); }
@@ -298,25 +301,78 @@
     D.querySelectorAll(".x95-lang").forEach(function (b) { b.setAttribute("aria-checked", String(b.dataset.x95lang === LANG)); });
   }
   // a language whose words aren't loaded yet is fetched first, then shown (the page stays as it is meanwhile)
+  // 12.1.2: one download at a time for a language, and one that failed can be asked for again
+  var asking = {};
   function load(l, done) {
     var src = (window.AH95F || {})[l]; if (!src || WORDS[l]) return done();
-    var sc = D.createElement("script"); sc.src = src; sc.onload = function () { WORDS = window.AH95W || WORDS; done(); }; sc.onerror = function () { done(); }; D.head.appendChild(sc);
+    (asking[l] = asking[l] || []).push(done); if (asking[l].length > 1) return;
+    var end = function () { var q = asking[l] || []; delete asking[l]; q.forEach(function (f) { try { f(); } catch (e) {} }); };
+    var sc = D.createElement("script"); sc.src = src; sc.onload = function () { WORDS = window.AH95W || WORDS; end(); };
+    sc.onerror = function () { if (sc.parentNode) sc.parentNode.removeChild(sc); end(); }; D.head.appendChild(sc);
   }
+  // 12.1.2: words put in while someone types leave the box they type in, what is in it, the caret and the box's place on the
+  // screen as they were. A word still being composed (a phone's suggestion bar, Chinese or Hindi input) is finished first.
+  var composing = false;
+  D.addEventListener("compositionstart", function () { composing = true; }, true);
+  D.addEventListener("compositionend", function () { composing = false; }, true);
+  function scroller(e) {
+    for (; e && e !== D.body && e !== D.documentElement; e = e.parentElement) { var c = getComputedStyle(e); if (/(auto|scroll)/.test(c.overflowY) && e.scrollHeight > e.clientHeight) return e; }
+    return null;
+  }
+  function same(a, b) { try { return a.compareBoundaryPoints(Range.START_TO_START, b) === 0 && a.compareBoundaryPoints(Range.END_TO_END, b) === 0; } catch (e) { return false; } }
+  function steady(fn) {
+    var a = D.activeElement, typing = a && a !== D.body && (/^(INPUT|TEXTAREA)$/.test(a.tagName) || a.isContentEditable);
+    if (!typing) { fn(); return; }
+    var v = "value" in a && /^(INPUT|TEXTAREA)$/.test(a.tagName) ? a.value : null, s0 = null, s1 = null, sd = null, rg = [];
+    try { if (v !== null) { s0 = a.selectionStart; s1 = a.selectionEnd; sd = a.selectionDirection; } } catch (e) {}
+    var sel = D.getSelection ? D.getSelection() : null;
+    if (v === null && sel) for (var i = 0; i < sel.rangeCount; i++) rg.push(sel.getRangeAt(i).cloneRange());
+    var top = a.getBoundingClientRect().top, box = scroller(a.parentElement), y = window.scrollY || 0;
+    try { fn(); } finally {
+      if (D.activeElement !== a && a.isConnected) { try { a.focus({ preventScroll: true }); } catch (e) {} }
+      try { if (s0 !== null && (a.selectionStart !== s0 || a.selectionEnd !== s1)) a.setSelectionRange(s0, s1, sd || "none"); } catch (e) {}
+      if (rg.length && sel && (sel.rangeCount !== rg.length || !rg.every(function (r, k) { return same(r, sel.getRangeAt(k)); }))) { try { sel.removeAllRanges(); rg.forEach(function (r) { sel.addRange(r); }); } catch (e) {} }
+      var dy = a.isConnected ? a.getBoundingClientRect().top - top : 0;
+      if (Math.abs(dy) >= 1) { if (box) box.scrollTop += dy; else window.scrollTo(window.scrollX || 0, y + dy); }
+    }
+  }
+  function show(fn) {
+    if (composing) { D.addEventListener("compositionend", function f() { D.removeEventListener("compositionend", f, true); setTimeout(function () { show(fn); }, 0); }, true); return; }
+    steady(fn);
+  }
+  // 12.1.2: the person's language, told to the offline copy, so a new version brings its words with it (sw.js)
+  function note(l) { try { if (window.caches && caches.open && window.Response) caches.open("ah-files").then(function (c) { return c.put("/__ah95-lang", new Response(l)); }).catch(function () {}); } catch (e) {} }
   function setLang(l) {
-    if (l === LANG) return;
+    if (l === LANG && (MAP || l === "en")) return;
     if (l !== "en" && !WORDS[l]) return load(l, function () { if (WORDS[l]) setLang(l); });
-    if (!MAP) {} else { restore(D.body); legalOff(); }
-    LANG = l; MAP = WORDS[l] || null; ls(KEY, l); dir();
-    if (MAP) walk(D.body);
-    var lg = D.querySelector("#x95Lang legend"); if (lg) lg.textContent = t("Language");
-    addPick();
-    try { window.dispatchEvent(new CustomEvent("x95lang", { detail: l })); } catch (e) {}
+    show(function () {
+      if (!MAP) {} else { restore(D.body); legalOff(); }
+      LANG = l; MAP = WORDS[l] || null; ls(KEY, l); note(l); dir();
+      if (MAP) walk(D.body);
+      var lg = D.querySelector("#x95Lang legend"); if (lg) lg.textContent = t("Language");
+      addPick();
+      try { window.dispatchEvent(new CustomEvent("x95lang", { detail: l })); } catch (e) {}
+    });
   }
+  // 12.1.2: the saved language's words did not come with the page (no connection, a weak one, the first opening of a new
+  // version): they are asked for again, at once, when the connection comes back, when the app is opened again, and now and
+  // then in between, and put in the moment they come
+  var tries = 0, timer = 0;
+  function again() {
+    if (MAP || LANG === "en") return; clearTimeout(timer);
+    load(LANG, function () {
+      if (MAP || LANG === "en") return;
+      if (WORDS[LANG]) return setLang(LANG);
+      tries++; timer = setTimeout(again, Math.min(120000, 5000 * Math.pow(3, Math.min(tries - 1, 3))));
+    });
+  }
+  addEventListener("online", function () { tries = 0; again(); });
+  D.addEventListener("visibilitychange", function () { if (D.visibilityState === "visible") again(); });
   D.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-x95lang]"); if (b) { e.preventDefault(); setLang(b.dataset.x95lang); } }, true);
 
   dir();
-  function start() { if (MAP) walk(D.body); observe(); addPick(); }
+  function start() { if (MAP) walk(D.body); observe(); addPick(); note(LANG); again(); }
   if (D.body) start(); else D.addEventListener("DOMContentLoaded", start);
-  window.x95 = { t: t, lang: function () { return LANG; }, set: setLang, langs: LANGS.map(function (l) { return l[0]; }),
+  window.x95 = { t: t, lang: shown, chosen: function () { return LANG; }, set: setLang, langs: LANGS.map(function (l) { return l[0]; }),
     missing: function () { var out = []; var w = D.createTreeWalker(D.body, NodeFilter.SHOW_TEXT), n; while ((n = w.nextNode())) { var p = n.parentElement; if (!p || p.closest(KEEP) || !p.getClientRects().length) continue; var k = norm(n.nodeValue); if (k && /[A-Za-z]{3}/.test(k) && /[a-z]/.test(k) && mine.get(n) === n.nodeValue && orig.get(n) === n.nodeValue && LANG !== "en" && !/^(Academic-Home|Ramz|English|Español|Français|Português)$/.test(k)) out.push(k); } return out; } };
 })();

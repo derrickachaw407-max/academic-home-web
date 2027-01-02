@@ -108,9 +108,9 @@ html[data-theme=light] #screen-home .x96-hero .intent-chip { background: rgba(25
 html body #remyChatMessages .chat-bubble-assistant.chat-bubble-assistant, html.x93 body #remyChatMessages .chat-bubble-assistant.x93-b { align-self: stretch; max-width: 100% !important; background: var(--d-paper) !important; color: var(--d-ink) !important;
   border-radius: 6px 22px 22px 22px !important; padding: 18px 20px 14px !important; border: 0 !important; box-shadow: 0 1px 0 rgba(0, 0, 0, .06), 0 18px 40px -24px rgba(0, 0, 0, .55) !important; }
 #remyChatMessages .chat-bubble-assistant p, #remyChatMessages .chat-bubble-assistant li, #remyChatMessages .chat-bubble-assistant td {
-  font-family: "Times New Roman", Times, serif !important; font-size: 16px !important; line-height: 1.6 !important; color: #000 !important; }
+  font-family: var(--rz-font) !important; font-size: 16px !important; line-height: 1.6 !important; color: #000 !important; }
 #remyChatMessages .chat-bubble-assistant h1, #remyChatMessages .chat-bubble-assistant h2, #remyChatMessages .chat-bubble-assistant h3 {
-  font-family: "Times New Roman", Times, serif !important; color: #000 !important; }
+  font-family: var(--rz-font) !important; color: #000 !important; }
 html body #remyChatMessages .chat-bubble-assistant .x92-cite { display: inline !important; white-space: normal !important; color: #6b4f12 !important; background: transparent !important; text-decoration: underline; text-underline-offset: 2px; font: inherit !important; padding: 0 !important; }
 #remyChatMessages .chat-bubble-assistant .chat-act { color: #3d3a35 !important; }
 #remyChatMessages .chat-bubble-assistant .x93-grow, #remyChatMessages .chat-bubble-assistant .x93-amore { color: #3d3a35 !important; }
