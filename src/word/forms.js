@@ -52,8 +52,8 @@ function _we58Modal(id, title, body, ok, okName) {
     page.querySelector(".wx-pgx").addEventListener("click", () => _we58ModalClose(id));
     page.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); _we58ModalClose(id); } if (e.key === "Enter" && page.dataset.ok && !/^(TEXTAREA|BUTTON|SELECT)$/.test(e.target.tagName)) { e.preventDefault(); page.querySelector(".we58-ok").click(); } });
   }
-  _wxId("wordEd").appendChild(page); _weKeep(); if (_wePhone() && document.activeElement === _weDoc()) _weDoc().blur();
+  _wxId("wordEd").appendChild(page); _weKeep(); const soft = _wxSoft(); page.dataset.soft = soft ? "1" : ""; if (soft && document.activeElement === _weDoc()) _weDoc().blur();
   page.querySelector("h2").textContent = title; const box = page.querySelector(".wx-pgb"), go = page.querySelector(".we58-ok"); page.onclick = page.oninput = page.onchange = box.oninput = box.onchange = null; box.innerHTML = body(); page.dataset.ok = ok ? "1" : ""; go.hidden = !ok; go.disabled = false; go.textContent = okName || "Done"; go.onclick = ok ? () => { if (ok(page) !== false) _we58ModalClose(id); } : null;
-  page.style.display = "flex"; _wxStripSoon(); box.scrollTop = 0; _wxGrowAll(box); const first = _wePhone() ? null : box.querySelector('input:not([type="hidden"]):not(:disabled), textarea') || (ok ? go : page.querySelector(".wx-pgx")); if (first) setTimeout(() => { first.focus({ preventScroll: true }); if (first.select && first.type === "text") first.select(); }, 30); return page;
+  page.style.display = "flex"; _wxStripSoon(); box.scrollTop = 0; _wxGrowAll(box); const first = soft ? null : box.querySelector('input:not([type="hidden"]):not(:disabled), textarea') || (ok ? go : page.querySelector(".wx-pgx")); if (first) setTimeout(() => { first.focus({ preventScroll: true }); if (first.select && first.type === "text") first.select(); }, 30); return page;
 }
-function _we58ModalClose(id) { const e = _wxId(id); if (e) e.style.display = "none"; _wxStripSoon(); if (!_wePhone()) _weFocusDoc(); }
+function _we58ModalClose(id) { const e = _wxId(id); if (e) e.style.display = "none"; _wxStripSoon(); if (!e || !e.dataset.soft) _wxBackToDoc(); }

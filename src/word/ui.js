@@ -605,7 +605,7 @@ function _wxNet(e) {
 }
 function _we58BackStep() {
   const ed = _wxEd(), m = Array.from(ed.querySelectorAll(".wx-page")).filter((e) => e.style.display !== "none").pop();
-  if (WE58Z.ov) return _we58PvClose(), _weFocusDoc();
+  if (WE58Z.ov) return _we58PvClose(), _wxBackToDoc();
   if (m) return _we58ModalClose(m.id);
   if (WX.plus) return WX.stack.length > 1 || (WX.stack.length && !WX.short) ? (WX.stack.pop(), wxPanel()) : wxPlusOff();
   if (!_wxId("wxPop").hidden || _wxId("wxSeek")) return wxShut();

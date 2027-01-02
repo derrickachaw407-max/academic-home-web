@@ -74,7 +74,7 @@ function weHfOpen(which, page, sect) {
   const box = _wxId("wxHfPage"), first = _wxId("weHf-" + (which === "h" ? "hl" : "fc")) || box.querySelector('input[id^="weHf-"]'); we.hfLast = first && first.type === "text" ? first : null;
   _wxLiveForm("wxHfPage", (t) => { if (t && t.id === "wxHfSec") { weHfOk(); return weHfOpen(which, 0, Number(t.value)); } const row = (k) => ["l", "c", "r"].map((s) => '<span dir="auto">' + _weEsc(ok[k] ? _wxVal("weHf-" + k + s).replace(/\{page\}/g, pg).replace(/\{pages\}/g, we.pages || 1) : s === "c" ? "…" : "") + "</span>").join(""); _wxId("wxHfSee").innerHTML = '<div class="wx-hfr" dir="ltr">' + row("h") + "</div>" + '<i class="wx-ln"></i>'.repeat(3) + '<i class="wx-ln wx-sh"></i><div class="wx-hfr" dir="ltr">' + row("f") + "</div>"; });
   box.onclick = (e) => { const b = e.target.closest("[data-tk]"), i = we.hfLast; if (!b || !i) return; const a = i.selectionStart == null ? i.value.length : i.selectionStart, z = i.selectionEnd == null ? a : i.selectionEnd; i.value = i.value.slice(0, a) + b.dataset.tk + i.value.slice(z); i.focus(); i.setSelectionRange(a + b.dataset.tk.length, a + b.dataset.tk.length); i.dispatchEvent(new Event("input", { bubbles: true })); };
-  if (first && !_wePhone()) setTimeout(() => { first.focus(); }, 40);
+  if (first && !_wxId("wxHfPage").dataset.soft) setTimeout(() => { first.focus(); }, 40);
 }
 document.addEventListener("focusin", (e) => { if (we && /^weHf-/.test(e.target.id || "")) we.hfLast = e.target; });
 function weHfOk() {

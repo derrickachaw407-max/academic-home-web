@@ -23,7 +23,11 @@ function _weAiSource() {
   if (r && !r.collapsed) { src.text = _wxStands(r); src.paras = Array.from(((p && p.parentNode) || d).querySelectorAll(":scope > .we-p:not(.we-lockp)")).filter((e) => r.intersectsNode(e)); } else if (p) src.paras = [p]; return src;
 }
 // on a phone a side page covers the page: the keyboard goes down and the place in the text is kept
-function _wxCover() { _weKeep(); if (_wePhone() && document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); }
+/* a screen keyboard, or the chance of one: a phone, or a tablet where nobody types on keys of their own. A page or pane that opens there takes
+   the keyboard away, and one that closes doesn't bring it back: a tap on the words does. */
+const _wxSoft = () => _wePhone() || (matchMedia("(pointer: coarse)").matches && !(document.activeElement === _weDoc() && !_wxEd().classList.contains("we-kb")));
+const _wxBackToDoc = () => { if (!_wxSoft()) _weFocusDoc(); };
+function _wxCover() { _weKeep(); if (_wxSoft() && document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); }
 function _wxRamzStart() {
   const s = we.aiSrc || _weAiSource(), box = _wxId("weAiStart"), F = _wxF, p = s.paras[0], para = p ? _wxStands((() => { const r = document.createRange(); r.selectNodeContents(p); return r; })()) : "", t = s.text || para, n = _wxWordsIn(t), cut = t.length > 190 ? t.slice(0, 110).replace(/\s+\S*$/, "") + " … " + t.slice(-60).replace(/^\S*\s+/, "") : t, old = _wxId("weAiAsk"); if (old) WXA.ask = old.value;
   const chips = (list) => '<div class="wx-chips">' + list.map((k) => '<button type="button" data-ai="' + k + '">' + _weEsc(WE_AI_NAMES[k]) + "</button>").join("") + "</div>", tile = (k) => '<button type="button" data-tool="' + k + '">' + wxIc(WX_T[k].i, 22) + "<b>" + WX_T[k].n + "</b></button>";
@@ -138,7 +142,7 @@ function _wxStmtIn(t) {
   else { const n = document.createElement("p"), refs = _wgHasRefs() ? _wgRefsSection() : null, last = d.lastElementChild; n.className = "we-p"; n.dataset.style = we.data.default; n.textContent = words; _wxDirs([n], false); if (refs) d.insertBefore(n, refs.head); else if (last && last.classList.contains("we-p") && !_weHasWords(last)) d.insertBefore(n, last); else d.appendChild(n); _weCaretAt(n, false); }
   _weKeep(); t.added = true; if (t.ref) { const id = _wgRefId(t); g.used[id] = { key: t.cite, group: t.ref.group || _wgGroupOf(t.cite), doi: t.ref.doi || null, url: t.ref.url || null }; if (!(g.refs[id] && g.refs[id].added)) _wgPlaceRef(t); }
 }
-function _wxGuideDone() { _weNormalize(); _weRenumber(); _weChanged(); _wePagSoon(); if (_wePhone() && !_wxId("weGuide").hidden) _wxCover(); _wgPaintList(); _weStoreSoon(); }
+function _wxGuideDone() { _weNormalize(); _weRenumber(); _weChanged(); _wePagSoon(); if (!_wxId("weGuide").hidden) _wxCover(); _wgPaintList(); _weStoreSoon(); }
 function weGuideAdd(i) { const t = _wg().items[i]; if (!t || t.added) return; if (_wgClash(t)) { showToast("Its citation matches one already in your page. Pick another statement.", 6000); return _wgPaintList(); } _weSnap("paste"); _wxStmtIn(t); _wxGuideDone(); }
 function weGuideAddChosen() { const g = _wg(), l = g.items.filter((t) => g.pick && g.pick[t.id] && !t.added); if (!l.length) return; _weSnap("paste"); l.forEach((t) => { if (!_wgClash(t)) _wxStmtIn(t); }); g.pick = {}; _wxGuideDone(); }
 function weGuideRef(i) { const t = _wg().items[i]; if (!t || !t.ref) return; _weSnap("paste"); _wgPlaceRef(t); _wxGuideDone(); }

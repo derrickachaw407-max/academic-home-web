@@ -1681,7 +1681,7 @@ function _weFindClose() {
   } catch (e) {}
 }
 function weFindClose() {
-  (_weFindClose(), _weFocusDoc());
+  (_weFindClose(), _wxBackToDoc());
 }
 function weFindRun() {
   if (!we) return;
@@ -4231,10 +4231,10 @@ function _we58Words() {
 }
 
 function _we58Counts() {
-  const e = (_weDoc().innerText || "").replace(/​/g, "");
+  const e = _wxCount(_wxLive(_weDoc()));
   return {
-    words: _wxWordsIn(e),
-    chars: e.replace(/\s/g, "").length,
+    words: e.w,
+    chars: e.c,
     paras: Array.prototype.filter.call(_weDoc().querySelectorAll(".we-p"), function (e) {
       return e.textContent.replace(/[​\s]/g, "").length;
     }).length,

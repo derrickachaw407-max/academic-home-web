@@ -65,7 +65,7 @@ function we58NotesOpen(key) {
   _wxId("we58NotesList").innerHTML = list("foot", "Footnotes", "Add a footnote") + list("end", "Endnotes", "Add an endnote"); pane.hidden = false; _wxEd().classList.add("we58-notes-open"); pane.querySelectorAll("textarea").forEach(_we58NoteFit); setTimeout(_weFit, 0);
   if (key) { const t = Array.from(pane.querySelectorAll(".wx-nt")).find((e) => e.dataset.key === key); if (t) setTimeout(() => { const a = t.querySelector("textarea"); a.focus(); a.scrollIntoView({ block: "nearest" }); }, 60); }
 }
-function we58NotesClose() { _wxId("we58NotesPane").hidden = true; _wxEd().classList.remove("we58-notes-open"); setTimeout(_weFit, 0); _weFocusDoc(); }
+function we58NotesClose() { _wxId("we58NotesPane").hidden = true; _wxEd().classList.remove("we58-notes-open"); setTimeout(_weFit, 0); _wxBackToDoc(); }
 function _wxNotesPress(e) { const b = e.target.closest("button"); if (!b) return; const d = b.dataset, row = b.closest(".wx-nt"); if (d.add) return we58Note(d.add); if (d.go) return _we58NoteGo(row.dataset.key); if (d.del) return _we58NoteDel(row.dataset.key); if (d.do === "close") we58NotesClose(); }
 function _we58NoteFit(t) { t.style.height = "auto"; t.style.height = Math.min(320, t.scrollHeight) + "px"; }
 let _we58NoteTimer = 0;
