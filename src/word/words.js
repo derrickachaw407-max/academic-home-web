@@ -5,7 +5,11 @@ const _wxLang = () => (window.x95 ? x95.lang() : "en");
 const _wxMap = () => (window.AH95W || {})[_wxLang()] || {};
 /* a sentence with {0}, {1} filled in; "word@meaning" is the same English word with another meaning */
 function _wxT(s) { const a = arguments; return (_wxMap()[s] || s.replace(/@\w+$/, "")).replace(/\{(\d)\}/g, (x, i) => (a[+i + 1] == null ? x : a[+i + 1])); }
-const _wxTime = (ms, o) => { try { return new Date(ms).toLocaleString(_wxLang() === "en" ? [] : _wxLang(), o); } catch (e) { return ""; } };
+// days and hours the way the chosen language writes them
+const _wxLoc = () => { const l = _wxLang(), n = navigator.language || ""; return l === "ar" ? "ar-u-nu-latn" : l !== "en" ? l : /^en/i.test(n) ? n : "en-GB"; };
+const _wxTime = (ms, o) => { try { return new Date(ms).toLocaleString(_wxLoc(), o); } catch (e) { return ""; } };
+// a document's name as its writer gave it; one not named yet says so in the chosen language
+const _wxName = (n) => { const m = /^Untitled document(.*)$/.exec(n || "Untitled document"); return m ? _wxT("Untitled document") + m[1] : n; };
 const _wxNo = ' translate="no"';
 /* words drawn before the list came are drawn again */
 function _wxRetell(root) {
@@ -17,7 +21,7 @@ function _wxRetell(root) {
 function _wxWordsLoad() {
   const l = _wxLang(), f = WXL_FILES[l]; if (!f || WX_SAYS.now === l) return Promise.resolve();
   return (WX_SAYS.wait = new Promise((done) => {
-    const put = () => { const m = (window.AH95W || {})[l], x = (window.AH95X || {})[l]; if (m && x) { for (const k in x) if (!m[k]) m[k] = x[k]; WX_SAYS.now = l; _wxRetell(document.getElementById("wordEd")); _wxRetell(document.getElementById("wxStart")); } done(); };
+    const put = () => { const m = (window.AH95W || {})[l], x = (window.AH95X || {})[l]; if (m && x) { for (const k in x) if (!m[k]) m[k] = x[k]; WX_SAYS.now = l; _wxRetell(document.getElementById("wordEd")); _wxRetell(document.getElementById("wxStart")); if (we) { _wxId("weNameText").textContent = _wxName(we.name); WX.was = 0; _wePhoneApply(); } } done(); };
     if ((window.AH95X || {})[l]) return put();
     const s = document.createElement("script"); s.onload = put; s.onerror = done; s.src = "/" + f; document.head.appendChild(s); setTimeout(done, 4000);
   }));

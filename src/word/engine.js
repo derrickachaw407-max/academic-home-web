@@ -1561,12 +1561,12 @@ function weSymbol(e) {
 function weDate(e) {
   if (!we) return;
   const t = new Date(),
-    n = t.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+    n = t.toLocaleDateString(_wxLoc(), { day: "numeric", month: "long", year: "numeric" });
   weSymbol(
     "short" === e
-      ? t.toLocaleDateString("en-GB")
+      ? t.toLocaleDateString(_wxLoc())
       : "day" === e
-        ? t.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
+        ? t.toLocaleDateString(_wxLoc(), { weekday: "long", day: "numeric", month: "long", year: "numeric" })
         : "iso" === e
           ? t.toISOString().slice(0, 10)
           : n,
@@ -6693,7 +6693,7 @@ function we58Touch(on) {
 }
 function _we58Title() {
   if (!we) return;
-  document.getElementById("weNameText").textContent = we.name;
+  document.getElementById("weNameText").textContent = _wxName(we.name);
   document.title = (we.name || "Document") + " - Write";
 }
 

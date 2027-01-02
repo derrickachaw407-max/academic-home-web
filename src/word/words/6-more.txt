@@ -11,3 +11,6 @@ Go to {0}|Ir a {0}|Aller à {0}|Ir para {0}|الانتقال إلى {0}|转到{0
 Delete {0}|Eliminar {0}|Supprimer {0}|Excluir {0}|حذف {0}|删除{0}|{0} हटाएँ
 {0} cm top|{0} cm arriba|{0} cm en haut|{0} cm em cima|{0} سم أعلى|上 {0} 厘米|ऊपर {0} सेमी
 {0} cm sides|{0} cm a los lados|{0} cm sur les côtés|{0} cm nas laterais|{0} سم للجانبين|两侧 {0} 厘米|किनारों पर {0} सेमी
+List Bullet|Lista con viñetas|Liste à puces|Lista com marcadores|قائمة نقطية|项目符号列表|बुलेट सूची
+List Number|Lista numerada|Liste numérotée|Lista numerada|قائمة مرقّمة|编号列表|क्रमांकित सूची
+tOGGLE cASE|iNVERTIR mAYÚSCULAS|iNVERSER lA cASSE|iNVERTER mAIÚSCULAS|عكس حالة الأحرف|切换大小写|उल्टे बड़े-छोटे अक्षर

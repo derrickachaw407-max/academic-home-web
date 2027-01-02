@@ -11,7 +11,7 @@ function _wxStartPress(e) {
 }
 // the newest documents stand on cards, as many as fit side by side; the rest are listed under the new ones
 function _wxStartCard(e) {
-  const id = _weEsc(e.id), name = _weEsc(e.name || "Untitled document");
+  const id = _weEsc(e.id), name = _weEsc(_wxName(e.name));
   return '<div class="wx-on"><button type="button" class="wx-om" data-open="' + id + '"><span class="wx-dp"><span data-small="d:' + id + '"></span></span><span class="wx-dt"><b translate="no">' + name + "</b><small>" + _weEsc(_wxDayAt(e.at)) + "</small>" + (e.words ? "<small>" + _wxNWords(e.words) + "</small>" : "") + (e.dirty || !e.savedAt ? "<small>Not saved yet</small>" : "") + '<em class="wx-bt wx-go">Carry on</em></span></button><button type="button" class="wx-dl" data-bin="' + id + '" aria-label="' + _wxT("Remove") + ": " + name + '">' + wxIc("del", 20) + "</button></div>";
 }
 function _wxStartDraw() {

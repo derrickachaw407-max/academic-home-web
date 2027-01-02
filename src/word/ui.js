@@ -202,7 +202,7 @@ const WX_M = {
   table: () => ["Table", [{ grid: 1 }]],
   sym: () => ["Symbol", [{ ch: "°±×÷≈≠≤≥√∞µπΣΔΩαβθ½¼¾²³→←↔✓•…—–©®™€£$¢₵¥₦₹§¶" }]],
   date: () => {
-    const d = new Date(), g = (o) => d.toLocaleDateString("en-GB", o);
+    const d = new Date(), g = (o) => d.toLocaleDateString(_wxLoc(), o);
     return ["Date", [[g({ day: "numeric", month: "long", year: "numeric" }), "long"], [g({ weekday: "long", day: "numeric", month: "long", year: "numeric" }), "day"], [g(), "short"], [d.toISOString().slice(0, 10), "iso"]].map((x) => ({ n: x[0], f: () => weDate(x[1]) }))];
   },
   pno: () => ["Page numbers", [["Bottom, centre", "bottom-center"], ["Bottom, right", "bottom-right"], ["Bottom, left", "bottom-left"], ["Top, right", "top-right"], ["Top, centre", "top-center"], ["None", ""]].map((p) => ({ n: p[0], on: _wxNow(we.numbers, p[1]), f: () => weNumbers(p[1] || null) })).concat(["-"], [["3", "n"], ["Page 3", "page"], ["Page 3 of 9", "pageof"]].map((p) => ({ n: p[0], on: (we.numfmt || "n") === p[1], f: () => weNumFmt(p[1]) })), ["-"], [["1, 2, 3", "decimal"], ["i, ii, iii", "lowerRoman"], ["I, II, III", "upperRoman"], ["a, b, c", "lowerLetter"], ["A, B, C", "upperLetter"]].map((p) => ({ n: p[0], on: ((_wePage().pn || {}).f || "decimal") === p[1], f: () => wxPageFmt({ f: p[1] }) })), [{ in: "number", n: "Start at", v: (_wePage().pn || {}).s != null ? _wePage().pn.s : 1, min: 0, max: 9999, step: 1, stay: 1, f: (v) => wxPageFmt({ s: v }) }])],
@@ -285,7 +285,7 @@ function _wxDraw(rows) {
 }
 // a tool as a button in a row: names show where there is room for them
 function _wxBtn(id, rank, named) {
-  const t = WX_T[id], tip = t.n + (t.k ? " (" + _wxKeys(t.k) + ")" : ""), lab = id === "style" || id === "font" || id === "size", att = ' data-t="' + id + '"' + (rank ? ' data-p="' + rank + '"' : "") + (t.m ? ' aria-haspopup="menu"' : "") + (t.on ? ' aria-pressed="false"' : "") + ' aria-label="' + _weEsc(t.n) + '"';
+  const t = WX_T[id], tip = _wxT(t.n) + (t.k ? " (" + _wxKeys(t.k) + ")" : ""), lab = id === "style" || id === "font" || id === "size", att = ' data-t="' + id + '"' + (rank ? ' data-p="' + rank + '"' : "") + (t.m ? ' aria-haspopup="menu"' : "") + (t.on ? ' aria-pressed="false"' : "") + ' aria-label="' + _weEsc(t.n) + '"';
   if (lab) return '<button type="button" class="wx-pick wx-' + id + '"' + att + ' title="' + _weEsc(tip) + '"><span data-v="' + id + '"></span>' + wxIc("dn", 14) + "</button>";
   return '<button type="button" class="wx-b' + (named ? " wx-nb" : "") + '"' + att + (named ? "" : ' title="' + _weEsc(tip) + '"') + ">" + _wxMark(t, named ? 21 : 20) + (named ? "<b>" + _weEsc(t.n) + "</b>" : t.m && id !== "align" ? "" : "") + (t.m && !named ? wxIc("dn", 11) : "") + "</button>" + (t.h && !named ? '<button type="button" class="wx-arr" data-h="' + id + '" aria-haspopup="menu" aria-label="' + _weEsc(t.n) + '">' + wxIc("dn", 11) + "</button>" : "");
 }
@@ -512,7 +512,7 @@ function _wePhoneApply() {
 function _wxIndex() {
   const out = [], seen = {}, add = (id, where, old) => {
     if (seen[id]) return; seen[id] = 1; const t = WX_T[id]; out.push({ n: t.n, w: (old + " " + (t.w || "")).toLowerCase(), where: where, i: t.i, g: t.g, f: () => wxDo(id, _wxId("wxFind")) });
-    if (t.m && !/^(table|sym|view|cite)$/.test(t.m)) WX_M[t.m]()[1].forEach((x) => { if (x.n && x.f) out.push({ n: t.n + ": " + x.n, w: old, where: where, i: x.i || (x.g ? "" : t.i), g: x.g || (x.i ? "" : t.g), f: () => { x.f(); _wxAfter(); }, sub: 1 }); else if (x.sw) x.sw.forEach((c) => out.push({ n: t.n + ": " + c[1], w: old, where: where, i: t.i, g: t.g, f: c[2], sub: 1 })); });
+    if (t.m && !/^(table|sym|view|cite)$/.test(t.m)) WX_M[t.m]()[1].forEach((x) => { if (x.n && x.f) out.push({ n: _wxT(t.n) + ": " + _wxT(x.n), w: (old + " " + t.n + ": " + x.n).toLowerCase(), where: where, i: x.i || (x.g ? "" : t.i), g: x.g || (x.i ? "" : t.g), f: () => { x.f(); _wxAfter(); }, sub: 1 }); else if (x.sw) x.sw.forEach((c) => out.push({ n: _wxT(t.n) + ": " + _wxT(c[1]), w: (old + " " + t.n + ": " + c[1]).toLowerCase(), where: where, i: t.i, g: t.g, f: c[2], sub: 1 })); });
   };
   WX_TABS.forEach((t) => _wxIds(WX_ROWS[t[0]] + " " + (WX_MORE[t[0]] || "")).forEach((id) => id !== "align" && add(id, t[1], t[2])));
   _wxIds(WX_VIEW + (_wePhone() ? "" : " ruler")).forEach((id) => (id !== "full" || _we58FullOk()) && add(id, "View", "view")); add("goto", "Check", "find");
@@ -623,7 +623,7 @@ function _weShow() {
   _wePhoneApply(); _wxBind(); _wxKeptLoad(); wxKept(); we58Rib(g("mc_we58_rib", "full"), true); ed.classList.toggle("we58-touch", g("mc_we58_touch", "0") === "1");
   if (!we.view) { const v = g(_wePhone() ? "mc_we_view_phone" : "mc_we_view2", ""); we.view = v === "print" || v === "web" ? v : _wePhone() ? "web" : "print"; }
   if (we.ruler == null) { const r = g("mc_we_ruler", null); we.ruler = r == null ? false : r === "1"; }
-  weReadColor(g("mc_we_page", "white")); _wxId("weNameText").textContent = we.name; _weStylesCss();
+  weReadColor(g("mc_we_page", "white")); _wxId("weNameText").textContent = _wxName(we.name); _weStylesCss();
   _weFindClose(); weAiClose(); weNavClose(); wxReview(false); wxPlusOff(); ed.classList.remove("we-focus", "wx-peek", "wx-rf", "wx-ro"); _weDoc().setAttribute("spellcheck", "true");
   weView(we.view); wxTools(); wxDock(); _weHistoryButtons(); _weSavedLabel(); _weViewport(true); _wxAlso(); _weBind315(); _weTocBarHide(); _weRulerDraw(); _wxNet();
   if (we.data.sources58 || _weDoc().querySelector(".we58-cite")) { _we58S(); _we58CiteRefresh(); }
