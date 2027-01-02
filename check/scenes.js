@@ -157,6 +157,13 @@
      if(k<(big?3:4.5)){var key=s.slice(0,24); if(!seen[key]){seen[key]=1; bad.push('"'+key+'" '+k.toFixed(2));}} }
     say('contrast: '+n+' lines read, '+img+' over a picture, under the mark: '+(bad.length?bad.slice(0,12).join(' ; ')+(bad.length>12?' ; and '+(bad.length-12)+' more':''):'none'));
   };
+  S.names = async function () {
+    await wait(1500);
+    var places="#screen-ai, #x93Full, #rzPanel, #aiMorePop, #studySession, #examSession, .modal-backdrop[style*=flex], .modal-backdrop[style*=block]";
+    var seen={};
+    [].forEach.call(document.querySelectorAll(places),function(p){ [].forEach.call(p.querySelectorAll("button, a[href], input, select, textarea, [role=tab], [role=option], [role=menuitem], option"),function(e){ if(!(e.offsetWidth||e.tagName==='OPTION')) return; var k=(e.getAttribute("aria-label")||e.textContent||e.placeholder||e.type||e.tagName).replace(/\s+/g," ").trim().slice(0,34); if(k) seen[k]=1; }); });
+    window.__names=Object.keys(seen).sort(); say('names '+window.__names.length+': '+window.__names.join(' | '));
+  };
   // (END more)
   // which letters are really drawn: every face Ramz uses, whether it loaded, and every element with words in Ramz's places
   S.letters = async function (n) {
