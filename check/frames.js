@@ -3,7 +3,7 @@ var P0 = decodeURIComponent(location.hash.slice(1)), SHA = P0.split("/")[0], NAM
 var RAW = /^[0-9a-f]{40}$/.test(SHA) ? "https://raw.githubusercontent.com/derrickachaw407-max/academic-home-web/" + SHA + "/" : "/";
 var DEV = {
   phone: { w: 414, h: 896, touch: 1, kb: 414, sat: 48, sab: 34, r: 40 }, small: { w: 375, h: 667, touch: 1, kb: 304, sat: 20, sab: 0, r: 4 }, tiny: { w: 320, h: 568, touch: 1, kb: 260, sat: 20, sab: 0, r: 4 },
-  android: { w: 412, h: 915, touch: 1, kb: 350, sat: 0, sab: 0, r: 22, droid: 1 }, land: { w: 896, h: 414, touch: 1, kb: 214, sat: 0, sab: 21, r: 30 },
+  android: { w: 412, h: 915, touch: 1, kb: 350, sat: 0, sab: 0, r: 22, droid: 1 }, land: { w: 896, h: 414, touch: 1, kb: 214, sat: 0, sab: 21, sal: 48, r: 30 },
   ipad: { w: 820, h: 1180, touch: 1, kb: 420, sat: 24, sab: 20, r: 18 }, ipadl: { w: 1180, h: 820, touch: 1, kb: 500, sat: 24, sab: 20, r: 18 },
   laptop: { w: 1366, h: 768, r: 6 }, wide: { w: 1920, h: 1000, r: 6 }, half: { w: 760, h: 800, r: 6 }
 };
@@ -16,7 +16,7 @@ function el(t, c) { var e = document.createElement(t); if (c) e.style.cssText = 
     f = Object.assign({}, DEV[f.dev || (C.all || {}).dev] || {}, C.all || {}, DEV[f.dev] || {}, f); FR[i] = f;
     var s = f.s || C.s || 1, d = el("div"); d.className = "f"; var cap = el("div", "font-size:" + (C.cap || 13) + "px;height:" + Math.round((C.cap || 13) * 1.5) + "px"); cap.className = "c"; cap.textContent = f.t || ""; if (!C.nocap) d.appendChild(cap);
     var b = el("div", "width:" + f.w * s + "px;height:" + f.h * s + "px;border-radius:" + (f.r || 0) * s + "px;box-shadow:0 0 0 1.5px #8d93a5;background:#fff;overflow:hidden;position:relative"), F = el("iframe", "width:" + f.w + "px;height:" + f.h + "px;transform:scale(" + s + ")"); f.box = b; f.sc = s;
-    F.src = "/check/app.html?" + new URLSearchParams({ sha: SHA, i: i, run: f.keep || RUN + "-" + i, f: JSON.stringify({ n: f.n || "", js: f.js || "", d: f.d || "folders", m: f.m || "light", g: f.g || "en", ls: f.ls || {}, a: f.a || "", touch: f.touch ? 1 : 0, kb: f.nokb ? 0 : f.kb || 0, sat: f.sat || 0, sab: f.sab || 0, droid: f.droid || 0, fix: f.fix || "", bars: f.bars || 0 }) });
+    F.src = "/check/app.html?" + new URLSearchParams({ sha: SHA, i: i, run: f.keep || RUN + "-" + i, f: JSON.stringify({ n: f.n || "", js: f.js || "", d: f.d || "folders", m: f.m || "light", g: f.g || "en", ls: f.ls || {}, a: f.a || "", touch: f.touch ? 1 : 0, kb: f.nokb ? 0 : f.kb || 0, sat: f.sat || 0, sab: f.sab || 0, sal: f.sal || 0, droid: f.droid || 0, fix: f.fix || "", bars: f.bars || 0 }) });
     b.appendChild(F); d.appendChild(b); W.appendChild(d);
     if (f.sat >= 40) { var st = el("div", "position:absolute;left:0;right:0;top:0;height:" + 44 * s + "px;display:flex;justify-content:space-between;align-items:center;padding:0 " + 26 * s + "px;font:600 " + 15 * s + "px system-ui;pointer-events:none;mix-blend-mode:normal"); st.innerHTML = "<span>9:41</span><span>▮▮▮</span>"; st.className = "sb"; b.appendChild(st); f.sb = st; }
     if (f.sab >= 30) b.appendChild(el("div", "position:absolute;left:50%;bottom:" + 8 * s + "px;width:" + 134 * s + "px;height:" + 5 * s + "px;margin-left:" + -67 * s + "px;border-radius:9px;background:#8888;pointer-events:none"));

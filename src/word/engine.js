@@ -406,7 +406,7 @@ function _weViewport(e) {
         t.removeEventListener("scroll", _weVV),
         (n.style.height = ""),
         (n.style.transform = ""),
-        n.classList.remove("we-kb"),
+        n.classList.remove("we-kb", "wx-low"),
         _wxKb(false),
         void (_weKbWas = !1)
       );
@@ -432,6 +432,9 @@ function _weVV() {
   t.style.transform = a ? "translateY(" + a + "px)" : "";
   t.classList.toggle("we-kb", i && !WX.plus);
   if (i) WX.soft = true;
+  // a phone on its side with the keyboard or the tools up: what is left of the height goes to the words
+  const low = _wePhone() && _weTall[1] / n < 480 && (i || !!hold);
+  if (t.classList.contains("wx-low") !== low) { t.classList.toggle("wx-low", low); wxDock(); setTimeout(_weCaretIntoView, 60); }
   _wxKb(i, Math.round(gone / n));
   i && !_weKbWas && setTimeout(_weCaretIntoView, 60);
   _weKbWas = i;
@@ -448,7 +451,7 @@ function _weCaretIntoView() {
   if (!t) return;
   const n = document.getElementById("weScroll"),
     o = n.getBoundingClientRect();
-  if (o.height < 90) return;
+  if (o.height < 40) return;
   t.bottom > o.bottom - 24 ? (n.scrollTop += t.bottom - (o.bottom - 24) + 40) : t.top < o.top + 8 && (n.scrollTop -= o.top + 8 - t.top + 20);
 }
 function _weFit() {

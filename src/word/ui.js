@@ -456,11 +456,13 @@ function _wxHold(id, at) { WX.held = id; wxMenu("keep", at); }
 /* ---------- the phone: a row of eight, and a panel in the keyboard's place ---------- */
 function wxDock() {
   const d = _wxId("wxDock"); if (!d || !_wePhone()) return;
-  const s = WX.st, mode = s.words ? "chosen" : s.cell ? "table" : "plain", key = mode + (WX.plus ? 1 : 0);
+  const s = WX.st, mode = s.words ? "chosen" : s.cell ? "table" : "plain", key = mode + (WX.plus ? 1 : 0) + (_wxEd().classList.contains("wx-low") ? "low" : ""), low = key.endsWith("low");
   if (d.dataset.k === key) return;
-  d.dataset.k = key; d.style.setProperty("--n", WX_DOCK[mode].split(" ").length + 1);
-  d.innerHTML = WX_DOCK[mode].split(" ").map((id) => (id === "style" ? '<button type="button" class="wx-b wx-aa" data-t="style" aria-haspopup="menu" aria-label="Style">Aa</button>' : _wxBtn(id))).join("") + '<button type="button" class="wx-b wx-add" id="wxAdd" aria-haspopup="dialog" aria-expanded="' + WX.plus + '" aria-label="' + (WX.plus ? "Close" : "All tools") + '">' + wxIc(WX.plus ? "x" : "plus", 22) + "</button>";
+  d.dataset.k = key; d.style.setProperty("--n", WX_DOCK[mode].split(" ").length + (low ? 3 : 1));
+  d.innerHTML = (low ? '<button type="button" class="wx-b" onclick="weUndo()" aria-label="Undo">' + wxIc("undo", 21) + "</button>" : "") + WX_DOCK[mode].split(" ").map((id) => (id === "style" ? '<button type="button" class="wx-b wx-aa" data-t="style" aria-haspopup="menu" aria-label="Style">Aa</button>' : _wxBtn(id))).join("") + '<button type="button" class="wx-b wx-add" id="wxAdd" aria-haspopup="dialog" aria-expanded="' + WX.plus + '" aria-label="' + (WX.plus ? "Close" : "All tools") + '">' + wxIc(WX.plus ? "x" : "plus", 22) + "</button>" + (low ? '<button type="button" class="wx-b" onclick="wxDone()" aria-label="Done">' + wxIc("tick", 21) + "</button>" : "");
 }
+// the keyboard or the tools put away
+function wxDone() { if (WX.plus) return wxPlusOff(); try { document.activeElement.blur(); } catch (e) {} }
 function wxPlus(page) {
   const doc = _weDoc(), had = document.activeElement === doc; _weKeep();
   if (!WX.plus) { WX.keys = _wxEd().classList.contains("we-kb"); WX.short = !!page; WX.stack = []; WX.plus = true; doc.inputMode = "none"; if (had) { doc.blur(); doc.focus({ preventScroll: true }); _weBack(); } else if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); }
@@ -499,7 +501,7 @@ function _wxKb(on, h) {
   b.dataset.k = k; b.innerHTML = k ? wxIc("tick", 22) : wxIc("down", 20) + "<span>Download</span>"; b.setAttribute("aria-label", k ? "Done" : "Download");
 }
 function wxDown() {
-  if (_wxId("weSaveBtn").dataset.k) { try { document.activeElement.blur(); } catch (e) {} return; }
+  if (_wxId("weSaveBtn").dataset.k) return wxDone();
   weSave();
 }
 function _wePhoneApply() {
